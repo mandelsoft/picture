@@ -1,0 +1,12 @@
+# Points on outlines: border(a, b) is the point where the imaginary line
+# from the center of a to b crosses the outline of a, for example to put
+# elements onto the connection of two elements
+background: white
+elements:
+  - {name: a, type: box, size: [90, 50], text: a, at: (0;0), fill: aliceblue}
+  - {name: b, type: circle, radius: 30, text: b, at: (200;90), fill: honeydew}
+  - {type: line, from: a, to: b, stroke: {dash: dotted, color: gray}}
+  - {type: circle, radius: 7, fill: crimson, stroke: none, at: "border(a, b)"}
+  - {type: circle, radius: 7, fill: steelblue, stroke: none, at: "border(b, a)"}
+  - {type: text, text: "border(a, b)", anchor: se, at: "border(a, b) + (-8;8)"}
+  - {type: text, text: "border(b, a)", anchor: ne, at: "border(b, a) + (-8;-8)"}

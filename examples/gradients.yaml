@@ -1,0 +1,41 @@
+# Gradients: linear, radial and conic, smooth, stepped and cyclic
+background: white
+gap: 20
+
+styles:
+  r: {type: rect, size: [120, 70]}
+  c: {type: circle, radius: 38}
+
+elements:
+  # smooth gradients
+  - {name: l1, style: r, fill: {gradient: [navy, skyblue]}, caption: linear}
+  - {style: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson]}}, caption: radial}
+  - {style: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true}}, caption: conic cyclic}
+  - {style: r, fill: {gradient: {stops: [teal, white], cyclic: true}}, caption: cyclic}
+  - style: r
+    fill: {gradient: {stops: [{color: navy, offset: 0}, {color: skyblue, offset: 0.5}, {color: gold, offset: 0.5}, {color: white, offset: 1}]}}
+    caption: hard border and smooth
+
+  # steps of plain colors
+  - {name: l2, style: r, at: l1 - (0;110), fill: {gradient: {stops: [navy, skyblue], steps: 5}}, caption: "steps: 5"}
+  - {style: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson], steps: 4}}, caption: radial steps}
+  - {style: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true, steps: 12}}, caption: conic steps}
+  - {style: r, fill: {gradient: {stops: [teal, white], cyclic: true, steps: 6}}, caption: cyclic steps}
+  - type: rect
+    size: [120, 70]
+    fill:
+      gradient:
+        type: conic
+        center: [0.25, 0.3]
+        stops: [{color: tomato, angle: 0}, {color: tomato, angle: 90}, {color: gold, angle: 90},
+                {color: gold, angle: 200}, {color: seagreen, angle: 200}, {color: seagreen, angle: 360}]
+    caption: angles, center
+  - {style: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], steps: true}}, caption: "steps: true"}
+
+  # steps with smooth transitions
+  - {style: r, at: l2 - (0;110), fill: {gradient: {stops: [navy, skyblue], steps: 5, blend: 0.4}}, caption: "steps: 5, blend: 0.4"}
+  - {style: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson], steps: 4, blend: 0.6}}, caption: "radial, blend: 0.6"}
+  - {style: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true, steps: 12, blend: 0.5}}, caption: "conic, blend: 0.5"}
+  - {style: r, fill: {gradient: {stops: [teal, white], cyclic: true, steps: 6, blend: 0.3}}, caption: "cyclic, blend: 0.3"}
+  - {style: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], blend: 0.3}}, caption: "blend: 0.3, one step per color"}
+  - {style: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], blend: 1}}, caption: "blend: 1"}

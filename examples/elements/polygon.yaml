@@ -1,0 +1,11 @@
+# Regular and arbitrary polygons
+background: white
+gap: 25
+
+elements:
+  - {name: p1, type: polygon, sides: 3, fill: lightcoral, caption: "sides: 3"}
+  - {name: p2, type: pentagon, fill: sandybrown, caption: pentagon}
+  - {name: p3, type: hexagon, startAngle: 0, fill: khaki, caption: "startAngle: 0"}
+  - {name: p4, type: octagon, fill: firebrick, stroke: "3 white", text: {value: STOP, color: white, bold: true}, caption: octagon}
+  - {name: p5, type: polygon, sides: 6, corners: {size: 6, style: round}, fill: lightseagreen, caption: round corners}
+  - {name: p6, type: polygon, points: [[0, 0], [60, 0], [60, 40], [30, 20], [0, 40]], fill: plum, caption: points}

@@ -1,0 +1,9 @@
+# Library component heart: hearts with labels, sizes and looks
+background: white
+gap: 30
+include: [heart]
+elements:
+  - {type: heart, params: {label: love}}
+  - {type: heart, params: {w: 40, h: 36}}
+  - {type: heart, params: {label: gold, look: {fill: gold, stroke: "1.5 darkgoldenrod", text: {color: saddlebrown}}}}
+  - {type: heart, params: {label: {type: star, size: 20, fill: white, stroke: none}, w: 100, h: 90}}

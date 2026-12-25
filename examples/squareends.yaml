@@ -1,0 +1,36 @@
+# Square line ends (transparent and blue) connecting yellow, offset
+# triangles: clipped at the triangles or not, with or without clipping of
+# the line at the symbols, and with the hotspot on the east side (the
+# middle of the front edge of the square is put onto the end point).
+background: white
+gap: 50
+components:
+  pair:
+    params:
+      from: {type: string, default: "a.*"}
+      to: {type: string, default: "b.*"}
+      clip: {type: bool, default: true}
+      hotspot: {type: string, default: ""}
+    styles:
+      shape: {type: triangle, size: [60, 52], fill: gold, stroke: "1.2 darkgoldenrod", opacity: 0.85}
+      center: {type: circle, radius: 2, fill: dimgray, stroke: none}
+    elements:
+      - {name: a, style: shape}
+      # offset so that the line through the centroids passes through the
+      # lower left corner of b (slope 26/45 for this triangle)
+      - {name: b, style: shape, at: "a + (80;${80 * 26 / 45})"}
+      - {style: center, at: a.centroid}
+      - {style: center, at: b.centroid}
+      - type: line
+        from: "${from}"
+        to: "${to}"
+        stroke: "1.4 darkslategray"
+        arrow:
+          size: 10
+          start: {type: square, fill: none, clip: "${clip}", hotspot: "${hotspot}"}
+          end: {type: square, fill: royalblue, clip: "${clip}", hotspot: "${hotspot}"}
+elements:
+  - {name: p1, type: pair, caption: "from: a.*, to: b.*"}
+  - {type: pair, params: {from: a.centroid, to: b.centroid}, caption: "from: a.centroid, to: b.centroid"}
+  - {type: pair, params: {clip: false}, caption: "a.* to b.*, clip: false", anchor: nw, at: p1.sw - (0;30)}
+  - {type: pair, params: {hotspot: e}, caption: "a.* to b.*, hotspot: e"}

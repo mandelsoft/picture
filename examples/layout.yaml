@@ -1,0 +1,114 @@
+# Corner sizes (also before and after a vertex), enclosing elements
+# (around, with minimal sizes) and drawing order (layer, above, below).
+background: white
+
+styles:
+  badge: {type: circle, radius: 9, fill: gold, stroke: "1 darkgoldenrod", shadow: true, text: {size: 10}}
+
+components:
+  card:
+    params: {label: Card, color: lightsteelblue}
+    elements:
+      - name: back
+        type: rect
+        size: [90, 56]
+        at: 6;-6
+        fill: gray
+        stroke: none
+        layer: {parent: -1}      # behind everything outside the (open) instance
+      - name: front
+        type: rect
+        at: 0;0
+        size: [90, 56]
+        fill: "${color}"
+        text: "${label}"
+
+elements:
+  # corner sizes: absolute, relative and different per edge
+  - name: c1
+    type: rect
+    size: [100, 60]
+    at: 0;0
+    fill: lightyellow
+    corners: {which: [ne], size: [10, 50%], style: round}
+    text: "ne: [10, 50%]"
+  - name: c2
+    type: rect
+    size: [100, 60]
+    at: c1.e + (30;0)
+    anchor: w
+    fill: honeydew
+    corners: {which: all, size: {before: 5, after: 20%}}
+    text: "before 5\nafter 20%"
+  - name: c3
+    type: hexagon
+    radius: 35
+    at: c2.e + (30;0)
+    anchor: w
+    fill: lavender
+    corners: [{which: [v1], size: 45%, style: round}, {which: [v4], size: [0, 40%]}]
+    text: "v1, v4"
+  - name: tri
+    type: triangle
+    size: [90, 70]
+    at: c3.e + (30;0)
+    anchor: w
+    fill: mistyrose
+    text: centroid
+
+  # around: frames enclosing other elements
+  - name: f1
+    type: rect
+    around: [c1, c2]
+    gap: 8
+    minWidth: 280              # at least this outer width
+    corners: {size: 10, style: round}
+    stroke: "1 dashed gray"
+  - name: f2
+    type: ellipse
+    around: [c3]
+    gap: 4
+    minHeight: 130             # at least this outer height
+    stroke: "1 steelblue"
+  - name: f3
+    type: diamond
+    around: [tri]
+    minSize: 130               # at least 130 x 130 (or [w, h])
+    rotate: 20
+    stroke: "1 crimson"
+
+  # drawing order
+  # badges: drawn above the closed card k2 (declared before it), the style
+  # gives a shadow, the second badge switches it off
+  - {name: badge1, style: badge, text: "1", at: k2.ne, above: k2}
+  - {name: badge2, style: badge, text: "2", at: k2.ne - (24;0), above: k2, shadow: {enabled: false}}
+  - name: k1
+    type: card
+    params: {label: "open card"}
+    at: c1.s - (0;120)
+    anchor: n
+  - name: k2
+    type: card
+    params: {label: "closed card", color: khaki}
+    group: closed
+    at: k1.e + (60;0)
+    anchor: w
+  - name: bar
+    type: rect
+    size: [320, 14]
+    at: k1.w + (20;0)
+    anchor: w
+    fill: {color: tomato, opacity: 0.9}
+    stroke: none
+    below: k1.front          # between back and front of the open card k1
+  - type: text
+    at: bar.s - (0;4)
+    anchor: n
+    text: {value: "bar: below k1.front (open), but under the closed k2 as a whole", size: 10}
+  - name: logo
+    type: card
+    params: {label: scaled}
+    around: [k2]
+    gap: 6
+    layer: -1
+    opacity: 0.4

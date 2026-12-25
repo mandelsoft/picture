@@ -1,0 +1,62 @@
+# Components: parameterized graphics used as elements.
+background: white
+
+components:
+  server:
+    description: a server with a label and a disk
+    params:
+      label: Server
+      color: lightsteelblue
+      w: 80
+    anchors:
+      in: box.w            # additional named anchors of instances
+      out: box.e
+    elements:
+      - name: box
+        type: rect
+        size: ["${w}", 50]
+        corners: {size: 6, style: round}
+        fill: {gradient: {angle: 90, stops: ["${color}", white]}}
+        text: {value: "${label}", bold: true}
+      - name: disk
+        type: ellipse
+        size: ["${w/2}", 14]
+        at: box.s - (0;6)
+        anchor: n
+        fill: gray
+
+  rack:
+    params: {name: Rack}
+    flow: down
+    gap: 10
+    elements:
+      - {name: top, type: server, params: {label: "${name} 1", color: lightgreen}}
+      - {name: bottom, type: server, params: {label: "${name} 2", color: khaki, w: 100}}
+
+elements:
+  - name: r1
+    type: rack
+    params: {name: Web}
+    shadow: true
+  - name: s
+    type: server
+    params: {label: Database, color: salmon}
+    at: r1.top.out + (120;-20)
+    anchor: in
+    rotate: 15
+    scale: 1.2
+  - name: r2
+    type: rack
+    params: {name: Cache}
+    at: s.e + (120;0)
+    anchor: w
+    rotate: -90
+
+  # nested anchors and clip mode on nested elements
+  - {type: line, from: r1.top.out, to: s.in, arrow: end}
+  - {type: line, from: r1.bottom.box.*, to: s.disk.*, arrow: {end: stealth}, stroke: "dashed steelblue"}
+  - {type: line, from: s.*, to: r2.top.box.*, arrow: both}
+  - type: text
+    at: r1.bottom.disk.s - (0;10)
+    anchor: n
+    text: {value: "r1.bottom.disk", font: monospace, size: 10, color: gray}

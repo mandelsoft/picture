@@ -1,0 +1,56 @@
+# Half arrows as connectors: left and right refer to the direction of the
+# line, so two opposite lines with half-left give an equilibrium arrow.
+# With lanes, one line is drawn as parallel lanes (here an equilibrium
+# style): each lane is clipped at the outlines separately, so the
+# elements can be placed freely; gap is the distance of the line ends
+# from the outlines. A style setting a type is a type of its own: here
+# equilibrium, used with type: equilibrium, with another stroke.
+background: white
+gap: 70
+styles:
+  node: {type: box, size: [50, 34], fill: aliceblue, stroke: "1.2 steelblue"}
+  line: {stroke: "1.3 darkslategray", arrow: {size: 10}}
+  equilibrium:
+    type: line
+    stroke: "1.3 darkslategray"
+    gap: 4
+    laneGap: 6                   # distance of the lanes
+    lanes:
+      - {arrow: {end: half-left}}
+      - {arrow: {end: half-left}, reverse: true}
+elements:
+  - name: left
+    caption: "half-left"
+    elements:
+      - {name: a, style: node, text: A}
+      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {type: line, from: a.e + (4;3), to: b.w + (-4;3), arrow: half-left}
+      - {type: line, from: b.w + (-4;-3), to: a.e + (4;-3), arrow: half-left}
+  - name: right
+    caption: "half-right"
+    elements:
+      - {name: a, style: node, text: A}
+      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {type: line, from: a.e + (4;3), to: b.w + (-4;3), arrow: half-right}
+      - {type: line, from: b.w + (-4;-3), to: a.e + (4;-3), arrow: half-right}
+  - name: conn
+    caption: "start: half-left, end: half-right"
+    elements:
+      - {name: a, style: node, text: A}
+      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {type: line, from: a.*, to: b.*, arrow: {start: half-left, end: half-right}}
+  - name: lanes
+    caption: "type: equilibrium (lanes)"
+    at: left.sw - (0;50)
+    anchor: nw
+    elements:
+      - {name: a, style: node, text: A}
+      - {name: b, type: ellipse, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue", at: a.c + (120;45), text: B}
+      - {name: c, style: node, text: C, at: a.c + (130;-20)}
+      - {name: d, style: node, text: D, at: a.c + (40;-85)}
+      - {name: e, type: circle, radius: 18, fill: aliceblue, stroke: "1.2 steelblue", at: a.c + (-30;-90), text: E}
+      - {type: equilibrium, from: a.*, to: b.*}
+      - {type: equilibrium, from: a.*, to: c.*, stroke: "2 crimson"}
+      - {type: equilibrium, from: a.*, to: d.*, stroke: seagreen}
+      - {type: equilibrium, from: a.*, to: e.*, stroke: "1.6 navy"}
+      - {type: equilibrium, from: c.*, to: d.*, stroke: darkorange}

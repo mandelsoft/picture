@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="432.9" height="158" viewBox="-132.7 -19 432.9 158">
+<rect x="-132.7" y="-19" width="432.9" height="158" fill="#ffffff"/>
+<g>
+<g transform="translate(-57.75 0)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">default / stealth, vee</tspan></text></g>
+</g>
+<g>
+<g><path d="M 0 0 L 111 0" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 120 0 L 110.4 -3.36 L 110.4 3.36 Z" fill="#000000"/>
+</g>
+</g>
+<g>
+<g><path d="M 165.64 0 L 280 0" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 160 0 L 169.6 3.36 L 166.24 0 L 169.6 -3.36 Z" fill="#000000"/>
+<path d="M 270.4 -3.36 L 280 0 L 270.4 3.36" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-58.305 30)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">open, half / diamond</tspan></text></g>
+</g>
+<g>
+<g><path d="M 0 30 L 120 30" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 9.6 33.36 L 0 30 L 9.6 26.64" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 120 30 L 110.4 26.64" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g><path d="M 164.8 30 L 275.8 30" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 155.2 30 L 160 33.36 L 164.8 30 L 160 26.64 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 284.8 30 L 280 26.64 L 275.2 30 L 280 33.36 Z" fill="#000000"/>
+</g>
+</g>
+<g>
+<g transform="translate(-53.85 60)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">circle, dot / square</tspan></text></g>
+</g>
+<g>
+<g><path d="M 3.36 60 L 117.24 60" fill="none" stroke="#000000" stroke-width="1.2"/>
+<circle cx="0" cy="60" r="3.36" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<circle cx="120" cy="60" r="3.36" fill="#000000"/>
+</g>
+</g>
+<g>
+<g><path d="M 163.36 60 L 276.64 60" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 156.64 63.36 L 163.36 63.36 L 163.36 56.64 L 156.64 56.64 Z" fill="#ffd700" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 283.36 56.64 L 276.64 56.64 L 276.64 63.36 L 283.36 63.36 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-59.405 90)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">bar, tee / cross, crow</tspan></text></g>
+</g>
+<g>
+<g><path d="M 0 90 L 120 90" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 0 93.36 L 0 86.64" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 120 86.64 L 120 93.36" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g><path d="M 160 90 L 280 90" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 156.64 86.64 L 163.36 93.36" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 156.64 93.36 L 163.36 86.64" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 289.6 86.64 L 280 90 L 289.6 93.36" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<path d="M 289.6 90 L 280 90" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-66.35 120)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">size, element as symbol</tspan></text></g>
+</g>
+<g>
+<g><path d="M 0 120 L 104 120" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M 120 120 L 104 114 L 104 126 Z" fill="#ffa500" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g><path d="M 160 120 L 274.294 120" fill="none" stroke="#000000" stroke-width="1.2"/>
+</g>
+<g>
+<path d="M 0 -9 L 2.645 -3.641 L 8.56 -2.781 L 4.28 1.391 L 5.29 7.281 L 0 4.5 L -5.29 7.281 L -4.28 1.391 L -8.56 -2.781 L -2.645 -3.641 L 0 -9 Z" transform="translate(280 120)" fill="#ffd700" stroke="#000000" stroke-width="1"/>
+</g>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(120 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(160 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(280 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(0 30)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(120 30)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(160 30)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(280 30)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(0 60)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(120 60)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(160 60)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(280 60)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(0 90)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(120 90)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(160 90)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(280 90)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(0 120)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(120 120)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(160 120)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<path d="M 1.6 0 A 1.6 1.6 0 1 1 -1.6 0 A 1.6 1.6 0 1 1 1.6 0 Z" transform="translate(280 120)" fill="#dc143c" stroke="none"/>
+</g>
+</svg>

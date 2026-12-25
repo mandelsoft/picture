@@ -1,0 +1,25 @@
+# Scaling of component instances: text elements are not resizable by
+# default, they keep their size, shapes scale. With resizable: true the text
+# scales like the shapes, with resizable: false a shape keeps its size.
+background: white
+gap: 30
+components:
+  node:
+    params:
+      resize: {type: bool, default: false}
+    elements:
+      - {name: c, type: circle, radius: 20, fill: aliceblue, stroke: "1.2 steelblue"}
+      - {type: text, text: {value: "node", size: 10}, at: c.c, resizable: "${resize}"}
+      - {type: circle, radius: 3, fill: crimson, stroke: none, at: c.ne, resizable: false}
+elements:
+  - repeat: {var: s, index: i, values: [0.6, 1, 2]}
+    elements:
+      - {name: "k${i}", type: node, scale: "${s}", caption: "scale: ${s}"}
+  - repeat: {var: s, index: i, values: [0.6, 1, 2]}
+    elements:
+      - {type: node, params: {resize: true}, scale: "${s}", anchor: n, at: "k${i}.s - (0;70)", caption: "text resizable: true"}
+
+  # the same component twice, scaled differently: scaleTexts scales the
+  # texts of the instance as well
+  - {name: s1, type: node, scale: 1, scaleTexts: true, at: k0.s - (0;230), anchor: n, caption: "scaleTexts: true"}
+  - {name: s2, type: node, scale: 2.5, scaleTexts: true, at: s1.e + (90;0), anchor: w, caption: "scale: 2.5, scaleTexts: true"}

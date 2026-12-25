@@ -1,0 +1,748 @@
+package renderer
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+
+	"github.com/mandelsoft/picture/pkg/expr"
+	"github.com/mandelsoft/picture/pkg/geom"
+	"github.com/mandelsoft/picture/pkg/spec"
+)
+
+type kind int
+
+const (
+	shapeKind kind = iota
+	lineKind
+	pointKind
+	instKind
+)
+
+const (
+	unresolved = iota
+	resolving
+	resolved
+	// deferred: a line referring to an element outside of its component
+	// (element parameter), resolved after the layout of the drawing
+	deferred
+)
+
+// node is an element of the picture with its computed geometry.
+//
+// Every node lives in a scope (the top level picture or the inside of a
+// component instance). Shapes are described in their own local coordinate
+// system; center, rot and scale map it into the coordinate system of the
+// scope. Lines are described directly in scope coordinates.
+type node struct {
+	fixedCompass    bool // compass anchors in the directions of the scope
+	upright         bool // drawn with the orientation relative to the canvas
+	keepSize        bool // drawn with the size relative to the canvas
+	built, building bool
+	// outward is set for groups whose elements refer to elements outside of
+	// the group: such groups are positioned by their content.
+	outward string
+	field   string                // field currently evaluated (for errors)
+	def     string                // component name of instances
+	defPos  spec.Pos              // position of the component
+	exports map[string]expr.Value // exported values of instances
+	idx     int
+	scope   *scope
+	el      *spec.Element
+	styles  *spec.Styles // style scope of the element and its content
+	name    string
+	typ     string
+	kind    kind
+
+	w, h    float64
+	lc      geom.Vec   // local center (origin, except for instances)
+	verts   []geom.Vec // local vertices, nil for ellipses
+	outline *geom.Path // local outline
+	shape   *geom.Path // drawn outline if it differs (outer strokes)
+	// strokeRuns is the stroked part of the outline of shapes with open
+	// edges (nil: the outline)
+	strokeRuns *geom.Path
+	// image is the image of an image element
+	image *imageData
+
+	center geom.Vec
+	rot    float64
+	scale  float64
+	// labelHost is the element an element label belongs to, labelText its
+	// text settings (placement)
+	labelHost *node
+	labelText *spec.Text
+	// lanes are the lanes of a line with lanes (the line itself is not
+	// drawn), laneHost is the line a lane belongs to, laneOff its offset
+	// (to the left of the direction), laneRev reverses it
+	lanes    []*node
+	laneHost *node
+	laneOff  float64
+	laneRev  bool
+	// the resolved ends, the route, closed and the end directions of a
+	// line with lanes
+	laneEnds   [2]endpoint
+	laneRoute  string
+	laneClosed bool
+	laneDirs   [2]geom.Vec
+	state      int
+
+	// lines
+	pts []geom.Vec // end points and via points (scope coordinates)
+	// track is the polyline along the line (scope coordinates): the points,
+	// or the flattened curve of curved lines
+	track []geom.Vec
+	path  *geom.Path // drawn path (scope coordinates)
+	heads []*head
+
+	// component instances
+	inner *scope
+	// arranged describes the elements of align and table elements
+	arranged *arrangement
+	open     bool // elements are ordered in the enclosing context
+	anchors  map[string]*spec.Point
+}
+
+// path returns the qualified name of the node.
+func (n *node) qualified() string {
+	name := n.name
+	if name == "" {
+		name = fmt.Sprintf("#%d", n.idx+1)
+	}
+	if n.scope != nil && n.scope.owner != nil {
+		return n.scope.owner.qualified() + "." + name
+	}
+	return name
+}
+
+func (n *node) String() string {
+	if n == nil {
+		return "anchor definition"
+	}
+	if n.name != "" || n.typ == "" {
+		return fmt.Sprintf("element %q", n.qualified())
+	}
+	return fmt.Sprintf("element %s (%s)", n.qualified(), n.typ)
+}
+
+var compass = map[string]geom.Vec{
+	"n": {0, -1}, "north": {0, -1}, "top": {0, -1},
+	"s": {0, 1}, "south": {0, 1}, "bottom": {0, 1},
+	"e": {1, 0}, "east": {1, 0}, "right": {1, 0},
+	"w": {-1, 0}, "west": {-1, 0}, "left": {-1, 0},
+	"ne": {1, -1}, "northeast": {1, -1},
+	"nw": {-1, -1}, "northwest": {-1, -1},
+	"se": {1, 1}, "southeast": {1, 1},
+	"sw": {-1, 1}, "southwest": {-1, 1},
+	"c": {0, 0}, "center": {0, 0},
+}
+
+var opposite = map[string]string{"e": "w", "w": "e", "n": "s", "s": "n"}
+
+var flowDirs = map[string]string{"right": "e", "left": "w", "up": "n", "down": "s"}
+
+func f(p *float64, def float64) float64 {
+	if p == nil {
+		return def
+	}
+	return *p
+}
+
+func dims(el *spec.Element, dw, dh float64) (float64, float64) {
+	w, h := dw, dh
+	if el.Size != nil {
+		w, h = el.Size.W, el.Size.H
+	}
+	if el.Radius != nil {
+		w, h = 2**el.Radius, 2**el.Radius
+	}
+	if el.Width != nil {
+		w = *el.Width
+	}
+	if el.Height != nil {
+		h = *el.Height
+	}
+	return w, h
+}
+
+func diameter(el *spec.Element, def float64) float64 {
+	switch {
+	case el.Radius != nil:
+		return 2 * *el.Radius
+	case el.Width != nil:
+		return *el.Width
+	case el.Height != nil:
+		return *el.Height
+	case el.Size != nil:
+		return el.Size.W
+	}
+	return def
+}
+
+func rectVerts(w, h float64) []geom.Vec {
+	return []geom.Vec{{-w / 2, -h / 2}, {w / 2, -h / 2}, {w / 2, h / 2}, {-w / 2, h / 2}}
+}
+
+func regularVerts(n int, w, h, start float64) []geom.Vec {
+	var res []geom.Vec
+	for i := 0; i < n; i++ {
+		// clockwise, like the vertices of all other shapes
+		d := geom.Dir(start - float64(i)*360/float64(n))
+		res = append(res, geom.Vec{X: d.X * w / 2, Y: d.Y * h / 2})
+	}
+	return res
+}
+
+// build computes the local geometry of an element.
+func (n *node) build() error {
+	if err := n.buildShape(); err != nil {
+		return err
+	}
+	if n.kind == lineKind && n.el.Resizable != nil && !*n.el.Resizable {
+		return fmt.Errorf("%s: resizable: false is not possible for lines (they follow their points)", n)
+	}
+	return n.alignStroke()
+}
+
+// alignStroke makes the outer edge of an outer stroke the outline of the
+// shape: anchors, clipping, flow and size refer to it. The given outline
+// is kept for drawing.
+func (n *node) alignStroke() error {
+	n.shape = nil
+	if n.kind != shapeKind || n.outline == nil {
+		return nil
+	}
+	st, err := strokeOf(n.el.Stroke, n.stroked())
+	if err != nil {
+		return fmt.Errorf("%s: %w", n, err)
+	}
+	if st.none || st.align != "outer" {
+		return nil
+	}
+	n.shape = n.outline
+	n.outline = geom.Polygon(geom.Offset(n.outline.Flat, st.width, st.join, 4), true, nil)
+	n.w += 2 * st.width
+	n.h += 2 * st.width
+	return nil
+}
+
+// drawn returns the outline to draw (without an outer stroke).
+func (n *node) drawn() *geom.Path {
+	if n.shape != nil {
+		return n.shape
+	}
+	return n.outline
+}
+
+func (n *node) buildShape() error {
+	el := n.el
+	n.name = el.Name
+	n.typ = strings.ToLower(el.Type)
+	if n.typ == "" {
+		if el.From != nil || el.To != nil {
+			n.typ = "line"
+		} else if el.Elements != nil {
+			n.typ = "group"
+		} else {
+			n.typ = "rect"
+		}
+	}
+	n.rot = f(el.Rotate, 0)
+	n.upright = el.Upright != nil && *el.Upright
+	n.keepSize = n.typ == "text" && !n.scope.scalesTexts()
+	if el.Resizable != nil {
+		n.keepSize = !*el.Resizable
+	}
+	switch strings.ToLower(el.Compass) {
+	case "", "rotated":
+	case "fixed":
+		n.fixedCompass = true
+	default:
+		return fmt.Errorf("%s: invalid compass %q (use rotated or fixed)", n, el.Compass)
+	}
+	n.scale = f(el.Scale, 1)
+	if n.scale <= 0 {
+		return fmt.Errorf("%s: scale must be positive", n)
+	}
+	if el.Around == nil && (el.MinSize != nil || el.MinWidth != nil || el.MinHeight != nil) {
+		return fmt.Errorf("%s: minSize, minWidth and minHeight are only possible with around", n)
+	}
+	arranged := n.typ == "align" || n.typ == "table" || n.typ == "tree" || n.typ == "graph"
+	if el.Children != nil {
+		return fmt.Errorf("%s: children are only possible for the nodes of a tree (type tree)", n)
+	}
+	if (el.Avoid != nil || el.EdgeLength != nil || el.Groups != nil || el.GroupEdges != "" || el.GroupLayout != "" || el.Collapsed != nil || el.GroupDefaults != nil || el.GroupLinks != nil || el.Nodes != nil || el.EdgeDefaults != nil || el.LinkCounts != nil) && n.typ != "graph" {
+		return fmt.Errorf("%s: nodes, edgeDefaults, linkCounts, avoid, edgeLength, groups, groupEdges, groupLayout, groupDefaults, groupLinks and collapsed are only possible for graphs (and their groups)", n)
+	}
+	if el.MinLength != nil && (n.scope == nil || n.scope.owner == nil || n.scope.owner.typ != "graph") {
+		return fmt.Errorf("%s: minLength is only possible for the edges of graphs", n)
+	}
+	if el.Block != nil && n.typ != "line" && n.typ != "arrow" && n.typ != "connector" {
+		return fmt.Errorf("%s: block is only possible for lines", n)
+	}
+	if el.Members != nil && n.typ != "graph" {
+		return fmt.Errorf("%s: members are only possible for the groups of graphs", n)
+	}
+	if el.Edges != nil && n.typ != "tree" && n.typ != "graph" {
+		return fmt.Errorf("%s: edges are only possible for trees and graphs", n)
+	}
+	if el.Edges != nil && n.typ == "tree" && el.Edges.Spec == nil {
+		return fmt.Errorf("%s: edges: the line specification of the edges of a tree expected (a mapping)", n)
+	}
+	if !arranged && (el.Rows != nil || el.Cell != nil || el.CellAnchor != "") {
+		return fmt.Errorf("%s: rows, cell and cellAnchor are only possible for align and table", n)
+	}
+	if !arranged && el.Gap != nil && el.Around == nil && n.typ != "line" && n.typ != "arrow" && n.typ != "connector" {
+		return fmt.Errorf("%s: gap is only possible with around, for lines and for align and table", n)
+	}
+	if n.typ != "group" && !arranged && (el.Elements != nil || len(el.Anchors) > 0 || el.Flow != "" || el.FlowGap != nil) {
+		return fmt.Errorf("%s: elements, anchors, flow and flowGap are only possible for groups (type group)", n)
+	}
+	ellipse := false
+	switch n.typ {
+	case "line", "arrow", "connector":
+		n.kind = lineKind
+		n.scale = 1
+		return nil
+	case "point", "coordinate":
+		n.kind = pointKind
+		n.outline = &geom.Path{}
+		return nil
+	case "rect", "rectangle", "box":
+		n.w, n.h = dims(el, 80, 50)
+		n.verts = rectVerts(n.w, n.h)
+	case "square":
+		d := diameter(el, 50)
+		n.w, n.h = d, d
+		n.verts = rectVerts(d, d)
+	case "text":
+		aw, _ := dims(el, 0, 0)
+		w, h, err := n.scope.l.textBoxSize(el.Text, aw, n.styles)
+		if err != nil {
+			return fmt.Errorf("%s: %w", n, err)
+		}
+		n.w, n.h = dims(el, w, h)
+		n.verts = rectVerts(n.w, n.h)
+	case "circle":
+		d := diameter(el, 50)
+		n.w, n.h = d, d
+		ellipse = true
+	case "ellipse", "oval":
+		n.w, n.h = dims(el, 80, 50)
+		ellipse = true
+	case "triangle":
+		n.w, n.h = dims(el, 60, 50)
+		apex := f(el.Apex, 0.5)
+		n.verts = []geom.Vec{{-n.w/2 + apex*n.w, -n.h / 2}, {n.w / 2, n.h / 2}, {-n.w / 2, n.h / 2}}
+	case "diamond", "rhombus":
+		n.w, n.h = dims(el, 60, 60)
+		n.verts = []geom.Vec{{0, -n.h / 2}, {n.w / 2, 0}, {0, n.h / 2}, {-n.w / 2, 0}}
+	case "polygon", "ngon", "pentagon", "hexagon", "octagon":
+		if len(el.Points) > 0 {
+			if err := n.customPolygon(); err != nil {
+				return err
+			}
+			break
+		}
+		sides := map[string]int{"pentagon": 5, "hexagon": 6, "octagon": 8}[n.typ]
+		if el.Sides != nil {
+			sides = *el.Sides
+		}
+		if sides == 0 {
+			sides = 6
+		}
+		if sides < 3 {
+			return fmt.Errorf("%s: a polygon needs at least 3 sides", n)
+		}
+		n.w, n.h = dims(el, 60, 60)
+		n.verts = regularVerts(sides, n.w, n.h, f(el.StartAngle, 90))
+	case "star":
+		sides := 5
+		if el.Sides != nil {
+			sides = *el.Sides
+		}
+		if sides < 2 {
+			return fmt.Errorf("%s: a star needs at least 2 points", n)
+		}
+		n.w, n.h = dims(el, 60, 60)
+		inner := f(el.Inner, 0.5)
+		outer := regularVerts(sides, n.w, n.h, f(el.StartAngle, 90))
+		in := regularVerts(sides, n.w*inner, n.h*inner, f(el.StartAngle, 90)-180/float64(sides))
+		for i := range outer {
+			n.verts = append(n.verts, outer[i], in[i])
+		}
+	case "path":
+		if n.el.Path == "" {
+			return fmt.Errorf("%s: a path requires path", n)
+		}
+		if len(el.Corners) > 0 {
+			return fmt.Errorf("%s: a path has no corners", n)
+		}
+		if err := n.pathOutline(); err != nil {
+			return err
+		}
+		return n.finishOutline(false)
+	case "image", "picture":
+		n.typ = "image"
+		if err := n.buildImage(); err != nil {
+			return err
+		}
+	case "group":
+		return n.buildGroup()
+	case "align", "table":
+		return n.buildArranged()
+	case "tree":
+		return n.buildTree()
+	case "graph":
+		return n.buildGraph()
+	default:
+		def := n.scope.l.component(el.Type)
+		if def == nil {
+			return fmt.Errorf("%s: unknown element type %q", n, el.Type)
+		}
+		return n.buildInstance(el.Type, def)
+	}
+	if ellipse {
+		if len(el.Corners) > 0 {
+			return fmt.Errorf("%s: a %s has no corners", n, n.typ)
+		}
+		n.outline = geom.Ellipse(n.w/2, n.h/2)
+		return n.finishOutline(true)
+	}
+	if el.Smooth != nil && *el.Smooth {
+		if len(el.Corners) > 0 {
+			return fmt.Errorf("%s: a smooth shape has no corners", n)
+		}
+		n.outline = geom.Spline(n.verts, true, geom.Vec{}, geom.Vec{})
+		return n.finishOutline(false)
+	}
+	corners, err := n.cornerList(n.verts, true)
+	if err != nil {
+		return err
+	}
+	n.outline = geom.Polygon(n.verts, true, corners)
+	return n.finishOutline(false)
+}
+
+func (n *node) customPolygon() error {
+	if len(n.el.Points) < 3 {
+		return fmt.Errorf("%s: a polygon needs at least 3 points", n)
+	}
+	var bb geom.Rect
+	for _, p := range n.el.Points {
+		bb.Add(geom.Vec{X: p.X, Y: p.Y})
+	}
+	c := bb.Min.Lerp(bb.Max, 0.5)
+	w, h := dims(n.el, bb.Width(), bb.Height())
+	sx, sy := 1.0, 1.0
+	if bb.Width() > 0 {
+		sx = w / bb.Width()
+	}
+	if bb.Height() > 0 {
+		sy = h / bb.Height()
+	}
+	n.w, n.h = bb.Width()*sx, bb.Height()*sy
+	for _, p := range n.el.Points {
+		// user coordinates: y axis points up
+		n.verts = append(n.verts, geom.Vec{X: (p.X - c.X) * sx, Y: -(p.Y - c.Y) * sy})
+	}
+	return nil
+}
+
+// cornerList maps the corner specifications to the vertices.
+func (n *node) cornerList(verts []geom.Vec, closed bool) ([]geom.Corner, error) {
+	if len(n.el.Corners) == 0 {
+		return nil, nil
+	}
+	res := make([]geom.Corner, len(verts))
+	for _, c := range n.el.Corners {
+		round := false
+		switch strings.ToLower(c.Style) {
+		case "", "cut", "chamfer", "bevel":
+		case "round", "rounded":
+			round = true
+		default:
+			return nil, fmt.Errorf("%s: unknown corner style %q (use cut or round)", n, c.Style)
+		}
+		which := c.Which
+		if len(which) == 0 {
+			which = spec.StringList{"all"}
+		}
+		for _, w := range which {
+			idxs, err := n.cornerIndices(w, verts)
+			if err != nil {
+				return nil, err
+			}
+			for _, i := range idxs {
+				cnt := len(verts)
+				before := verts[i].Dist(verts[(i-1+cnt)%cnt])
+				after := verts[i].Dist(verts[(i+1)%cnt])
+				res[i] = geom.Corner{In: c.Size.Before.Abs(before), Out: c.Size.After.Abs(after), Round: round}
+			}
+		}
+	}
+	return res, nil
+}
+
+func (n *node) cornerIndices(name string, verts []geom.Vec) ([]int, error) {
+	name = strings.ToLower(strings.TrimSpace(name))
+	if name == "all" || name == "*" {
+		var res []int
+		for i := range verts {
+			res = append(res, i)
+		}
+		return res, nil
+	}
+	if i, err := strconv.Atoi(strings.TrimPrefix(name, "v")); err == nil {
+		if i < 1 || i > len(verts) {
+			return nil, fmt.Errorf("%s: vertex %d out of range (1..%d)", n, i, len(verts))
+		}
+		return []int{i - 1}, nil
+	}
+	if d, ok := compass[name]; ok && n.kind == shapeKind && !d.IsZero() {
+		dir := geom.Vec{X: d.X * n.w / 2, Y: d.Y * n.h / 2}.Norm()
+		best, bestDot := -1, -2.0
+		for i, v := range verts {
+			if dot := v.Norm().Dot(dir); dot > bestDot+1e-9 {
+				best, bestDot = i, dot
+			}
+		}
+		return []int{best}, nil
+	}
+	return nil, fmt.Errorf("%s: invalid corner selector %q", n, name)
+}
+
+// frame maps the node's local coordinates into scope coordinates.
+func (n *node) frame() geom.Xform {
+	if n.kind == lineKind {
+		return geom.Identity()
+	}
+	return geom.Xform{T: n.center, Rot: n.rot, S: n.scale}
+}
+
+// xform maps the node's local coordinates into canvas coordinates.
+func (n *node) xform() geom.Xform {
+	return n.scope.xform().Compose(n.frame())
+}
+
+// border returns the local border point in direction dir seen from the
+// local center.
+func (n *node) border(dir geom.Vec) geom.Vec {
+	if n.outline == nil || dir.IsZero() {
+		return n.lc
+	}
+	t, ok := geom.RayHit(n.lc, dir, n.outline.Flat, true)
+	if !ok {
+		return n.lc
+	}
+	return n.lc.Add(dir.Mul(t))
+}
+
+// localAnchor returns an anchor of a shape or instance in local coordinates.
+func (n *node) localAnchor(a string) (geom.Vec, error) {
+	a = strings.TrimSpace(a)
+	if n.kind == pointKind {
+		return geom.Vec{}, nil
+	}
+	if p, ok := n.anchors[a]; ok {
+		return n.inner.eval(p, nil)
+	}
+	a = strings.ToLower(a)
+	switch {
+	case a == "":
+		// default reference point: the centroid (the visual center)
+		return n.centroid(), nil
+	case a == "centroid":
+		return n.centroid(), nil
+	case a == "origin":
+		return geom.Vec{}, nil
+	case strings.HasPrefix(a, "@"):
+		ang, err := strconv.ParseFloat(a[1:], 64)
+		if err != nil {
+			return geom.Vec{}, fmt.Errorf("%s: invalid angle anchor %q", n, a)
+		}
+		if n.fixedCompass {
+			return n.border(geom.Dir(ang).Rotate(-n.rot)), nil
+		}
+		return n.border(geom.Dir(ang)), nil
+	}
+	if d, ok := compass[a]; ok && n.fixedCompass && !d.IsZero() {
+		return n.extreme(d), nil
+	}
+	if d, ok := compass[a]; ok {
+		return n.border(geom.Vec{X: d.X * n.w / 2, Y: d.Y * n.h / 2}), nil
+	}
+	if strings.HasPrefix(a, "v") {
+		if i, err := strconv.Atoi(a[1:]); err == nil {
+			if n.verts == nil {
+				return geom.Vec{}, fmt.Errorf("%s: a %s has no vertices", n, n.typ)
+			}
+			if i < 1 || i > len(n.verts) {
+				return geom.Vec{}, fmt.Errorf("%s: vertex %d out of range (1..%d)", n, i, len(n.verts))
+			}
+			// the border point towards the vertex: the vertex itself or the
+			// middle of a cut or rounded corner
+			return n.border(n.verts[i-1].Sub(n.lc)), nil
+		}
+	}
+	return geom.Vec{}, fmt.Errorf("%s: unknown anchor %q", n, a)
+}
+
+// anchor returns an anchor in scope coordinates.
+func (n *node) anchor(a string) (geom.Vec, error) {
+	if n.kind == lineKind {
+		return n.lineAnchor(a)
+	}
+	p, err := n.localAnchor(a)
+	if err != nil {
+		return geom.Vec{}, err
+	}
+	return n.frame().Apply(p), nil
+}
+
+func (n *node) lineAnchor(a string) (geom.Vec, error) {
+	a = strings.ToLower(strings.TrimSpace(a))
+	switch a {
+	case "start", "from", "begin":
+		return n.pts[0], nil
+	case "end", "to":
+		return n.pts[len(n.pts)-1], nil
+	case "", "c", "center", "mid", "middle":
+		return geom.PolylineAt(n.track, 0.5), nil
+	}
+	if strings.HasPrefix(a, "v") {
+		if i, err := strconv.Atoi(a[1:]); err == nil && i >= 1 && i <= len(n.pts) {
+			return n.pts[i-1], nil
+		}
+	}
+	if v, err := spec.ParseOffset(a); err == nil {
+		return geom.PolylineAt(n.track, math.Max(0, math.Min(1, v))), nil
+	}
+	return geom.Vec{}, fmt.Errorf("%s: unknown line anchor %q (use start, mid, end, v<n>, <n>%% or a fraction like 0.3)", n, a)
+}
+
+// clipToward returns the border point (scope coordinates) on the line
+// from the centroid (the visual center, for symmetric shapes the center)
+// towards p (scope coordinates).
+func (n *node) clipToward(p geom.Vec) geom.Vec {
+	fr := n.frame()
+	c := n.centroid()
+	dir := fr.Invert(p).Sub(c)
+	if n.outline == nil || dir.IsZero() {
+		return fr.Apply(c)
+	}
+	t, ok := geom.RayHit(c, dir, n.outline.Flat, true)
+	if !ok {
+		return fr.Apply(c)
+	}
+	return fr.Apply(c.Add(dir.Mul(t)))
+}
+
+// centroid returns the area centroid of the outline (local coordinates);
+// for instances the center of the bounding box.
+func (n *node) centroid() geom.Vec {
+	if n.kind == instKind || n.outline == nil || len(n.outline.Flat) < 3 {
+		return n.lc
+	}
+	c := geom.Centroid(n.outline.Flat)
+	// symmetric shapes with curved corners: deviations caused by the
+	// flattening of the outline are no visual offset
+	if c.Dist(n.lc) < 1e-4*math.Max(n.w, n.h) {
+		return n.lc
+	}
+	return c
+}
+
+// drawFrame maps the node's local coordinates into the scope coordinates
+// for drawing. It differs from frame only for upright elements: they are
+// laid out like other elements (anchors, outline and bounding box refer
+// to the orientation of the component and rotate with the enclosing
+// elements), but drawn rotated around their center so that their
+// orientation relative to the canvas is the element's own rotation.
+func (n *node) drawFrame() geom.Xform {
+	f := n.frame()
+	if (!n.upright && !n.keepSize) || n.kind == lineKind {
+		return f
+	}
+	// rotation and scaling about the local center, cancelling those of the
+	// enclosing scopes
+	sx := n.scope.drawXform()
+	c, k := 0.0, 1.0
+	if n.upright {
+		c = -sx.Rot
+	}
+	if n.keepSize && sx.S != 0 {
+		k = 1 / sx.S
+	}
+	return f.Compose(geom.Xform{T: n.lc.Sub(n.lc.Mul(k).Rotate(c)), Rot: c, S: k})
+}
+
+// frameFor returns the layout or the drawing frame.
+func (n *node) frameFor(draw bool) geom.Xform {
+	if draw {
+		return n.drawFrame()
+	}
+	return n.frame()
+}
+
+// drawXform maps the node's local coordinates into canvas coordinates for
+// drawing.
+func (n *node) drawXform() geom.Xform {
+	return n.scope.drawXform().Compose(n.drawFrame())
+}
+
+// drawXform maps scope coordinates into canvas coordinates for drawing.
+func (s *scope) drawXform() geom.Xform {
+	if s.owner == nil {
+		return geom.Identity()
+	}
+	return s.owner.drawXform()
+}
+
+// extreme returns the outermost point of the outline in a direction of the
+// scope (local coordinates): the point of the outline with the largest
+// projection onto the (rotated) direction; for an edge perpendicular to
+// the direction the middle of the edge. Without rotation this is the
+// compass anchor of rectangles (edge middle, corner).
+func (n *node) extreme(d geom.Vec) geom.Vec {
+	if n.outline == nil || len(n.outline.Flat) == 0 {
+		return n.lc
+	}
+	// the direction in local coordinates
+	l := d.Rotate(-n.rot)
+	perp := geom.Vec{X: -l.Y, Y: l.X}
+	pts := n.outline.Flat
+	max := math.Inf(-1)
+	for _, p := range pts {
+		max = math.Max(max, p.Dot(l))
+	}
+	eps := 1e-6 * math.Max(1, math.Max(n.w, n.h)) * math.Hypot(l.X, l.Y)
+	var lo, hi geom.Vec
+	first := true
+	for _, p := range pts {
+		if p.Dot(l) < max-eps {
+			continue
+		}
+		if first || p.Dot(perp) < lo.Dot(perp) {
+			lo = p
+		}
+		if first || p.Dot(perp) > hi.Dot(perp) {
+			hi = p
+		}
+		first = false
+	}
+	return lo.Lerp(hi, 0.5)
+}
+
+// scalesTexts reports whether the text elements of the scope are scaled
+// with the enclosing instances (scaleTexts of the nearest instance setting
+// it).
+func (s *scope) scalesTexts() bool {
+	for sc := s; sc != nil && sc.owner != nil; sc = sc.owner.scope {
+		if b := sc.owner.el.ScaleTexts; b != nil {
+			return *b
+		}
+	}
+	return false
+}

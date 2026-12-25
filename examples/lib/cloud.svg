@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="281.25" viewBox="-290 -180.75 580 281.25">
+<defs>
+<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#f0f8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-2" x1="0.146" y1="0.854" x2="0.854" y2="0.146"><stop offset="0" stop-color="#ffd700"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+</defs>
+<rect x="-290" y="-180.75" width="580" height="281.25" fill="#ffffff"/>
+<g id="net.shape">
+<path d="M 48.034 26.734 C 56.425 27.844 64.462 22.201 68.082 12.657 C 71.701 3.113 70.115 -8.252 64.125 -15.693 C 58.135 -23.134 49.046 -25.03 41.452 -20.423 C 39.638 -27.309 34.675 -32.135 28.897 -32.632 C 23.12 -33.13 17.676 -29.199 15.126 -22.689 C 11.813 -33.413 3.454 -40.35 -5.725 -39.993 C -14.905 -39.636 -22.904 -32.063 -25.679 -21.103 C -28.584 -25.122 -33.049 -26.75 -37.223 -25.313 C -41.397 -23.876 -44.569 -19.618 -45.424 -14.304 C -52.06 -18.191 -59.933 -16.409 -65.063 -9.86 C -70.192 -3.31 -71.461 6.58 -68.228 14.812 C -64.995 23.043 -57.964 27.823 -50.689 26.734 C -37.267 35.624 -21.433 36.825 -7.251 30.03 C 9.71 44.458 32.245 43.115 48.034 26.734 Z" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5" stroke-linejoin="round"/>
+<g transform="translate(1.453 2.513)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">Internet</tspan></text></g>
+</g>
+<g id="pc">
+<path d="M -40 -20 L 40 -20 L 40 20 L -40 20 L -40 -20 Z" transform="translate(-220 70)" fill="#ffffe0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(-220 70)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Client</tspan></text></g>
+</g>
+<g id="srv">
+<path d="M -40 -20 L 40 -20 L 40 20 L -40 20 L -40 -20 Z" transform="translate(220 70)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(220 70)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Server</tspan></text></g>
+</g>
+<g id="sat.shape">
+<path d="M 43.311 18.707 C 48.125 18.896 52.506 15.088 54.239 9.208 C 55.973 3.328 54.681 -3.344 51.016 -7.434 C 47.352 -11.524 42.114 -12.142 37.95 -8.975 C 36.652 -14.933 32.727 -19.271 28.021 -19.948 C 23.315 -20.626 18.764 -17.508 16.507 -12.062 C 14.803 -21.649 8.66 -28.784 1.183 -29.861 C -6.294 -30.937 -13.475 -25.72 -16.731 -16.846 C -17.727 -21.171 -20.501 -24.393 -23.901 -25.176 C -27.301 -25.959 -30.748 -24.17 -32.813 -20.55 C -38.919 -24.121 -46.083 -22.259 -50.682 -15.905 C -55.282 -9.551 -56.315 -0.09 -53.261 7.696 C -50.206 15.481 -43.728 19.895 -37.102 18.707 C -26.169 26.275 -13.272 27.298 -1.72 21.513 C 12.095 33.795 30.45 32.651 43.311 18.707 Z" transform="translate(0 -140)" fill="url(#pic-grad-2)" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/>
+<g transform="translate(-1.138 -138.76)"><text font-family="sans-serif" font-size="12" fill="#8b4513" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Backup</tspan></text></g>
+</g>
+<g>
+<g><path d="M -180 57.273 L -74.161 23.597" fill="none" stroke="#696969" stroke-width="1.5"/>
+<path d="M -64.87 20.64 L -75.99 20.322 L -73.762 27.326 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g><path d="M 63.623 20.244 L 170.709 54.316" fill="none" stroke="#696969" stroke-width="1.5"/>
+<path d="M 180 57.273 L 171.109 50.587 L 168.88 57.591 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g><path d="M 0 -49.005 L 0 -107.297" fill="none" stroke="#ff8c00" stroke-width="1.5"/>
+<path d="M 0 -39.255 L 3.675 -49.755 L -3.675 -49.755 Z" fill="#ff8c00"/>
+<path d="M 0 -117.047 L -3.675 -106.547 L 3.675 -106.547 Z" fill="#ff8c00"/>
+</g>
+</g>
+<g id="v1.shape">
+<path d="M -40.313 -7.077 C -41.041 -11.24 -39.749 -15.493 -36.804 -18.624 C -33.859 -21.755 -29.586 -23.418 -25.204 -23.14 C -22.161 -30.558 -14.566 -35.312 -6.277 -34.985 C 2.012 -34.659 9.178 -29.324 11.579 -21.691 C 21.115 -23.898 30.781 -18.552 33.59 -9.519 C 42.966 -12.226 53.026 -8.188 57.614 0.126 C 62.201 8.44 60.038 18.711 52.448 24.655 C 44.857 30.598 33.955 30.558 26.413 24.558 C 22.718 31.221 15.389 35.271 7.539 34.987 C -0.31 34.703 -7.302 30.135 -10.466 23.224 C -12.35 28.27 -17.53 31.467 -23.087 31.015 C -28.645 30.563 -33.191 26.576 -34.168 21.297 C -40.295 25.426 -48.552 25.049 -54.243 20.379 C -59.935 15.71 -61.619 7.931 -58.339 1.466 C -55.059 -4.999 -47.645 -8.513 -40.313 -7.077 Z" transform="translate(-220 -120)" fill="#111111" stroke="none"/>
+<g transform="translate(-219.96 -116.49)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">round</tspan></text></g>
+</g>
+<g>
+<path d="M -40.513 35 C -49.151 35 -56.759 28.456 -59.204 18.922 C -61.649 9.388 -58.348 -0.861 -51.094 -6.258 C -43.839 -11.656 -34.363 -10.913 -27.811 -4.435 C -23.993 -22.469 -9.906 -35.12 6.224 -35 C 22.354 -34.88 36.298 -22.021 39.914 -3.932 C 46.268 -5.254 52.726 -2.333 56.596 3.614 C 60.467 9.561 61.087 17.514 58.197 24.159 C 55.308 30.803 49.405 35 42.948 35 Z" transform="translate(220 -120)" fill="#b0c4de" stroke="none"/>
+<g transform="translate(220.722 -113.369)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">flat</tspan></text></g>
+</g>
+</svg>

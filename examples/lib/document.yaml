@@ -1,0 +1,8 @@
+# Library component document: sheets with a wavy bottom, also stacked
+background: white
+gap: 30
+include: [document]
+elements:
+  - {type: document, params: {label: Report}}
+  - {type: document, params: {label: Copies, stack: 2}}
+  - {type: document, params: {label: "Spec\nv2", w: 70, h: 90, wave: 0.2, look: {fill: honeydew, stroke: "1.5 seagreen"}}}

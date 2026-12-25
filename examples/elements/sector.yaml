@@ -1,0 +1,10 @@
+# Sectors of shapes: pie slices, ring segments and sectors of other shapes
+background: white
+gap: 25
+
+elements:
+  - {type: circle, radius: 40, sector: {from: 30, to: 330}, fill: gold, caption: "from: 30, to: 330"}
+  - {type: circle, radius: 40, sector: {from: 90, to: 210, inner: 0.5}, fill: teal, caption: "inner: 0.5"}
+  - {type: ellipse, size: [100, 60], sector: {from: 0, to: 360, inner: 0.6}, fill: tomato, caption: ring}
+  - {type: rect, size: [90, 60], sector: {from: 15, to: 60, center: sw}, fill: orchid, caption: "center: sw, 15..60"}
+  - {type: hexagon, size: [80, 80], sector: {from: -60, to: 60}, fill: steelblue, caption: hexagon}

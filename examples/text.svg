@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="459.514" height="286.141" viewBox="-10 -10 459.514 286.141">
+<rect x="-10" y="-10" width="459.514" height="286.141" fill="#ffffff"/>
+<g id="t1">
+<g transform="translate(0 25.2)"><rect x="0" y="-25.2" width="94.572" height="50.4" rx="4" fill="#ffffe0" stroke="#daa520" stroke-width="1"/><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="start" dominant-baseline="central"><tspan x="3.6" y="-14.4">Left aligned</tspan><tspan x="3.6" y="0">with background</tspan><tspan x="3.6" y="14.4">and border</tspan></text></g>
+</g>
+<g id="t2">
+<g transform="translate(205.772 27.6)"><rect x="-91.2" y="-27.6" width="91.2" height="55.2" fill="#f0f8ff" stroke="none"/><text font-family="Georgia, serif" font-size="12" fill="#000080" text-anchor="end" dominant-baseline="central" font-style="italic"><tspan x="-3.6" y="-12">Right aligned</tspan><tspan x="-3.6" y="12">wide line spacing</tspan></text></g>
+</g>
+<g id="t3">
+<g transform="translate(309.164 18) scale(1.6 1)"><text font-family="sans-serif" font-size="20" fill="#dc143c" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Stretched</tspan></text></g>
+</g>
+<g id="t4">
+<g transform="translate(56.907 86.181) rotate(-20)"><rect x="-56.628" y="-10.8" width="113.256" height="21.6" fill="#f0fff0" stroke="#008000" stroke-width="0.5"/><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" text-decoration="underline"><tspan x="0" y="0">rotated text element</tspan></text></g>
+</g>
+<g id="box">
+<path d="M -80 -35 L 80 -35 L 80 35 L -80 35 L -80 -35 Z" transform="translate(309.164 131)" fill="#f5f5f5" stroke="#000000" stroke-width="1"/>
+<g transform="translate(309.164 131)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">inside</tspan></text></g>
+</g>
+<g>
+<g transform="translate(309.164 87)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">above (anchor s at box.n)</tspan></text></g>
+</g>
+<g>
+<g transform="translate(417.339 131)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">right of it</tspan></text></g>
+</g>
+<g id="rbox">
+<path d="M -50 -20 L 50 -20 L 50 20 L -50 20 L -50 -20 Z" transform="translate(319.164 223.321) rotate(-30)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(319.164 223.321)"><rect x="-21.942" y="-10.8" width="43.884" height="21.6" fill="#ffffff" fill-opacity="0.8" stroke="none"/><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">upright</tspan></text></g>
+</g>
+</svg>

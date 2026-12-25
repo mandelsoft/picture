@@ -1,0 +1,61 @@
+# Text features: fonts, colors, background, line spacing, scaling, alignment.
+background: white
+
+elements:
+  - name: t1
+    type: text
+    at: 0;0
+    anchor: nw
+    text:
+      value: "Left aligned\nwith background\nand border"
+      align: left
+      background: lightyellow
+      border: "1 goldenrod"
+      radius: 4
+  - name: t2
+    type: text
+    at: t1.ne + (20;0)
+    anchor: nw
+    text:
+      value: "Right aligned\nwide line spacing"
+      align: right
+      lineHeight: 2
+      font: "Georgia, serif"
+      italic: true
+      color: navy
+      background: aliceblue
+  - name: t3
+    type: text
+    at: t2.ne + (20;0)
+    anchor: nw
+    text: {value: "Stretched", size: 20, scale: [1.6, 1], bold: true, color: crimson}
+  - name: t4
+    type: text
+    at: t1.sw - (0;45)
+    anchor: nw
+    rotate: 20
+    text: {value: "rotated text element", background: honeydew, border: "0.5 green", underline: true}
+
+  # labels attached to shapes
+  - name: box
+    type: rect
+    size: [160, 70]
+    at: t3.s - (0;60)
+    anchor: n
+    fill: whitesmoke
+    text: {value: inside}
+  - type: text
+    at: box.n
+    anchor: s
+    text: {value: "above (anchor s at box.n)", size: 10}
+  - type: text
+    at: box.e + (6;0)
+    anchor: w
+    text: {value: "right of it", size: 10, color: dimgray}
+  - name: rbox
+    type: rect
+    size: [100, 40]
+    at: box.s - (0;40)
+    anchor: n
+    rotate: 30
+    text: {value: "upright", upright: true, background: "rgba(255,255,255,0.8)"}

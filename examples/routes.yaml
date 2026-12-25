@@ -1,0 +1,16 @@
+# Routing of lines: straight, manhattan and curved, closed line chains
+background: white
+
+elements:
+  - {name: a, type: rect, at: (0;0), text: A, fill: lightblue}
+  - {name: b, type: rect, at: a + (220;90), text: B, fill: gold}
+  - {name: c, type: ellipse, at: a + (220;-90), text: C, fill: plum}
+  - {type: arrow, from: a.e, to: b.w, caption: straight}
+  - {type: arrow, from: a.n, to: b.n, route: manhattan, stroke: "1.5 steelblue", labels: [{value: manhattan, position: v3}]}
+  - {type: arrow, from: a.s, to: c.w, route: manhattan, corners: {size: 10, style: round}, stroke: "1.5 seagreen", labels: [{value: rounded, position: v2, side: below}]}
+  - {type: arrow, from: c.e, to: b.e, route: curved, stroke: "1.5 crimson", labels: [{value: curved, position: mid}]}
+  - {type: arrow, from: b.s, to: c.n, route: curved, stroke: "1.5 darkorange", arrow: both}
+
+  # closed line chains through points: angular or as spline
+  - {type: line, from: a + (420;60), via: [a + (500;100), a + (540;20), a + (470;-30)], to: a + (420;60), closed: true, fill: khaki, caption: closed}
+  - {type: line, from: a + (420;-80), via: [a + (500;-40), a + (540;-120), a + (470;-170)], to: a + (420;-80), route: curved, closed: true, fill: {gradient: [lightgreen, white]}, caption: closed curved}

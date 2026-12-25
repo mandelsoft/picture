@@ -1,0 +1,9 @@
+# Squares: one size for both edges
+background: white
+gap: 40
+
+elements:
+  - {name: s1, type: square, text: "50", caption: "type: square"}
+  - {name: s2, type: square, size: 40, fill: gold, corners: 25%, caption: "corners: 25%"}
+  - {name: s3, type: square, size: 45, rotate: 45, fill: {pattern: smcheck, color: gray}, caption: "rotate: 45"}
+  - {name: s4, type: square, size: 60, fill: {color: seagreen, opacity: 0.4}, corners: {which: [nw, se], size: 50%, style: round}, caption: "round nw, se 50%"}

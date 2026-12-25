@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320.044" height="114.4" viewBox="-33.676 -57.2 320.044 114.4">
+<rect x="-33.676" y="-57.2" width="320.044" height="114.4" fill="#ffffff"/>
+<g>
+<path d="M 9.6 0 A 9.6 9.6 0 1 1 -9.6 0 A 9.6 9.6 0 1 1 9.6 0 Z" transform="translate(0 -28.1)" fill="#000000" stroke="none"/>
+</g>
+<g>
+<path d="M -14.4 -2.929 L 0 -15.819 L 14.4 -2.929 M 0 -16.6 L 0 2.929 M -14.4 16.6 L 0 2.929 L 14.4 16.6" transform="translate(0 -0.9)" fill="none" stroke="#000000" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(0 23.3)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="7.2">Operator</tspan></text></g>
+</g>
+<g>
+<path d="M 6.4 0 A 6.4 6.4 0 1 1 -6.4 0 A 6.4 6.4 0 1 1 6.4 0 Z" transform="translate(80.68 -21.8)" fill="#4682b4" stroke="none"/>
+</g>
+<g>
+<path d="M -9.6 -1.953 L 0 -10.546 L 9.6 -1.953 M 0 -11.067 L 0 1.953 M -9.6 11.067 L 0 1.953 L 9.6 11.067" transform="translate(80.68 -3.667)" fill="none" stroke="#4682b4" stroke-width="4.533" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(80.68 13.8)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="7.2">Admin</tspan></text></g>
+</g>
+<g>
+<path d="M 12.8 0 A 12.8 12.8 0 1 1 -12.8 0 A 12.8 12.8 0 1 1 12.8 0 Z" transform="translate(165.026 -34.4)" fill="#000000" stroke="none"/>
+</g>
+<g>
+<path d="M -19.2 -3.906 L 0 -21.092 L 19.2 -3.906 M 0 -22.133 L 0 3.906 M -19.2 22.133 L 0 3.906 L 19.2 22.133" transform="translate(165.026 1.867)" fill="none" stroke="#000000" stroke-width="9.067" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(165.026 32.8)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="7.2">Developer</tspan></text></g>
+</g>
+<g>
+<path d="M 9.6 0 A 9.6 9.6 0 1 1 -9.6 0 A 9.6 9.6 0 1 1 9.6 0 Z" transform="translate(254.368 -28.9)" fill="#000000" stroke="none"/>
+</g>
+<g>
+<path d="M -14.4 -2.929 L 0 -15.819 L 14.4 -2.929 M 0 -16.6 L 0 2.929 M -14.4 16.6 L 0 2.929 L 14.4 16.6" transform="translate(254.368 -1.7)" fill="none" stroke="#000000" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M -22 -8 L 22 -8 L 22 8 L -22 8 L -22 -8 Z" transform="translate(254.368 30.5)" fill="#ffd700" stroke="none"/>
+<g transform="translate(254.368 30.5)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Guest</tspan></text></g>
+</g>
+</svg>

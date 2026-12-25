@@ -1,0 +1,49 @@
+# Element references (parameter types elementref, elementrefs) refer to
+# elements of the drawing, element specifications (element, elements) are
+# inserted into the component, their points are evaluated at the call site.
+# Elements depending on the outside are laid out after the drawing and do
+# not count for the size of the instance.
+background: white
+components:
+  note:
+    params:
+      target: {type: elementref}
+      text: {type: string}
+    elements:
+      - {name: box, type: rect, size: [90, 26], fill: lightyellow, stroke: "1 goldenrod",
+         corners: {which: [ne], size: 8}, text: {value: "${text}", size: 10}}
+      - {type: arrow, from: box.*, to: target.*, stroke: {width: 1, color: goldenrod, dash: [3, 2]}}
+  # a list of references, passed on to a nested instance
+  hub:
+    params:
+      members: {type: elementrefs}
+      title: {type: string}
+    elements:
+      - {name: c, type: circle, radius: 22, fill: steelblue, stroke: none,
+         text: {value: "${title}", color: white, bold: true}}
+      - repeat: {var: m, values: "${members}"}
+        elements:
+          - {type: line, from: c.*, to: "${m}.*", stroke: "1.5 steelblue"}
+      - {type: note, at: c.w - (90;0), params: {target: c, text: "${len(members)} members"}}
+  # an inserted element: placed at the call site, referenced in the component
+  tagged:
+    params:
+      tag: {type: element}
+      label: {type: string}
+    elements:
+      - {name: box, type: box, size: [70, 24], fill: honeydew, text: {value: "${label}", size: 10}}
+      - {use: "${tag}", name: tag}
+      - {type: line, from: box.*, to: tag.*, stroke: "1 seagreen"}
+
+elements:
+  - name: servers
+    flow: right
+    flowGap: 30
+    elements:
+      - {name: web, type: box, size: [60, 30], text: web}
+      - {name: api, type: box, size: [60, 30], text: api}
+      - {name: db, type: ellipse, size: [60, 34], text: db}
+  - {type: hub, at: servers.s - (0;110), params: {title: lb, members: [servers.web, servers.api]}}
+  - {type: note, at: servers.db.ne + (70;40), params: {target: servers.db, text: primary database}}
+  - {type: tagged, at: servers.web.n + (-60;70), params: {label: frontend,
+     tag: {type: star, radius: 8, fill: gold, stroke: darkgoldenrod, at: servers.web.nw}}}

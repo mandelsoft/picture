@@ -1,0 +1,9 @@
+# Library component callout: speech bubbles pointing at elements
+background: white
+gap: 40
+include: [callout, actor]
+elements:
+  - {name: a, type: actor, params: {label: Alice}}
+  - {type: callout, params: {label: "Hello Bob!"}, at: a.ne, anchor: sw}
+  - {name: b, type: actor, params: {label: Bob}, at: a + (260;0)}
+  - {type: callout, params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12}, at: b.nw, anchor: se}

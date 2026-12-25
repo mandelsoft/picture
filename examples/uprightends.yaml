@@ -1,0 +1,23 @@
+# Line end symbols in line direction (default) and upright: upright
+# symbols keep their orientation on the canvas, whatever the direction of
+# the line.
+background: white
+gap: 60
+components:
+  spokes:
+    params:
+      upright: {type: bool, default: false}
+    styles:
+      hub: {type: circle, radius: 6, fill: gold, stroke: "1.2 darkgoldenrod"}
+    elements:
+      - {name: o, style: hub}
+      - repeat: {var: a, values: [0, 40, 80, 120, 160, 200, 240, 280, 320]}
+        elements:
+          - type: line
+            from: o.*
+            to: "o.c + polar(55, ${a})"
+            stroke: "1.2 darkslategray"
+            arrow: {size: 9, end: {type: square, fill: royalblue, upright: "${upright}"}}
+elements:
+  - {name: s1, type: spokes, caption: "in line direction"}
+  - {type: spokes, params: {upright: true}, caption: "upright: true"}

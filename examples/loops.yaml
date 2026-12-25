@@ -1,0 +1,21 @@
+# Lines between anchors and loops: a line from an element to itself
+# (from: a.*, to: a.*) is a loop, an arc outside of the element at the
+# position loop (a compass direction, default n) with the radius size.
+# center moves the center of the circle away from the outline (default
+# 70% of the radius, 0 is a half circle).
+background: white
+gap: 40
+styles:
+  node: {type: box, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue"}
+elements:
+  - {name: a, style: node, text: A}
+  - {name: b, type: circle, radius: 22, fill: honeydew, text: B, at: a.c + (130;0)}
+  - {name: c, type: ellipse, size: [70, 40], fill: mistyrose, text: C, at: b.c + (130;0)}
+  - {type: arrow, from: a.*, to: a.*}
+  - {type: arrow, from: a.*, to: a.*, loop: e, stroke: crimson}
+  - {type: arrow, from: a.*, to: a.*, loop: {at: s, size: 14, center: 0}, stroke: seagreen}
+  - {type: arrow, from: a.*, to: a.*, loop: {at: w, size: 14, center: 90%}, stroke: slateblue}
+  - {type: arrow, from: a.e, to: b.w}
+  - {type: arrow, from: b.*, to: b.*, loop: {at: ne, size: 14}}
+  - {type: arrow, from: c.*, to: c.*, loop: s, block: 6, fill: gold, stroke: "1 darkgoldenrod"}
+  - {type: arrow, from: b.n, to: c.n, route: curved, via: ["mid(b.n, c.n) + (0;35)"]}

@@ -1,0 +1,27 @@
+# Library component hierarchy: trees given by parameters, subtrees as
+# arguments, a crosswise subtree, level labels from the exported lines
+background: white
+include: [hierarchy]
+styles:
+  n: {type: box, size: [70, 30], fill: aliceblue, stroke: "1 steelblue"}
+  lv: {type: text, text: {italic: true, color: gray}}
+elements:
+  - name: t
+    type: hierarchy
+    params:
+      node: {style: n, text: Root}
+      edges: {stroke: steelblue}
+      children:
+        - {type: hierarchy, params: {node: {style: n, text: A}, children: [{style: n, text: A1}, {style: n, text: A2, height: 50}]}}
+        - type: hierarchy
+          params:
+            flow: right
+            gap: 10
+            node: {style: n, text: "R (right)", fill: honeydew}
+            children: [{style: n, text: R1}, {style: n, text: R2}, {style: n, text: R3}]
+        - {style: n, text: B, height: 60}
+        - {type: hierarchy, params: {node: {style: n, text: C}, children: [{style: n, text: C1}]}}
+  # the exported lines of the levels: t.lines.0, t.lines.1, ...
+  - {style: lv, text: "level 0", at: "t.origin - (20;t.lines.0)", anchor: e}
+  - {style: lv, text: "level 1", at: "t.origin - (20;t.lines.1)", anchor: e}
+  - {style: lv, text: "level 2", at: "t.origin - (20;t.lines.2)", anchor: e}

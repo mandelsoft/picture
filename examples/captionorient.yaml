@@ -1,0 +1,17 @@
+# Orientation of captions: orient: side turns captions at the left and
+# right side by 90 degrees, orient: tangent puts them along the tangent of
+# the outline at their position; inside: true places them inside (around
+# makes room for them)
+background: white
+elements:
+  - {name: a, type: box, size: [120, 70], fill: aliceblue, at: (0;0),
+     caption: {value: left side, position: w, orient: side}}
+  - {name: a2, type: box, size: [120, 70], fill: aliceblue, at: a.e + (60;0), anchor: w,
+     caption: {value: right side, position: e, orient: side}}
+  - {name: b, type: ellipse, size: [140, 80], fill: honeydew, at: a.s - (0;90),
+     caption: {value: tangent ne, position: ne, orient: tangent}}
+  - {name: c, type: circle, radius: 45, fill: mistyrose, at: b.e + (90;0),
+     caption: {value: tangent sw, position: sw, orient: tangent}}
+  - {name: d, type: box, size: [80, 50], at: c.e + (110;0), fill: lightyellow}
+  - {name: f, type: box, around: [d], gap: 8, corners: {size: 8, style: round},
+     caption: {value: inside w, position: w, orient: side, inside: true}}

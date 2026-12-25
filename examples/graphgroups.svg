@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="388.315" height="342.714" viewBox="-194.158 -171.357 388.315 342.714">
+<rect x="-194.158" y="-171.357" width="388.315" height="342.714" fill="#ffffff"/>
+<g id="g.group_1">
+<path d="M -84.395 -112.042 L 84.395 -112.042 A 12 12 0 0 1 96.395 -100.042 L 96.395 100.042 A 12 12 0 0 1 84.395 112.042 L -84.395 112.042 A 12 12 0 0 1 -96.395 100.042 L -96.395 -100.042 A 12 12 0 0 1 -84.395 -112.042 Z" transform="translate(87.263 48.815)" fill="#e6e6fa" stroke="#6a5acd" stroke-width="1"/>
+<g transform="translate(87.263 -67.227)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-6">team A</tspan></text></g>
+</g>
+<g id="g.group_2">
+<path d="M -51.99 -94.302 L 51.99 -94.302 A 12 12 0 0 1 63.99 -82.302 L 63.99 82.302 A 12 12 0 0 1 51.99 94.302 L -51.99 94.302 A 12 12 0 0 1 -63.99 82.302 L -63.99 -82.302 A 12 12 0 0 1 -51.99 -94.302 Z" transform="translate(-119.668 57.258)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1"/>
+<g transform="translate(-125.061 -41.044)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-6">team B</tspan></text></g>
+</g>
+<g id="g.a">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(153.778 55.428)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(153.778 55.428)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a</tspan></text></g>
+</g>
+<g id="g.e">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(-87.954 120.629)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-87.954 120.629)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+<g id="g.b">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(85.769 130.428)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(85.769 130.428)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">b</tspan></text></g>
+</g>
+<g id="g.f">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(-154.151 43.635)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-154.151 43.635)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">f</tspan></text></g>
+</g>
+<g id="g.c">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(20.748 41.82)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(20.748 41.82)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">c</tspan></text></g>
+</g>
+<g id="g.g2">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(-85.184 -6.113)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-85.184 -6.113)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">g</tspan></text></g>
+</g>
+<g id="g.d">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(95.699 -32.799)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(95.699 -32.799)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">d</tspan></text></g>
+</g>
+<g id="g.h">
+<path d="M 16 0 A 16 16 0 1 1 -16 0 A 16 16 0 1 1 16 0 Z" transform="translate(-33.844 -144.857)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-33.844 -144.857)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">h</tspan></text></g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M 124.454 18.538 L 83.984 63.169" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M 77.939 69.836 L 86.876 64.981 L 81.898 60.467 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M 57.729 68.791 L 16.959 13.232" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M 11.635 5.976 L 14.606 15.704 L 20.023 11.728 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M 13.51 -18.208 L 59.406 -63.901" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M 65.784 -70.251 L 56.61 -65.859 L 61.351 -61.097 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M 85.918 -68.178 L 121.456 -14.192" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M 126.405 -6.674 L 123.933 -16.54 L 118.32 -12.845 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M -116.96 59.758 L -156.431 13.849" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M -162.298 7.025 L -158.588 16.495 L -153.492 12.114 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M -159.754 -14.464 L -124.034 -40.23" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M -116.735 -45.495 L -126.486 -42.604 L -122.555 -37.154 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M 119.753 10.854 L -82.394 65.378" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M -91.084 67.722 L -80.94 68.466 L -82.69 61.977 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M -12.403 -13.515 L -80.987 -44.548" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M -89.187 -48.258 L -81.825 -41.24 L -79.055 -47.362 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M -40.322 -183.132 L 58.217 -97.893" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M 65.024 -92.005 L 59.961 -100.826 L 55.565 -95.744 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(18.577 48.741)"><path d="M -61.029 -180.111 L -159.277 -26.179" fill="none" stroke="#696969" stroke-width="1.2"/>
+<path d="M -164.119 -18.592 L -156.122 -24.877 L -161.787 -28.492 Z" fill="#696969"/>
+</g>
+</g>
+</svg>

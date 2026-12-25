@@ -1,0 +1,37 @@
+# Texts of lines: along the line (turned to stay readable), above, below or
+# centered on the line, at start, middle, end or a percentage of the length.
+background: white
+styles:
+  node: {type: box, size: [56, 30], fill: aliceblue, stroke: "1.2 steelblue"}
+  note: {type: text, text: {size: 9, color: dimgray, along: true}}
+  line: {stroke: "1.2 darkslategray", arrow: end}
+elements:
+  - {name: a, style: node, text: A}
+  - {name: b, style: node, text: B, at: a.c + (200;90)}
+  - {name: c, style: node, text: C, at: a.c + (200;-60)}
+  - {name: d, style: node, text: D, at: a.c + (0;-130)}
+  # diagonal: start and end labels like multiplicities, a role in the middle
+  - type: line
+    from: a.*
+    to: b.*
+    text: {value: owns, style: note}
+    labels:
+      - {value: "1", style: note, position: start}
+      - {value: "0..*", style: note, position: end, side: below}
+  # from right to left: the text is turned to stay readable
+  - type: line
+    from: c.*
+    to: a.*
+    text: {value: "right to left", style: note, side: below}
+    labels:
+      - {value: "25%", style: note, position: 25%, side: center, background: white}
+  # vertical, and a polyline with a text on each segment
+  - {type: line, from: a.*, to: d.*, text: {value: vertical, style: note}}
+  - type: line
+    from: d.e
+    via: [d.e + (90;0), d.e + (90;40)]
+    to: c.s
+    text: {value: "1st", style: note, position: 20%}
+    labels:
+      - {value: "2nd", style: note, position: 55%}
+      - {value: horizontal, size: 9, color: crimson, position: 70%}

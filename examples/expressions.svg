@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="346.816" height="240.2" viewBox="-35.408 -208.2 346.816 240.2">
+<defs>
+<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#6b7c9e"/><stop offset="1" stop-color="#a6b0c5"/></linearGradient>
+<linearGradient id="pic-grad-2" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#9c7481"/><stop offset="1" stop-color="#c4acb3"/></linearGradient>
+<linearGradient id="pic-grad-3" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#557fab"/><stop offset="1" stop-color="#99b2cd"/></linearGradient>
+<linearGradient id="pic-grad-4" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#c46d6a"/><stop offset="1" stop-color="#dca7a6"/></linearGradient>
+<linearGradient id="pic-grad-5" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#af7076"/><stop offset="1" stop-color="#cfa9ad"/></linearGradient>
+<linearGradient id="pic-grad-6" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#f9644b"/><stop offset="1" stop-color="#fba293"/></linearGradient>
+</defs>
+<rect x="-35.408" y="-208.2" width="346.816" height="240.2" fill="#ffffff"/>
+<g>
+<g><path d="M -6 0 L 256 0" fill="none" stroke="#000000" stroke-width="1.2"/>
+</g>
+</g>
+<g>
+<g transform="translate(-15.202 0)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">0</tspan></text></g>
+</g>
+<g>
+<g><path d="M -6 -32 L 256 -32" fill="none" stroke="#c0c0c0" stroke-width="0.6" stroke-dasharray="2.4 1.8"/>
+</g>
+</g>
+<g>
+<g transform="translate(-17.704 -32)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">20</tspan></text></g>
+</g>
+<g>
+<g><path d="M -6 -64 L 256 -64" fill="none" stroke="#c0c0c0" stroke-width="0.6" stroke-dasharray="2.4 1.8"/>
+</g>
+</g>
+<g>
+<g transform="translate(-17.704 -64)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">40</tspan></text></g>
+</g>
+<g>
+<g><path d="M -6 -96 L 256 -96" fill="none" stroke="#c0c0c0" stroke-width="0.6" stroke-dasharray="2.4 1.8"/>
+</g>
+</g>
+<g>
+<g transform="translate(-17.704 -96)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">60</tspan></text></g>
+</g>
+<g>
+<g><path d="M -6 -128 L 256 -128" fill="none" stroke="#c0c0c0" stroke-width="0.6" stroke-dasharray="2.4 1.8"/>
+</g>
+</g>
+<g>
+<g transform="translate(-17.704 -128)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">80</tspan></text></g>
+</g>
+<g id="b0">
+<path d="M -15 -33.6 L 15 -33.6 L 15 33.6 L -15 33.6 L -15 -33.6 Z" transform="translate(15 -33.6)" fill="url(#pic-grad-1)" stroke="#4b576f" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(15 13)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Jan</tspan></text></g>
+</g>
+<g>
+<g transform="translate(15 -77.3)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">42</tspan></text></g>
+</g>
+<g id="b1">
+<path d="M -15 -46.4 L 15 -46.4 L 15 46.4 L -15 46.4 L -15 -46.4 Z" transform="translate(59 -46.4)" fill="url(#pic-grad-2)" stroke="#6d515a" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(59 13)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Feb</tspan></text></g>
+</g>
+<g>
+<g transform="translate(59 -102.9)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">58</tspan></text></g>
+</g>
+<g>
+<g><path d="M 15 -87.2 L 55.024 -110.487" fill="none" stroke="#2e8b57" stroke-width="0.8"/>
+<path d="M 59 -112.8 L 53.798 -111.798 L 55.558 -108.773 Z" fill="#2e8b57"/>
+</g>
+</g>
+<g id="b2">
+<path d="M -15 -28 L 15 -28 L 15 28 L -15 28 L -15 -28 Z" transform="translate(103 -28)" fill="url(#pic-grad-3)" stroke="#3b5978" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(103 13)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Mar</tspan></text></g>
+</g>
+<g>
+<g transform="translate(103 -66.1)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">35</tspan></text></g>
+</g>
+<g id="b3">
+<path d="M -15 -56.8 L 15 -56.8 L 15 56.8 L -15 56.8 L -15 -56.8 Z" transform="translate(147 -56.8)" fill="url(#pic-grad-4)" stroke="#894c4a" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(147 13)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Apr</tspan></text></g>
+</g>
+<g>
+<g transform="translate(147 -123.7)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">71</tspan></text></g>
+</g>
+<g>
+<g><path d="M 103 -76 L 144.208 -129.945" fill="none" stroke="#2e8b57" stroke-width="0.8"/>
+<path d="M 147 -133.6 L 142.574 -130.689 L 145.355 -128.564 Z" fill="#2e8b57"/>
+</g>
+</g>
+<g id="b4">
+<path d="M -15 -51.2 L 15 -51.2 L 15 51.2 L -15 51.2 L -15 -51.2 Z" transform="translate(191 -51.2)" fill="url(#pic-grad-5)" stroke="#7a4e53" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(191 13)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">May</tspan></text></g>
+</g>
+<g>
+<g transform="translate(191 -112.5)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">64</tspan></text></g>
+</g>
+<g id="b5">
+<path d="M -15 -70.4 L 15 -70.4 L 15 70.4 L -15 70.4 L -15 -70.4 Z" transform="translate(235 -70.4)" fill="url(#pic-grad-6)" stroke="#ae4635" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(235 13)"><text font-family="sans-serif" font-size="10" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Jun</tspan></text></g>
+</g>
+<g>
+<g transform="translate(235 -150.9)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">88</tspan></text></g>
+</g>
+<g>
+<g><path d="M 191 -122.4 L 231.534 -157.775" fill="none" stroke="#2e8b57" stroke-width="0.8"/>
+<path d="M 235 -160.8 L 230.082 -158.831 L 232.384 -156.194 Z" fill="#2e8b57"/>
+</g>
+</g>
+<g id="title">
+<g transform="translate(125 -186.5)"><text font-family="sans-serif" font-size="13" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Sales Jan – Jun: +110%</tspan></text></g>
+</g>
+<g>
+<g><path d="M 15 -67.2 L 234.146 -140.514" fill="none" stroke="#cd5c5c" stroke-width="1" stroke-dasharray="1 2"/>
+<circle cx="235" cy="-140.8" r="1.4" fill="#cd5c5c"/>
+</g>
+</g>
+<g>
+<path d="M -7 -5 L 7 -5 L 7 5 L -7 5 L -7 -5 Z" transform="translate(275 -144)" fill="#4682b4" stroke="none"/>
+</g>
+<g>
+<g transform="translate(293.704 -144)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">30</tspan></text></g>
+</g>
+<g>
+<path d="M -7 -5 L 7 -5 L 7 5 L -7 5 L -7 -5 Z" transform="translate(275 -130)" fill="#747a99" stroke="none"/>
+</g>
+<g>
+<g transform="translate(293.704 -130)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">45</tspan></text></g>
+</g>
+<g>
+<path d="M -7 -5 L 7 -5 L 7 5 L -7 5 L -7 -5 Z" transform="translate(275 -116)" fill="#a3737e" stroke="none"/>
+</g>
+<g>
+<g transform="translate(293.704 -116)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">60</tspan></text></g>
+</g>
+<g>
+<path d="M -7 -5 L 7 -5 L 7 5 L -7 5 L -7 -5 Z" transform="translate(275 -102)" fill="#d16b62" stroke="none"/>
+</g>
+<g>
+<g transform="translate(293.704 -102)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">75</tspan></text></g>
+</g>
+<g>
+<path d="M -7 -5 L 7 -5 L 7 5 L -7 5 L -7 -5 Z" transform="translate(275 -88)" fill="#ff6347" stroke="none"/>
+</g>
+<g>
+<g transform="translate(293.704 -88)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">90</tspan></text></g>
+</g>
+</svg>

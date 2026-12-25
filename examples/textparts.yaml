@@ -1,0 +1,48 @@
+# Texts composed of parts: settings per part, nesting, scripts and the
+# vertical alignment of the parts in their line
+background: white
+gap: 25
+
+styles:
+  warn: {stroke: none, text: {color: crimson, bold: true}}
+
+elements:
+  - type: rect
+    size: [200, 70]
+    fill: lavenderblush
+    text:
+      align: left
+      value:
+        - {text: "Warning:", style: warn}
+        - " a text of parts\nwith a named style and "
+        - {text: "colors", color: seagreen}
+    caption: settings and styles
+  - type: rect
+    size: [200, 70]
+    fill: honeydew
+    text:
+      - {text: ["italic with ", {text: bold, bold: true}, " inside"], italic: true}
+      - "\n"
+      - {text: ["bold with ", {text: red, color: red}], bold: true}
+    caption: nested parts
+  - type: rect
+    size: [160, 70]
+    fill: lightyellow
+    text:
+      - "H"
+      - {text: "2", script: sub}
+      - "O and x"
+      - {text: "n+1", script: super, color: navy}
+      - "\ne"
+      - {text: ["-x", {text: "2", script: super}], script: super}
+    caption: scripts
+  - type: rect
+    size: [250, 70]
+    fill: aliceblue
+    text:
+      - {text: "Big", size: 28, color: navy}
+      - {text: " baseline ", size: 10}
+      - {text: "top ", size: 10, valign: top}
+      - {text: "middle ", size: 10, valign: middle}
+      - {text: "bottom", size: 10, valign: bottom}
+    caption: vertical alignment

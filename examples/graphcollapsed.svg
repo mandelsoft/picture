@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="725.436" height="362.003" viewBox="-211.949 -173.001 725.436 362.003">
+<rect x="-211.949" y="-173.001" width="725.436" height="362.003" fill="#ffffff"/>
+<g id="open.g.platform">
+<path d="M -116.503 -113.135 L 116.503 -113.135 A 10 10 0 0 1 126.503 -103.135 L 126.503 103.135 A 10 10 0 0 1 116.503 113.135 L -116.503 113.135 A 10 10 0 0 1 -126.503 103.135 L -126.503 -103.135 A 10 10 0 0 1 -116.503 -113.135 Z" transform="translate(-74.945 12.246)" fill="#f5f5f5" stroke="#708090" stroke-width="1"/>
+<g transform="translate(-74.945 -104.889)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">platform</tspan></text></g>
+</g>
+<g id="open.g.storage">
+<path d="M -41.36 -72.641 L 41.36 -72.641 A 10 10 0 0 1 51.36 -62.641 L 51.36 62.641 A 10 10 0 0 1 41.36 72.641 L -41.36 72.641 A 10 10 0 0 1 -51.36 62.641 L -51.36 -62.641 A 10 10 0 0 1 -41.36 -72.641 Z" transform="translate(-116.409 19.396)" fill="#f0fff0" stroke="#708090" stroke-width="1" stroke-dasharray="4 3"/>
+<g transform="translate(-116.409 -57.245)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">storage</tspan></text></g>
+</g>
+<g id="open.g.apps">
+<path d="M -40.567 -67.955 L 40.567 -67.955 A 10 10 0 0 1 50.567 -57.955 L 50.567 57.955 A 10 10 0 0 1 40.567 67.955 L -40.567 67.955 A 10 10 0 0 1 -50.567 57.955 L -50.567 -57.955 A 10 10 0 0 1 -40.567 -67.955 Z" transform="translate(150.881 18.948)" fill="#fff0f5" stroke="#708090" stroke-width="1"/>
+<g transform="translate(150.881 -53.008)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">apps</tspan></text></g>
+</g>
+<g id="open.g.users">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(108.878 -113.381)" fill="#ffe4e1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(108.878 -113.381)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">users</tspan></text></g>
+</g>
+<g id="open.g.lb">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(-7.122 -38.405)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(-7.122 -38.405)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">lb</tspan></text></g>
+</g>
+<g id="open.g.db">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(-103.122 -27.106)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(-103.122 -27.106)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">db</tspan></text></g>
+</g>
+<g id="open.g.cache">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(-129.695 65.897)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(-129.695 65.897)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">cache</tspan></text></g>
+</g>
+<g id="open.g.api">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(163.294 60.835)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(163.294 60.835)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">api</tspan></text></g>
+</g>
+<g id="open.g.jobs">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(138.469 -22.94)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(138.469 -22.94)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">jobs</tspan></text></g>
+</g>
+<g id="open.g.edge_1">
+<g transform="translate(97.78 -11.192)"><path d="M -6.461 -90.189 L -39.204 -67.812" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M -46.222 -63.016 L -37.014 -65.493 L -40.569 -70.695 Z" fill="#696969"/>
+</g>
+</g>
+<g id="open.g.edge_2">
+<g transform="translate(97.78 -11.192)"><path d="M -46.222 -63.016 L -77.978 -43.641" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M -85.234 -39.214 L -75.91 -41.212 L -79.192 -46.59 Z" fill="#696969"/>
+</g>
+</g>
+<g id="open.g.edge_3">
+<g transform="translate(97.78 -11.192)"><path d="M -36.603 25.726 L -6.981 26.605" fill="none" stroke="#708090" stroke-width="1"/>
+<path d="M -36.707 29.225 L -7.085 30.104" fill="none" stroke="#708090" stroke-width="1"/>
+<path d="M -46.222 27.192 L -36.047 31.095 L -35.834 23.898 Z" fill="#708090"/>
+<path d="M 2.534 28.639 L -7.64 24.735 L -7.854 31.932 Z" fill="#708090"/>
+</g>
+</g>
+<g id="open.g.edge_4">
+<g transform="translate(97.78 -11.192)"><path d="M -91.959 -15.214 L -46.222 27.192" fill="none" stroke="#696969" stroke-width="1"/>
+</g>
+</g>
+<g id="open.g.edge_5">
+<g transform="translate(97.78 -11.192)"><path d="M 2.534 28.639 L 41.096 55.205" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M 48.096 60.027 L 42.471 52.327 L 38.897 57.515 Z" fill="#696969"/>
+</g>
+</g>
+<g id="open.g.edge_6">
+<g transform="translate(97.78 -11.192)"><path d="M -46.186 28.941 L -153.223 31.105" fill="none" stroke="#708090" stroke-width="1"/>
+<path d="M -46.257 25.442 L -153.294 27.606" fill="none" stroke="#708090" stroke-width="1"/>
+<path d="M -162.828 29.549 L -152.472 32.941 L -152.617 25.742 Z" fill="#708090"/>
+</g>
+</g>
+<g id="open.g.edge_7">
+<g transform="translate(97.78 -11.192)"><path d="M -162.828 29.549 L -185.395 2.603" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M -190.852 -3.914 L -187.489 5.009 L -182.659 0.964 Z" fill="#696969"/>
+</g>
+</g>
+<g id="open.g.edge_8">
+<g transform="translate(97.78 -11.192)"><path d="M -162.828 29.549 L -204.309 60.053" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M -211.157 65.089 L -202.04 62.295 L -205.773 57.219 Z" fill="#696969"/>
+</g>
+</g>
+<g>
+<g transform="translate(97.78 -11.192)"><path d="M 61.958 60.027 L 46.66 8.401" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M 44.245 0.251 L 43.782 9.775 L 49.822 7.986 Z" fill="#696969"/>
+</g>
+</g>
+<g id="open.g.edge_9">
+<g transform="translate(97.78 -11.192)"><path d="M 29.352 0.251 L 2.534 28.639" fill="none" stroke="#696969" stroke-width="1"/>
+</g>
+</g>
+<g transform="translate(0 129.881)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">all groups open</tspan></text></g>
+<g id="closed.g.platform">
+<path d="M -92.856 -67.126 L 92.856 -67.126 A 10 10 0 0 1 102.856 -57.126 L 102.856 57.126 A 10 10 0 0 1 92.856 67.126 L -92.856 67.126 A 10 10 0 0 1 -102.856 57.126 L -102.856 -57.126 A 10 10 0 0 1 -92.856 -67.126 Z" transform="translate(400.131 12.298)" fill="#f5f5f5" stroke="#708090" stroke-width="1"/>
+<g transform="translate(410.331 -58.829)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">platform</tspan></text></g>
+</g>
+<g id="closed.g.storage">
+<path d="M -30 -25 L 30 -25 A 10 10 0 0 1 40 -15 L 40 15 A 10 10 0 0 1 30 25 L -30 25 A 10 10 0 0 1 -40 15 L -40 -15 A 10 10 0 0 1 -30 -25 Z" transform="translate(448.775 41.501)" fill="#f0fff0" stroke="#708090" stroke-width="1" stroke-dasharray="4 3"/>
+<g transform="translate(448.775 41.501)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">storage</tspan></text></g>
+</g>
+<g id="closed.g.apps">
+<path d="M -30 -25 L 30 -25 A 10 10 0 0 1 40 -15 L 40 15 A 10 10 0 0 1 30 25 L -30 25 A 10 10 0 0 1 -40 15 L -40 -15 A 10 10 0 0 1 -30 -25 Z" transform="translate(302.449 137.501)" fill="#fff0f5" stroke="#708090" stroke-width="1"/>
+<g transform="translate(302.449 137.501)"><text font-family="sans-serif" font-size="9" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">apps</tspan></text></g>
+</g>
+<g id="closed.g.users">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(370.592 -150.501)" fill="#ffe4e1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(370.592 -150.501)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">users</tspan></text></g>
+</g>
+<g id="closed.g.lb">
+<path d="M -25 -12 L 25 -12 L 25 12 L -25 12 L -25 -12 Z" transform="translate(336.486 -29.906)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(336.486 -29.906)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">lb</tspan></text></g>
+</g>
+<g id="closed.g.edge_1">
+<g transform="translate(371.946 -27.117)"><path d="M 0.824 -111.384 L 14.488 -36.075" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M 16.005 -27.711 L 17.498 -37.129 L 11.299 -36.004 Z" fill="#696969"/>
+</g>
+</g>
+<g id="closed.g.edge_2">
+<g transform="translate(371.946 -27.117)"><path d="M 16.005 -27.711 L -3.029 -18.494" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M -10.679 -14.789 L -1.206 -15.876 L -3.952 -21.547 Z" fill="#696969"/>
+</g>
+</g>
+<g id="closed.g.edge_3">
+<g transform="translate(371.946 -27.117)"><path d="M -29.414 113.243 L -44.764 132.917" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M -24.186 106.541 L -32.206 111.699 L -27.238 115.575 Z" fill="#696969"/>
+<path d="M -49.992 139.619 L -41.973 134.46 L -46.94 130.585 Z" fill="#696969"/>
+</g>
+</g>
+<g id="closed.g.edge_4">
+<g transform="translate(371.946 -27.117)"><path d="M -34.222 9.211 L -24.186 106.541" fill="none" stroke="#696969" stroke-width="1"/>
+</g>
+</g>
+<g id="closed.g.edge_5">
+<g transform="translate(371.946 -27.117)"><path d="M -24.186 106.541 L 28.872 86.622" fill="none" stroke="#696969" stroke-width="1"/>
+<path d="M 36.83 83.635 L 27.297 83.849 L 29.511 89.747 Z" fill="#696969"/>
+</g>
+</g>
+<g transform="translate(382.718 167.001)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">collapsed: [storage, apps]</tspan></text></g>
+</svg>

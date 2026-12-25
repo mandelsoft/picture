@@ -1,0 +1,29 @@
+# align: the anchors of the elements get the same coordinate on an axis
+# without gap; on an axis with gap the elements follow each other: with
+# cell pack the boxes have the distance gap, otherwise the anchors have
+# the distance cell(sizes) + gap (cell max: the size of the largest
+# element). Without any gap all anchors coincide.
+background: white
+defaults:
+  fill: lightsteelblue
+  stroke: 1 steelblue
+styles:
+  label: {type: text, anchor: w}
+  shapes:
+    elements:
+      - {type: square, size: 30}
+      - {type: circle, radius: 25}
+      - {type: rect, size: [20, 70]}
+      - {type: triangle, size: 40}
+elements:
+  - type: table
+    gap: {x: 30, y: 20}
+    rows:
+      - - {style: label, text: "anchor s, gap {x: 10}, cell pack"}
+        - {type: align, style: shapes, gap: {x: 10}, cell: pack, cellAnchor: s}
+      - - {style: label, text: "anchor n, gap {x: 10} (cell max)"}
+        - {type: align, style: shapes, gap: {x: 10}, cellAnchor: n}
+      - - {style: label, text: "anchor w, gap {y: 5}, cell pack"}
+        - {type: align, style: shapes, gap: {y: 5}, cell: pack, cellAnchor: w}
+      - - {style: label, text: "anchor c, no gap"}
+        - {type: align, style: shapes, cellAnchor: c}

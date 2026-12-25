@@ -1,0 +1,17 @@
+# Compass anchors of rotated elements: rotated with the element (default)
+# or in the directions of the enclosing coordinate system (compass: fixed)
+background: white
+vars:
+  anchors: [n, ne, e, se, s, sw, w, nw]
+styles:
+  shape: {type: ellipse, size: [100, 50], rotate: 30, fill: aliceblue, stroke: "1.5 steelblue"}
+  mark: {type: circle, radius: 3, fill: crimson, stroke: none}
+  tag: {type: text, text: {size: 8, color: crimson}}
+elements:
+  - repeat: {var: c, values: [rotated, fixed]}
+    elements:
+      - {name: "b_${c}", style: shape, at: "(${c == 'rotated' ? 0 : 200};0)", compass: "${c}", caption: {value: "compass: ${c}", gap: 14}}
+      - repeat: {var: a, index: k, values: "${anchors}"}
+        elements:
+          - {style: mark, at: "b_${c}.${a}"}
+          - {style: tag, text: "${a}", at: "b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})"}

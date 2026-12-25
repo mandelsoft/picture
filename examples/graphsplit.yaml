@@ -1,0 +1,36 @@
+# Graphs with groups and split edges (groupEdges: split): edges to nodes
+# of another group end at its frame, edges from there lead to the nodes;
+# edges with the same source and target group share the edge between them
+background: white
+styles:
+  n: {type: circle, radius: 16, fill: aliceblue, stroke: "1 steelblue"}
+elements:
+  - name: g
+    type: graph
+    edgeLength: 90
+    groupEdges: split
+    edgeDefaults: {type: arrow, stroke: "1.2 dimgray"}
+    groups:
+      - {members: [a, b, c, d], fill: lavender, stroke: "1 slateblue", corners: {size: 12, style: round}, caption: {value: team A, position: n, anchor: s}}
+      - {members: [e, f, g2], fill: honeydew, stroke: "1 seagreen", corners: {size: 12, style: round}, caption: {value: team B, position: n, anchor: s}}
+    nodes:
+      - {name: a, style: n, text: a}
+      - {name: e, style: n, text: e}
+      - {name: b, style: n, text: b}
+      - {name: f, style: n, text: f}
+      - {name: c, style: n, text: c}
+      - {name: g2, style: n, text: g}
+      - {name: d, style: n, text: d}
+      - {name: h, style: n, text: h}
+    edges:
+      - {from: a.*, to: b.*}
+      - {from: b.*, to: c.*}
+      - {from: c.*, to: d.*}
+      - {from: d.*, to: a.*}
+      - {from: e.*, to: f.*}
+      - {from: f.*, to: g2.*}
+      - {from: a.*, to: e.*}
+      - {from: c.*, to: g2.*}
+      - {from: h.*, to: d.*}
+      - {from: h.*, to: f.*}
+      - {from: h.*, to: a.*}

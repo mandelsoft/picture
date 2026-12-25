@@ -1,0 +1,22 @@
+# Components: parameterized graphics used as element types
+background: white
+components:
+  server:
+    params: {label: server, color: lightsteelblue, disks: 2}
+    anchors:
+      net: body.n          # additional anchor of instances
+    elements:
+      - {name: body, type: rect, size: [70, 90], corners: {size: 6, style: round}, fill: "${color}", at: 0;0,
+         text: {value: "${label}", position: n, anchor: n, offset: [0, -6], bold: true}}
+      - {name: disk, type: rect, size: [50, 14], anchor: s, at: body.s + (0;8), fill: white, text: {value: "${disks} disks", size: 8}}
+      - {name: led, type: circle, radius: 3, at: body.se + (-10;32), fill: limegreen, stroke: none}
+
+elements:
+  - {name: s1, type: server}
+  - {name: s2, type: server, params: {label: db, color: navajowhite, disks: 4}, anchor: w, at: s1.e + (50;0)}
+  - {name: s3, type: server, params: {label: backup, color: thistle, disks: 8}, anchor: w, at: s2.e + (60;-20), rotate: -15, scale: 0.8}
+  - {name: sw, type: rect, size: [200, 20], anchor: s, at: s2.net + (0;40), fill: dimgray, text: {value: switch, color: white, size: 10}}
+  - {type: line, from: s1.net, to: sw.*}
+  - {type: line, from: s2.net, to: sw.*}
+  - {type: line, from: s3.net, to: sw.*}
+  - {type: arrow, from: s2.disk.*, to: s3.disk.*, stroke: "1 dashed gray", text: {value: replication, size: 9}}

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="622.38" height="291" viewBox="-341.88 -145.5 622.38 291">
+<rect x="-341.88" y="-145.5" width="622.38" height="291" fill="#ffffff"/>
+<g id="t.n">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(22.5 -120)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(22.5 -120)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Root</tspan></text></g>
+</g>
+<g id="t.c0.n">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(-190 -10)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-190 -10)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="t.c0.c0">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(-235 110)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-235 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A1</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-270 -65)"><path d="M 80 70 L 80 82 L 35 82 L 35 160" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g id="t.c0.c1">
+<path d="M -35 -25 L 35 -25 L 35 25 L -35 25 L -35 -25 Z" transform="translate(-145 110)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-145 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A2</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-270 -65)"><path d="M 80 70 L 80 82 L 125 82 L 125 150" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g>
+<g transform="translate(-270 -135)"><path d="M 292.5 30 L 292.5 42 L 80 42 L 80 110" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g id="t.c1.n">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(-55 -10)" fill="#f0fff0" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(-55 -10)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">R (right)</tspan></text></g>
+</g>
+<g id="t.c1.c0">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(55 -50)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(55 -50)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">R1</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-90 -65)"><path d="M 70 55 L 98 55 L 98 15 L 110 15" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g id="t.c1.c1">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(55 -10)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(55 -10)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">R2</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-90 -65)"><path d="M 70 55 L 110 55" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g id="t.c1.c2">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(55 30)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(55 30)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">R3</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-90 -65)"><path d="M 70 55 L 98 55 L 98 95 L 110 95" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g>
+<g transform="translate(-270 -135)"><path d="M 292.5 30 L 292.5 42 L 215 42 L 215 110" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g id="t.c2">
+<path d="M -35 -30 L 35 -30 L 35 30 L -35 30 L -35 -30 Z" transform="translate(145 -10)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(145 -10)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-270 -135)"><path d="M 292.5 30 L 292.5 42 L 415 42 L 415 95" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g id="t.c3.n">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(235 -10)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(235 -10)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">C</tspan></text></g>
+</g>
+<g id="t.c3.c0">
+<path d="M -35 -15 L 35 -15 L 35 15 L -35 15 L -35 -15 Z" transform="translate(235 110)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(235 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">C1</tspan></text></g>
+</g>
+<g>
+<g transform="translate(200 -65)"><path d="M 35 70 L 35 160" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g>
+<g transform="translate(-270 -135)"><path d="M 292.5 30 L 292.5 42 L 505 42 L 505 110" fill="none" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g>
+<g transform="translate(-310.94 -120)"><text font-family="sans-serif" font-size="12" fill="#808080" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">level 0</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-310.94 -10)"><text font-family="sans-serif" font-size="12" fill="#808080" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">level 1</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-310.94 110)"><text font-family="sans-serif" font-size="12" fill="#808080" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">level 2</tspan></text></g>
+</g>
+</svg>

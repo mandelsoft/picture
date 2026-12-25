@@ -1,0 +1,12 @@
+# Strokes painted like fills: with a pattern (color is the foreground) or a
+# gradient, for lines and the edges of shapes; bitmap gives an own pattern
+# (rows of 0 and 1, here as fill and as stroke).
+background: white
+gap: 40
+elements:
+  - {name: a, type: box, size: [90, 56], fill: white, stroke: {width: 10, pattern: wdupdiag, color: steelblue, background: aliceblue, align: inner}, caption: "pattern: wdupdiag"}
+  - {name: b, type: circle, radius: 30, fill: white, stroke: {width: 10, pattern: smcheck, color: darkslategray, background: white, scale: 2}, caption: "pattern: smcheck"}
+  - {name: c, type: box, size: [90, 56], corners: {size: 12, style: round}, fill: ivory, stroke: {width: 8, gradient: [gold, crimson], align: outer}, caption: "gradient"}
+  - {type: line, from: a.sw - (0;50), to: a.sw + (330;-50), stroke: {width: 6, pattern: wdvert, color: darkorange, background: none}, arrow: end}
+  - {type: line, from: a.sw - (0;80), to: a.sw + (330;-80), stroke: {width: 4, gradient: [royalblue, seagreen, gold]}, arrow: {end: {type: arrow, size: 14}}}
+  - {name: d, type: box, size: [90, 56], fill: {bitmap: ["1100", "0110", "0011", "1001"], color: crimson, background: mistyrose, scale: 2}, stroke: {width: 6, bitmap: ["10", "01"], color: navy, background: white, scale: 2, align: inner}, at: c.e + (40;0), anchor: w, caption: "bitmap"}

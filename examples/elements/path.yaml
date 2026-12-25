@@ -1,0 +1,36 @@
+# Path elements: outlines with lines, Bézier curves and arcs (y up)
+background: white
+gap: 25
+
+elements:
+  - name: heart
+    type: path
+    # path data as a list of segments
+    path:
+      - [M, 0, -40]
+      - [C, -10, -30, -50, -10, -50, 15]
+      - [A, 25, 25, 0, 0, 1, 0, 15]
+      - [A, 25, 25, 0, 0, 1, 50, 15]
+      - C 50 -10 10 -30 0 -40
+      - Z
+    fill: {gradient: {type: radial, center: [0.4, 0.6], stops: [pink, crimson]}}
+    stroke: "1.5 darkred"
+    caption: C and A
+  - name: wave
+    type: path
+    path: M 0 0 Q 20 30 40 0 T 80 0 T 120 0 L 120 -20 L 0 -20 Z
+    fill: lightskyblue
+    caption: Q and T
+  - name: drop
+    type: path
+    path: M 0 50 C 10 30 30 15 30 -5 A 30 30 0 0 1 -30 -5 C -30 15 -10 30 0 50 Z
+    size: [40, 60]
+    fill: steelblue
+    text: {value: size, color: white}
+    caption: scaled by size
+  - name: open
+    type: path
+    path: M 0 0 C 20 40 40 -40 60 0 S 100 40 120 0
+    fill: none
+    stroke: "2 seagreen"
+    caption: open path

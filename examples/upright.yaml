@@ -1,0 +1,29 @@
+# Upright elements keep their orientation when the enclosing component
+# (or group) is rotated; only their position rotates with it. The rotate
+# of an upright element is its angle relative to the canvas.
+background: white
+gap: 40
+components:
+  sign:
+    params: {label: {type: string}}
+    elements:
+      - {name: t, type: triangle, size: [80, 70], fill: gold, stroke: "2 darkgoldenrod",
+         corners: {size: 6, style: round}}
+      - {name: l, type: text, at: t.centroid - (0;6), upright: true, text: {value: "${label}", bold: true}}
+      - {name: m, type: box, size: [12, 6], at: t.n - (0;22), fill: crimson, stroke: none}
+  dial:
+    elements:
+      - {name: d, type: circle, radius: 32, fill: aliceblue, stroke: "1.5 steelblue"}
+      - {name: z, type: box, size: [4, 14], at: d.n, anchor: n, fill: steelblue, stroke: none}
+      # the needle keeps its angle of 45° to the canvas, the gray one turns with the dial
+      - {type: diamond, size: [8, 52], at: d.c, rotate: -45, fill: lightgray, stroke: none}
+      - {type: diamond, size: [8, 52], at: d.c, rotate: -45, upright: true, fill: crimson, stroke: none}
+elements:
+  - {name: s0, type: sign, params: {label: "0°"}, caption: "rotate: 0"}
+  - {type: sign, params: {label: "45°"}, rotate: 45, caption: "rotate: 45"}
+  - {type: sign, params: {label: "90°"}, rotate: 90, caption: "rotate: 90"}
+  - {type: sign, params: {label: "180°"}, rotate: 180, caption: "rotate: 180"}
+  - {name: d0, type: dial, at: s0.s - (0;80), anchor: n, caption: "rotate: 0"}
+  - {type: dial, rotate: 45, caption: "upright needle, rotate: 45"}
+  - {type: dial, rotate: 90, caption: "rotate: 90"}
+  - {type: dial, rotate: 180, caption: "rotate: 180"}

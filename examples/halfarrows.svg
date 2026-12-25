@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="673.6" height="293.4" viewBox="-95.6 -27.6 673.6 293.4">
+<rect x="-95.6" y="-27.6" width="673.6" height="293.4" fill="#ffffff"/>
+<g id="left.a">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(-60 0)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(-60 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="left.b">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(60 0)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(60 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-60 0)"><path d="M 29 -3 L 91 -3" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 91 -3 L 81 -6.5" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-60 0)"><path d="M 91 3 L 29 3" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 29 3 L 39 6.5" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g transform="translate(0 21.6)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">half-left</tspan></text></g>
+<g id="right.a">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(181.2 0)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(181.2 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="right.b">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(301.2 0)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(301.2 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g>
+<g transform="translate(181.2 0)"><path d="M 29 -3 L 91 -3" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 91 -3 L 81 0.5" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(181.2 0)"><path d="M 91 3 L 29 3" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 29 3 L 39 -0.5" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g transform="translate(241.2 21.6)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">half-right</tspan></text></g>
+<g id="conn.a">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(422.4 0)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(422.4 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="conn.b">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(542.4 0)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(542.4 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g>
+<g transform="translate(422.4 0)"><path d="M 25 0 L 95 0" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 25 0 L 35 3.5" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+<path d="M 95 0 L 85 3.5" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g transform="translate(482.4 21.6)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">start: half-left, end: half-right</tspan></text></g>
+<g id="lanes.a">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(-37 131.2)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(-37 131.2)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="lanes.b">
+<path d="M 30 0 A 30 18 0 1 1 -30 0 A 30 18 0 1 1 30 0 Z" transform="translate(83 86.2)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(83 86.2)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g id="lanes.c">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(93 151.2)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(93 151.2)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">C</tspan></text></g>
+</g>
+<g id="lanes.d">
+<path d="M -25 -17 L 25 -17 L 25 17 L -25 17 L -25 -17 Z" transform="translate(3 216.2)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(3 216.2)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">D</tspan></text></g>
+</g>
+<g id="lanes.e">
+<path d="M 18 0 A 18 18 0 1 1 -18 0 A 18 18 0 1 1 18 0 Z" transform="translate(-67 221.2)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(-67 221.2)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">E</tspan></text></g>
+</g>
+<g>
+</g>
+<g>
+</g>
+<g>
+</g>
+<g>
+</g>
+<g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 28.745 -13.983 L 88.712 -36.471" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 88.712 -36.471 L 78.119 -36.237" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 93.511 -31.863 L 28.745 -7.575" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 28.745 -7.575 L 39.338 -7.81" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 28.953 1.419 L 101.047 12.51" fill="none" stroke="#dc143c" stroke-width="2"/>
+<path d="M 101.047 12.51 L 91.695 7.53" fill="none" stroke="#dc143c" stroke-width="2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 101.047 18.581 L 28.953 7.49" fill="none" stroke="#dc143c" stroke-width="2"/>
+<path d="M 28.953 7.49 L 38.305 12.47" fill="none" stroke="#dc143c" stroke-width="2" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 13.019 20.619 L 33.612 64.381" fill="none" stroke="#2e8b57" stroke-width="1.3"/>
+<path d="M 33.612 64.381 L 32.521 53.842" fill="none" stroke="#2e8b57" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 26.981 64.381 L 6.388 20.619" fill="none" stroke="#2e8b57" stroke-width="1.3"/>
+<path d="M 6.388 20.619 L 7.479 31.158" fill="none" stroke="#2e8b57" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M -3.769 20.795 L -20.277 70.319" fill="none" stroke="#000080" stroke-width="1.6"/>
+<path d="M -20.277 70.319 L -13.795 61.939" fill="none" stroke="#000080" stroke-width="1.6" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M -25.97 68.423 L -10.094 20.795" fill="none" stroke="#000080" stroke-width="1.6"/>
+<path d="M -10.094 20.795 L -16.577 29.175" fill="none" stroke="#000080" stroke-width="1.6" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 108.343 39.342 L 68.243 68.303" fill="none" stroke="#ff8c00" stroke-width="1.3"/>
+<path d="M 68.243 68.303 L 78.399 65.286" fill="none" stroke="#ff8c00" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g transform="translate(-37 131.2)"><path d="M 61.657 65.658 L 101.757 36.697" fill="none" stroke="#ff8c00" stroke-width="1.3"/>
+<path d="M 101.757 36.697 L 91.601 39.714" fill="none" stroke="#ff8c00" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g transform="translate(16.5 243.8)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">type: equilibrium (lanes)</tspan></text></g>
+</svg>

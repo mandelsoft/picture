@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="336.935" height="129.336" viewBox="-67.25 -60.268 336.935 129.336">
+<rect x="-67.25" y="-60.268" width="336.935" height="129.336" fill="#ffffff"/>
+<g id="b_rotated">
+<path d="M 50 0 A 50 25 0 1 1 -50 0 A 50 25 0 1 1 50 0 Z" transform="rotate(-30)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(0 47.068)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">compass: rotated</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(-12.5 -21.651)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-17.5 -30.311)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">n</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(21.78 -32.987)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(24.368 -42.646)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">ne</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(43.301 -25)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(51.962 -30)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(39.457 -2.368)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(49.117 0.22)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">se</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(12.5 21.651)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(17.5 30.311)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(-21.78 32.987)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-24.368 42.646)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">sw</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(-43.301 25)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-51.962 30)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">w</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(-39.457 2.368)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-49.117 -0.22)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">nw</tspan></text></g>
+</g>
+<g id="b_fixed">
+<path d="M 50 0 A 50 25 0 1 1 -50 0 A 50 25 0 1 1 50 0 Z" transform="translate(200 0) rotate(-30)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(200 47.068)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">compass: fixed</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(225.136 -33.068)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(225.136 -43.068)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">n</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(241.299 -27.612)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(248.37 -34.683)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">ne</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(245.061 -18.545)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(255.061 -18.545)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(231.082 7.661)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(238.153 14.732)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">se</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(174.864 33.068)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(174.864 43.068)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(158.701 27.612)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(151.63 34.683)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">sw</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(154.939 18.545)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(144.939 18.545)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">w</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(168.918 -7.661)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(161.847 -14.732)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">nw</tspan></text></g>
+</g>
+</svg>

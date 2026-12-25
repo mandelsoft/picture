@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="441.5" height="111.5" viewBox="-50.75 -55.75 441.5 111.5">
+<defs>
+<linearGradient id="pic-grad-1" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#b0c4de"/><stop offset="0.5" stop-color="#f0f8ff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
+<linearGradient id="pic-grad-2" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#deb887"/><stop offset="0.5" stop-color="#fdf5e6"/><stop offset="1" stop-color="#deb887"/></linearGradient>
+</defs>
+<rect x="-50.75" y="-55.75" width="441.5" height="111.5" fill="#ffffff"/>
+<g>
+<path d="M -40 -39.6 L -40 39.6 C -40 42.582 -22.091 45 0 45 C 22.091 45 40 42.582 40 39.6 L 40 -39.6 C 40 -42.582 22.091 -45 0 -45 C -22.091 -45 -40 -42.582 -40 -39.6 Z" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(0 5.4)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Orders</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 5.4 0 1 1 -40 0 A 40 5.4 0 1 1 40 0 Z" transform="translate(0 -39.6)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
+</g>
+<g>
+<path d="M -30 -26.25 L -30 26.25 C -30 31.082 -16.569 35 0 35 C 16.569 35 30 31.082 30 26.25 L 30 -26.25 C 30 -31.082 16.569 -35 0 -35 C -16.569 -35 -30 -31.082 -30 -26.25 Z" transform="translate(100 0)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(100 8.75)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Cache</tspan></text></g>
+</g>
+<g>
+<path d="M 30 0 A 30 8.75 0 1 1 -30 0 A 30 8.75 0 1 1 30 0 Z" transform="translate(100 -26.25)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
+</g>
+<g>
+<path d="M -55 -26.4 L -55 26.4 C -55 28.388 -30.376 30 0 30 C 30.376 30 55 28.388 55 26.4 L 55 -26.4 C 55 -28.388 30.376 -30 0 -30 C -30.376 -30 -55 -28.388 -55 -26.4 Z" transform="translate(215 0)" fill="url(#pic-grad-2)" stroke="#a0522d" stroke-width="1.5"/>
+<g transform="translate(215 3.6)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Archive</tspan></text></g>
+</g>
+<g>
+<path d="M 55 0 A 55 3.6 0 1 1 -55 0 A 55 3.6 0 1 1 55 0 Z" transform="translate(215 -26.4)" fill="url(#pic-grad-2)" stroke="#a0522d" stroke-width="1.5"/>
+</g>
+<g>
+<path d="M -40 -39.6 L -40 39.6 C -40 42.582 -22.091 45 0 45 C 22.091 45 40 42.582 40 39.6 L 40 -39.6 C 40 -42.582 22.091 -45 0 -45 C -22.091 -45 -40 -42.582 -40 -39.6 Z" transform="translate(340 0)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
+</g>
+<g>
+<path d="M 40 0 A 40 5.4 0 1 1 -40 0 A 40 5.4 0 1 1 40 0 Z" transform="translate(340 -39.6)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
+</g>
+<g>
+<path d="M 0 -11 L 3.233 -4.45 L 10.462 -3.399 L 5.231 1.7 L 6.466 8.899 L 0 5.5 L -6.466 8.899 L -5.231 1.7 L -10.462 -3.399 L -3.233 -4.45 L 0 -11 Z" transform="translate(340 6.45)" fill="#ffd700" stroke="#000000" stroke-width="1"/>
+</g>
+</svg>

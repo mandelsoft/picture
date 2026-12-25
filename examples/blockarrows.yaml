@@ -1,0 +1,48 @@
+# Block arrows (like the block arrows of presentation programs) as
+# connectors: block: <width> draws a line as a filled outline with wide
+# heads; the line ends of arrow give the heads (size: length, width:
+# width), notch notches an end, none ends it flat. A style with type and
+# block is a connector type of its own (here blockarrow). Block arrows
+# follow manhattan and curved routes, with heads at one or both ends,
+# also over two corners (z and u forms), with corners rounded.
+background: white
+gap: 40
+styles:
+  node: {type: box, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue"}
+  blockarrow: {type: arrow, block: 14, fill: lightsteelblue, stroke: "1 steelblue", gap: 4}
+elements:
+  - {name: a, style: node, text: A}
+  - {name: b, style: node, text: B, at: a.c + (150;40)}
+  - {name: c, style: node, text: C, at: a.c + (150;-50)}
+  - {name: d, style: node, text: D, at: a.c + (0;-120)}
+  - {name: e, type: ellipse, size: [70, 40], fill: honeydew, text: E, at: c.c + (0;-90)}
+  - {type: blockarrow, from: a.*, to: b.*}
+  - {type: blockarrow, from: a.*, to: c.*, arrow: {start: notch}, fill: gold, stroke: "1 darkgoldenrod"}
+  - {type: blockarrow, from: a.*, to: d.*, arrow: both, block: 10, fill: mistyrose, stroke: "1 crimson"}
+  - {type: blockarrow, from: d.*, to: e.*, via: [d.c + (60;-30)], route: curved, fill: honeydew, stroke: "1 seagreen"}
+  - {type: blockarrow, from: c.*, to: e.*, route: manhattan, block: 8, arrow: {width: 22, size: 12}}
+  - {name: f, style: node, text: F, at: e.c + (170;20)}
+  - {type: blockarrow, from: b.*, to: f.*, route: manhattan, arrow: both, fill: lavender, stroke: "1 slateblue"}
+  # between anchors of the same element and from an anchor to itself (a loop)
+  - {type: blockarrow, from: d.w, to: d.s, route: manhattan, block: 8, fill: mistyrose, stroke: "1 crimson"}
+  - {type: blockarrow, from: a.w, to: a.w, block: 4, fill: lavender, stroke: "1 slateblue"}
+  # connectors over two corners: e, s, e (z) and e, s, w (u), angular,
+  # with rounded corners and curved
+  - {name: z1, style: node, text: Z, at: d.c + (0;-120)}
+  - {name: z2, style: node, text: Z, at: z1.c + (130;-70)}
+  - {type: blockarrow, from: z1.e, to: z2.w, route: manhattan, block: 10, bend: 25%}
+  - {name: r1, style: node, text: Z, at: z1.c + (260;0)}
+  - {name: r2, style: node, text: Z, at: r1.c + (130;-70)}
+  - {type: blockarrow, from: r1.e, to: r2.w, route: manhattan, block: 10, corners: {size: 12, style: round}, fill: honeydew, stroke: "1 seagreen"}
+  - {name: c1, style: node, text: Z, at: r1.c + (260;0)}
+  - {name: c2, style: node, text: Z, at: c1.c + (130;-70)}
+  - {type: blockarrow, from: c1.e, to: c2.w, route: curved, block: 10, fill: gold, stroke: "1 darkgoldenrod"}
+  - {name: u1, style: node, text: U, at: z1.c + (0;-150)}
+  - {name: u2, style: node, text: U, at: u1.c + (40;-70)}
+  - {type: blockarrow, from: u1.e, to: u2.e, route: manhattan, block: 10, bend: 70}
+  - {name: v1, style: node, text: U, at: u1.c + (260;0)}
+  - {name: v2, style: node, text: U, at: v1.c + (40;-70)}
+  - {type: blockarrow, from: v1.e, to: v2.e, route: manhattan, block: 10, corners: {size: 12, style: round}, fill: honeydew, stroke: "1 seagreen"}
+  - {name: w1, style: node, text: U, at: v1.c + (260;0)}
+  - {name: w2, style: node, text: U, at: w1.c + (40;-70)}
+  - {type: blockarrow, from: w1.e, to: w2.e, route: curved, block: 10, bend: 70, fill: gold, stroke: "1 darkgoldenrod"}

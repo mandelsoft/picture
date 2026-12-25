@@ -1,0 +1,8 @@
+# Wrapped texts: at a width or at the width of the element
+background: white
+gap: 25
+
+elements:
+  - {type: rect, size: [160, 80], fill: azure, text: {value: "A longer text wrapped at the width of the rectangle", wrap: true}, caption: "wrap: true"}
+  - {type: ellipse, size: [160, 90], fill: honeydew, text: {value: "Texts in ellipses wrap at a given width", wrap: 100}, caption: "wrap: 100"}
+  - {type: text, text: {value: "A text element with a maximal line width of 120 units", wrap: 120, align: left}, stroke: "1 lightgray", caption: text element}

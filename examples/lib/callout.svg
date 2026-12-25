@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="315.6" height="149.05" viewBox="-27.8 -101.35 315.6 149.05">
+<rect x="-27.8" y="-101.35" width="315.6" height="149.05" fill="#ffffff"/>
+<g id="a.head">
+<path d="M 9.6 0 A 9.6 9.6 0 1 1 -9.6 0 A 9.6 9.6 0 1 1 9.6 0 Z" transform="translate(0 -28.1)" fill="#000000" stroke="none"/>
+</g>
+<g id="a.body">
+<path d="M -14.4 -2.929 L 0 -15.819 L 14.4 -2.929 M 0 -16.6 L 0 2.929 M -14.4 16.6 L 0 2.929 L 14.4 16.6" transform="translate(0 -0.9)" fill="none" stroke="#000000" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(0 23.3)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="7.2">Alice</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -34 L 45 -34 C 50.523 -34 55 -29.523 55 -24 L 55 6 C 55 11.523 50.523 16 45 16 L -14 16 L -32 34 L -30 16 L -45 16 C -50.523 16 -55 11.523 -55 6 L -55 -24 C -55 -29.523 -50.523 -34 -45 -34 Z" transform="translate(48.122 -56.6)" fill="#ffffff" stroke="#696969" stroke-width="1.5" stroke-linejoin="round"/>
+<g transform="translate(47.466 -73.797)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hello Bob!</tspan></text></g>
+</g>
+<g id="b.head">
+<path d="M 9.6 0 A 9.6 9.6 0 1 1 -9.6 0 A 9.6 9.6 0 1 1 9.6 0 Z" transform="translate(260 -28.1)" fill="#000000" stroke="none"/>
+</g>
+<g id="b.body">
+<path d="M -14.4 -2.929 L 0 -15.819 L 14.4 -2.929 M 0 -16.6 L 0 2.929 M -14.4 16.6 L 0 2.929 L 14.4 16.6" transform="translate(260 -0.9)" fill="none" stroke="#000000" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(260 23.3)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="7.2">Bob</tspan></text></g>
+</g>
+<g>
+<path d="M -20 -27 L 20 -27 C 25.523 -27 30 -22.523 30 -17 L 30 -1 C 30 4.523 25.523 9 20 9 L 23 9 L 27 27 L 7 9 L -20 9 C -25.523 9 -30 4.523 -30 -1 L -30 -17 C -30 -22.523 -25.523 -27 -20 -27 Z" transform="translate(215.932 -61.405)" fill="#ffffff" stroke="#696969" stroke-width="1.5" stroke-linejoin="round"/>
+<g transform="translate(217.166 -77.847)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi!</tspan></text></g>
+</g>
+</svg>

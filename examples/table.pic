@@ -1,0 +1,19 @@
+# A table: shapes of different sizes centered in their cells, the
+# captions in a row of their own below the largest shape, and rows
+# created by a repetition. The first column holds labels (anchor w: at
+# the left side of the cell). A text cell is a text element, ~ an empty
+# cell.
+background white
+let shapes = [square, circle, triangle, hexagon, star]
+let sizes = [30, 60, 45, 70, 40]
+defaults {fill: lightsteelblue, stroke: 1 steelblue}
+style label: text with w text {bold: true}
+
+table [
+  [ ~; repeat s, k in shapes { ${s} size sizes[k] } ]
+  [ text "shape" style label; repeat s in shapes { "${s}" } ]
+  repeat f in [1, 2] {
+    [ text "radius × ${f}" style label
+      repeat v in sizes { circle radius v / 10 * f fill gold stroke 1 darkgoldenrod } ]
+  }
+] gap {x: 20, y: 10}

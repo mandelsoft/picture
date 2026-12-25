@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="327.682" height="173.3" viewBox="-75.921 -26.2 327.682 173.3">
+<rect x="-75.921" y="-26.2" width="327.682" height="173.3" fill="#ffffff"/>
+<g id="title">
+<g><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Text elements</tspan></text></g>
+</g>
+<g id="l">
+<g transform="translate(-65.421 51.4)"><rect x="0" y="-25.2" width="94.572" height="50.4" rx="4" fill="#f0fff0" stroke="#2e8b57" stroke-width="1"/><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="start" dominant-baseline="central"><tspan x="3.6" y="-14.4">left aligned</tspan><tspan x="3.6" y="0">with background</tspan><tspan x="3.6" y="14.4">and border</tspan></text></g>
+</g>
+<g id="r">
+<g transform="translate(121.691 49)"><text font-family="serif" font-size="12" fill="#000080" text-anchor="end" dominant-baseline="central" font-style="italic"><tspan x="-3.6" y="-9.6">right aligned,</tspan><tspan x="-3.6" y="9.6">wide lines</tspan></text></g>
+</g>
+<g id="s">
+<g transform="translate(191.726 37) scale(1.6 1)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Stretched</tspan></text></g>
+</g>
+<g id="u">
+<g transform="translate(196.29 77.588) rotate(-25)"><rect x="-22.278" y="-10.8" width="44.556" height="21.6" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="4 3"/><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" text-decoration="underline"><tspan x="0" y="0">rotated</tspan></text></g>
+</g>
+<g id="b">
+<path d="M -100 -20 L 100 -20 L 100 20 L -100 20 L -100 -20 Z" transform="translate(34.579 116.6)" fill="#f5f5f5" stroke="#000000" stroke-width="1"/>
+<g transform="translate(34.579 116.6)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label of a rect</tspan></text></g>
+</g>
+<g>
+<g transform="translate(34.579 88.5)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">anchor s at b.n</tspan></text></g>
+</g>
+<g>
+<g transform="translate(174.046 116.6)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">anchor w at b.e</tspan></text></g>
+</g>
+</svg>

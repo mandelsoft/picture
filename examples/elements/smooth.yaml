@@ -1,0 +1,9 @@
+# Smooth shapes: the outline as closed spline through the vertices
+background: white
+gap: 25
+
+elements:
+  - {type: triangle, size: [70, 60], smooth: true, fill: lightcoral, caption: triangle}
+  - {type: hexagon, size: [70, 70], smooth: true, fill: skyblue, caption: hexagon}
+  - {type: star, size: [80, 80], smooth: true, fill: gold, caption: star}
+  - {type: polygon, points: [[0, 0], [60, 10], [80, 50], [30, 40], [10, 60]], smooth: true, fill: plum, caption: points}

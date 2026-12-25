@@ -1,0 +1,12 @@
+# Library component chevron: a row of process steps (gap -depth * h
+# lets them fit into each other)
+background: white
+gap: -8
+include: [chevron]
+styles:
+  done: {fill: {gradient: {angle: 90, stops: [seagreen, mediumseagreen]}}, stroke: "1.2 seagreen"}
+elements:
+  - {type: chevron, params: {label: Plan, first: true, look: done}}
+  - {type: chevron, params: {label: Build, look: done}}
+  - {type: chevron, params: {label: Test}}
+  - {type: chevron, params: {label: Run, depth: 0.25}}

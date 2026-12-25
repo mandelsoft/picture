@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="489" height="170.9" viewBox="-58 -46 489 170.9">
+<defs>
+<pattern id="pic-pattern-1" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#f0f8ff"/><path d="M0 0h3v1h-3zM0 1h2v1h-2zM7 1h1v1h-1zM0 2h1v1h-1zM6 2h2v1h-2zM5 3h3v1h-3zM4 4h3v1h-3zM3 5h3v1h-3zM2 6h3v1h-3zM1 7h3v1h-3z" fill="#4682b4" shape-rendering="crispEdges"/></pattern>
+<clipPath id="pic-clip-2"><path d="M -45 -28 L 45 -28 L 45 28 L -45 28 L -45 -28 Z"/></clipPath>
+<pattern id="pic-pattern-3" patternUnits="userSpaceOnUse" width="16" height="16"><rect width="16" height="16" fill="#ffffff"/><path d="M0 0h4v2h-4zM8 0h4v2h-4zM0 2h4v2h-4zM8 2h4v2h-4zM4 4h4v2h-4zM12 4h4v2h-4zM4 6h4v2h-4zM12 6h4v2h-4zM0 8h4v2h-4zM8 8h4v2h-4zM0 10h4v2h-4zM8 10h4v2h-4zM4 12h4v2h-4zM12 12h4v2h-4zM4 14h4v2h-4zM12 14h4v2h-4z" fill="#2f4f4f" shape-rendering="crispEdges"/></pattern>
+<linearGradient id="pic-grad-4" gradientUnits="userSpaceOnUse" x1="-57" y1="0" x2="57" y2="0"><stop offset="0" stop-color="#ffd700"/><stop offset="1" stop-color="#dc143c"/></linearGradient>
+<mask id="pic-mask-5" maskUnits="userSpaceOnUse" x="-62" y="-45" width="124" height="90"><rect x="-62" y="-45" width="124" height="90" fill="white"/><path d="M -33 -28 L 33 -28 A 12 12 0 0 1 45 -16 L 45 16 A 12 12 0 0 1 33 28 L -33 28 A 12 12 0 0 1 -45 16 L -45 -16 A 12 12 0 0 1 -33 -28 Z" fill="black"/></mask>
+<pattern id="pic-pattern-6" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM0 2h3v1h-3zM0 3h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM0 6h3v1h-3zM0 7h3v1h-3z" fill="#ff8c00" shape-rendering="crispEdges"/></pattern>
+<linearGradient id="pic-grad-7" gradientUnits="userSpaceOnUse" x1="-47" y1="108" x2="287" y2="108"><stop offset="0" stop-color="#4169e1"/><stop offset="0.5" stop-color="#2e8b57"/><stop offset="1" stop-color="#ffd700"/></linearGradient>
+<pattern id="pic-pattern-8" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#ffe4e1"/><path d="M0 0h4v2h-4zM2 2h4v2h-4zM4 4h4v2h-4zM0 6h2v2h-2zM6 6h2v2h-2z" fill="#dc143c" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-9" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="4" fill="#ffffff"/><path d="M0 0h2v2h-2zM2 2h2v2h-2z" fill="#000080" shape-rendering="crispEdges"/></pattern>
+</defs>
+<rect x="-58" y="-46" width="489" height="170.9" fill="#ffffff"/>
+<g id="a">
+<path d="M -45 -28 L 45 -28 L 45 28 L -45 28 L -45 -28 Z" fill="#ffffff" stroke="url(#pic-pattern-1)" stroke-width="20" clip-path="url(#pic-clip-2)"/>
+<g transform="translate(0 32)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">pattern: wdupdiag</tspan></text></g>
+</g>
+<g id="b">
+<path d="M 30 0 A 30 30 0 1 1 -30 0 A 30 30 0 1 1 30 0 Z" transform="translate(115 0)" fill="#ffffff" stroke="url(#pic-pattern-3)" stroke-width="10"/>
+<g transform="translate(115 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">pattern: smcheck</tspan></text></g>
+</g>
+<g id="c">
+<path d="M -33 -28 L 33 -28 A 12 12 0 0 1 45 -16 L 45 16 A 12 12 0 0 1 33 28 L -33 28 A 12 12 0 0 1 -45 16 L -45 -16 A 12 12 0 0 1 -33 -28 Z" transform="translate(238 0)" fill="#fffff0" stroke="none"/>
+<path d="M -33 -28 L 33 -28 A 12 12 0 0 1 45 -16 L 45 16 A 12 12 0 0 1 33 28 L -33 28 A 12 12 0 0 1 -45 16 L -45 -16 A 12 12 0 0 1 -33 -28 Z" transform="translate(238 0)" fill="none" stroke="url(#pic-grad-4)" stroke-width="16" mask="url(#pic-mask-5)"/>
+<g transform="translate(238 40)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">gradient</tspan></text></g>
+</g>
+<g>
+<g><path d="M -45 78 L 264 78" fill="none" stroke="url(#pic-pattern-6)" stroke-width="6"/>
+<path d="M 285 78 L 261 69.6 L 261 86.4 Z" fill="url(#pic-pattern-6)"/>
+</g>
+</g>
+<g>
+<g><path d="M -45 108 L 273 108" fill="none" stroke="url(#pic-grad-7)" stroke-width="4"/>
+<path d="M 285 108 L 271 103.1 L 271 112.9 Z" fill="url(#pic-grad-7)"/>
+</g>
+</g>
+<g id="d">
+<path d="M -45 -28 L 45 -28 L 45 28 L -45 28 L -45 -28 Z" transform="translate(376 0)" fill="url(#pic-pattern-8)" stroke="url(#pic-pattern-9)" stroke-width="12" clip-path="url(#pic-clip-2)"/>
+<g transform="translate(376 32)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">bitmap</tspan></text></g>
+</g>
+</svg>

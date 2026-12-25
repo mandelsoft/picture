@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="463.155" height="240.731" viewBox="-86 -45.5 463.155 240.731">
+<rect x="-86" y="-45.5" width="463.155" height="240.731" fill="#ffffff"/>
+<g id="a">
+<path d="M -60 -35 L 60 -35 L 60 35 L -60 35 L -60 -35 Z" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g transform="translate(-64 0) rotate(-90)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-6">left side</tspan></text></g>
+</g>
+<g id="a2">
+<path d="M -60 -35 L 60 -35 L 60 35 L -60 35 L -60 -35 Z" transform="translate(180 0)" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g transform="translate(244 0) rotate(90)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-6">right side</tspan></text></g>
+</g>
+<g id="b">
+<path d="M 70 0 A 70 40 0 1 1 -70 0 A 70 40 0 1 1 70 0 Z" transform="translate(0 125)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(51.483 93.243) rotate(29.761)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-6">tangent ne</tspan></text></g>
+</g>
+<g id="c">
+<path d="M 45 0 A 45 45 0 1 1 -45 0 A 45 45 0 1 1 45 0 Z" transform="translate(160 125)" fill="#ffe4e1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(125.352 159.648) rotate(45)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">tangent sw</tspan></text></g>
+</g>
+<g id="d">
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(315 125)" fill="#ffffe0" stroke="#000000" stroke-width="1"/>
+</g>
+<g id="f">
+<path d="M -51.655 -35.371 L 51.655 -35.371 A 8 8 0 0 1 59.655 -27.371 L 59.655 27.371 A 8 8 0 0 1 51.655 35.371 L -51.655 35.371 A 8 8 0 0 1 -59.655 27.371 L -59.655 -27.371 A 8 8 0 0 1 -51.655 -35.371 Z" transform="translate(307 125)" fill="none" stroke="#000000" stroke-width="1"/>
+<g transform="translate(251.345 125) rotate(-90)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">inside w</tspan></text></g>
+</g>
+</svg>

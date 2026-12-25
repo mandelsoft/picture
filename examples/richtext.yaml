@@ -1,0 +1,26 @@
+# Texts with markup: formatted parts, super- and subscripts, aligned lines
+background: white
+gap: 25
+
+styles:
+  warn: {stroke: none, text: {color: crimson, bold: true}}
+
+elements:
+  - type: rect
+    size: [190, 80]
+    fill: azure
+    text: {markup: true, value: "**bold**, *italic* and __underlined__\n***bold italic*** and [colored]{color: seagreen}"}
+    caption: inline formatting
+  - type: rect
+    size: [170, 80]
+    fill: lightyellow
+    text: {markup: true, size: 14, value: "H_{2}O, CO_{2}, E = mc^{2}\ne^{-x^{2}} and a_{i_{k}}"}
+    caption: super- and subscripts
+  - type: text
+    text: {markup: true, align: left, value: "[Large]{size: 22, color: navy} and [small]{size: 9}\n[Warning:]{style: warn} a named style\nescaped: \\*, \\_ and \\[x\\]"}
+    caption: settings and styles
+  - type: rect
+    size: [170, 90]
+    fill: honeydew
+    text: {markup: true, wrap: true, align: right, value: "A **wrapped** text with CO_{2} and *italic* words, aligned right"}
+    caption: wrapped and aligned

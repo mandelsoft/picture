@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="277.2" height="271.2" viewBox="-38.6 -115.6 277.2 271.2">
+<rect x="-38.6" y="-115.6" width="277.2" height="271.2" fill="#ffffff"/>
+<g id="a">
+<path d="M -28 -15 L 28 -15 L 28 15 L -28 15 L -28 -15 Z" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="b">
+<path d="M -28 -15 L 28 -15 L 28 15 L -28 15 L -28 -15 Z" transform="translate(200 -90)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(200 -90)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g id="c">
+<path d="M -28 -15 L 28 -15 L 28 15 L -28 15 L -28 -15 Z" transform="translate(200 60)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(200 60)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">C</tspan></text></g>
+</g>
+<g id="d">
+<path d="M -28 -15 L 28 -15 L 28 15 L -28 15 L -28 -15 Z" transform="translate(0 130)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(0 130)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">D</tspan></text></g>
+</g>
+<g>
+<g><path d="M 28 -12.6 L 163.793 -73.707" fill="none" stroke="#2f4f4f" stroke-width="1.2"/>
+<path d="M 172 -77.4 L 161.867 -76.525 L 164.624 -70.396 Z" fill="#2f4f4f"/>
+</g>
+<g transform="translate(99.179 -46.824) rotate(-24.228)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">owns</tspan></text></g>
+<g transform="translate(30.827 -16.065) rotate(-24.228)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="start" dominant-baseline="central"><tspan x="0" y="-5.4">1</tspan></text></g>
+<g transform="translate(160.419 -69.995) rotate(-24.228)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="0" y="5.4">0..*</tspan></text></g>
+</g>
+<g>
+<g><path d="M 172 51.6 L 36.62 10.986" fill="none" stroke="#2f4f4f" stroke-width="1.2"/>
+<path d="M 28 8.4 L 36.23 14.377 L 38.161 7.94 Z" fill="#2f4f4f"/>
+</g>
+<g transform="translate(99.425 31.916) rotate(16.699)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="5.4">right to left</tspan></text></g>
+<g transform="translate(136 40.8) rotate(16.699)"><rect x="-11.705" y="-8.1" width="23.409" height="16.2" fill="#ffffff" stroke="none"/><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">25%</tspan></text></g>
+</g>
+<g>
+<g><path d="M 0 15 L 0 106" fill="none" stroke="#2f4f4f" stroke-width="1.2"/>
+<path d="M 0 115 L 3.36 105.4 L -3.36 105.4 Z" fill="#2f4f4f"/>
+</g>
+<g transform="translate(-2 65) rotate(-90)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">vertical</tspan></text></g>
+</g>
+<g>
+<g><path d="M 28 130 L 118 130 L 118 90 L 191.147 76.619" fill="none" stroke="#2f4f4f" stroke-width="1.2"/>
+<path d="M 200 75 L 189.952 73.422 L 191.161 80.033 Z" fill="#2f4f4f"/>
+</g>
+<g transform="translate(70.672 128)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">1st</tspan></text></g>
+<g transform="translate(116 102.652) rotate(-90)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">2nd</tspan></text></g>
+<g transform="translate(137.037 84.518)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-5.4">horizontal</tspan></text></g>
+</g>
+</svg>

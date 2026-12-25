@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="473" height="136.257" viewBox="-75.5 -78.757 473 136.257">
+<rect x="-75.5" y="-78.757" width="473" height="136.257" fill="#ffffff"/>
+<g id="c1.frame">
+<path d="M -59 -47 L 59 -47 A 6 6 0 0 1 65 -41 L 65 41 A 6 6 0 0 1 59 47 L -59 47 A 6 6 0 0 1 -65 41 L -65 -41 A 6 6 0 0 1 -59 -47 Z" fill="#e3ecf4" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g id="c1.head">
+<path d="M -59 -12 L 59 -12 A 6 6 0 0 1 65 -6 L 65 12 L -65 12 L -65 -6 A 6 6 0 0 1 -59 -12 Z" transform="translate(0 -35)" fill="#4682b4" stroke="#000000" stroke-width="1"/>
+<g transform="translate(0 -34.947)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Services</tspan></text></g>
+</g>
+<g id="c1.icon">
+<path d="M 0 -8 L 2.351 -3.236 L 7.608 -2.472 L 3.804 1.236 L 4.702 6.472 L 0 4 L -4.702 6.472 L -3.804 1.236 L -7.608 -2.472 L -2.351 -3.236 L 0 -8 Z" transform="translate(-53.928 -35)" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(-53 -9)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="start" dominant-baseline="central"><tspan x="3.6" y="0">web frontend</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-53 11)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="start" dominant-baseline="central"><tspan x="3.6" y="0">database</tspan></text></g>
+</g>
+<g id="c1.dot">
+<path d="M 5 0 A 5 5 0 1 1 -5 0 A 5 5 0 1 1 5 0 Z" transform="translate(-48 31)" fill="#32cd32" stroke="none"/>
+</g>
+<g id="c2.frame">
+<path d="M -59 -27 L 59 -27 A 6 6 0 0 1 65 -21 L 65 21 A 6 6 0 0 1 59 27 L -59 27 A 6 6 0 0 1 -65 21 L -65 -21 A 6 6 0 0 1 -59 -27 Z" transform="translate(161 -19.772)" fill="#e0eee6" stroke="#2e8b57" stroke-width="1"/>
+</g>
+<g id="c2.head">
+<path d="M -59 -12 L 59 -12 A 6 6 0 0 1 65 -6 L 65 12 L -65 12 L -65 -6 A 6 6 0 0 1 -59 -12 Z" transform="translate(161 -34.772)" fill="#2e8b57" stroke="#000000" stroke-width="1"/>
+<g transform="translate(161 -34.719)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Storage</tspan></text></g>
+</g>
+<g id="c2.icon">
+<path d="M -6 -6 L 6 -6 L 6 6 L -6 6 L -6 -6 Z" transform="translate(106.243 -39.015) rotate(-45)" fill="#ffffff" stroke="none"/>
+</g>
+<g>
+<g transform="translate(108 -8.772)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="start" dominant-baseline="central"><tspan x="3.6" y="0">3 disks</tspan></text></g>
+</g>
+<g id="c3.frame">
+<path d="M -59 -17 L 59 -17 A 6 6 0 0 1 65 -11 L 65 11 A 6 6 0 0 1 59 17 L -59 17 A 6 6 0 0 1 -65 11 L -65 -11 A 6 6 0 0 1 -59 -17 Z" transform="translate(322 -30)" fill="#f8e7e7" stroke="#cd5c5c" stroke-width="1"/>
+</g>
+<g id="c3.head">
+<path d="M -59 -12 L 59 -12 A 6 6 0 0 1 65 -6 L 65 12 L -65 12 L -65 -6 A 6 6 0 0 1 -59 -12 Z" transform="translate(322 -35)" fill="#cd5c5c" stroke="#000000" stroke-width="1"/>
+<g transform="translate(322 -34.947)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">Empty</tspan></text></g>
+</g>
+<g id="c3.icon">
+<path d="M 8 0 A 8 8 0 1 1 -8 0 A 8 8 0 1 1 8 0 Z" transform="translate(271 -35)" fill="#808080" stroke="#000000" stroke-width="1"/>
+</g>
+<g>
+<g><path d="M -53.928 -43 L -53.928 -68 L 102 -68.257 L 103.947 -54.837" fill="none" stroke="#808080" stroke-width="1"/>
+<path d="M 105.168 -46.425 L 106.993 -55.784 L 100.758 -54.879 Z" fill="#808080"/>
+</g>
+</g>
+</svg>

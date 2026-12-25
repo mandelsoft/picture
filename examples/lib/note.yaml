@@ -1,0 +1,8 @@
+# Library component note: notes with a folded corner
+background: white
+gap: 30
+include: [note]
+elements:
+  - {name: n, type: note, params: {label: remember the milk}}
+  - {type: note, params: {label: "**todo:** tests", w: 80, h: 50, fold: 10, look: {fill: mistyrose, stroke: "1.2 indianred", text: {markup: true}}}}
+  - {type: note, params: {label: large fold, fold: 24, look: {fill: lavender, stroke: "1.2 slateblue"}}}

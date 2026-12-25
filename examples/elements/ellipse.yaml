@@ -1,0 +1,10 @@
+# Ellipses: width and height, also enclosing other elements
+background: white
+gap: 30
+elements:
+  - {name: e1, type: ellipse, text: default}
+  - {name: e2, type: ellipse, size: [120, 50], fill: {gradient: {angle: 90, stops: [lavender, mediumpurple]}}, text: {value: gradient, color: white, bold: true}}
+  - {name: e3, type: oval, width: 40, height: 70, rotate: -30, fill: {pattern: dotgrid, color: darkorange}, stroke: darkorange}
+
+  - {name: t, type: text, at: e1.s - (0;60), anchor: n, text: {value: "around: [t]\nwith gap 8", size: 11}}
+  - {type: ellipse, around: [t], gap: 8, stroke: "1 dashed gray", layer: -1, fill: whitesmoke}

@@ -1,0 +1,10 @@
+# Strokes: open edges and shapes without stroke
+background: white
+gap: 25
+
+elements:
+  - {type: rect, size: [90, 60], openEdges: [s], fill: lavender, stroke: "2 navy", caption: "openEdges: [s]"}
+  - {type: rect, size: [90, 60], openEdges: [n, s], corners: {size: 10, style: round}, fill: honeydew, stroke: "2 seagreen", caption: "[n, s], round"}
+  - {type: hexagon, size: [70, 70], openEdges: [1, 4], fill: mistyrose, stroke: "2 crimson", caption: "edges 1 and 4"}
+  - {type: rect, size: [90, 60], fill: {pattern: dots, color: steelblue}, stroke: none, caption: "stroke: none"}
+  - {type: circle, radius: 30, fill: {gradient: [gold, orange]}, stroke: none, caption: only fill}

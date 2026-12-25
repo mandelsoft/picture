@@ -1,0 +1,36 @@
+# The showcase of the main README in the PIC like format.
+background white
+margin 20
+defaults {stroke: {color: darkslategray, width: 1.5}, text: {font: "Helvetica, Arial, sans-serif", size: 13}}
+
+style node: fill {gradient: {angle: 90, stops: [lightsteelblue, white]}} shadow
+style line: stroke {color: dimgray, width: 1.5} arrow end
+
+# flow placement: a, b and c are placed left to right
+a: rect "Start" 100x50 style node corners {size: 10, style: round}
+b: diamond "Check?" 90x70 with .w at a.e + (60,0) fill {color: gold, opacity: 0.6}
+c: ellipse 110x60 with .w at b.e + 60@0 \
+   fill {gradient: {type: radial, focus: [0.35, 0.65], stops: [white, tomato]}} \
+   shadow {dx: 4, dy: -4, blur: 3, opacity: 0.35} \
+   text {value: Done, bold: true, color: white}
+
+# relative placement below
+d: hexagon "Hex" radius 40 with .n at b.s - (0,70) \
+   fill {pattern: ltupdiag, color: steelblue, background: aliceblue} stroke {color: steelblue, width: 2}
+e: triangle 80x70 with .e at d.w - (70,0) rotate 30 fill {color: mediumseagreen} \
+   corners [{which: [v1], size: 15}, {which: [v2, v3], size: 8, style: round}] \
+   text {value: rotated, upright: true}
+f: star sides 5 radius 40 with .w at d.e + (60,0) fill {color: orange, opacity: 0.8} stroke "2 dashed darkorange"
+g: rect "cut ne/sw" 120x50 with .w at f.e + (50, 0) rotate -15 \
+   fill {pattern: smcheck, color: purple, background: thistle} corners {which: [ne, sw], size: 14}
+
+# connections
+line "go" from a.e to b.w
+line from b.* to c.* arrow {end: stealth, size: 12}
+line from b.s to d.n stroke {dash: dotted, width: 2} arrow {start: circle, end: diamond}
+line from d.* to e.* <->
+line from c.@-60 via c.@-60 - (0,110), g.n + (0,40) to g.* corners {size: 12, style: round} \
+   stroke {color: crimson, width: 2} arrow open text {value: via, position: v2, offset: [12, 0]}
+
+# text element
+text "picture\nYAML → SVG" with .n at e.s - (0,40) text {italic: true, color: gray}
