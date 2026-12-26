@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="540.356" height="101.949" viewBox="-50.5 -43.475 540.356 101.949">
+<defs>
+<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-72.5" y="-65.475" width="584.356" height="145.949" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="pic-grad-2" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#b0c4de"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<pattern id="pic-pattern-3" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1z" fill="#4682b4" shape-rendering="crispEdges"/></pattern>
+</defs>
+<rect x="-50.5" y="-43.475" width="540.356" height="101.949" fill="#ffffff"/>
+<g id="r1">
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" fill="none" stroke="#000000" stroke-width="1"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">default</tspan></text></g>
+<g transform="translate(0 29)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">type: rect</tspan></text></g>
+</g>
+<g id="r2" filter="url(#pic-shadow-1)">
+<path d="M -40 -25 L 40 -25 A 10 10 0 0 1 50 -15 L 50 15 A 10 10 0 0 1 40 25 L -40 25 A 10 10 0 0 1 -50 15 L -50 -15 A 10 10 0 0 1 -40 -25 Z" transform="translate(150 0)" fill="url(#pic-grad-2)" stroke="#000000" stroke-width="1"/>
+<g transform="translate(150 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rounded</tspan></text></g>
+<g transform="translate(150 29)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">corners: round, 10</tspan></text></g>
+</g>
+<g id="r3">
+<path d="M -35 -30 L 20 -30 L 35 -15 L 35 30 L -20 30 L -35 15 L -35 -30 Z" transform="translate(295 0)" fill="url(#pic-pattern-3)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(295 0)"><rect x="-11.604" y="-10.8" width="23.208" height="21.6" fill="#ffffff" stroke="none"/><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">cut</tspan></text></g>
+<g transform="translate(295 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">corners: cut ne, sw</tspan></text></g>
+</g>
+<g id="r4">
+<path d="M -40 -20 L 40 -20 L 40 20 L -40 20 L -40 -20 Z" transform="translate(434.428 0) rotate(-20)" fill="none" stroke="#cd5c5c" stroke-width="2" stroke-dasharray="8 6"/>
+<g transform="translate(434.428 0) rotate(-20)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotated</tspan></text></g>
+<g transform="translate(434.428 36.475)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">rotate: 20</tspan></text></g>
+</g>
+</svg>

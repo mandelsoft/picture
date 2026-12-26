@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>picture: descriptions in a page</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1f2328; }
+  .picture { margin: 16px 0 28px; }
+  .picture-error { color: #b42318; font-family: monospace; white-space: pre-wrap; }
+  code { background: #f2f3f5; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Descriptions in a page</h1>
+<p>Every <code>&lt;script type="text/x-picture"&gt;</code> element is replaced by its picture
+(<code>Picture.renderPage()</code>). <code>data-input</code> is the description format: json
+(default), yaml or pic.</p>
+
+<h2>JSON</h2>
+<script type="text/x-picture">
+{
+  "background": "white",
+  "styles": {"node": {"fill": {"gradient": {"stops": ["white", "lightsteelblue"], "angle": 270}}, "corners": {"size": 8, "style": "round"}}},
+  "elements": [
+    {"name": "a", "type": "rect", "style": "node", "text": "Browser", "size": [110, 50]},
+    {"name": "b", "type": "rect", "style": "node", "text": "picture.wasm", "size": [110, 50], "at": "a.e + (80;0)", "anchor": "w"},
+    {"name": "c", "type": "ellipse", "fill": "gold", "text": "SVG", "size": [80, 50], "at": "b.e + (80;0)", "anchor": "w"},
+    {"type": "arrow", "from": "a.*", "to": "b.*", "text": "JSON"},
+    {"type": "arrow", "from": "b.*", "to": "c.*"}
+  ]
+}
+</script>
+
+<h2>YAML with a component of the library</h2>
+<script type="text/x-picture" data-input="yaml">
+background: white
+include: [cloud, database]
+elements:
+  - {name: net, type: cloud, params: {label: Internet}}
+  - {name: db, type: database, params: {label: Orders}, at: net.e + (120;0), anchor: w}
+  - {type: arrow, from: net.*, to: db.*, stroke: "1.5 steelblue", text: {value: queries, size: 11}}
+</script>
+
+<h2>PIC like</h2>
+<script type="text/x-picture" data-input="pic">
+background white
+a: circle "1" radius 22 fill tomato
+b: circle "2" radius 22 fill gold at a.e + (60,0) anchor w
+c: circle "3" radius 22 fill seagreen at b.e + (60,0) anchor w
+arrow from a.* to b.*
+arrow from b.* to c.*
+</script>
+
+<h2>An error</h2>
+<script type="text/x-picture" data-input="yaml">
+elements:
+  - {type: hexagon}
+  - {type: nothing}
+</script>
+
+<script src="dist/wasm_exec.js"></script>
+<!-- the module as base64 only for files (file://), else dist/picture.wasm is fetched -->
+<script>if (location.protocol === "file:") document.write('<script src="dist/picture.wasm.js"><' + '/script>');</script>
+<script src="picture.js"></script>
+<script>Picture.renderPage();</script>
+</body>
+</html>

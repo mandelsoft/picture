@@ -1,0 +1,23 @@
+# Circles and their anchors
+background: white
+styles:
+  dot: {type: circle, radius: 2, fill: crimson, stroke: none}
+  name: {type: text, text: {size: 9, color: crimson, padding: 1}}
+
+elements:
+  - {name: c, type: circle, radius: 50, fill: {gradient: {type: radial, focus: [0.35, 0.65], stops: [white, lightskyblue]}}, text: c}
+  - {style: dot, at: c.n}
+  - {style: name, at: c.n, anchor: s, text: n}
+  - {style: dot, at: c.ne}
+  - {style: name, at: c.ne, anchor: sw, text: ne}
+  - {style: dot, at: c.e}
+  - {style: name, at: c.e, anchor: w, text: e}
+  - {style: dot, at: c.s}
+  - {style: name, at: c.s, anchor: n, text: s}
+  - {style: dot, at: c.@200}
+  - {style: name, at: c.@200, anchor: e, text: "@200"}
+
+  - {name: d, type: circle, size: 30, at: c.e + (90;80), fill: orange}
+  - {type: arrow, from: c.*, to: d.*, text: {value: "c.* -> d.*", size: 9}}
+  - {name: e, type: circle, radius: 15, at: c.e + (90;-40), fill: none, stroke: "2 dotted teal"}
+  - {type: line, from: c.@-20, to: e.w, stroke: teal}

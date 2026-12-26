@@ -6,6 +6,7 @@ require (
 	github.com/mandelsoft/goutils v0.0.0-20251119213939-8b151b4e6ff4
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.0
+	github.com/yuin/goldmark v1.8.8
 	go.yaml.in/yaml/v3 v3.0.4
 	golang.org/x/image v0.33.0
 )

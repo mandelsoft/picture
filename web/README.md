@@ -1,0 +1,109 @@
+# picture in the browser
+
+The renderer of picture runs in the browser: the Go code is compiled to
+WebAssembly ([cmd/picture-wasm](../cmd/picture-wasm)), [picture.js](picture.js)
+loads it and offers it as the global object `Picture`.
+
+## Build
+
+```
+make web        # builds into gen/web (not checked in)
+make web-test   # checks the build with Node (all examples, conversions, includes, help)
+```
+
+`make web` (`go run ./hack/web`) writes:
+
+| file | content |
+|------|---------|
+| `gen/web/index.html` | example page: the examples, an editor with preview and a gallery |
+| `gen/web/editor.html` | split screen editor |
+| `gen/web/minimal.html` | descriptions in place (`<script type="text/x-picture">`) |
+| `gen/web/doc.html` | the documentation (README.md) for the documentation view of the editor |
+| `gen/web/picture.js` | the JavaScript API |
+| `gen/web/lib/*.yaml` | the library, to be included by URLs |
+| `gen/web/dist/picture.wasm` | the renderer (WebAssembly) |
+| `gen/web/dist/picture.wasm.js` | the renderer as base64 (loaded by the pages only as `file://`, else `picture.wasm` is fetched) |
+| `gen/web/dist/wasm_exec.js` | the runtime of Go for WebAssembly |
+| `gen/web/dist/examples.js` | the examples, resolved to JSON (optional, for the pages) |
+
+The pages work as files (`file://`). To load included descriptions by URLs
+the pages must be served (browsers do not fetch `file://` URLs), for example
+with `python -m http.server -d gen/web`.
+
+## GitHub Pages
+
+The browser version is published as playground on GitHub Pages
+(https://mandelsoft.github.io/picture/editor.html) by the workflow
+[pages](../.github/workflows/pages.yaml): on every push to `main` (or
+started by hand) it runs `make web-test` and deploys `gen/web` (without
+`picture.wasm.js`, the pages fetch `picture.wasm`). Nothing generated is
+checked in. GitHub Pages must be configured with the source GitHub Actions
+(Settings, Pages, Source).
+
+## Editor
+
+`editor.html` renders the description while typing (YAML, PIC like format or
+JSON, converted when the format is switched), errors are shown below and
+link to their line.
+
+- A click on an element of the picture selects its description. For
+  instances of components the nesting is shown below the editor (the
+  stack); its entries select the description of the instance or of the part
+  in the component. Parts of components of included descriptions are shown
+  but cannot be selected.
+- The elements described at the line of the cursor are highlighted.
+- Hovering a word shows its help (element types with their example, fields,
+  functions, values; the entries of the context first, like the fields of
+  the type of the element) with a link to the documentation: it is shown in
+  the documentation view beside the picture (`doc.html`, the README with its
+  explicit anchors; closable, button Documentation), Ctrl+click opens it on
+  GitHub.
+- `name.` completes the parts and anchors of the element, `type:` the
+  element types and components, Ctrl+Space the names and fields.
+
+The text is kept in the local storage of the browser.
+
+## API
+
+```html
+<script src="dist/wasm_exec.js"></script>
+<script src="dist/picture.wasm.js"></script> <!-- optional, for file:// -->
+<script src="picture.js"></script>
+<script>
+  Picture.load().then(async (picture) => {
+    const svg = await picture.renderAsync(yamlText, { input: "yaml" });
+    ...
+  });
+</script>
+```
+
+| function | result |
+|----------|--------|
+| `Picture.load(options)` | Promise of the renderer; `options.wasm` (URL) or `options.wasmBytes` |
+| `picture.render(description, options)` | the picture (SVG text, else `Uint8Array`); throws an `Error` (with `missing`: the URLs of includes not yet loaded) |
+| `picture.renderAsync(description, options)` | like `render`, loads included descriptions by URLs |
+| `picture.renderInto(element, description, options)` | renders the SVG into an element |
+| `picture.convert(description, {input, output})` | the description in another format (`yaml`, `pic`, `json`) |
+| `picture.help()` | the help index: fields, terms, functions, types, examples (SVG), URL |
+| `picture.formats()` | the input and output formats |
+| `Picture.renderPage(root)` | renders all `<script type="text/x-picture" data-input="yaml">` |
+| `Picture.sourceOf(node)` | the source position `{line, column, element}` of a node of the picture |
+| `Picture.elementsAt(root, line)` | the elements described at a line |
+| `Picture.stackOf(element)` | the nesting of an element: frames with `line`, `column`, `id`, `type`, `component`, `anchors`, `isLine`, `in` (the include) |
+
+The options of `render`:
+
+| option | meaning |
+|--------|---------|
+| `input` | the description format: `json` (default), `yaml`, `pic` |
+| `format` | the output format: `svg` (default), `pptx`, ... |
+| `sourcePositions` | add the source positions to the SVG (for `sourceOf`, `elementsAt`, `stackOf`) |
+| `fontCheck` | embed a check of the text sizes |
+| `settings` | settings of the document (object) |
+| `base` | the URL relative to which includes are loaded (default: the page) |
+
+Images and fonts of a description must be given as data URIs: `picture
+-resolve -format json drawing.yaml` writes a self-contained description.
+Included descriptions are taken from the built-in library (`include:
+[cloud]`) or loaded by URLs (`include: [lib/cloud.yaml]`, relative to the
+page; includes of loaded descriptions are relative to them).

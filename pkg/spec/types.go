@@ -56,7 +56,8 @@ type Document struct {
 	StyleScope string `yaml:"styleScope"`
 
 	// env holds the variables and functions of the document.
-	env      *expr.Env
+	env *expr.Env
+	// Elements are the elements of the drawing.
 	Elements []*Element `yaml:"elements"`
 }
 
@@ -321,7 +322,7 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 	if m.Kind != yaml.MappingNode {
 		return nil, errorf(m, "the picture description must be a mapping")
 	}
-	m, err := resolveIncludes(m, dir, nil)
+	m, sources, err := resolveIncludes(m, dir, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -357,6 +358,7 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 			}
 			if d := doc.Components[defs.Content[i].Value]; d != nil {
 				d.Pos = PosOf(defs.Content[i])
+				d.Source = sources[defs.Content[i].Value]
 			}
 		}
 	}

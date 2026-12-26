@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -29,6 +31,48 @@ var IncludeExtensions func() []string
 
 func init() { IncludeLoader = LoadInclude }
 
+// URLLoader loads included descriptions given by URLs (http, https and
+// URLs relative to the URL of the including description). It is set by the
+// command line tool (HTTP) and by the browser version (the descriptions
+// loaded by JavaScript); without, URLs cannot be included.
+var URLLoader func(url string) ([]byte, error)
+
+// IsURL reports whether an include or a directory is a URL.
+func IsURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https" || u.Scheme == "file" && strings.HasPrefix(s, "file://"))
+}
+
+// loadURL loads an included description given by a URL, or relative to the
+// URL base.
+func loadURL(ref, base string) (*yaml.Node, string, error) {
+	u, err := url.Parse(ref)
+	if err != nil {
+		return nil, "", err
+	}
+	if base != "" {
+		b, err := url.Parse(base)
+		if err != nil {
+			return nil, "", err
+		}
+		if !strings.HasSuffix(b.Path, "/") {
+			b.Path += "/"
+		}
+		u = b.ResolveReference(u)
+	}
+	if URLLoader == nil {
+		return nil, "", fmt.Errorf("descriptions given by URLs cannot be included (no loader)")
+	}
+	data, err := URLLoader(u.String())
+	if err != nil {
+		return nil, "", err
+	}
+	n, err := includeNode(u.Path, data)
+	dir := *u
+	dir.Path = path.Dir(u.Path) + "/"
+	return n, dir.String(), err
+}
+
 // isLibraryName reports whether an include refers to the library: a name
 // without directory and extension.
 func isLibraryName(ref string) bool {
@@ -37,8 +81,15 @@ func isLibraryName(ref string) bool {
 
 // LoadInclude loads an included description: a library entry (a name
 // without directory and extension, searched in the directories of
-// PICTURE_LIB and the built-in library) or a file relative to dir.
+// PICTURE_LIB and the built-in library), a URL (see URLLoader) or a file
+// relative to dir (a directory or the URL of the including description).
 func LoadInclude(ref, dir string) (*yaml.Node, string, error) {
+	if IsURL(ref) || (IsURL(dir) && !isLibraryName(ref)) {
+		if IsURL(ref) {
+			dir = ""
+		}
+		return loadURL(ref, dir)
+	}
 	if isLibraryName(ref) {
 		for _, d := range filepath.SplitList(os.Getenv(LibraryEnv)) {
 			if d == "" {

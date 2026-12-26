@@ -7,7 +7,10 @@
 #   make generate   render the examples and the logo (SVG, PNG) and generate README.md (go generate)
 #   make check      check the references in docsrc and that the examples in the
 #                   PIC like format (examples/**/*.pic) render like their YAML version
-#   make clean      remove the generated binaries
+#   make web        build the browser version into gen/web (WebAssembly, pages,
+#                   library; open gen/web/index.html or gen/web/editor.html)
+#   make web-test   check the browser version with Node (after make web)
+#   make clean      remove the generated binaries and gen
 #
 # PNG_SCALE sets the device scale factor of the PNGs (default 1).
 # CHROME sets the browser used for the PNG conversion.
@@ -15,7 +18,7 @@
 GO  ?= go
 EXE := $(shell $(GO) env GOEXE)
 
-.PHONY: all build test vet generate check clean
+.PHONY: all build test vet generate check web web-test clean
 
 all: build test generate
 
@@ -32,8 +35,14 @@ generate:
 	$(GO) generate ./...
 
 check:
-	$(GO) tool mdref --headings docsrc
+	$(GO) tool mdref docsrc
 	$(GO) test -count=1 ./pkg/frontends/pic -args -ginkgo.focus=examples
 
+web:
+	$(GO) run ./hack/web
+
+web-test: web
+	node web/test/render.test.js
+
 clean:
-	rm -rf bin
+	rm -rf bin gen

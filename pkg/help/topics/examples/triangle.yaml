@@ -1,0 +1,10 @@
+# Triangles: apex position, corners
+background: white
+gap: 35
+
+elements:
+  - {name: t1, type: triangle, fill: khaki, caption: default}
+  - {name: t2, type: triangle, apex: 0, fill: lightgreen, caption: "apex: 0"}
+  - {name: t3, type: triangle, apex: 1, width: 80, fill: lightpink, caption: "apex: 1"}
+  - {name: t4, type: triangle, size: [60, 50], corners: {size: 8, style: round}, fill: lightblue, stroke: "2 steelblue", caption: round corners}
+  - {name: t5, type: triangle, rotate: 180, corners: {which: v1, size: 20%}, fill: thistle, caption: "rotate: 180, cut v1"}

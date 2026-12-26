@@ -1,0 +1,19 @@
+# Points: invisible elements used as positions
+background: white
+styles:
+  dot: {type: circle, radius: 2.5, fill: black}
+  name: {type: text, anchor: sw, text: {size: 10, italic: true, padding: 1}}
+
+elements:
+  - {name: a, type: point, at: 0;0}
+  - {name: b, type: point, at: a + 120@0}
+  - {name: c, type: point, at: a + 100@60}
+  - {type: polygon, points: [[0, 0], [120, 0], [50, 86.6]], fill: {color: lightsteelblue, opacity: 0.5}, anchor: v1, at: a}
+  - {style: dot, at: a}
+  - {style: dot, at: b}
+  - {style: dot, at: c}
+  - {style: name, at: a + (3;3), text: a}
+  - {style: name, at: b + (3;3), text: b}
+  - {style: name, at: c + (3;3), text: c}
+  - {type: arrow, from: a, to: c + 40@60, stroke: "1 dashed gray", text: {value: "100@60", size: 9, position: 40%, anchor: e, offset: [-6, 0]}}
+  - {type: text, anchor: nw, at: a - (0;12), text: {value: "b = a + 120@0, c = a + 100@60", size: 9, color: dimgray}}

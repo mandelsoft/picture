@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"unicode"
@@ -15,6 +16,34 @@ const (
 )
 
 var heading = regexp.MustCompile(`^(#{2,4})\s+(.*?)\s*#*\s*$`)
+
+// anchorLine is an anchor of mdref ({{name}}): in the line before a heading
+// it is the explicit anchor of the heading, stable against changes of the
+// heading (mdref writes it as <a id="name"></a>).
+var anchorLine = regexp.MustCompile(`^\{\{([a-z][a-z0-9.-]*)\}\}$`)
+
+// explicitAnchor returns the explicit anchor of the heading in line i of
+// lines, "" if it has none.
+func explicitAnchor(lines []string, i int) string {
+	if i > 0 {
+		if m := anchorLine.FindStringSubmatch(strings.TrimSpace(lines[i-1])); m != nil {
+			return m[1]
+		}
+	}
+	return ""
+}
+
+// anchorOf returns the anchor of a link destination of the same document:
+// #name or {{name}} (mdref), else "".
+func anchorOf(dest string) string {
+	if a, ok := strings.CutPrefix(dest, "#"); ok {
+		return a
+	}
+	if strings.HasPrefix(dest, "{{") && strings.HasSuffix(dest, "}}") && !strings.Contains(dest, "}{") {
+		return dest[2 : len(dest)-2]
+	}
+	return ""
+}
 
 // toc replaces the text between the toc markers of a markdown file by a
 // table of contents of its headings (levels 2 to 4). It reports whether the
@@ -35,7 +64,9 @@ func toc(file string) (bool, error) {
 	b.WriteString(tocStart + "\n")
 	seen := map[string]int{}
 	fence := false
-	for _, line := range strings.Split(src, "\n") {
+	lines := strings.Split(src, "\n")
+	mdrefSource := strings.HasPrefix(filepath.ToSlash(file), "docsrc/")
+	for i, line := range lines {
 		if strings.HasPrefix(strings.TrimSpace(line), "```") {
 			fence = !fence
 			continue
@@ -52,8 +83,15 @@ func toc(file string) (bool, error) {
 		} else {
 			seen[id] = 1
 		}
+		ref := "#" + id
+		// explicit anchors in the sources of mdref (docsrc)
+		if a := explicitAnchor(lines, i); a != "" && mdrefSource {
+			ref = "{{" + a + "}}" // resolved by mdref
+		} else if mdrefSource {
+			fmt.Fprintf(os.Stderr, "warning: %s: heading %q without explicit anchor ({{name}} in the line before)\n", file, title)
+		}
 		indent := strings.Repeat("  ", len(m[1])-2)
-		fmt.Fprintf(&b, "%s- [%s](#%s)\n", indent, strings.ReplaceAll(title, "`", ""), id)
+		fmt.Fprintf(&b, "%s- [%s](%s)\n", indent, strings.ReplaceAll(title, "`", ""), ref)
 	}
 	out := src[:start] + b.String() + src[end:]
 	if out == src {

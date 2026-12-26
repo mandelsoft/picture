@@ -1,0 +1,11 @@
+# Text elements: a box sized by the text, positioned like other elements
+background: white
+elements:
+  - {name: title, type: text, at: 0;0, text: {value: Text elements, size: 18, bold: true}}
+  - {name: l, type: text, anchor: nw, at: title.sw - (0;10), text: {value: "left aligned\nwith background\nand border", align: left, background: honeydew, border: "1 seagreen", radius: 4}}
+  - {name: r, type: text, anchor: nw, at: l.ne + (20;0), text: {value: "right aligned,\nwide lines", align: right, lineHeight: 1.6, font: serif, italic: true, color: navy}}
+  - {name: s, type: text, anchor: nw, at: r.ne + (20;0), text: {value: Stretched, scale: [1.6, 1], bold: true, color: crimson}}
+  - {name: u, type: text, anchor: n, at: s.s - (0;20), rotate: 25, text: {value: rotated, underline: true, border: "1 dashed gray"}}
+  - {name: b, type: rect, size: [200, 40], anchor: nw, at: l.sw - (0;20), fill: whitesmoke, text: label of a rect}
+  - {type: text, anchor: s, at: b.n, text: {value: "anchor s at b.n", size: 9, color: dimgray}}
+  - {type: text, anchor: w, at: b.e + (6;0), text: {value: "anchor w at b.e", size: 9, color: dimgray}}

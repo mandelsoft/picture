@@ -8,6 +8,10 @@
 // converted from the YAML description), except for PIC files written by
 // hand (without the generated marker in the first line).
 //
+// It writes the help topics of package help (pkg/help/topics: the comments
+// of the fields of pkg/spec by type and the terms of the tables of
+// docsrc/README.md, one file per topic; topics written by hand are kept).
+//
 // It also updates the table of the PIC examples in
 // pkg/frontends/pic/README.md and the tables of contents of docsrc/README.md and
 // pkg/frontends/pic/README.md.
@@ -89,6 +93,11 @@ func main() {
 		}
 	}
 	fmt.Printf("%d descriptions: %d SVG, %d PNG and %d PIC files written\n", len(files), svgs, pngs, pics)
+	if written, removed, err := writeHelp("pkg/help/topics"); err != nil {
+		fail(err)
+	} else if written+removed > 0 {
+		fmt.Printf("help topics: %d written, %d removed\n", written, removed)
+	}
 	if changed, err := examplesTable("pkg/frontends/pic/README.md"); err != nil {
 		fail(err)
 	} else if changed {

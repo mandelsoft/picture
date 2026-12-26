@@ -2,99 +2,110 @@
 
 # picture
 
+**[▶ Try it in the playground](https://mandelsoft.github.io/picture/editor.html)**:
+edit a description and see the picture while typing, with help and
+documentation beside it, or browse the
+[examples](https://mandelsoft.github.io/picture/index.html), all in the
+browser.
+
 > This project is developed and maintained with
 > [Claude Code](https://claude.com/claude-code), Anthropic's AI coding
 > assistant.
 
 <!-- toc -->
-- [Example](#example)
-- [Coordinates](#coordinates)
-- [Document](#document)
-- [Elements](#elements)
-  - [Placement](#placement)
-  - [Captions](#captions)
-  - [Enclosing other elements](#enclosing-other-elements)
-  - [Drawing order](#drawing-order)
-- [Element types](#element-types)
-  - [Rectangle](#rectangle)
-  - [Square](#square)
-  - [Circle](#circle)
-  - [Ellipse](#ellipse)
-  - [Triangle](#triangle)
-  - [Diamond](#diamond)
-  - [Polygon](#polygon)
-  - [Star](#star)
-  - [Path](#path)
-  - [Image](#image)
-  - [Smooth outlines](#smooth-outlines)
-  - [Sectors](#sectors)
-  - [Text element](#text-element)
-  - [Point](#point)
-  - [Line](#line)
-  - [Arrow](#arrow)
-    - [Hotspot and clipping](#hotspot-and-clipping)
-    - [Connectors](#connectors)
-    - [Block arrows](#block-arrows)
-    - [Loops](#loops)
-    - [Lanes](#lanes)
-  - [Align](#align)
-  - [Table](#table)
-  - [Tree](#tree)
-  - [Graph](#graph)
-    - [Groups of nodes](#groups-of-nodes)
-    - [Nested groups](#nested-groups)
-    - [Closed groups](#closed-groups)
-  - [Group](#group)
-    - [Upright elements](#upright-elements)
-    - [Resizable elements](#resizable-elements)
-  - [Component instances](#component-instances)
-    - [Typed parameters](#typed-parameters)
-    - [Element references](#element-references)
-    - [Exports](#exports)
-    - [Measuring elements](#measuring-elements)
-    - [Recursion](#recursion)
-  - [Include and library](#include-and-library)
-    - [Library: cloud](#library-cloud)
-    - [Library: database](#library-database)
-    - [Library: document](#library-document)
-    - [Library: note](#library-note)
-    - [Library: callout](#library-callout)
-    - [Library: actor](#library-actor)
-    - [Library: chevron](#library-chevron)
-    - [Library: heart](#library-heart)
-    - [Library: hierarchy](#library-hierarchy)
-- [Points](#points)
-  - [Anchors of rotated elements](#anchors-of-rotated-elements)
-- [Corners](#corners)
-- [Stroke](#stroke)
-- [Fill](#fill)
-- [Colors](#colors)
-- [Shadow and opacity](#shadow-and-opacity)
-- [Text](#text)
-  - [Elements as labels](#elements-as-labels)
-  - [Formatted texts](#formatted-texts)
-  - [Texts of lines](#texts-of-lines)
-- [Fonts](#fonts)
-- [Variables and expressions](#variables-and-expressions)
-  - [Variables](#variables)
-  - [Expressions](#expressions)
-  - [Built-in functions](#built-in-functions)
-    - [Colors](#colors-1)
-    - [Functions](#functions)
-  - [User defined functions](#user-defined-functions)
-  - [Repeat and conditions](#repeat-and-conditions)
-- [Styles](#styles)
-  - [Style scopes](#style-scopes)
-    - [Static and dynamic scope of components](#static-and-dynamic-scope-of-components)
-- [PIC like format](#pic-like-format)
-- [Go API](#go-api)
-- [Error messages](#error-messages)
-- [Development](#development)
+  - [Help and browser]({{help-and-browser}})
+- [Example]({{example}})
+- [Coordinates]({{coordinates}})
+- [Document]({{document}})
+- [Elements]({{elements}})
+  - [Placement]({{placement}})
+  - [Captions]({{captions}})
+  - [Enclosing other elements]({{enclosing-other-elements}})
+  - [Drawing order]({{drawing-order}})
+- [Element types]({{element-types}})
+  - [Rectangle]({{rectangle}})
+  - [Square]({{square}})
+  - [Circle]({{circle}})
+  - [Ellipse]({{ellipse}})
+  - [Triangle]({{triangle}})
+  - [Diamond]({{diamond}})
+  - [Polygon]({{polygon}})
+  - [Star]({{star}})
+  - [Path]({{path}})
+  - [Image]({{image}})
+  - [Smooth outlines]({{smooth-outlines}})
+  - [Sectors]({{sectors}})
+  - [Text element]({{text-element}})
+  - [Point]({{point}})
+  - [Line]({{line}})
+  - [Arrow]({{arrow}})
+    - [Hotspot and clipping]({{hotspot-and-clipping}})
+    - [Connectors]({{connectors}})
+    - [Block arrows]({{block-arrows}})
+    - [Loops]({{loops}})
+    - [Lanes]({{lanes}})
+  - [Align]({{align}})
+  - [Table]({{table}})
+  - [Tree]({{tree}})
+  - [Graph]({{graph}})
+    - [Groups of nodes]({{groups-of-nodes}})
+    - [Nested groups]({{nested-groups}})
+    - [Closed groups]({{closed-groups}})
+  - [Group]({{group}})
+    - [Upright elements]({{upright-elements}})
+    - [Resizable elements]({{resizable-elements}})
+  - [Components]({{components}})
+    - [Typed parameters]({{typed-parameters}})
+    - [Element references]({{element-references}})
+    - [Exports]({{exports}})
+    - [Measuring elements]({{measuring-elements}})
+    - [Recursion]({{recursion}})
+  - [Include and library]({{include-and-library}})
+    - [Library: cloud]({{library-cloud}})
+    - [Library: database]({{library-database}})
+    - [Library: document]({{library-document}})
+    - [Library: note]({{library-note}})
+    - [Library: callout]({{library-callout}})
+    - [Library: actor]({{library-actor}})
+    - [Library: chevron]({{library-chevron}})
+    - [Library: heart]({{library-heart}})
+    - [Library: hierarchy]({{library-hierarchy}})
+- [Points]({{points}})
+  - [Anchors of rotated elements]({{anchors-of-rotated-elements}})
+- [Corners]({{corners}})
+- [Stroke]({{stroke}})
+- [Fill]({{fill}})
+- [Colors]({{colors}})
+- [Shadow and opacity]({{shadow-and-opacity}})
+- [Text]({{text}})
+  - [Elements as labels]({{elements-as-labels}})
+  - [Formatted texts]({{formatted-texts}})
+  - [Texts of lines]({{texts-of-lines}})
+- [Fonts]({{fonts}})
+- [Variables and expressions]({{variables-and-expressions}})
+  - [Variables]({{variables}})
+  - [Expressions]({{expressions}})
+  - [Built-in functions]({{built-in-functions}})
+    - [Colors]({{color-functions}})
+    - [Functions]({{functions}})
+  - [User defined functions]({{user-defined-functions}})
+  - [Repeat and conditions]({{repeat-and-conditions}})
+- [Styles]({{styles}})
+  - [Style scopes]({{style-scopes}})
+    - [Static and dynamic scope of components]({{static-and-dynamic-scope-of-components}})
+- [PIC like format]({{pic-like-format}})
+- [Go API]({{go-api}})
+- [Error messages]({{error-messages}})
+- [Development]({{development}})
 <!-- /toc -->
 
 `picture` renders a YAML description of a drawing to SVG. Elements are basic
 shapes, lines and texts, positioned absolutely or relative to each other
 (similar to the classic Unix tool PIC).
+
+Try it in the browser: the **[playground](https://mandelsoft.github.io/picture/editor.html)**
+(an editor rendering while typing) and the
+[examples](https://mandelsoft.github.io/picture/index.html).
 
 ```
 go install github.com/mandelsoft/picture/cmd/picture@latest
@@ -120,11 +131,16 @@ picture -o deck.pptx -O shapes drawing.yaml # PowerPoint shapes instead of a pic
 picture -o slide.yaml deck.pptx             # translate slide 1 of a presentation
 picture -I slide=3 -I titles -o slide.pic deck.pptx
                                            # slide 3 with title, as PIC like format
+
+picture -resolve -format json drawing.yaml # self-contained JSON (includes, images, fonts)
+picture --help elements                    # help: element types, fields, functions, values
+picture --help rect                        # an element type with an example
+picture --help element/corners             # a field of a type
 ```
 
 The output format is a backend (`-format svg|png|jpeg`, or the extension
-of the output file), or a description format (`-format yaml|pic|pptx`) to convert
-the description (`pptx` is the backend; it converts with option `shapes`); the input format (`-input yaml|pic|pptx`) is taken from the
+of the output file), or a description format (`-format yaml|pic|json|pptx`) to convert
+the description (`pptx` is the backend; it converts with option `shapes`); the input format (`-input yaml|pic|json|pptx`) is taken from the
 extension of the input file, else YAML. The formats are the registered
 [frontends](pkg/frontends/frontends.go) and
 [backends](pkg/backends/backends.go), the command checks the option values
@@ -134,6 +150,8 @@ Backends have specific options, given by `-O name=value` (`-O name` for a
 flag) and checked by the backend (listed by `picture -h`). The backend
 `pptx` creates a PowerPoint presentation with the picture on one slide
 (16:9), or replaces a slide of a presentation:
+
+{{pptx-options}}
 
 | option | meaning |
 |--------|---------|
@@ -153,6 +171,8 @@ the slide covers the slide, others are fitted into it with a margin.
 The frontend `pptx` reads PowerPoint slides: it translates a slide of a presentation into a
 description, as close to the original as possible (options by `-I
 name=value`):
+
+{{pptx-import-options}}
 
 | option | meaning |
 |--------|---------|
@@ -175,6 +195,14 @@ Groups are flattened. Not translated, listed in a comment of the elements:
 pictures, tables, charts, SmartArt, 3D and other effects, automatic line
 wrapping and preset shapes without known outline (drawn as rectangles).
 
+The description format `json` is the data model of YAML in JSON (JSON is
+a subset of YAML). With `-resolve` a conversion writes a self-contained
+description: the definitions of the included descriptions are merged into
+it (it has no include), images and font files are given as data URIs, and
+the fonts found in the font directories (`fontDirs`, `systemFonts`) are
+given by their files. It renders without file system, for example in the
+browser (see [Help and browser]({{help-and-browser}})).
+
 PNG and JPEG images are rendered to SVG first and converted by a headless
 Chrome, Chromium or Edge browser, found at the usual locations or given by the environment
 variable `CHROME`. `-scale` sets the pixels per unit (default 1), `-quality`
@@ -183,12 +211,46 @@ sets `background`.
 
 ![showcase](examples/showcase.png)
 
+{{help-and-browser}}
+### Help and browser
+
+`picture --help topic` shows the documentation of element types, fields,
+functions and values, with the link to the section of this document and, for
+element types, the example of [examples/elements](examples/elements):
+
+| topic | help |
+|-------|------|
+| `elements` | the element types |
+| `functions` | the functions of expressions |
+| `types` | the types with fields (`element`, `stroke`, `fill`, ...) |
+| *type* | the fields of a type, for example `stroke` |
+| *type*`/`*field* | a field of a type, for example `element/type` |
+| *name* | an element type, field, function or value, for example `rect` or `manhattan` |
+
+The help is generated by `go generate` from the comments of the model
+([pkg/spec](pkg/spec)) and the tables of this document into one file per
+topic ([pkg/help/topics](pkg/help/topics)); topics may also be written by
+hand (without the generated marker in the first line).
+
+The renderer also runs in the browser, compiled to WebAssembly: `make web`
+builds it into `gen/web` (not checked in) with an example page
+(`index.html`: the examples, an editor and a gallery), a split screen editor
+(`editor.html`: the picture is rendered while typing, a click on an element
+shows its description and its nesting, hovering a word shows its help,
+`name.` completes parts and anchors) and a page with descriptions in place
+(`minimal.html`), published by a [workflow](.github/workflows/pages.yaml) as
+[playground](https://mandelsoft.github.io/picture/editor.html) on GitHub Pages. The pages work as files (`file://`). Included descriptions
+are taken from the built-in library or loaded by URLs (`include:
+[lib/cloud.yaml]`, relative to the page; the library is copied to
+`gen/web/lib`), see [web/README.md](web/README.md).
+
 More examples: [layout](examples/layout.svg), [fonts](examples/fonts.svg),
 [components](examples/components.svg), [line ends](examples/lineends.svg),
 [text](examples/text.svg), [patterns](examples/patterns.svg), and one example
 per element type in [examples/elements](examples/elements) (sources:
 `examples/**/*.yaml`).
 
+{{example}}
 ## Example
 
 ```yaml
@@ -212,6 +274,7 @@ elements:
     arrow: end
 ```
 
+{{coordinates}}
 ## Coordinates
 
 User coordinates are mathematical: the x axis points right, **the y axis
@@ -219,6 +282,7 @@ points up**. Angles are given in degrees, 0° points east, 90° north, and
 positive rotations are counterclockwise. This applies to points, offsets,
 polygon points, text offsets, shadow offsets and gradient centers.
 
+{{document}}
 ## Document
 
 | field        | meaning                                                                   |
@@ -229,14 +293,15 @@ polygon points, text offsets, shadow offsets and gradient centers.
 | `flow`       | `right` (default), `left`, `up`, `down`: placement of elements without `at` |
 | `gap`        | distance between elements placed by flow (default 0)                      |
 | `defaults`   | element settings for all shapes and lines (text elements take only `text`) |
-| `styles`     | named element settings, see [Styles](#styles)                             |
-| `components` | parameterized graphics, see [Components](#component-instances)         |
-| `fonts`, `systemFonts`, `fontDirs`, `fontCheck` | font files, font lookup and check, see [Fonts](#fonts) |
-| `include`    | descriptions whose definitions are used, see [Include and library](#include-and-library) |
-| `vars`, `functions` | variables and functions for `${...}` expressions, see [Variables and expressions](#variables-and-expressions) |
-| `styleScope` | default style scope of components: `static` (default) or `dynamic`, see [Style scopes](#static-and-dynamic-scope-of-components) |
+| `styles`     | named element settings, see [Styles]({{styles}})                             |
+| `components` | parameterized graphics, see [Components]({{components}})         |
+| `fonts`, `systemFonts`, `fontDirs`, `fontCheck` | font files, font lookup and check, see [Fonts]({{fonts}}) |
+| `include`    | descriptions whose definitions are used, see [Include and library]({{include-and-library}}) |
+| `vars`, `functions` | variables and functions for `${...}` expressions, see [Variables and expressions]({{variables-and-expressions}}) |
+| `styleScope` | default style scope of components: `static` (default) or `dynamic`, see [Style scopes]({{static-and-dynamic-scope-of-components}}) |
 | `elements`   | the elements, drawn in this order                                         |
 
+{{elements}}
 ## Elements
 
 The `elements` of a document (and of groups and components) are drawn in the
@@ -244,24 +309,26 @@ given order. Every element has a `type`:
 
 | type | description |
 |------|-------------|
-| `rect` (`box`, `rectangle`) | [rectangle](#rectangle) |
-| `square` | [square](#square) |
-| `circle` | [circle](#circle) |
-| `ellipse` (`oval`) | [ellipse](#ellipse) |
-| `triangle` | [triangle](#triangle) |
-| `diamond` (`rhombus`) | [diamond](#diamond) |
-| `polygon` (`ngon`), `pentagon`, `hexagon`, `octagon` | [regular or arbitrary polygon](#polygon) |
-| `star` | [star](#star) |
-| `text` | [text box](#text-element) |
-| `point` (`coordinate`) | [invisible point](#point) to position other elements |
-| `line` (`connector`) | [line](#line) |
-| `arrow` | [line with an arrow head](#arrow) |
-| `group` | [group of elements](#group) |
-| `align` | [aligned and distributed elements](#align) |
-| `table` | [elements in rows and columns](#table) |
-| `tree` | [elements as a tree with levels](#tree) |
-| `graph` | [nodes and edges placed by a layout](#graph) |
-| *component name* | [instance of a component](#component-instances) |
+| `rect` (`box`, `rectangle`) | [rectangle]({{rectangle}}) |
+| `square` | [square]({{square}}) |
+| `circle` | [circle]({{circle}}) |
+| `ellipse` (`oval`) | [ellipse]({{ellipse}}) |
+| `triangle` | [triangle]({{triangle}}) |
+| `diamond` (`rhombus`) | [diamond]({{diamond}}) |
+| `polygon` (`ngon`), `pentagon`, `hexagon`, `octagon` | [regular or arbitrary polygon]({{polygon}}) |
+| `star` | [star]({{star}}) |
+| `path` | [free outline of lines, arcs and curves]({{path}}) |
+| `image` (`picture`) | [image (PNG, JPEG, GIF, SVG)]({{image}}) |
+| `text` | [text box]({{text-element}}) |
+| `point` (`coordinate`) | [invisible point]({{point}}) to position other elements |
+| `line` (`connector`) | [line]({{line}}) |
+| `arrow` | [line with an arrow head]({{arrow}}) |
+| `group` | [group of elements]({{group}}) |
+| `align` | [aligned and distributed elements]({{align}}) |
+| `table` | [elements in rows and columns]({{table}}) |
+| `tree` | [elements as a tree with levels]({{tree}}) |
+| `graph` | [nodes and edges placed by a layout]({{graph}}) |
+| *component name* | [instance of a component]({{components}}) |
 
 Without `type`, elements with `from`/`to` are lines, elements with
 `elements` are groups, elements with `rows` are tables, all others
@@ -273,23 +340,24 @@ Common fields of all elements:
 |-------|---------|
 | `name` | name used to refer to the element (unique in its scope: the document, a group or a component) |
 | `type` | element type |
-| `style` | style name or list of style names, see [Styles](#styles) |
-| `at`, `anchor` | position: the `anchor` of the element is put onto the point `at`, see [Placement](#placement) |
+| `style` | style name or list of style names, see [Styles]({{styles}}) |
+| `at`, `anchor` | position: the `anchor` of the element is put onto the point `at`, see [Placement]({{placement}}) |
 | `rotate` | rotation in degrees (counterclockwise) around the center |
-| `upright` | keep the orientation relative to the canvas when enclosing groups or instances are rotated, see [Upright elements](#upright-elements) |
-| `resizable` | scale with enclosing groups or instances (default: false for texts, true for others), see [Resizable elements](#resizable-elements) |
-| `compass` | orientation of the compass anchors of a rotated element: `rotated` (default) or `fixed`, see [Anchors of rotated elements](#anchors-of-rotated-elements) |
+| `upright` | keep the orientation relative to the canvas when enclosing groups or instances are rotated, see [Upright elements]({{upright-elements}}) |
+| `resizable` | scale with enclosing groups or instances (default: false for texts, true for others), see [Resizable elements]({{resizable-elements}}) |
+| `compass` | orientation of the compass anchors of a rotated element: `rotated` (default) or `fixed`, see [Anchors of rotated elements]({{anchors-of-rotated-elements}}) |
 | `scale` | scale factor (also scales strokes and texts) |
-| `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements](#enclosing-other-elements) |
-| `stroke`, `fill` | outline and filling, see [Stroke](#stroke) and [Fill](#fill) |
-| `corners` | cut or rounded corners, see [Corners](#corners) |
-| `shadow`, `opacity` | see [Shadow and opacity](#shadow-and-opacity) |
-| `text` | label, see [Text](#text) |
-| `caption` | text outside of the element, see [Captions](#captions) |
-| `labels` | further texts, see [Text](#text) and [Texts of lines](#texts-of-lines) |
-| `styles` | named styles for the element and its nested elements, see [Style scopes](#style-scopes) |
-| `layer`, `above`, `below`, `group` | drawing order, see [Drawing order](#drawing-order) |
+| `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements]({{enclosing-other-elements}}) |
+| `stroke`, `fill` | outline and filling, see [Stroke]({{stroke}}) and [Fill]({{fill}}) |
+| `corners` | cut or rounded corners, see [Corners]({{corners}}) |
+| `shadow`, `opacity` | see [Shadow and opacity]({{shadow-and-opacity}}) |
+| `text` | label, see [Text]({{text}}) |
+| `caption` | text outside of the element, see [Captions]({{captions}}) |
+| `labels` | further texts, see [Text]({{text}}) and [Texts of lines]({{texts-of-lines}}) |
+| `styles` | named styles for the element and its nested elements, see [Style scopes]({{style-scopes}}) |
+| `layer`, `above`, `below`, `group` | drawing order, see [Drawing order]({{drawing-order}}) |
 
+{{placement}}
 ### Placement
 
 An element is positioned by putting its own `anchor` onto the point `at`.
@@ -313,6 +381,7 @@ explicit `anchor`, this anchor is put onto the middle of the respective side
 of the previous element's box. The first element without `at` is placed at
 the origin.
 
+{{captions}}
 ### Captions
 
 `caption` puts a text outside of an element, by default centered below it.
@@ -354,8 +423,8 @@ title at the upper left corner: `position: nw, inside: true`).
 Captions are part of the element's bounding box, so groups, `around` and the
 canvas include them; a group caption is placed below the captions of its
 elements. A common format for all captions can be given in `defaults` or in
-[styles](#styles): `defaults: {caption: {size: 9, italic: true}}`. The
-[element examples](#element-types) use captions.
+[styles]({{styles}}): `defaults: {caption: {size: 9, italic: true}}`. The
+[element examples]({{element-types}}) use captions.
 
 With `style`, a caption (and also the `text` of an element) takes the text
 settings of a named style as base; the fields given at the caption override
@@ -371,6 +440,7 @@ elements:
   - {type: box, caption: {value: Legacy, style: warn, bold: true}}
 ```
 
+{{enclosing-other-elements}}
 ### Enclosing other elements
 
 `around` positions and sizes an element so that it encloses other elements
@@ -398,6 +468,7 @@ Shapes keep their kind but take the aspect ratio needed to enclose the box
 taking cut or rounded corners into account). Component instances are scaled
 uniformly so that their bounding box covers the box.
 
+{{drawing-order}}
 ### Drawing order
 
 Elements are drawn in document order, later elements cover earlier ones.
@@ -430,13 +501,15 @@ layer: {parent: -1}     # inside a component: layer in the enclosing context
   ignored if the instance is closed.
 
 
+{{element-types}}
 ## Element types
 
 Each section shows an example of the element type (taken from
 [examples/elements](examples/elements)) and its source. All shapes accept the
-[common fields](#elements); shapes with vertices also accept
-[corners](#corners). Sizes default to the values given in the tables.
+[common fields]({{elements}}); shapes with vertices also accept
+[corners]({{corners}}). Sizes default to the values given in the tables.
 
+{{rectangle}}
 ### Rectangle
 
 Type `rect`, also `box` or `rectangle`. The default element type.
@@ -459,6 +532,7 @@ corners the corner anchors are on the cut or arc.
 
 In the PIC like format: [elements/rect.pic](examples/elements/rect.pic)
 
+{{square}}
 ### Square
 
 Type `square`: a rectangle with equal sides.
@@ -467,7 +541,7 @@ Type `square`: a rectangle with equal sides.
 |-------|---------|---------|
 | `size` or `width` | edge length | 50 |
 
-Anchors and corners as for [rectangles](#rectangle). Relative corner sizes
+Anchors and corners as for [rectangles]({{rectangle}}). Relative corner sizes
 (`25%`) refer to the edge lengths, so `50%` with rounded corners gives a
 quarter circle.
 
@@ -479,6 +553,7 @@ quarter circle.
 
 In the PIC like format: [elements/square.pic](examples/elements/square.pic)
 
+{{circle}}
 ### Circle
 
 Type `circle`.
@@ -501,6 +576,7 @@ circle. Circles and ellipses have no corners.
 
 In the PIC like format: [elements/circle.pic](examples/elements/circle.pic)
 
+{{ellipse}}
 ### Ellipse
 
 Type `ellipse`, also `oval`.
@@ -513,7 +589,7 @@ Type `ellipse`, also `oval`.
 
 The compass anchors are the points on the ellipse in direction of the
 corresponding point of the bounding box (`ne` lies on the diagonal of the
-box). With [`around`](#enclosing-other-elements) an ellipse is scaled so
+box). With [`around`]({{enclosing-other-elements}}) an ellipse is scaled so
 that it encloses the given elements.
 
 ![ellipse](examples/elements/ellipse.png)
@@ -524,6 +600,7 @@ that it encloses the given elements.
 
 In the PIC like format: [elements/ellipse.pic](examples/elements/ellipse.pic)
 
+{{triangle}}
 ### Triangle
 
 Type `triangle`: base at the bottom, tip at the top.
@@ -546,6 +623,7 @@ lies on the hypotenuse. Labels are placed at the centroid by default.
 
 In the PIC like format: [elements/triangle.pic](examples/elements/triangle.pic)
 
+{{diamond}}
 ### Diamond
 
 Type `diamond`, also `rhombus`.
@@ -565,6 +643,7 @@ anchors `n`, `e`, `s`, `w` are the vertices, typical for flow charts.
 
 In the PIC like format: [elements/diamond.pic](examples/elements/diamond.pic)
 
+{{polygon}}
 ### Polygon
 
 Type `polygon` (`ngon`) with `sides`, or `pentagon`, `hexagon`, `octagon`.
@@ -591,6 +670,7 @@ Vertices are numbered clockwise starting with the vertex at `startAngle`
 
 In the PIC like format: [elements/polygon.pic](examples/elements/polygon.pic)
 
+{{star}}
 ### Star
 
 Type `star`.
@@ -614,6 +694,7 @@ corners give a soft star.
 
 In the PIC like format: [elements/star.pic](examples/elements/star.pic)
 
+{{path}}
 ### Path
 
 Type `path`: an arbitrary outline given by SVG path data in `path`, with
@@ -644,6 +725,7 @@ path:
 
 In the PIC like format: [elements/path.pic](examples/elements/path.pic)
 
+{{image}}
 ### Image
 
 Type `image`, also `picture`: a bitmap or SVG image given by `src`, a file
@@ -663,6 +745,7 @@ background, and they rotate, scale and cast shadows like shapes.
 
 In the PIC like format: [elements/image.pic](examples/elements/image.pic)
 
+{{smooth-outlines}}
 ### Smooth outlines
 
 `smooth: true` replaces the outline of a polygonal shape (triangle, diamond,
@@ -677,6 +760,7 @@ polygons, stars, `points`) by a closed spline through its vertices
 
 In the PIC like format: [elements/smooth.pic](examples/elements/smooth.pic)
 
+{{sectors}}
 ### Sectors
 
 `sector` cuts a sector out of a shape: pie slices, ring segments, rings.
@@ -699,11 +783,12 @@ anchors of the element stay those of the complete shape.
 
 In the PIC like format: [elements/sector.pic](examples/elements/sector.pic)
 
+{{text-element}}
 ### Text element
 
 Type `text`: a box consisting of a text only. Its size is computed from the
-text and the [font metrics](#fonts) (plus padding, default 0.3 × font size),
-unless `width`/`height` are given. All [text settings](#text) are possible.
+text and the [font metrics]({{fonts}}) (plus padding, default 0.3 × font size),
+unless `width`/`height` are given. All [text settings]({{text}}) are possible.
 The box is not drawn by default: use `text.background`, `text.border` and
 `text.radius`, or `stroke`, `fill` and `corners` like for a rectangle.
 
@@ -720,6 +805,7 @@ element can carry a text as label (`text` field), the same settings apply.
 
 In the PIC like format: [elements/text.pic](examples/elements/text.pic)
 
+{{point}}
 ### Point
 
 Type `point`, also `coordinate`: an invisible element without size. Points
@@ -734,6 +820,7 @@ once and use them several times. All anchors of a point are its position.
 
 In the PIC like format: [elements/point.pic](examples/elements/point.pic)
 
+{{line}}
 ### Line
 
 Type `line`, also `connector`. A line is given by points, not by `at`:
@@ -743,14 +830,14 @@ Type `line`, also `connector`. A line is given by points, not by `at`:
 | `from`, `to` | start and end point |
 | `via` | list of intermediate points |
 | `corners` | cut or rounded corners at the `via` points |
-| `arrow` | line end symbols, see [Arrow](#arrow) |
+| `arrow` | line end symbols, see [Arrow]({{arrow}}) |
 | `stroke` | line style |
 | `route` | `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points |
 | `gap` | distance of the line ends from their points, for clip mode (`a.*`) from the outlines: one number for both ends or `[start, end]` |
-| `lanes`, `laneGap` | parallel lanes, see [Lanes](#lanes) |
-| `block` | width of a block arrow: the line is drawn as a filled outline, see [Block arrows](#block-arrows) |
+| `lanes`, `laneGap` | parallel lanes, see [Lanes]({{lanes}}) |
+| `block` | width of a block arrow: the line is drawn as a filled outline, see [Block arrows]({{block-arrows}}) |
 | `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`) |
-| `loop` | the loop of a line from an element to itself (`from: a.*, to: a.*`): its position, a compass direction (default `n`), or `{at: e, size: 12}` with the radius, see [Loops](#loops) |
+| `loop` | the loop of a line from an element to itself (`from: a.*, to: a.*`): its position, a compass direction (default `n`), or `{at: e, size: 12}` with the radius, see [Loops]({{loops}}) |
 | `closed` | closes the line chain (from the last point back to `from`): a closed line is filled with `fill` |
 
 ```yaml
@@ -761,14 +848,14 @@ Type `line`, also `connector`. A line is given by points, not by `at`:
   corners: {size: 10, style: round}
 ```
 
-All points are [point expressions](#points). The first term of `from` and
+All points are [point expressions]({{points}}). The first term of `from` and
 `to` may use clip mode (`a.*`): the line is computed between the centers (or
 the neighboring `via` points), and ends where it crosses the border of the
 element.
 
 Lines have anchors: `start`, `end`, `mid`, `v<i>` (the points `from`, `via`
 …, `to`) and percentages of the length (`l.30%`), see
-[anchors of lines](#points). Labels are put at `position` along the line,
+[anchors of lines]({{points}}). Labels are put at `position` along the line,
 default the middle, above the line.
 
 Routes: `manhattan` computes the bends between the points (`via` points
@@ -794,9 +881,10 @@ In the PIC like format: [routes.pic](examples/routes.pic)
 
 In the PIC like format: [elements/line.pic](examples/elements/line.pic)
 
+{{arrow}}
 ### Arrow
 
-Type `arrow`: a [line](#line) with an arrow head at the end by default.
+Type `arrow`: a [line]({{line}}) with an arrow head at the end by default.
 Every line can get symbols at its start and end with `arrow`:
 
 ```yaml
@@ -849,6 +937,7 @@ two opposite lines with `half-left` give an equilibrium arrow ⇌.
 
 In the PIC like format: [elements/arrow.pic](examples/elements/arrow.pic)
 
+{{hotspot-and-clipping}}
 #### Hotspot and clipping
 
 Every symbol is described for a horizontal line coming from the left and
@@ -908,16 +997,17 @@ and instances the center)
 
 In the PIC like format: [lineends.pic](examples/lineends.pic)
 
+{{connectors}}
 #### Connectors
 
 Lines connect elements by referring to their anchors. With clip mode
-(`a.*`, see [Points](#points)) the line is computed between the centroids
+(`a.*`, see [Points]({{points}})) the line is computed between the centroids
 of the elements and ends at their borders; the line end symbols are then
 put onto these end points by their hotspots.
 
 Half arrows as connectors: two opposite lines with `half-left` give an
 equilibrium arrow, `half-right` puts the barbs inside. A line with
-`lanes` is drawn as parallel lanes, see [Lanes](#lanes).
+`lanes` is drawn as parallel lanes, see [Lanes]({{lanes}}).
 
 ![halfarrows](examples/halfarrows.png)
 
@@ -927,6 +1017,7 @@ equilibrium arrow, `half-right` puts the barbs inside. A line with
 
 In the PIC like format: [halfarrows.pic](examples/halfarrows.pic)
 
+{{block-arrows}}
 #### Block arrows
 
 `block: <width>` draws a line as a block arrow, like the block arrows of
@@ -943,7 +1034,7 @@ the end of the line. `corners` rounds or cuts the corners of the route,
 `bend` moves the cross bar of z and u forms. With `stroke: 0` (or `none`) a block
 arrow has no outline, only its fill. With a style setting `type` and
 `block` the block arrow is a connector type of its own (see
-[Styles](#styles)).
+[Styles]({{styles}})).
 
 ![block arrows](examples/blockarrows.png)
 
@@ -963,6 +1054,7 @@ The same connectors as normal lines:
 
 In the PIC like format: [connectors.pic](examples/connectors.pic)
 
+{{loops}}
 #### Loops
 
 Lines connect anchors of elements (`from: a.e, to: b.n`), also anchors of
@@ -987,6 +1079,7 @@ center: 90%}`). Line ends, `gap` and block arrows work as for other lines.
 
 In the PIC like format: [loops.pic](examples/loops.pic)
 
+{{lanes}}
 #### Lanes
 
 `lanes` draws a line as a bundle of parallel lines: each lane is a line
@@ -997,7 +1090,7 @@ at the outlines of the elements separately (clip mode `a.*`), so every
 lane ends at the border, also for offset elements, circles or ellipses, and
 the line end symbols of every lane sit at its end. A typical use is a
 style for an equilibrium arrow, used as a type of its own (see
-[Styles](#styles)): `{type: equilibrium, from: a.*, to: b.*, stroke: crimson}`.
+[Styles]({{styles}})): `{type: equilibrium, from: a.*, to: b.*, stroke: crimson}`.
 The default distance of the lanes grows with the width of the stroke
 (at least 6, 4 times the width).
 
@@ -1048,6 +1141,7 @@ Upright line ends keep their orientation for every line direction:
 
 In the PIC like format: [uprightends.pic](examples/uprightends.pic)
 
+{{align}}
 ### Align
 
 Type `align`: a group whose elements are aligned and distributed. Every
@@ -1071,7 +1165,7 @@ default the `centroid`).
   boxes have the distance gap. Otherwise the anchors have the distance
   cell + gap, where the cell is computed from the sizes (widths or heights)
   of all elements: `max` (all elements in cells of the largest size),
-  `min`, `avg` or a [function](#functions) of the document taking the list
+  `min`, `avg` or a [function]({{functions}}) of the document taking the list
   of sizes: `cell: pitch` with `functions: {"pitch(sizes)": "max(sizes) + 5"}`.
 - Elements with `at` or `around`, and lines, are not arranged: they are
   placed as usual, relative to the arranged elements.
@@ -1096,6 +1190,7 @@ default the `centroid`).
 
 In the PIC like format: [align.pic](examples/align.pic)
 
+{{table}}
 ### Table
 
 Type `table` (the default for elements with `rows`): elements arranged in
@@ -1115,7 +1210,7 @@ rows and columns.
 - With `cell: pack` every column is as wide as its widest element and
   every row as high as its highest one. Otherwise all columns (rows) have
   the width (height) computed from the widths (heights) of all elements,
-  like for [align](#align).
+  like for [align]({{align}}).
 - The `anchor` of an element (default `cellAnchor`) is a compass
   direction: the element's bounding box is put to this position of its
   cell, for example `w` to the middle of the left side. This is a position
@@ -1147,6 +1242,7 @@ rows and columns.
 
 In the PIC like format: [table.pic](examples/table.pic)
 
+{{tree}}
 ### Tree
 
 Type `tree`: a tree of elements. `elements` are the roots, every node is
@@ -1190,6 +1286,7 @@ whole subtree counts for the width and the extent of the level.
 
 In the PIC like format: [tree.pic](examples/tree.pic)
 
+{{graph}}
 ### Graph
 
 Type `graph`: nodes and edges placed by a layout. `nodes` are the nodes
@@ -1218,8 +1315,8 @@ afterwards. Nodes with `at` are fixed:
 | `avoid` | elements outside of the graph whose areas the free nodes do not overlap, for example elements that fixed nodes refer to |
 | `groups` | groups of nodes laid out close together: frame elements (default type `box`, `gap` 10) whose `members` lists the names of their nodes (and groups); the frames are drawn behind the nodes, other free nodes are kept out of them |
 | `groupEdges` | `direct` (default) or `split`: edges to nodes of other groups end at the frame of the group, edges from there lead to the nodes (see below) |
-| `groupLayout`, `groupDefaults`, `groupLinks` | the layout, the defaults and the links of groups, see [Nested groups](#nested-groups) |
-| `collapsed` | the closed groups, see [Closed groups](#closed-groups) |
+| `groupLayout`, `groupDefaults`, `groupLinks` | the layout, the defaults and the links of groups, see [Nested groups]({{nested-groups}}) |
+| `collapsed` | the closed groups, see [Closed groups]({{closed-groups}}) |
 
 The layout is deterministic. Nodes are referenced from outside by the
 name of the graph: `g.x.n`.
@@ -1232,6 +1329,7 @@ name of the graph: `g.x.n`.
 
 In the PIC like format: [graph.pic](examples/graph.pic)
 
+{{groups-of-nodes}}
 #### Groups of nodes
 
 The nodes of a graph can be grouped with `groups`: the layout prefers
@@ -1266,6 +1364,7 @@ kept apart by half of `edgeLength`.
 
 In the PIC like format: [graphsplit.pic](examples/graphsplit.pic)
 
+{{nested-groups}}
 #### Nested groups
 
 Groups may contain groups: `members` lists nodes and the names of other
@@ -1305,6 +1404,7 @@ the frame there.
 
 In the PIC like format: [graphnested.pic](examples/graphnested.pic)
 
+{{closed-groups}}
 #### Closed groups
 
 A closed group is shown as a node instead of its members: the frame
@@ -1328,6 +1428,7 @@ The groups are named by `name` (default `group_N`).
 
 In the PIC like format: [graphcollapsed.pic](examples/graphcollapsed.pic)
 
+{{group}}
 ### Group
 
 Type `group` (the default for elements with `elements`): elements given in
@@ -1368,7 +1469,7 @@ like an instance of a component without parameters.
   `g.*`, `around: [g]` and `around` on a group itself work like for
   instances. `origin` is the origin of the group's coordinate system.
 - Groups are open ordering contexts, with `opacity` or `shadow` they are
-  closed (see [Drawing order](#drawing-order)). The flow gap is `flowGap`,
+  closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
   default the gap of the enclosing context (`gap` is the gap for `around`).
 - `rotate` and `scale` of a single element are the short form of a group
   with one element.
@@ -1381,6 +1482,7 @@ like an instance of a component without parameters.
 
 In the PIC like format: [elements/group.pic](examples/elements/group.pic)
 
+{{upright-elements}}
 #### Upright elements
 
 Rotating a group or an instance rotates its elements with it. With
@@ -1401,7 +1503,7 @@ the component, not on the drawn one. This works for all elements, through all
 levels of groups and instances, and for line end symbols, which then do
 not follow the direction of the line.
 
-The `upright` of a [text](#text) (`text: {upright: true}`) does the same
+The `upright` of a [text]({{text}}) (`text: {upright: true}`) does the same
 for the label of an element only.
 
 ![upright](examples/upright.png)
@@ -1412,6 +1514,7 @@ for the label of an element only.
 
 In the PIC like format: [upright.pic](examples/upright.pic)
 
+{{resizable-elements}}
 #### Resizable elements
 
 Scaling a group or an instance (`scale`, also by `around`) scales its
@@ -1438,9 +1541,12 @@ still wins.
 
 In the PIC like format: [resizable.pic](examples/resizable.pic)
 
-### Component instances
+{{components}}
+### Components
 
-Components are parameterized graphics declared in `components`. Instances
+Components are parameterized graphics declared in `components` of the
+document (or of an [included description]({{include-and-library}})): a map
+from the name of the component to its definition. Instances
 are elements whose type is the name of the component; they can be
 positioned, rotated and scaled like any other element (`at`, `anchor`,
 `rotate`, `scale`, also `opacity`, `shadow` and `text`), and get their
@@ -1470,8 +1576,25 @@ elements:
   - {type: line, from: s1.out, to: s1.disk.*}
 ```
 
+The fields of a component definition:
+
+| field | meaning |
+|-------|---------|
+| `description` | text describing the component (shown by the help of editors) |
+| `params` | the parameters: name and default value, or `{type: .., default: .., description: ..}` (types `any`, `number`, `int`, `string`, `bool`, `color`, `point`, `list`, `element`, `elements`, `elementref`, `elementrefs`, `style`); a parameter without default (`~`) is required |
+| `elements` | the elements drawn for each instance, in the coordinate system of the component |
+| `anchors` | additional named anchors of the instances: points relative to the elements (`in: box.w`) |
+| `exports` | named values of the instances (numbers or lists): `s1.name` in points, [`exports(e)`]({{exports}}) in expressions |
+| `outline` | the element whose outline is the outline of the instances (default: the bounding box) |
+| `flow`, `gap` | direction and distance for elements without `at` (like the [document]({{placement}})) |
+| `vars`, `functions` | [variables]({{variables-and-expressions}}) and [functions]({{user-defined-functions}}) evaluated per instance |
+| `styles`, `styleScope` | styles for the elements and the scope of further styles, see [Style scopes]({{style-scopes}}) |
+
+An instance is an element with the name of the component as `type`, its
+parameter values in `params`.
+
 - Inside the component, the parameters are variables of
-  [`${...}` expressions](#variables-and-expressions): `${w/2+5}`,
+  [`${...}` expressions]({{variables-and-expressions}}): `${w/2+5}`,
   `"${label} 1"`. If a value consists only of `${name}`, it is replaced by the
   parameter value with its YAML type, so a parameter can also be a structure
   (for example a complete `stroke` specification or an element).
@@ -1479,13 +1602,13 @@ elements:
   use the parameters. Parameter defaults may use the variables of the
   document and the preceding parameters.
 - Styles are passed to a component as parameters of type `style` (a
-  style name or settings given in place, see [Styles](#styles)) or, with
+  style name or settings given in place, see [Styles]({{styles}})) or, with
   `styleScope: dynamic`, as `styles` of the instance; the example
   [styles](examples/styles.yaml) shows both.
 - `styles` of a component are styles for its elements, see
-  [Style scopes](#style-scopes). `styleScope` selects whether further styles
+  [Style scopes]({{style-scopes}}). `styleScope` selects whether further styles
   are searched at the instance (`dynamic`) or only in the document
-  (`static`, default), see [Static and dynamic scope](#static-and-dynamic-scope-of-components).
+  (`static`, default), see [Static and dynamic scope]({{static-and-dynamic-scope-of-components}}).
 - Element names only have to be unique inside their component. Nested
   elements are addressed by paths: `s1.box.ne`, `rack.top.disk.*`. If a
   name of the path is not the name of a nested element, it is taken as anchor.
@@ -1493,7 +1616,7 @@ elements:
   content: `s1.ne`, `s1.@30`, `s1.*` and the default reference point (the
   center) refer to this box. `origin` is the origin of the component's coordinate system.
 - Components may use other components, also themselves (see
-  [recursion](#recursion)), and they use the styles of the document.
+  [recursion]({{recursion}})), and they use the styles of the document.
 
 - `outline` names an element of the component whose outline is the outline
   of the instances (instead of the bounding box): anchors like `@30` and
@@ -1507,6 +1630,7 @@ elements:
 
 In the PIC like format: [elements/component.pic](examples/elements/component.pic)
 
+{{typed-parameters}}
 #### Typed parameters
 
 A parameter is given by its default value (any type), or by a declaration
@@ -1528,12 +1652,12 @@ params:
 | `number`, `int` | number, integral number |
 | `string` | text |
 | `bool` | `true` or `false` |
-| `color` | [color](#colors) |
-| `point` | [point expression](#points) (syntax checked, evaluated where it is used) |
+| `color` | [color]({{colors}}) |
+| `point` | [point expression]({{points}}) (syntax checked, evaluated where it is used) |
 | `list` | list of values |
 | `element` | element specification (a mapping like an entry of `elements`, or the name of an element type or component) |
 | `elements` | list of element specifications (a single one is taken as list) |
-| `elementref` | reference to an element of the drawing (its name), see [Element references](#element-references) |
+| `elementref` | reference to an element of the drawing (its name), see [Element references]({{element-references}}) |
 | `elementrefs` | list of references to elements of the drawing |
 | `style` | a style: the name of a style, a style specification (element settings, like the definition of a style) or a list of both, used with `style: "${param}"` |
 
@@ -1547,7 +1671,7 @@ Element parameters are used in element lists:
 - `- {use: "${icon}", name: icon, at: head.w}` uses an element
   specification and adds or replaces fields, here name and position.
 - `repeat: {var: item, values: "${items}"}` iterates over the elements, see
-  [Repeat and conditions](#repeat-and-conditions).
+  [Repeat and conditions]({{repeat-and-conditions}}).
 
 The name of an element type or component is short for an element
 specification with this type: `icon: star` is `icon: {type: star}`.
@@ -1568,10 +1692,11 @@ keeps its call site.
 
 In the PIC like format: [params.pic](examples/params.pic)
 
+{{element-references}}
 #### Element references
 
 A parameter of type `elementref` refers to an element of the drawing, given
-by a path of element names like a reference in a [point](#points) without
+by a path of element names like a reference in a [point]({{points}}) without
 anchor (`a`, `g.b`, `c1.icon` for an element of an instance). Names are
 searched at the instance, also in enclosing groups; a reference can be passed
 on to nested instances. `elementrefs` takes a list of such names.
@@ -1596,11 +1721,12 @@ count for the size and the outline of the instance.
 
 In the PIC like format: [refs.pic](examples/refs.pic)
 
+{{exports}}
 #### Exports
 
 `exports` defines named values of the instances of a component: numbers
 or lists of numbers, computed with the parameters, variables and
-functions of the component (also by [measuring](#measuring-elements)
+functions of the component (also by [measuring]({{measuring-elements}})
 elements). They are evaluated when the instance is created. In point
 expressions an export is read with the instance name, an element of a
 list with its index:
@@ -1623,6 +1749,7 @@ element specification `e` (for example a parameter) as a mapping:
 `${exports(child).span}`. An export must not have the name of an element
 of the component.
 
+{{measuring-elements}}
 #### Measuring elements
 
 In the expressions of components, `width(e)` and `height(e)` give the
@@ -1637,6 +1764,7 @@ a frame around an element or the levels of a tree.
 for example to pass a parameter to an element given as argument:
 `${with(e, 'params', with(e.params, 'level', 2))}`.
 
+{{recursion}}
 #### Recursion
 
 Components may use themselves, for example for subtrees given by
@@ -1653,6 +1781,7 @@ components:
       - {if: "${n > 0}", type: nest, params: {n: "${n - 1}"}, at: (0;0)}
 ```
 
+{{include-and-library}}
 ### Include and library
 
 `include` lists descriptions whose definitions (`vars`, `functions`,
@@ -1706,8 +1835,8 @@ The built-in library (each entry has its own description in [lib](lib)):
 | [`heart`](lib/heart.md) | a heart |
 | [`hierarchy`](lib/hierarchy.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
 
-All of them take a `label` (a text or an [element](#elements-as-labels)) and
-a `look` (a [style](#styles) overriding the default look). In Go they are
+All of them take a `label` (a text or an [element]({{elements-as-labels}})) and
+a `look` (a [style]({{styles}}) overriding the default look). In Go they are
 offered as functions of package [`pkg/library`](pkg/library).
 
 The command `hack/lib2go` generates such a Go package also for other
@@ -1722,6 +1851,7 @@ distinguished by their import paths (aliases of imports do not matter),
 and the written description names the prefixes
 (`include: [{name: shapes, ref: ...}]`, `type: shapes:tag`).
 
+{{library-cloud}}
 #### Library: `cloud`
 
 {{include}{lib/cloud.md}{doc}}
@@ -1734,6 +1864,7 @@ and the written description names the prefixes
 
 In the PIC like format: [lib/cloud.pic](examples/lib/cloud.pic)
 
+{{library-database}}
 #### Library: `database`
 
 {{include}{lib/database.md}{doc}}
@@ -1746,6 +1877,7 @@ In the PIC like format: [lib/cloud.pic](examples/lib/cloud.pic)
 
 In the PIC like format: [lib/database.pic](examples/lib/database.pic)
 
+{{library-document}}
 #### Library: `document`
 
 {{include}{lib/document.md}{doc}}
@@ -1758,6 +1890,7 @@ In the PIC like format: [lib/database.pic](examples/lib/database.pic)
 
 In the PIC like format: [lib/document.pic](examples/lib/document.pic)
 
+{{library-note}}
 #### Library: `note`
 
 {{include}{lib/note.md}{doc}}
@@ -1770,6 +1903,7 @@ In the PIC like format: [lib/document.pic](examples/lib/document.pic)
 
 In the PIC like format: [lib/note.pic](examples/lib/note.pic)
 
+{{library-callout}}
 #### Library: `callout`
 
 {{include}{lib/callout.md}{doc}}
@@ -1782,6 +1916,7 @@ In the PIC like format: [lib/note.pic](examples/lib/note.pic)
 
 In the PIC like format: [lib/callout.pic](examples/lib/callout.pic)
 
+{{library-actor}}
 #### Library: `actor`
 
 {{include}{lib/actor.md}{doc}}
@@ -1794,6 +1929,7 @@ In the PIC like format: [lib/callout.pic](examples/lib/callout.pic)
 
 In the PIC like format: [lib/actor.pic](examples/lib/actor.pic)
 
+{{library-chevron}}
 #### Library: `chevron`
 
 {{include}{lib/chevron.md}{doc}}
@@ -1806,6 +1942,7 @@ In the PIC like format: [lib/actor.pic](examples/lib/actor.pic)
 
 In the PIC like format: [lib/chevron.pic](examples/lib/chevron.pic)
 
+{{library-heart}}
 #### Library: `heart`
 
 {{include}{lib/heart.md}{doc}}
@@ -1818,6 +1955,7 @@ In the PIC like format: [lib/chevron.pic](examples/lib/chevron.pic)
 
 In the PIC like format: [lib/heart.pic](examples/lib/heart.pic)
 
+{{library-hierarchy}}
 #### Library: `hierarchy`
 
 {{include}{lib/hierarchy.md}{doc}}
@@ -1830,9 +1968,12 @@ In the PIC like format: [lib/heart.pic](examples/lib/heart.pic)
 
 In the PIC like format: [lib/hierarchy.pic](examples/lib/hierarchy.pic)
 
+{{points}}
 ## Points
 
 A point is an expression: a sum of terms combined with `+` and `-`.
+
+{{point-terms}}
 
 | term | meaning |
 |------|---------|
@@ -1859,6 +2000,8 @@ ends at the centroid of `t2` (`to: t2.centroid`, not clipped):
 In the PIC like format: [clip.pic](examples/clip.pic)
 
 Points can also be computed:
+
+{{point-expressions}}
 
 | expression | meaning |
 |------------|---------|
@@ -1890,7 +2033,7 @@ factors or function arguments; the result must be a point.
 Point expressions are evaluated during the layout and can use element
 positions and sizes (`mid`, `between`, `polar`, `rotate`, `dist`, `angle`,
 `length`, `x`, `y`, `width`, `height`, `border`), and the numeric functions of
-[expressions](#built-in-functions): `(sqrt(2) * width(a); 0)`. In contrast,
+[expressions]({{built-in-functions}}): `(sqrt(2) * width(a); 0)`. In contrast,
 `${...}` expressions are evaluated before the layout and know no positions.
 
 > **Note:** in YAML flow collections (`[...]`, `{...}`) commas and braces have
@@ -1899,6 +2042,8 @@ positions and sizes (`mid`, `between`, `polar`, `rotate`, `dist`, `angle`,
 > Vectors need no quotes: `via: [a.s - (0;20), b.n]`.
 
 Anchors of shapes:
+
+{{shape-anchors}}
 
 | anchor | meaning |
 |--------|---------|
@@ -1913,6 +2058,8 @@ All border anchors respect cut and rounded corners.
 
 Anchors of lines:
 
+{{line-anchors}}
+
 | anchor | meaning |
 |--------|---------|
 | `start`, `end` | end points (the tips of the line end symbols) |
@@ -1920,6 +2067,7 @@ Anchors of lines:
 | `<n>%`, `<f>` | point at `n` percent (or the fraction `f`) of the length from start to end (also along `via` points): `l.30%`, `l.0.3` |
 | `v<i>` | point `i` of the line (`from`, `via`..., `to`) |
 
+{{anchors-of-rotated-elements}}
 ### Anchors of rotated elements
 
 The compass anchors (`n`, `ne`, …, `@<angle>`) of a rotated element rotate
@@ -1944,6 +2092,7 @@ the rotated element is put onto `base.n`. Other anchors (`v<i>`,
 
 In the PIC like format: [compass.pic](examples/compass.pic)
 
+{{corners}}
 ## Corners
 
 Vertices of polygonal shapes (and inner points of lines) can be cut off or
@@ -1972,13 +2121,14 @@ corners:                                        # different specifications
   specification can be applied to all selected corners. Distances are limited
   to half of the edge.
 - Lengths are the exception to the rule that a percentage is another notation
-  of a fraction (see [Expressions](#expressions)): here `30%` is relative,
+  of a fraction (see [Expressions]({{expressions}})): here `30%` is relative,
   `0.3` is an absolute length. To pass a relative length to a component, use
   a parameter of type `string` (`size: "${s}"` with `s: 30%`) or append the
   percent sign (`size: "${f * 100}%"`).
 - Rounded corners with equal distances are circular arcs, otherwise curves
   tangent to both edges (elliptic arcs for right angles).
 
+{{stroke}}
 ## Stroke
 
 Shapes and lines are drawn with a black outline of width 1 by default;
@@ -2000,7 +2150,7 @@ stroke:
 ```
 
 Strokes can be painted like fills, with the fields `pattern`, `bitmap`,
-`background`, `scale` and `gradient` of [Fill](#fill); `color` is the
+`background`, `scale` and `gradient` of [Fill]({{fill}}); `color` is the
 foreground of patterns. This works for lines (including their line end
 symbols), the edges of shapes and text borders. Gradients refer to the
 extent of the stroked line or shape, so they also work for straight lines.
@@ -2042,6 +2192,8 @@ Dash styles (scaled with the width): `solid`, `dot`/`dotted`, `rounddot`,
 
 `align` places the stroke of closed shapes relative to their outline:
 
+{{stroke-align}}
+
 | align | meaning |
 |-------|---------|
 | `center`, `middle` | centered on the outline (default): the drawn shape is larger by half the width on each side |
@@ -2077,6 +2229,7 @@ only filled (color, pattern or gradient).
 
 In the PIC like format: [outlines.pic](examples/outlines.pic)
 
+{{fill}}
 ## Fill
 
 Shapes are not filled by default.
@@ -2133,12 +2286,14 @@ applications (`picture -patterns` lists them, see [examples/patterns.svg](exampl
 `wave`, `weave`, `trellis`, `sphere`, `plaid`, `divot`, `shingle`, and aliases
 like `horizontal`, `vertical`, `diagonal`, `grid`, `checker`, `brick`.
 
+{{colors}}
 ## Colors
 
 All CSS/SVG color names (`cornflowerblue`, `rebeccapurple`, …), `#rgb`,
 `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)`, `rgba(r, g, b, a)` and
 `none`/`transparent`. Alpha values are combined with the opacity settings.
 
+{{shadow-and-opacity}}
 ## Shadow and opacity
 
 ```yaml
@@ -2148,13 +2303,14 @@ shadow: {enabled: false}                                      # switches off a s
 opacity: 0.7                                                  # whole element
 ```
 
+{{text}}
 ## Text
 
 Every element can carry a text (a label); `type: text` is an element
 consisting of a text box only. Text elements are positioned like every other
 element (`at`, `anchor`, `rotate`, `scale`); their size is the size of the
 text box (computed from the text and the font metrics, unless `width`/`height`
-are given), see [Text element](#text-element).
+are given), see [Text element]({{text-element}}).
 
 ```yaml
 text: "Hello\nWorld"
@@ -2214,6 +2370,7 @@ labels:
   - {value: "0..*", position: end, side: below}
 ```
 
+{{elements-as-labels}}
 ### Elements as labels
 
 `text` and the entries of `labels` can be an element instead of a text:
@@ -2244,6 +2401,7 @@ such values (`${type(label) == 'mapping' ? label : null}`).
 
 In the PIC like format: [elementlabels.pic](examples/elementlabels.pic)
 
+{{formatted-texts}}
 ### Formatted texts
 
 With `markup: true` the value of a text contains inline formatting:
@@ -2309,6 +2467,7 @@ runs).
 
 In the PIC like format: [textparts.pic](examples/textparts.pic)
 
+{{texts-of-lines}}
 ### Texts of lines
 
 Texts of lines (`text` and `labels`) are placed at `position` (`start`,
@@ -2340,8 +2499,9 @@ below or centered on the position.
 
 In the PIC like format: [linelabels.pic](examples/linelabels.pic)
 
-Text sizes are computed from font metrics, see [Fonts](#fonts).
+Text sizes are computed from font metrics, see [Fonts]({{fonts}}).
 
+{{fonts}}
 ## Fonts
 
 The size of texts is computed from the metrics of the font given by `font`
@@ -2403,7 +2563,21 @@ the computed width (`textLength`): the layout stays intact with any font,
 the glyphs are slightly stretched or compressed if another font is used.
 This works in all viewers, also for SVGs used as images.
 
+The example [fonts](examples/fonts.svg) uses the fonts of the operating
+system (`systemFonts`): its picture depends on the machine. With fonts of
+the description only (files and `fontDirs`) the picture is the same
+everywhere, also in the browser:
 
+![gofonts](examples/gofonts.png)
+
+```yaml
+{{include}{../examples/gofonts.yaml}}
+```
+
+In the PIC like format: [gofonts.pic](examples/gofonts.pic)
+
+
+{{variables-and-expressions}}
 ## Variables and expressions
 
 `${...}` evaluates an expression anywhere in the description: in numbers,
@@ -2428,9 +2602,10 @@ elements:
 - `$${` gives a literal `${`.
 - Expressions are evaluated before the layout: they know variables,
   parameters and functions, but no element positions. Positions are computed
-  by [point expressions](#points), which can contain `${...}` parts:
+  by [point expressions]({{points}}), which can contain `${...}` parts:
   `"(${x0 + i * 50};0)"`.
 
+{{variables}}
 ### Variables
 
 `vars` defines variables in the document, in components (evaluated per
@@ -2440,6 +2615,7 @@ its nested elements, for example the elements of a group) and in `repeat`
 expressions or structures; structures can be accessed with `.field` or
 `["field"]`, lists with `[index]` (negative indices count from the end).
 
+{{expressions}}
 ### Expressions
 
 | syntax | meaning |
@@ -2450,7 +2626,7 @@ expressions or structures; structures can be accessed with `.field` or
 | `[1, 2, 3]` | list |
 | `name`, `p.x`, `list[0]` | variables, fields, list elements |
 | `red`, `steelblue` | color names that are no variable are texts |
-| `+ - * /` | arithmetic; `+` also concatenates texts and lists |
+| {{operators}}`+ - * /` | arithmetic; `+` also concatenates texts and lists |
 | `== != < <= > >=` | comparison of numbers and texts |
 | `&& \|\| !` | logical operators |
 | `c ? a : b` | condition |
@@ -2462,12 +2638,14 @@ positions on lines `position: 0.3`, line anchors `l.0.3`, gradient stops,
 `between(a, b, 0.3)`). So a number parameter can be used for these fields:
 `position: "${f}"` with `f: 30%` or `f: 0.3`. The only exception are lengths
 (corner sizes), where a percentage is relative to the edge, see
-[Corners](#corners).
+[Corners]({{corners}}).
 
+{{built-in-functions}}
 ### Built-in functions
 
 Angles are given in degrees, fractions also as percentages.
 
+{{color-functions}}
 #### Colors
 
 Colors are values of their own type: the color names (`steelblue`, `none`)
@@ -2492,11 +2670,13 @@ vars:
 `==` compares the color values: `red == rgb(255, 0, 0)` is true. As text, a
 named color is its name and other colors are `#rrggbb` or `#rrggbbaa`.
 
+{{functions}}
 #### Functions
 
 
 {{execute}{go}{run}{../cmd/picture}{-functions}}
 
+{{user-defined-functions}}
 ### User defined functions
 
 `functions` defines functions by a declaration `name(param, ...)` and an
@@ -2514,6 +2694,7 @@ functions:
 
 Expressions containing `:` must be quoted in YAML.
 
+{{repeat-and-conditions}}
 ### Repeat and conditions
 
 Element lists (`elements` of the document, groups and components) support
@@ -2545,7 +2726,7 @@ elements:
   unique, so they usually contain the loop variable.
 - `if` on an element or a repeat removes it if the condition is false.
 - `use` takes an element specification (for example an
-  [element parameter](#typed-parameters)) and adds or replaces fields.
+  [element parameter]({{typed-parameters}})) and adds or replaces fields.
 - An entry `- "${list}"` inserts a list of element specifications.
 
 ![expressions](examples/expressions.png)
@@ -2556,6 +2737,7 @@ elements:
 
 In the PIC like format: [expressions.pic](examples/expressions.pic)
 
+{{styles}}
 ## Styles
 
 Styles are named element settings, defined in `styles` and applied with
@@ -2625,7 +2807,7 @@ elements:
 
 Such types may be based on each other (a style with `type: equilibrium`);
 built-in types and components are not replaced by styles.
-In the [PIC like format](#pic-like-format) such a type is used like a
+In the [PIC like format]({{pic-like-format}}) such a type is used like a
 built-in one:
 
 ```
@@ -2657,6 +2839,7 @@ elements:
   - {type: badge, params: {label: B, look: {fill: gold, text: {color: navy, italic: true}}}}
 ```
 
+{{style-scopes}}
 ### Style scopes
 
 Not only the document, also every element (typically a group or a
@@ -2667,7 +2850,7 @@ are scoped: a name is searched from the inside out:
 2. the styles of the component, for elements of a component,
 3. the styles of the enclosing elements (groups, instances), from the inner
    to the outer ones (for elements of a component only with
-   [`styleScope: dynamic`](#static-and-dynamic-scope-of-components)),
+   [`styleScope: dynamic`]({{static-and-dynamic-scope-of-components}})),
 4. the styles of the document.
 
 An inner style hides an outer one with the same name. If it is based on a
@@ -2689,6 +2872,7 @@ elements:
       - {style: node, text: inner}           # box, palegreen, corners 5
 ```
 
+{{static-and-dynamic-scope-of-components}}
 #### Static and dynamic scope of components
 
 For groups, the place where they are written and the place where they are
@@ -2727,6 +2911,7 @@ always uses the styles where it is written.
 
 In the PIC like format: [styles.pic](examples/styles.pic)
 
+{{pic-like-format}}
 ## PIC like format
 
 Besides YAML, descriptions can be written in a compact PIC like text
@@ -2751,6 +2936,7 @@ as their YAML version (checked by `make check`). `-format pic` converts a
 YAML description into this format, `-format yaml` back (in Go
 `pic.FromYAML`, `pic.YAML`).
 
+{{go-api}}
 ## Go API
 
 Package [pkg/frontends/composer](pkg/frontends/composer/README.md) composes descriptions in Go,
@@ -2789,6 +2975,7 @@ description). The test
 descriptions from the directories; the Go programs register themselves under
 the name of their file (`table.yaml`: `Table`).
 
+{{error-messages}}
 ## Error messages
 
 Errors are reported with the position in the description (file, line and
@@ -2806,7 +2993,7 @@ picture.yaml:8:38: element "g.c1.body.x": at: unknown element "head"
 | context | meaning |
 |---------|---------|
 | `needed by element "d1" for at` | the failing element was needed to place another element (`at`, `around`, `from`, `to`, `via` or the flow placement); the chain shows the order of the dependencies, also for cyclic dependencies |
-| `in repeat i=2` | the element was generated by a [repeat](#repeat-and-conditions) in this iteration |
+| `in repeat i=2` | the element was generated by a [repeat]({{repeat-and-conditions}}) in this iteration |
 | `in group "g"` | the element is part of a group |
 | `in component "card"`, `instantiated by element "g.c1"` | the element is part of a component; the position of the component and of the instance |
 
@@ -2816,6 +3003,7 @@ expression: `width: "${title * 2}": *: "A" is no number`.
 Invalid values name the field path: `stroke: width: invalid value "x" (a
 number expected)`.
 
+{{development}}
 ## Development
 
 ```
@@ -2828,7 +3016,7 @@ go tool ginkgo -r                     # the same with the Ginkgo runner
 go vet -composites=false ./...
 go generate ./...                     # render the examples and the logo (SVG, PNG), generate the Go programs of the examples and README.md
 go run ./hack/generate -force         # convert all SVGs to PNG again (-scale f, -nopng)
-go tool mdref --headings docsrc       # check the references in docsrc
+go tool mdref docsrc                  # check the references in docsrc
 ```
 
 `go generate` runs [hack/generate](hack/generate/main.go), which renders
@@ -2842,6 +3030,14 @@ missing or older than their SVG.
 `docsrc/README.md`: the example sources and pictures are included from
 `examples`, so the documentation always shows the actual examples. Edit
 `docsrc/README.md` and run `go generate ./...`.
+
+Sections and other places are referenced by explicit anchors of mdref
+(stable against changes of the headings): a line <code>{{name}&rcub;</code> before a
+heading is its anchor, links refer to it by <code>[text]({{name}&rcub;)</code>. A line
+<code>{{name}&rcub;</code> elsewhere is an anchor of the text after it (for example of a
+table): the rows of tables after it get this anchor in the help (see
+[Help and browser]({{help-and-browser}})). New headings need an anchor
+(`go generate` warns about headings without one).
 
 The packages:
 

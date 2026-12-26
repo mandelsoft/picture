@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>picture editor</title>
+<style>
+  :root { --line: #d8dde3; --muted: #656d76; --accent: #2f6fb3; --error: #b42318; --ok: #1a7f37;
+          --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328;
+         display: grid; grid-template-rows: auto 1fr auto; }
+  header { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: #fff; }
+  header b { font-size: 14px; margin-right: 8px; }
+  select, button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--accent); }
+  header .spacer { flex: 1; }
+  #state { font-size: 12px; color: var(--muted); }
+
+  #split { display: grid; grid-template-columns: var(--left, 50%) 6px 1fr; min-height: 0; }
+  #split.doc { grid-template-columns: var(--left, 38%) 6px 1fr 6px var(--doc, 34%); }
+  #split:not(.doc) #divider2, #split:not(.doc) #doc { display: none; }
+  #divider2 { cursor: col-resize; background: var(--line); }
+  #divider2:hover, #divider2.drag { background: var(--accent); }
+  #doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff; }
+  #doc .bar { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--line);
+              font-size: 12px; color: var(--muted); }
+  #doc .bar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #doc .bar a { color: var(--accent); text-decoration: none; }
+  #doc .bar button { padding: 0 7px; line-height: 18px; }
+  #doc iframe { flex: 1; border: 0; width: 100%; }
+  #split.drag iframe { pointer-events: none; }
+  #docs.on { background: #e7f0fa; border-color: var(--accent); color: var(--accent); }
+  #left { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fbfbfc; }
+  #code { flex: 1; display: flex; min-height: 0; }
+  #stack { border-top: 1px solid var(--line); background: #fff; padding: 5px 10px; font-size: 12px; min-height: 30px;
+           display: flex; flex-wrap: wrap; align-items: center; gap: 2px; color: var(--muted); }
+  #stack .frame { border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; background: #fff; color: #1f2328; cursor: pointer; }
+  #stack .frame:hover { border-color: var(--accent); color: var(--accent); }
+  #stack .frame.on { background: #fff1e6; border-color: #e8590c; color: #b8440a; }
+  #stack .frame.ext { cursor: default; color: var(--muted); background: #f6f7f9; border-style: dashed; }
+  #stack .frame small { color: var(--muted); margin-left: 4px; }
+  #stack .sep { margin: 0 2px; }
+  #stack .hint { font-style: italic; }
+  #gutter { width: 46px; padding: 10px 6px 10px 0; text-align: right; color: #a0a7b0; font: 13px/1.5 var(--mono);
+            overflow: hidden; user-select: none; border-right: 1px solid #eceff2; white-space: pre; }
+  #gutter .bad { color: #fff; background: var(--error); border-radius: 3px; padding: 0 3px; }
+  textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 10px 12px; font: 13px/1.5 var(--mono); tab-size: 2;
+             white-space: pre; overflow: auto; background: transparent; color: inherit; }
+  #divider { cursor: col-resize; background: var(--line); }
+  #divider:hover, #divider.drag { background: var(--accent); }
+  #right { overflow: auto; display: grid; place-items: center; padding: 20px; min-width: 0;
+           background: repeating-conic-gradient(#eef0f3 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  #right svg { display: block; max-width: 100%; height: auto; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  #right.stale svg { opacity: .4; }
+  #right [data-src] { cursor: pointer; }
+  #right .hover { filter: drop-shadow(0 0 2px rgba(47,111,179,.9)); }
+  #right .current { filter: drop-shadow(0 0 3px #e8590c) drop-shadow(0 0 1px #e8590c); }
+  textarea::selection { background: #ffd8a8; }
+
+  #messages { border-top: 1px solid var(--line); background: #fff; height: 140px; overflow: auto; font: 12px/1.5 var(--mono); }
+  #messages .row { padding: 4px 12px; border-bottom: 1px solid #f0f2f4; white-space: pre-wrap; }
+  #messages .error { color: var(--error); }
+  #messages .error[data-line] { cursor: pointer; }
+  #messages .error[data-line]:hover { background: #fdecea; }
+  #messages .ok { color: var(--ok); }
+
+  #code { position: relative; }
+  .popup { position: fixed; z-index: 10; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+           box-shadow: 0 6px 20px rgba(0,0,0,.14); font-size: 12px; }
+  #tip { max-width: 440px; padding: 8px 10px; line-height: 1.45; }
+  #tip h4 { margin: 0 0 4px; font: 600 13px var(--mono); }
+  #tip h4 small { font: 11px system-ui, sans-serif; color: var(--muted); margin-left: 6px; }
+  #tip p { margin: 3px 0; }
+  #tip .owner { color: var(--muted); font-size: 11px; }
+  #tip a { color: var(--accent); text-decoration: none; display: inline-block; margin-top: 4px; }
+  #tip a:hover { text-decoration: underline; }
+  #tip .example { margin: 6px 0 2px; border: 1px solid #eceff2; border-radius: 6px; padding: 4px; background: #fff; }
+  #tip .example svg { display: block; max-width: 100%; max-height: 160px; width: auto; height: auto; margin: auto; }
+  #complete { max-height: 220px; overflow: auto; min-width: 170px; padding: 3px 0; font: 12px/1.6 var(--mono); }
+  #complete div { padding: 0 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 14px; }
+  #complete div small { color: var(--muted); font-family: system-ui, sans-serif; }
+  #complete div.on { background: #e7f0fa; color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <b>picture editor</b>
+  <label>format
+    <select id="format">
+      <option value="yaml">YAML</option><option value="pic">PIC</option><option value="json">JSON</option>
+    </select>
+  </label>
+  <select id="example"><option value="">load an example …</option></select>
+  <span class="spacer"></span>
+  <span id="state">loading the renderer …</span>
+  <button id="docs" title="show the documentation beside the picture">Documentation</button>
+  <button id="svg">Download SVG</button>
+</header>
+<div id="split">
+  <div id="left">
+    <div id="code">
+      <div id="gutter"></div>
+      <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    </div>
+    <div id="stack"><span class="hint">click an element of the picture: its nesting is shown here</span></div>
+  </div>
+  <div id="divider" title="drag to resize"></div>
+  <div id="right"></div>
+  <div id="divider2" title="drag to resize"></div>
+  <div id="doc">
+    <div class="bar">
+      <span id="doctitle">Documentation</span>
+      <a id="docext" href="#" target="_blank" rel="noopener" title="open on GitHub">GitHub ↗</a>
+      <button id="docclose" title="close the documentation">×</button>
+    </div>
+    <iframe id="docframe" title="documentation"></iframe>
+  </div>
+</div>
+<div id="messages"></div>
+<div id="tip" class="popup" hidden></div>
+<div id="complete" class="popup" hidden></div>
+
+<!-- built by make web (hack/web); examples.js is optional -->
+<script src="dist/wasm_exec.js"></script>
+<!-- the module as base64 only for files (file://), else dist/picture.wasm is fetched -->
+<script>if (location.protocol === "file:") document.write('<script src="dist/picture.wasm.js"><' + '/script>');</script>
+<script src="dist/examples.js"></script>
+<script src="picture.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const src = $("src"), gutter = $("gutter");
+const store = "picture-editor";
+const initial = `# Edit the description: the picture is rendered while you type.
+# Click an element of the picture to go to its description (the stack below
+# shows its nesting), hover a word for help, type "a." to complete anchors.
+background: white
+include: [database]
+styles:
+  node: {fill: {gradient: {angle: 270, stops: [white, lightsteelblue]}}, corners: {size: 8, style: round}}
+components:
+  server:
+    params: {label: Server}
+    anchors: {in: box.w, out: box.e}
+    elements:
+      - {name: box, type: rect, style: node, size: [100, 46], text: "\${label}"}
+      - {name: led, type: circle, radius: 4, fill: limegreen, at: box.ne + (-10;10)}
+elements:
+  - {name: a, type: server, params: {label: Web}}
+  - {name: b, type: server, params: {label: API}, at: a.e + (70;0), anchor: w}
+  - {name: db, type: database, params: {label: Orders}, at: b.e + (70;0), anchor: w}
+  - {type: arrow, from: a.out, to: b.in}
+  - {type: arrow, from: b.*, to: db.*}
+`;
+let picture = null, timer = 0, lastSVG = "", badLine = 0;
+
+function save() {
+  localStorage.setItem(store, JSON.stringify({ text: src.value, format: $("format").value }));
+}
+
+function updateGutter() {
+  const n = src.value.split("\n").length;
+  let s = "";
+  for (let i = 1; i <= n; i++) s += (i === badLine ? '<span class="bad">' + i + "</span>" : i) + "\n";
+  gutter.innerHTML = s;
+  gutter.scrollTop = src.scrollTop;
+}
+
+function message(cls, text, line, col) {
+  const row = document.createElement("div");
+  row.className = "row " + cls;
+  row.textContent = text;
+  if (line) {
+    row.dataset.line = line;
+    row.title = "go to line " + line;
+    row.onclick = () => jump(line, col || 1);
+  }
+  $("messages").appendChild(row);
+}
+
+// jump selects the position in the editor
+function jump(line, col) {
+  const lines = src.value.split("\n");
+  let pos = 0;
+  for (let i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+  pos += Math.max(0, col - 1);
+  src.focus();
+  src.setSelectionRange(pos, Math.min(src.value.length, pos + Math.max(1, (lines[line - 1] || "").length - col + 1)));
+  src.scrollTop = Math.max(0, (line - 4) * 19.5);
+}
+
+let renderCount = 0;
+async function render() {
+  clearTimeout(timer);
+  save();
+  if (!picture) return;
+  const n = ++renderCount;
+  const t0 = performance.now();
+  try {
+    // includes given by URLs are loaded (relative to the page)
+    const svg = await picture.renderAsync(src.value, { input: $("format").value, sourcePositions: true });
+    if (n !== renderCount) return; // a newer one
+    $("messages").innerHTML = "";
+    lastSVG = svg;
+    $("right").innerHTML = lastSVG;
+    highlightCaret();
+    $("right").classList.remove("stale");
+    badLine = 0;
+    message("ok", "rendered in " + Math.round(performance.now() - t0) + " ms");
+  } catch (e) {
+    if (n !== renderCount) return;
+    $("messages").innerHTML = "";
+    $("right").classList.add("stale");
+    // messages like "line 4:12: ..." refer to the description
+    const lines = e.message.split("\n");
+    const m = /^line (\d+)(?::(\d+))?/.exec(e.message);
+    badLine = m ? +m[1] : 0;
+    for (const l of lines) {
+      const lm = /line (\d+)(?::(\d+))?/.exec(l);
+      message("error", l, lm && +lm[1], lm && lm[2] && +lm[2]);
+    }
+  }
+  updateGutter();
+}
+
+function setFormat(format, convert) {
+  const old = $("format").dataset.current || "yaml";
+  if (convert && picture && old !== format) {
+    try {
+      src.value = picture.convert(src.value, { input: old, output: format });
+    } catch (e) {
+      $("format").value = old;
+      $("messages").innerHTML = "";
+      message("error", "cannot convert into " + format + ": " + e.message);
+      return;
+    }
+  }
+  $("format").value = format;
+  $("format").dataset.current = format;
+  render();
+}
+
+// picture -> text: a click on an element selects its description, for
+// parts of components the element in the component definition (if it is
+// part of the text, else the innermost instance in the text); the nesting
+// stack is shown below the editor
+let stack = [];
+$("right").onclick = (e) => {
+  const s = Picture.sourceOf(e.target);
+  if (!s) return;
+  stack = Picture.stackOf(s.element);
+  let i = stack.length - 1;
+  while (i > 0 && stack[i].in) i--;
+  showStack(i);
+};
+
+// showStack shows the nesting stack, the frame i selected
+function showStack(i) {
+  const bar = $("stack");
+  bar.innerHTML = "";
+  stack.forEach((f, k) => {
+    if (k > 0) {
+      const sep = document.createElement("span");
+      sep.className = "sep";
+      sep.textContent = "›";
+      bar.appendChild(sep);
+    }
+    const b = document.createElement("span");
+    b.className = "frame" + (f.in ? " ext" : "") + (k === i ? " on" : "");
+    b.textContent = f.id ? f.id.split(".").pop() : f.type || "element";
+    const info = document.createElement("small");
+    info.textContent = (f.component ? f.component : f.type || "") + (f.in ? " · in " + f.in : " · line " + f.line);
+    b.appendChild(info);
+    b.title = f.in ? "defined in the included description " + f.in : "go to line " + f.line;
+    if (!f.in) b.onclick = () => showStack(k);
+    bar.appendChild(b);
+  });
+  const f = stack[i];
+  if (f && !f.in) {
+    selectElement(f.line, f.column);
+    highlightFrame(f);
+  }
+}
+
+// highlightFrame highlights the elements of a frame: the element, or all
+// parts of the instance or group
+function highlightFrame(f) {
+  for (const el of $("right").querySelectorAll(".current")) el.classList.remove("current");
+  for (const el of $("right").querySelectorAll("[data-src]")) {
+    const st = Picture.stackOf(el);
+    if (st.some((g) => g.src === f.src && g.id === f.id && g.depth === f.depth)) el.classList.add("current");
+  }
+}
+let hovered = null;
+$("right").onmouseover = (e) => {
+  const s = Picture.sourceOf(e.target);
+  const el = s && s.element;
+  if (el === hovered) return;
+  if (hovered) hovered.classList.remove("hover");
+  hovered = el;
+  if (el) {
+    el.classList.add("hover");
+    el.setAttribute("title", "line " + s.line + " (click to edit)");
+  }
+};
+
+// selectElement selects the text of the element starting at line:col (to
+// the end of a flow mapping or of the line)
+function selectElement(line, col) {
+  const lines = src.value.split("\n");
+  let start = 0;
+  for (let i = 0; i < line - 1 && i < lines.length; i++) start += lines[i].length + 1;
+  start += Math.max(0, col - 1);
+  let end = start, depth = 0;
+  const t = src.value;
+  if (t[start] === "{" || t[start] === "[") {
+    for (; end < t.length; end++) {
+      if (t[end] === "{" || t[end] === "[") depth++;
+      else if ((t[end] === "}" || t[end] === "]") && --depth === 0) { end++; break; }
+    }
+  } else {
+    end = t.indexOf("\n", start);
+    if (end < 0) end = t.length;
+  }
+  src.focus();
+  programmatic = performance.now();
+  src.setSelectionRange(start, end);
+  // scroll the line into the view
+  const lh = parseFloat(getComputedStyle(src).lineHeight) || 19.5;
+  const top = (line - 1) * lh;
+  if (top < src.scrollTop || top > src.scrollTop + src.clientHeight - 2 * lh) src.scrollTop = Math.max(0, top - src.clientHeight / 3);
+}
+
+// text -> picture: the elements of the line of the caret are highlighted
+function highlightCaret() {
+  for (const el of $("right").querySelectorAll(".current")) el.classList.remove("current");
+  const line = src.value.slice(0, src.selectionStart).split("\n").length;
+  for (const el of Picture.elementsAt($("right"), line)) el.classList.add("current");
+}
+let programmatic = 0;
+document.addEventListener("selectionchange", () => {
+  // not for the selection of a clicked element (its frame is highlighted)
+  if (document.activeElement === src && performance.now() - programmatic > 150) highlightCaret();
+});
+
+////////////////////////////////////////////////////////////////////////////
+// positions in the editor (monospace font)
+
+const PAD_X = 12, PAD_Y = 10;
+const charWidth = (() => {
+  const s = document.createElement("span");
+  s.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+  s.style.font = getComputedStyle(src).font;
+  s.textContent = "x".repeat(200);
+  document.body.appendChild(s);
+  const w = s.getBoundingClientRect().width / 200;
+  s.remove();
+  return w || 7.8;
+})();
+const lineHeight = () => parseFloat(getComputedStyle(src).lineHeight) || 19.5;
+
+// indexAt returns the index of the character at a mouse position (-1: none)
+function indexAt(x, y) {
+  const r = src.getBoundingClientRect();
+  const line = Math.floor((y - r.top - PAD_Y + src.scrollTop) / lineHeight());
+  const col = Math.floor((x - r.left - PAD_X + src.scrollLeft) / charWidth);
+  const lines = src.value.split("\n");
+  if (line < 0 || line >= lines.length || col < 0 || col >= lines[line].length) return -1;
+  let idx = col;
+  for (let i = 0; i < line; i++) idx += lines[i].length + 1;
+  return idx;
+}
+
+// coordsOf returns the screen position below the character at index
+function coordsOf(index) {
+  const before = src.value.slice(0, index).split("\n");
+  const r = src.getBoundingClientRect();
+  return {
+    x: r.left + PAD_X + before[before.length - 1].length * charWidth - src.scrollLeft,
+    y: r.top + PAD_Y + before.length * lineHeight() - src.scrollTop,
+  };
+}
+
+function place(popup, x, y) {
+  popup.hidden = false;
+  const w = popup.offsetWidth, h = popup.offsetHeight;
+  popup.style.left = Math.max(4, Math.min(x, window.innerWidth - w - 8)) + "px";
+  popup.style.top = (y + h > window.innerHeight - 8 ? y - h - lineHeight() - 4 : y + 2) + "px";
+}
+
+////////////////////////////////////////////////////////////////////////////
+// help: hovering a word shows its documentation
+
+let help = null; // the help index (picture.help())
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let tipTimer = 0, tipWord = null, overTip = false;
+
+// wordAt returns the word at index and its context
+function wordAt(index) {
+  const t = src.value, isW = (c) => /[A-Za-z0-9_]/.test(c);
+  if (index < 0 || !isW(t[index])) return null;
+  let s = index, e = index;
+  while (s > 0 && isW(t[s - 1])) s--;
+  while (e < t.length && isW(t[e])) e++;
+  const word = t.slice(s, e);
+  const after = t.slice(e).match(/^\s*(.)/);
+  const lineStart = t.lastIndexOf("\n", s - 1) + 1;
+  const before = t.slice(lineStart, s);
+  let ctx = "value";
+  if (after && after[1] === ":" && $("format").value !== "json") ctx = "field";
+  if (/"$/.test(before) && t[e] === '"' && after && /^"\s*:/.test(t.slice(e))) ctx = "field";
+  if (after && after[1] === "(") ctx = "function";
+  if (/\btype"?\s*:\s*"?$/.test(before) || /^\s*(\w+:\s*)?$/.test(before) && $("format").value === "pic") ctx = ctx === "value" ? "type" : ctx;
+  return { word, start: s, end: e, ctx };
+}
+
+// componentsOf returns the components of the picture: name -> description
+function componentsOf() {
+  const res = {};
+  for (const el of $("right").querySelectorAll("[data-component]")) res[el.getAttribute("data-component")] = el.getAttribute("data-src-in");
+  return res;
+}
+
+function helpHTML(w) {
+  if (!help) return "";
+  const parts = [];
+  // shown in the documentation view (Ctrl+click: in a new window)
+  const link = (anchor, text) => `<a href="${help.url}#${anchor}" data-anchor="${esc(anchor)}" data-title="${esc(text)}" target="_blank" rel="noopener" title="show in the documentation view (Ctrl+click: new window)">${esc(text)} →</a>`;
+  const terms = help.terms[w.word] || [];
+  const fields = help.fields[w.word] || [];
+  const fn = help.functions[w.word];
+  const comps = componentsOf();
+  let kind = "";
+  if (w.ctx === "function" && fn) {
+    kind = "function";
+    parts.push(`<p>${esc(fn)}</p>`);
+    parts.push(link("functions", "Functions"));
+  } else if (w.ctx === "type" && w.word in comps) {
+    kind = "component";
+    parts.push(`<p>${comps[w.word] ? "a component of the included description <b>" + esc(comps[w.word]) + "</b>" : "a component of this description"}</p>`);
+    if (comps[w.word]) parts.push(link("library", "Library"));
+  } else {
+    if (help.types.includes(w.word) && w.ctx !== "field") kind = "element type";
+    else if (fields.length) kind = "field";
+    else if (fn) kind = "function";
+    else if (terms.length) kind = "value";
+    // the entries of the context first (like Components for the fields of a
+    // component definition, Align for the fields of an align element)
+    const pref = contextSections(w.start);
+    terms.sort((a, b) => rank(pref, a) - rank(pref, b));
+    for (const t of terms.slice(0, 3)) {
+      parts.push(`<p>${esc(t.text)}</p><div class="owner">${esc(t.section)}</div>`);
+    }
+    if (!terms.length) {
+      for (const f of fields.slice(0, 3)) parts.push(`<p>${esc(f.doc || "(no description)")}</p><div class="owner">field of ${esc(f.owner)}</div>`);
+      if (fn) parts.push(`<p>${esc(fn)}</p>`);
+    }
+    const ex = terms.find((t) => t.example);
+    if (ex && help.examples[ex.example]) parts.push(`<div class="example">${help.examples[ex.example]}</div>`);
+    if (terms.length) parts.push(link(terms[0].anchor, "Online help: " + terms[0].section));
+    else if (fn) parts.push(link("functions", "Online help: Functions"));
+  }
+  if (!parts.length) return "";
+  return `<h4>${esc(w.word)}<small>${esc(kind)}</small></h4>` + parts.join("");
+}
+
+// rank is the position of the anchor of an entry of the help in the
+// preferred anchors (stable sort: the order of the help otherwise).
+function rank(pref, term) {
+  const i = pref.indexOf(term.anchor);
+  return i < 0 ? pref.length : i;
+}
+
+// contextSections returns the anchors of the sections of the documentation
+// of the context of a position in a YAML description: the section of the
+// type of the enclosing element (type: rect -> rectangle) or components for
+// the fields of a component definition.
+function contextSections(index) {
+  const lines = src.value.slice(0, index).split("\n");
+  const cur = lines.length - 1;
+  const all = src.value.split("\n");
+  const indentOf = (l) => l.match(/^\s*(?:-\s+)?/)[0].length;
+  const sectionOf = (type) => {
+    const t = help.terms[type];
+    return t && t.length ? t[0].anchor : "";
+  };
+  const res = [];
+  // the type in the flow mapping of the line ({name: a, type: align, ...})
+  const flow = /\btype"?\s*:\s*"?([\w-]+)/.exec(all[cur]);
+  if (flow && flow[1] !== all[cur].slice(lines[cur].length).match(/^[\w-]*/)[0]) res.push(sectionOf(flow[1]));
+  // the block ancestors: the keys of the lines with less indentation
+  let indent = indentOf(all[cur]);
+  const keys = [];
+  for (let i = cur - 1; i >= 0 && indent > 0; i--) {
+    const l = all[i];
+    if (!l.trim() || l.trim().startsWith("#")) continue;
+    const n = indentOf(l);
+    const m = /^\s*(?:-\s+)?([\w-]+)\s*:/.exec(l);
+    if (n === indent && m && m[1] === "type" && !res.length) {
+      const t = /:\s*"?([\w-]+)/.exec(l.slice(l.indexOf(":")));
+      if (t) res.push(sectionOf(t[1])); // a sibling type: of a block mapping
+    }
+    if (n < indent && m) { keys.push(m[1]); indent = n; }
+  }
+  // components > name > field (not in elements of the component)
+  const c = keys.indexOf("components");
+  if (c >= 0 && !keys.slice(0, c).includes("elements")) res.unshift("components");
+  return res.filter(Boolean);
+}
+
+function hideTip() {
+  clearTimeout(tipTimer);
+  if (!overTip) { $("tip").hidden = true; tipWord = null; }
+}
+
+src.addEventListener("mousemove", (e) => {
+  const w = wordAt(indexAt(e.clientX, e.clientY));
+  if (w && tipWord && w.start === tipWord.start) return;
+  clearTimeout(tipTimer);
+  if (!w) { tipTimer = setTimeout(hideTip, 300); return; }
+  tipTimer = setTimeout(() => {
+    const html = helpHTML(w);
+    if (!html) { hideTip(); return; }
+    tipWord = w;
+    $("tip").innerHTML = html;
+    const p = coordsOf(w.start);
+    place($("tip"), p.x, p.y);
+  }, 400);
+});
+src.addEventListener("mouseleave", () => { tipTimer = setTimeout(hideTip, 300); });
+$("tip").onmouseenter = () => { overTip = true; clearTimeout(tipTimer); };
+$("tip").onmouseleave = () => { overTip = false; hideTip(); };
+
+////////////////////////////////////////////////////////////////////////////
+// completion: names and anchors after "name." (from the last rendered
+// picture), types after "type:", names and fields with Ctrl+Space
+
+const compass = ["n", "s", "e", "w", "ne", "nw", "se", "sw", "c", "*"];
+const lineAnchors = ["start", "end", "mid", "v1", "*"];
+let comp = null; // {items, sel, from}
+
+function candidates(force) {
+  const caret = src.selectionStart;
+  const before = src.value.slice(0, caret);
+  const svg = $("right");
+  let m = /([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*)\.([\w%]*)$/.exec(before);
+  if (m) {
+    const base = m[1], prefix = m[2];
+    // the element: its group, or a frame of the stack of its parts (open
+    // instances have no group)
+    let info = null;
+    const el = svg.querySelector(`[id="${CSS.escape(base)}"]`);
+    if (el) info = Picture.stackOf(el).pop();
+    for (const c of svg.querySelectorAll("[data-stack]")) {
+      if (info) break;
+      info = Picture.stackOf(c).find((f) => f.id === base) || null;
+    }
+    if (!info) return null;
+    const items = [];
+    const seen = new Set();
+    for (const c of svg.querySelectorAll("[id]")) {
+      if (!c.id.startsWith(base + ".")) continue;
+      const n = c.id.slice(base.length + 1).split(".")[0];
+      if (!seen.has(n)) { seen.add(n); items.push({ text: n, info: "part · " + (c.getAttribute("data-type") || "") }); }
+    }
+    for (const a of info.anchors || []) items.push({ text: a, info: "anchor" });
+    for (const a of info.isLine ? lineAnchors : compass) items.push({ text: a, info: a === "*" ? "clip at the border" : "anchor" });
+    return { items: items.filter((i) => i.text.startsWith(prefix) && i.text !== prefix), from: caret - prefix.length };
+  }
+  m = /(\btype"?\s*:\s*"?)([\w:]*)$/.exec(before);
+  if (m || force) {
+    const word = /([\w:]*)$/.exec(before)[1];
+    const items = [];
+    const comps = componentsOf();
+    if (m) {
+      for (const c of Object.keys(comps).sort()) items.push({ text: c, info: "component" });
+      for (const t of (help ? help.types : [])) items.push({ text: t, info: "element type" });
+    } else {
+      for (const c of svg.querySelectorAll("[id]")) if (!c.id.includes(".")) items.push({ text: c.id, info: "element · " + (c.getAttribute("data-type") || "") });
+      for (const f of Object.keys(help ? help.fields : {}).sort()) items.push({ text: f, info: "field" });
+    }
+    const uniq = [], seen = new Set();
+    for (const i of items) if (i.text.startsWith(word) && i.text !== word && !seen.has(i.text)) { seen.add(i.text); uniq.push(i); }
+    return { items: uniq, from: caret - word.length };
+  }
+  return null;
+}
+
+function showCompletion(force) {
+  const c = candidates(force);
+  if (!c || !c.items.length) { hideCompletion(); return; }
+  comp = { items: c.items.slice(0, 60), sel: 0, from: c.from };
+  drawCompletion();
+  const p = coordsOf(c.from);
+  place($("complete"), p.x, p.y);
+}
+
+function drawCompletion() {
+  const box = $("complete");
+  box.innerHTML = "";
+  comp.items.forEach((it, i) => {
+    const d = document.createElement("div");
+    d.className = i === comp.sel ? "on" : "";
+    d.innerHTML = `<span>${esc(it.text)}</span><small>${esc(it.info)}</small>`;
+    d.onmousedown = (e) => { e.preventDefault(); comp.sel = i; accept(); };
+    box.appendChild(d);
+  });
+  const on = box.children[comp.sel];
+  if (on) on.scrollIntoView({ block: "nearest" });
+}
+
+function hideCompletion() { comp = null; $("complete").hidden = true; }
+
+function accept() {
+  const it = comp.items[comp.sel];
+  src.setRangeText(it.text, comp.from, src.selectionStart, "end");
+  hideCompletion();
+  src.oninput();
+}
+
+src.addEventListener("keydown", (e) => {
+  if (e.key === " " && e.ctrlKey) { e.preventDefault(); showCompletion(true); return; }
+  if (!comp) return;
+  const keys = { ArrowDown: 1, ArrowUp: -1 };
+  if (e.key in keys) {
+    comp.sel = (comp.sel + keys[e.key] + comp.items.length) % comp.items.length;
+    drawCompletion();
+  } else if (e.key === "Enter" || e.key === "Tab") {
+    accept();
+  } else if (e.key === "Escape") {
+    hideCompletion();
+  } else {
+    return;
+  }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+src.addEventListener("input", () => {
+  const before = src.value.slice(0, src.selectionStart);
+  if (/[\w.:]$/.test(before) && (comp || /\.[\w%]*$/.test(before) || /\btype"?\s*:\s*"?[\w:]*$/.test(before))) showCompletion(false);
+  else hideCompletion();
+});
+src.addEventListener("blur", () => setTimeout(hideCompletion, 150));
+src.addEventListener("scroll", () => { hideCompletion(); $("tip").hidden = true; });
+
+// the dividers: the editor and the documentation view
+function drag(divider, set) {
+  divider.onpointerdown = (e) => {
+    const d = e.target;
+    d.setPointerCapture(e.pointerId);
+    d.classList.add("drag");
+    $("split").classList.add("drag"); // the iframe must not take the pointer
+    d.onpointermove = (m) => set(m.clientX / window.innerWidth * 100);
+    d.onpointerup = () => { d.onpointermove = null; d.classList.remove("drag"); $("split").classList.remove("drag"); saveDoc(); };
+  };
+}
+drag($("divider"), (p) => $("split").style.setProperty("--left", Math.min(85, Math.max(15, p)) + "%"));
+drag($("divider2"), (p) => $("split").style.setProperty("--doc", Math.min(70, Math.max(15, 100 - p)) + "%"));
+
+// the documentation view: doc.html (README.md, built by make web) with the
+// anchors of the help
+const docStore = "picture-editor-doc";
+const docURL = () => (help && help.url) || "https://github.com/mandelsoft/picture/blob/main/README.md";
+let docAnchor = "";
+function openDoc(anchor, title) {
+  docAnchor = anchor || "";
+  $("split").classList.add("doc");
+  $("docs").classList.add("on");
+  $("docframe").src = "doc.html" + (docAnchor ? "#" + docAnchor : "");
+  $("doctitle").textContent = title || "Documentation";
+  $("docext").href = docURL() + (docAnchor ? "#" + docAnchor : "");
+  saveDoc();
+}
+function closeDoc() {
+  $("split").classList.remove("doc");
+  $("docs").classList.remove("on");
+  saveDoc();
+}
+function saveDoc() {
+  const s = $("split").style;
+  localStorage.setItem(docStore, JSON.stringify({ open: $("split").classList.contains("doc"), anchor: docAnchor,
+    title: $("doctitle").textContent, left: s.getPropertyValue("--left"), doc: s.getPropertyValue("--doc") }));
+}
+$("docs").onclick = () => $("split").classList.contains("doc") ? closeDoc() : openDoc(docAnchor, $("doctitle").textContent);
+$("docclose").onclick = closeDoc;
+$("tip").addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-anchor]");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  openDoc(a.dataset.anchor, a.dataset.title.replace(/^Online help: /, ""));
+  overTip = false;
+  hideTip();
+});
+{
+  const d = JSON.parse(localStorage.getItem(docStore) || "null");
+  if (d) {
+    if (d.left) $("split").style.setProperty("--left", d.left);
+    if (d.doc) $("split").style.setProperty("--doc", d.doc);
+    if (d.open) openDoc(d.anchor, d.title);
+  }
+}
+
+src.oninput = () => { updateGutter(); clearTimeout(timer); timer = setTimeout(render, 300); };
+src.onscroll = () => { gutter.scrollTop = src.scrollTop; };
+src.onkeydown = (e) => {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    src.setRangeText("  ", src.selectionStart, src.selectionEnd, "end");
+    src.oninput();
+  } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    render();
+  }
+};
+$("format").onchange = (e) => setFormat(e.target.value, true);
+$("svg").onclick = () => {
+  if (!lastSVG) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastSVG], { type: "image/svg+xml" }));
+  a.download = "picture.svg";
+  a.click();
+};
+
+// the examples (optional)
+const examples = globalThis.pictureExamples || [];
+for (const ex of examples) {
+  const o = document.createElement("option");
+  o.value = ex.group + "/" + ex.name;
+  o.textContent = ex.group + " / " + ex.name;
+  $("example").appendChild(o);
+}
+if (!examples.length) $("example").style.display = "none";
+$("example").onchange = (e) => {
+  const ex = examples.find((x) => x.group + "/" + x.name === e.target.value);
+  e.target.value = "";
+  if (!ex || !picture) return;
+  const format = $("format").value;
+  src.value = format === "json" ? ex.description : picture.convert(ex.description, { input: "json", output: format });
+  updateGutter();
+  render();
+};
+
+// start
+const saved = JSON.parse(localStorage.getItem(store) || "null");
+src.value = saved ? saved.text : initial;
+$("format").value = $("format").dataset.current = saved ? saved.format : "yaml";
+updateGutter();
+if (typeof Picture === "undefined") {
+  message("error", "The renderer is not built: run make web (or go run ./hack/web) in the root of the module and open gen/web/editor.html.");
+} else {
+  const t0 = performance.now();
+  Picture.load().then((p) => {
+    picture = p;
+    help = p.help();
+    $("state").textContent = "renderer ready in " + Math.round(performance.now() - t0) + " ms";
+    render();
+  }).catch((e) => message("error", "cannot load the renderer: " + e.message));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Lines: from, to, via, clip mode, corners, dashes, labels and line anchors
+background: white
+styles:
+  node: {type: rect, size: [70, 34], corners: {size: 6, style: round}, fill: aliceblue}
+
+elements:
+  - {name: a, style: node, text: a}
+  - {name: b, style: node, at: a.e + (160;0), anchor: w, text: b}
+  - {name: c, style: node, at: a.s - (0;90), anchor: n, text: c}
+  - {name: d, type: circle, radius: 22, at: b.s - (0;100), anchor: n, fill: lemonchiffon, text: d}
+
+  # center to center, clipped at the borders
+  - {name: l1, type: line, from: a.*, to: b.*, stroke: 1.5, text: "a.* to b.*"}
+  # anchors and via points with rounded corners
+  - {name: l2, type: line, from: a.s, via: [a.s - (0;30), c.e + (40;0)], to: d.*, corners: {size: 15, style: round}, stroke: "1.5 steelblue", arrow: end}
+  # dashed with arrow heads on both ends
+  - {type: arrow, from: c.*, to: b.*, stroke: "1 dashed indianred", arrow: both}
+  # lines have anchors: start, end, mid, v<i> and percentages
+  - {name: l3, type: connector, from: b.s, to: d.n, stroke: "2 dotted seagreen", text: {value: "70%", position: 70%, anchor: w, offset: [4, 0], size: 9}}
+  - {type: circle, radius: 3, fill: seagreen, stroke: none, at: l3.70%}
+  - {type: circle, radius: 3, fill: steelblue, stroke: none, at: l2.v2}
+  - {type: text, anchor: e, at: l2.v2 - (4;0), text: {value: l2.v2, size: 9, color: steelblue}}

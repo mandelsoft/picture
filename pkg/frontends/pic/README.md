@@ -91,6 +91,7 @@ forms. All of them render exactly the same picture as their YAML version
 | elements/triangle | [triangle.pic](../../../examples/elements/triangle.pic) | [triangle.yaml](../../../examples/elements/triangle.yaml) | [triangle.png](../../../examples/elements/triangle.png) |
 | expressions | [expressions.pic](../../../examples/expressions.pic) | [expressions.yaml](../../../examples/expressions.yaml) | [expressions.png](../../../examples/expressions.png) |
 | fonts | [fonts.pic](../../../examples/fonts.pic) | [fonts.yaml](../../../examples/fonts.yaml) | [fonts.png](../../../examples/fonts.png) |
+| gofonts | [gofonts.pic](../../../examples/gofonts.pic) | [gofonts.yaml](../../../examples/gofonts.yaml) | [gofonts.png](../../../examples/gofonts.png) |
 | gradients | [gradients.pic](../../../examples/gradients.pic) | [gradients.yaml](../../../examples/gradients.yaml) | [gradients.png](../../../examples/gradients.png) |
 | graph | [graph.pic](../../../examples/graph.pic) | [graph.yaml](../../../examples/graph.yaml) | [graph.png](../../../examples/graph.png) |
 | graphcollapsed | [graphcollapsed.pic](../../../examples/graphcollapsed.pic) | [graphcollapsed.yaml](../../../examples/graphcollapsed.yaml) | [graphcollapsed.png](../../../examples/graphcollapsed.png) |

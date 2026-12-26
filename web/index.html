@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>picture in the browser</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --line: #dde1e6; --text: #1f2328; --muted: #656d76;
+    --accent: #2f6fb3; --accent-soft: #e7f0fa; --error: #b42318; --error-soft: #fdecea;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg);
+         display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: 16px; padding: 8px 16px; background: var(--panel);
+           border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; }
+  header h1 span { color: var(--muted); font-weight: normal; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button, .seg button { border: 1px solid var(--line); background: var(--panel); padding: 4px 10px; border-radius: 6px;
+           cursor: pointer; font: inherit; color: var(--text); }
+  .tabs button.on, .seg button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  #status { margin-left: auto; color: var(--muted); font-size: 13px; }
+  #status.busy::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
+           border: 2px solid var(--accent); border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  main { display: grid; grid-template-columns: 240px 1fr; min-height: 0; }
+  main.gallery-mode #work { display: none; }
+  main:not(.gallery-mode) #gallery { display: none; }
+  nav { border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  nav input { margin: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  #list { overflow: auto; padding: 0 0 10px; }
+  #list h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 12px 4px; }
+  #list a { display: block; padding: 3px 12px; color: var(--text); text-decoration: none; border-left: 3px solid transparent;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list a:hover { background: var(--bg); }
+  #list a.on { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  #work { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(300px, 1.3fr); min-height: 0; }
+  .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .pane + .pane { border-left: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line);
+         flex-wrap: wrap; }
+  .bar .title { font-weight: 600; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .bar > button, .bar label { font: inherit; font-size: 13px; }
+  .bar > button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  .bar > button:hover { border-color: var(--accent); }
+  #about { padding: 6px 10px; color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #about:empty { display: none; }
+  textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 10px 12px; font: 13px/1.5 var(--mono); tab-size: 2;
+             white-space: pre; overflow: auto; background: #fbfbfc; color: var(--text); }
+  #error { font: 12px/1.45 var(--mono); color: var(--error); background: var(--error-soft); padding: 8px 12px;
+           border-top: 1px solid #f5c2bd; white-space: pre-wrap; max-height: 30%; overflow: auto; }
+  #error:empty { display: none; }
+  #view { flex: 1; overflow: auto; display: grid; place-items: center; padding: 24px; min-height: 0; }
+  #view.checker { background: repeating-conic-gradient(#e9ecef 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  #view svg { display: block; box-shadow: 0 1px 3px rgba(0,0,0,.12); background: transparent; transform-origin: center; }
+  #view.stale svg { opacity: .45; }
+  #zoomval { min-width: 44px; text-align: center; color: var(--muted); font-size: 13px; }
+  #time { color: var(--muted); font-size: 12px; }
+
+  #gallery { overflow: auto; padding: 16px; display: grid; gap: 16px; align-content: start;
+             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer;
+          display: flex; flex-direction: column; transition: box-shadow .15s, border-color .15s; }
+  .card:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(47,111,179,.15); }
+  .card .thumb { height: 170px; display: grid; place-items: center; padding: 10px; background: #fff; }
+  .card .thumb svg { max-width: 100%; max-height: 150px; width: auto; height: auto; }
+  .card .cap { padding: 8px 10px; border-top: 1px solid var(--line); }
+  .card .cap b { display: block; }
+  .card .cap small { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card.err .thumb { color: var(--error); font-size: 12px; }
+  .missing { padding: 40px; max-width: 640px; margin: 40px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .missing code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>picture <span>in the browser</span></h1>
+  <div class="tabs">
+    <button id="tab-editor" class="on">Editor</button>
+    <button id="tab-gallery">Gallery</button>
+  </div>
+  <div id="status" class="busy">loading the renderer …</div>
+</header>
+<main id="main">
+  <nav>
+    <input id="search" type="search" placeholder="Search examples">
+    <div id="list"></div>
+  </nav>
+  <section id="work">
+    <div class="pane">
+      <div class="bar">
+        <span class="title" id="name">description</span>
+        <span class="seg" id="formats">
+          <button data-format="yaml" class="on">YAML</button><button data-format="pic">PIC</button><button data-format="json">JSON</button>
+        </span>
+        <button id="download-desc" title="Download the description">⤓</button>
+      </div>
+      <div id="about"></div>
+      <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div id="error"></div>
+    </div>
+    <div class="pane">
+      <div class="bar">
+        <span class="title">picture <span id="time"></span></span>
+        <button id="zoom-out" title="Zoom out">−</button>
+        <span id="zoomval">100%</span>
+        <button id="zoom-in" title="Zoom in">+</button>
+        <button id="zoom-fit" title="Fit into the view">fit</button>
+        <label><input type="checkbox" id="checker" checked> checker</label>
+        <button id="download-svg">SVG</button>
+        <button id="download-pptx">PPTX</button>
+      </div>
+      <div id="view" class="checker"></div>
+    </div>
+  </section>
+  <section id="gallery"></section>
+</main>
+
+<!-- built by make web (hack/web) -->
+<script src="dist/wasm_exec.js"></script>
+<!-- the module as base64 only for files (file://), else dist/picture.wasm is fetched -->
+<script>if (location.protocol === "file:") document.write('<script src="dist/picture.wasm.js"><' + '/script>');</script>
+<script src="dist/examples.js"></script>
+<script src="picture.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const examples = globalThis.pictureExamples || [];
+const state = { picture: null, format: "yaml", current: null, zoom: 1, fit: true, svg: "", timer: 0 };
+
+function setStatus(text, busy) {
+  $("status").textContent = text;
+  $("status").classList.toggle("busy", !!busy);
+}
+
+// the example list, grouped
+function buildList(filter) {
+  const list = $("list");
+  list.innerHTML = "";
+  const f = (filter || "").toLowerCase();
+  let group = "";
+  for (const ex of examples) {
+    if (f && !(ex.name + " " + ex.title).toLowerCase().includes(f)) continue;
+    if (ex.group !== group) {
+      group = ex.group;
+      const h = document.createElement("h3");
+      h.textContent = group;
+      list.appendChild(h);
+    }
+    const a = document.createElement("a");
+    a.href = "#" + ex.group + "/" + ex.name;
+    a.textContent = ex.name;
+    a.title = ex.title;
+    a.classList.toggle("on", ex === state.current);
+    list.appendChild(a);
+  }
+}
+
+function find(key) {
+  return examples.find((ex) => ex.group + "/" + ex.name === key) || examples.find((ex) => ex.name === key);
+}
+
+// open shows an example in the editor (in the selected format)
+function open(ex) {
+  state.current = ex;
+  state.fit = true;
+  $("name").textContent = ex.name;
+  $("about").textContent = ex.title;
+  try {
+    $("editor").value = state.format === "json" ? ex.description
+      : state.picture.convert(ex.description, { input: "json", output: state.format });
+  } catch (e) {
+    $("editor").value = ex.description;
+    selectFormat("json", false);
+  }
+  buildList($("search").value);
+  showEditor();
+  render();
+}
+
+let renderCount = 0;
+async function render() {
+  clearTimeout(state.timer);
+  if (!state.picture) return;
+  const n = ++renderCount;
+  const t0 = performance.now();
+  try {
+    const svg = await state.picture.renderAsync($("editor").value, { input: state.format });
+    if (n !== renderCount) return;
+    const ms = Math.round(performance.now() - t0);
+    state.svg = svg;
+    $("view").innerHTML = svg;
+    $("view").classList.remove("stale");
+    $("error").textContent = "";
+    $("time").textContent = "· rendered in " + ms + " ms";
+    applyZoom();
+  } catch (e) {
+    if (n !== renderCount) return;
+    $("error").textContent = e.message;
+    $("view").classList.add("stale");
+  }
+}
+
+function applyZoom() {
+  const svg = $("view").querySelector("svg");
+  if (!svg) return;
+  const w = parseFloat(svg.getAttribute("width")), h = parseFloat(svg.getAttribute("height"));
+  if (state.fit) {
+    const v = $("view");
+    state.zoom = Math.min(4, (v.clientWidth - 48) / w, (v.clientHeight - 48) / h);
+    if (!(state.zoom > 0)) state.zoom = 1;
+  }
+  svg.style.width = w * state.zoom + "px";
+  svg.style.height = h * state.zoom + "px";
+  $("zoomval").textContent = Math.round(state.zoom * 100) + "%";
+}
+
+function zoom(f) {
+  state.fit = false;
+  state.zoom = Math.max(0.1, Math.min(10, state.zoom * f));
+  applyZoom();
+}
+
+// selectFormat switches the format of the editor; convert: convert the text
+function selectFormat(format, convert) {
+  if (convert && format !== state.format) {
+    try {
+      $("editor").value = state.picture.convert($("editor").value, { input: state.format, output: format });
+    } catch (e) {
+      $("error").textContent = "cannot convert: " + e.message;
+      return;
+    }
+  }
+  state.format = format;
+  for (const b of $("formats").querySelectorAll("button")) b.classList.toggle("on", b.dataset.format === format);
+  render();
+}
+
+function download(name, data, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function baseName() { return state.current ? state.current.name : "picture"; }
+
+// the gallery: all examples, rendered when they become visible
+function buildGallery() {
+  const g = $("gallery");
+  if (g.childElementCount) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const ex = e.target.example, thumb = e.target.querySelector(".thumb");
+      try {
+        thumb.innerHTML = state.picture.render(ex.description);
+      } catch (err) {
+        e.target.classList.add("err");
+        thumb.textContent = err.message;
+      }
+    }
+  }, { root: g, rootMargin: "200px" });
+  for (const ex of examples) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.example = ex;
+    card.innerHTML = '<div class="thumb"></div><div class="cap"><b></b><small></small></div>';
+    card.querySelector("b").textContent = ex.name;
+    card.querySelector("small").textContent = ex.title;
+    card.onclick = () => { location.hash = ex.group + "/" + ex.name; };
+    g.appendChild(card);
+    io.observe(card);
+  }
+}
+
+function showEditor() {
+  $("main").classList.remove("gallery-mode");
+  $("tab-editor").classList.add("on");
+  $("tab-gallery").classList.remove("on");
+}
+
+function showGallery() {
+  $("main").classList.add("gallery-mode");
+  $("tab-gallery").classList.add("on");
+  $("tab-editor").classList.remove("on");
+  buildGallery();
+}
+
+function route() {
+  const ex = find(decodeURIComponent(location.hash.slice(1))) || find("examples/showcase") || examples[0];
+  if (ex && ex !== state.current) open(ex);
+  else showEditor();
+}
+
+// wiring
+$("search").oninput = (e) => buildList(e.target.value);
+$("editor").oninput = () => { clearTimeout(state.timer); state.timer = setTimeout(render, 350); };
+$("editor").onkeydown = (e) => {
+  if (e.key === "Tab") { // indent with spaces
+    e.preventDefault();
+    const t = e.target, s = t.selectionStart;
+    t.setRangeText("  ", s, t.selectionEnd, "end");
+    t.oninput();
+  } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    render();
+  }
+};
+for (const b of $("formats").querySelectorAll("button")) b.onclick = () => selectFormat(b.dataset.format, true);
+$("zoom-in").onclick = () => zoom(1.25);
+$("zoom-out").onclick = () => zoom(0.8);
+$("zoom-fit").onclick = () => { state.fit = true; applyZoom(); };
+$("checker").onchange = (e) => $("view").classList.toggle("checker", e.target.checked);
+$("download-svg").onclick = () => state.svg && download(baseName() + ".svg", state.svg, "image/svg+xml");
+$("download-pptx").onclick = () => {
+  try {
+    const data = state.picture.render($("editor").value, { input: state.format, format: "pptx" });
+    download(baseName() + ".pptx", data, "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+$("download-desc").onclick = () => download(baseName() + "." + state.format, $("editor").value, "text/plain");
+$("tab-editor").onclick = showEditor;
+$("tab-gallery").onclick = showGallery;
+window.onhashchange = route;
+window.onresize = () => state.fit && applyZoom();
+
+// start
+if (typeof Picture === "undefined" || !globalThis.pictureWasmBase64 && location.protocol === "file:") {
+  document.querySelector("main").innerHTML = '<div class="missing"><h2>The renderer is not built</h2>' +
+    "<p>Build the browser version in the root of the module with <code>make web</code> " +
+    "(or <code>go run ./hack/web</code>) and open <code>gen/web/index.html</code>.</p></div>";
+  setStatus("not built");
+} else {
+  const t0 = performance.now();
+  Picture.load().then((picture) => {
+    state.picture = picture;
+    setStatus("renderer ready in " + Math.round(performance.now() - t0) + " ms · " + examples.length + " examples");
+    buildList();
+    route();
+  }).catch((e) => setStatus("error: " + e.message));
+}
+</script>
+</body>
+</html>

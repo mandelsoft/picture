@@ -1,6 +1,6 @@
 // Command picture renders a picture description to an output format (SVG,
-// PNG, JPEG) or converts it into another description format (YAML, PIC
-// like). The formats are the frontends and backends registered by the
+// PNG, JPEG, PPTX) or converts it into another description format (YAML, PIC
+// like, JSON; with -resolve self-contained). The formats are the frontends and backends registered by the
 // imported packages: the option values are checked against their
 // registries.
 package main
@@ -9,13 +9,17 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/mandelsoft/picture/pkg/backends"
 	"github.com/mandelsoft/picture/pkg/expr"
 	"github.com/mandelsoft/picture/pkg/frontends"
+	"github.com/mandelsoft/picture/pkg/help"
 	"github.com/mandelsoft/picture/pkg/registry"
 	"github.com/mandelsoft/picture/pkg/renderer"
 	"github.com/mandelsoft/picture/pkg/spec"
@@ -26,6 +30,7 @@ import (
 	_ "github.com/mandelsoft/picture/pkg/backends/svg"
 
 	// the frontends
+	_ "github.com/mandelsoft/picture/pkg/frontends/json"
 	_ "github.com/mandelsoft/picture/pkg/frontends/pic"
 	_ "github.com/mandelsoft/picture/pkg/frontends/pptx"
 	_ "github.com/mandelsoft/picture/pkg/frontends/yaml"
@@ -48,6 +53,9 @@ type output struct {
 	settings map[string]string
 	// inputSettings are the options of the frontend (-I name=value)
 	inputSettings map[string]string
+	// resolve resolves the description for a conversion (see
+	// frontends.Resolve)
+	resolve bool
 }
 
 // target is the output format: a backend, or a frontend for a conversion.
@@ -77,14 +85,27 @@ func main() {
 	flag.Func("I", "option of the frontend: name=value, or name for a flag (repeatable, see the options below)", settingFlag(o.inputSettings))
 	flag.StringVar(&o.input, "input", "", fmt.Sprintf("input format %s (default: by the extension of the input file, else %s)", strings.Join(frontends.Names(), ", "), defaultInput))
 	patterns := flag.Bool("patterns", false, "list the predefined fill patterns")
+	flag.BoolVar(&o.resolve, "resolve", false, "convert into a self-contained description: includes merged, images and font files as data URIs (for example for the browser: -resolve -format json)")
 	fontCheck := flag.Bool("fontcheck", false, "embed a script that reports texts whose rendered size differs from the computed size")
 	functions := flag.Bool("functions", false, "list the functions of expressions (markdown tables)")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: %s [-o output] [-format %s] [-scale f] [-quality q] [-input %s] [-I name=value]... [-O name=value]... [-fontcheck] [input]\n\n", filepath.Base(os.Args[0]), outputs, inputs)
+		fmt.Fprintf(os.Stderr, "usage: %s [-o output] [-format %s] [-scale f] [-quality q] [-input %s] [-I name=value]... [-O name=value]... [-fontcheck] [-resolve] [input]\n", filepath.Base(os.Args[0]), outputs, inputs)
+		fmt.Fprintf(os.Stderr, "       %s --help topic\n\n", filepath.Base(os.Args[0]))
 		fmt.Fprintf(os.Stderr, "Renders a picture description to an output format or converts it into another description format. Without input file stdin is read.\n")
 		fmt.Fprintf(os.Stderr, "PNG and JPEG need a Chrome, Chromium or Edge browser (or the environment variable CHROME).\n\n")
 		flag.PrintDefaults()
 		printOptions()
+		fmt.Fprintf(os.Stderr, "\n%s\n", help.Topics)
+	}
+	spec.URLLoader = loadURL
+	if topic, ok := helpTopic(os.Args[1:]); ok {
+		text, err := help.Text(topic)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %s\n", err)
+			os.Exit(1)
+		}
+		fmt.Print(text)
+		return
 	}
 	flag.Parse()
 	if *patterns {
@@ -133,12 +154,19 @@ func run(args []string, o output, opts backends.Options) error {
 	if err != nil {
 		return err
 	}
+	if o.resolve && out.frontend == nil {
+		return fmt.Errorf("-resolve is only possible for the conversion into a description format (%s)", strings.Join(frontends.Names(), ", "))
+	}
 	if out.frontend != nil && len(opts.Settings) > 0 {
 		return fmt.Errorf("backend options (-O) are not used for the conversion to %s", out.frontend.Name())
 	}
 	var result []byte
 	if out.frontend != nil {
-		result, err = frontends.ConvertWith(data, in, o.inputSettings, out.frontend)
+		if o.resolve {
+			result, err = frontends.ResolveWith(data, in, o.inputSettings, opts.BaseDir, out.frontend)
+		} else {
+			result, err = frontends.ConvertWith(data, in, o.inputSettings, out.frontend)
+		}
 	} else {
 		var doc *spec.Document
 		if doc, err = frontends.ParseIn(in, data, o.inputSettings, opts.BaseDir); err == nil {
@@ -277,4 +305,50 @@ func printFunctions() {
 	for _, f := range renderer.PointFunctions() {
 		fmt.Printf("| `%s` | %s |\n", f[0], f[1])
 	}
+}
+
+// helpTopic returns the topic of a help request: -help, --help or -h with
+// a topic (--help topic, --help=topic). Without topic flag.Parse shows the
+// usage.
+func helpTopic(args []string) (string, bool) {
+	for i, a := range args {
+		if !strings.HasPrefix(a, "-") {
+			continue
+		}
+		name, value, eq := strings.Cut(strings.TrimLeft(a, "-"), "=")
+		if name != "help" && name != "h" {
+			continue
+		}
+		if eq {
+			return value, true
+		}
+		if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+			return args[i+1], true
+		}
+	}
+	return "", false
+}
+
+// loadURL loads an included description given by a URL (spec.URLLoader).
+func loadURL(u string) ([]byte, error) {
+	if p, ok := strings.CutPrefix(u, "file://"); ok {
+		if pu, err := url.PathUnescape(p); err == nil {
+			p = pu
+		}
+		// file:///C:/dir on Windows
+		if len(p) > 2 && p[0] == '/' && p[2] == ':' {
+			p = p[1:]
+		}
+		return os.ReadFile(filepath.FromSlash(p))
+	}
+	client := http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Get(u)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("%s: %s", u, resp.Status)
+	}
+	return io.ReadAll(resp.Body)
 }

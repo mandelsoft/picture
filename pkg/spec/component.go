@@ -19,6 +19,10 @@ type Component struct {
 	Params      map[string]*Param
 	// Pos is the position of the component in the source.
 	Pos Pos
+	// Source is the included description defining the component (the
+	// entry of include), "" for components of the document: Pos is a
+	// position in it.
+	Source string
 	// order of the parameters
 	names []string
 	body  *yaml.Node
@@ -48,12 +52,16 @@ func isParamType(t string) bool {
 
 // ComponentBody is the content of a component after parameter substitution.
 type ComponentBody struct {
-	Flow string   `yaml:"flow"`
-	Gap  *float64 `yaml:"gap"`
+	// Flow is the direction used to place the elements of the component
+	// without an explicit position (right, left, up, down); default right.
+	Flow string `yaml:"flow"`
+	// Gap is the distance between elements placed by flow.
+	Gap *float64 `yaml:"gap"`
 	// Anchors are additional named anchors of instances, given as
 	// points relative to the component's elements.
-	Anchors  map[string]*Point `yaml:"anchors"`
-	Elements []*Element        `yaml:"elements"`
+	Anchors map[string]*Point `yaml:"anchors"`
+	// Elements are the elements of the component, drawn for each instance.
+	Elements []*Element `yaml:"elements"`
 	// Outline is the element whose outline is the outline of the instances
 	// (for clip mode and the compass anchors), default: the bounding box.
 	Outline string `yaml:"outline"`

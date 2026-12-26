@@ -2,9 +2,11 @@ package renderer
 
 import (
 	"bytes"
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 
 	"github.com/mandelsoft/picture/pkg/color"
@@ -212,6 +214,9 @@ func (r *renderer) element(nd *node) error {
 	el := nd.el
 	b := &r.body
 	b.WriteString("<g" + attr("id", id(nd)))
+	if r.l.opts.SourcePositions {
+		b.WriteString(r.sourceAttrs(nd))
+	}
 	if el.Opacity != nil {
 		b.WriteString(opacityAttr("opacity", *el.Opacity))
 	}
@@ -654,4 +659,77 @@ func (l *layout) canvasRect() (geom.Rect, error) {
 		bb.Add(geom.Vec{})
 	}
 	return bb.Expand(f(doc.Margin, 10)), nil
+}
+
+// sourceFrame is an entry of the nesting stack of an element (see
+// sourceAttrs).
+type sourceFrame struct {
+	Src       string   `json:"src"`                 // line:column
+	In        string   `json:"in,omitempty"`        // the included description of the position
+	ID        string   `json:"id,omitempty"`        // the qualified name
+	Type      string   `json:"type,omitempty"`      // the element type
+	Component string   `json:"component,omitempty"` // the component of instances
+	Anchors   []string `json:"anchors,omitempty"`   // the additional anchors
+	Line      bool     `json:"line,omitempty"`      // set for lines
+}
+
+// frame returns the source frame of a node, false if its position is
+// unknown.
+func (r *renderer) frame(nd *node) (sourceFrame, bool) {
+	p := nd.pos("")
+	if !p.IsValid() || nd.scope == nil {
+		return sourceFrame{}, false
+	}
+	f := sourceFrame{Src: fmt.Sprintf("%d:%d", p.Line, p.Column), ID: id(nd), Type: nd.typ, Component: nd.def}
+	for n := range nd.anchors {
+		f.Anchors = append(f.Anchors, n)
+	}
+	sort.Strings(f.Anchors)
+	f.Line = nd.kind == lineKind
+	// the innermost instance: the element is a part of its component
+	for o := nd.scope.owner; o != nil; o = o.scope.owner {
+		if o.def != "" {
+			if c := r.l.component(o.def); c != nil {
+				f.In = c.Source
+			}
+			break
+		}
+		if o.scope == nil {
+			break
+		}
+	}
+	return f, true
+}
+
+// sourceAttrs returns the attributes with the source position of an element
+// (see Options.SourcePositions): data-src="line:column", for the parts of
+// components defined in included descriptions data-src-in (the entry of
+// include: the position is in it), data-type (the element type), for
+// component instances data-component (the component name), for elements
+// with additional anchors data-anchors (their names), for lines data-line,
+// and data-stack: the frames (see sourceFrame) of
+// the enclosing groups and instances, outermost first, as JSON.
+func (r *renderer) sourceAttrs(nd *node) string {
+	f, ok := r.frame(nd)
+	if !ok {
+		return ""
+	}
+	res := ` data-src="` + f.Src + `"` + attr("data-src-in", f.In) + attr("data-type", f.Type) + attr("data-component", f.Component)
+	if f.Line {
+		res += ` data-line="true"`
+	}
+	if len(f.Anchors) > 0 {
+		res += attr("data-anchors", strings.Join(f.Anchors, " "))
+	}
+	var stack []sourceFrame
+	for o := nd.scope.owner; o != nil && o.scope != nil; o = o.scope.owner {
+		if of, ok := r.frame(o); ok {
+			stack = append([]sourceFrame{of}, stack...)
+		}
+	}
+	if len(stack) > 0 {
+		data, _ := json.Marshal(stack)
+		res += attr("data-stack", string(data))
+	}
+	return res
 }

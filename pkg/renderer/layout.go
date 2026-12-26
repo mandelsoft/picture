@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/mandelsoft/picture/pkg/datauri"
 	"github.com/mandelsoft/picture/pkg/font"
 	"github.com/mandelsoft/picture/pkg/geom"
 	"github.com/mandelsoft/picture/pkg/spec"
@@ -50,6 +51,12 @@ type Options struct {
 	// FontCheck embeds a script that checks the text sizes when the SVG
 	// is displayed (also enabled by the document field fontCheck).
 	FontCheck bool
+	// SourcePositions adds the source positions of the elements to their
+	// SVG groups (for editors, see web/editor.html): data-src="line:column"
+	// and further attributes (see renderer.sourceAttrs): the include of
+	// the position, the type, the component, the anchors and the nesting
+	// stack (data-stack, JSON).
+	SourcePositions bool
 }
 
 func newLayout(doc *spec.Document, opts ...Options) (*layout, error) {
@@ -80,7 +87,7 @@ func newLayout(doc *spec.Document, opts ...Options) (*layout, error) {
 
 func (l *layout) setupFonts(o Options) error {
 	path := func(p string) string {
-		if p == "" || filepath.IsAbs(p) || o.BaseDir == "" {
+		if p == "" || filepath.IsAbs(p) || o.BaseDir == "" || datauri.Is(p) {
 			return p
 		}
 		return filepath.Join(o.BaseDir, p)

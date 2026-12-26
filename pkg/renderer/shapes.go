@@ -9,14 +9,13 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"math"
-	"net/url"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/mandelsoft/picture/pkg/datauri"
 	"github.com/mandelsoft/picture/pkg/geom"
 )
 
@@ -246,33 +245,18 @@ var (
 func loadImage(src string) (*imageData, error) {
 	var data []byte
 	var mime string
-	if strings.HasPrefix(src, "data:") {
-		head, body, ok := strings.Cut(src[5:], ",")
-		if !ok {
-			return nil, fmt.Errorf("invalid data URI")
+	if datauri.Is(src) {
+		b, m, err := datauri.Decode(src)
+		if err != nil {
+			return nil, err
 		}
-		mime = strings.Split(head, ";")[0]
-		if strings.HasSuffix(head, ";base64") {
-			b, err := base64.StdEncoding.DecodeString(body)
-			if err != nil {
-				return nil, fmt.Errorf("invalid data URI: %w", err)
-			}
-			data = b
-		} else {
-			s, err := url.PathUnescape(body)
-			if err != nil {
-				return nil, fmt.Errorf("invalid data URI: %w", err)
-			}
-			data = []byte(s)
-		}
+		data, mime = b, m
 	} else {
 		b, err := os.ReadFile(src)
 		if err != nil {
 			return nil, err
 		}
-		data = b
-		mime = map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
-			".svg": "image/svg+xml"}[strings.ToLower(filepath.Ext(src))]
+		data, mime = b, datauri.TypeOf(src)
 	}
 	img := &imageData{data: data, mime: mime}
 	if bytes.Contains(data[:min(len(data), 512)], []byte("<svg")) || mime == "image/svg+xml" {

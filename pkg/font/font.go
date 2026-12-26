@@ -13,6 +13,8 @@ import (
 	xfont "golang.org/x/image/font"
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
+
+	"github.com/mandelsoft/picture/pkg/datauri"
 )
 
 // Style is one of the four font styles.
@@ -73,6 +75,9 @@ type File struct {
 func (f *File) String() string { return fmt.Sprintf("%s (%s)", f.Family, f.Path) }
 
 func isCollection(path string) bool {
+	if datauri.Is(path) {
+		return strings.HasPrefix(path, datauri.Prefix+"font/collection")
+	}
 	ext := strings.ToLower(filepath.Ext(path))
 	return ext == ".ttc" || ext == ".otc"
 }
@@ -82,7 +87,7 @@ func (f *File) load() error {
 		return f.err
 	}
 	f.loaded = true
-	data, err := os.ReadFile(f.Path)
+	data, err := readFile(f.Path)
 	if err != nil {
 		f.err = err
 		return err
@@ -207,7 +212,12 @@ func (f *File) Data() ([]byte, string, error) {
 	if isCollection(f.Path) {
 		return nil, "", fmt.Errorf("font %s: fonts of collections cannot be embedded", f.Path)
 	}
-	switch strings.ToLower(filepath.Ext(f.Path)) {
+	ext := filepath.Ext(f.Path)
+	if datauri.Is(f.Path) {
+		_, mime, _ := strings.Cut(strings.SplitN(f.Path, ";", 2)[0], ":")
+		ext = datauri.Ext(mime)
+	}
+	switch strings.ToLower(ext) {
 	case ".otf":
 		return f.data, "opentype", nil
 	case ".woff":
@@ -262,7 +272,11 @@ func key(name string) string {
 
 // Add registers a font file for a family and style.
 func (r *Registry) Add(family string, style Style, path string) error {
-	if _, err := os.Stat(path); err != nil {
+	if datauri.Is(path) {
+		if _, _, err := datauri.Decode(path); err != nil {
+			return fmt.Errorf("font %q: %w", family, err)
+		}
+	} else if _, err := os.Stat(path); err != nil {
 		return fmt.Errorf("font %q: %w", family, err)
 	}
 	f := r.family(family)
@@ -439,4 +453,35 @@ func (r *Registry) Resolve(families string, style Style) (*Resolved, error) {
 		}
 	}
 	return &Resolved{Face: builtinHelvetica[style]}, nil
+}
+
+// readFile reads a font file: a file or a data URI.
+func readFile(path string) ([]byte, error) {
+	if datauri.Is(path) {
+		data, _, err := datauri.Decode(path)
+		return data, err
+	}
+	return os.ReadFile(path)
+}
+
+// Files returns the font files of a family found in the font directories
+// by style ("" for missing styles) and whether the family was found. Faces
+// of font collections are not returned (they cannot be given by a file).
+func (r *Registry) Files(family string) ([4]string, bool) {
+	var res [4]string
+	if len(r.dirs) == 0 {
+		return res, false
+	}
+	r.scan()
+	fam := r.system[key(family)]
+	if fam == nil {
+		return res, false
+	}
+	found := false
+	for st, f := range fam.Faces {
+		if f != nil && !isCollection(f.Path) {
+			res[st], found = f.Path, true
+		}
+	}
+	return res, found
 }

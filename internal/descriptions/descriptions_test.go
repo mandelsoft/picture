@@ -12,7 +12,10 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/mandelsoft/picture/internal/descriptions"
+	"github.com/mandelsoft/picture/pkg/frontends"
+	jsonfe "github.com/mandelsoft/picture/pkg/frontends/json"
 	"github.com/mandelsoft/picture/pkg/frontends/pic"
+	yamlfe "github.com/mandelsoft/picture/pkg/frontends/yaml"
 	"github.com/mandelsoft/picture/pkg/renderer"
 	"github.com/mandelsoft/picture/pkg/spec"
 
@@ -75,6 +78,16 @@ func Check(dir string) {
 				Expect(ok).To(BeTrue())
 				src := Must(compose().PIC())
 				Expect(string(render(src, opts))).To(Equal(expected()), string(src))
+			})
+
+			It("is rendered after the resolution to JSON (self-contained) and the conversion to YAML", func() {
+				n := Must(yamlfe.Node(Must(os.ReadFile(f))))
+				src := Must(jsonfe.Encode(Must(frontends.Resolve(n, filepath.Dir(f)))))
+				// without base directory: like in the browser
+				doc := Must(jsonfe.Frontend.Parse(src))
+				Expect(string(Must(renderer.Render(doc)))).To(Equal(expected()))
+				y := Must(frontends.Convert(src, jsonfe.Frontend, yamlfe.Frontend))
+				Expect(string(Must(renderer.Render(Must(yamlfe.Parse(y)))))).To(Equal(expected()), string(y))
 			})
 		})
 	}

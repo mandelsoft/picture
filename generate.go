@@ -13,4 +13,4 @@ package picture
 //go:generate go run ./hack/generate
 //go:generate go run ./hack/lib2go
 //go:generate go run ./hack/yaml2go
-//go:generate go tool mdref --headings --skip-source docsrc .
+//go:generate go tool mdref --skip-source docsrc .

@@ -1,0 +1,73 @@
+// Checks picture.wasm with Node: every example (gen/web/dist/examples.js,
+// the resolved examples) must render the SVG file of its YAML version, and
+// the conversions, PPTX, errors, includes by URL and the help. Run by make
+// web-test (after make web):
+//
+//   node web/test/render.test.js
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const root = path.join(__dirname, "..", "..");
+const web = path.join(root, "gen", "web");
+const dist = path.join(web, "dist");
+require(path.join(dist, "wasm_exec.js"));
+require(path.join(dist, "examples.js"));
+const Picture = require(path.join(web, "picture.js"));
+
+(async () => {
+  const picture = await Picture.load({ wasmBytes: fs.readFileSync(path.join(dist, "picture.wasm")) });
+  const dirs = { examples: "examples", elements: "examples/elements", library: "examples/lib" };
+  let failed = 0;
+  for (const ex of globalThis.pictureExamples) {
+    const expected = fs.readFileSync(path.join(root, dirs[ex.group], ex.name + ".svg"), "utf8");
+    try {
+      const svg = picture.render(ex.description);
+      if (svg !== expected) {
+        failed++;
+        console.log("DIFFERENT " + ex.group + "/" + ex.name);
+      }
+    } catch (e) {
+      failed++;
+      console.log("ERROR " + ex.group + "/" + ex.name + ": " + e.message);
+    }
+  }
+  // the other formats and conversions
+  const yaml = "elements:\n  - {type: rect, text: A}\n";
+  const svg = picture.render(yaml, { input: "yaml" });
+  const pic = picture.convert(yaml, { input: "yaml", output: "pic" });
+  if (picture.render(pic, { input: "pic" }) !== svg) { failed++; console.log("DIFFERENT pic conversion"); }
+  const pptx = picture.render(yaml, { input: "yaml", format: "pptx" });
+  if (!(pptx instanceof Uint8Array) || pptx[0] !== 0x50 || pptx[1] !== 0x4b) { failed++; console.log("NO PPTX"); }
+  try {
+    picture.render("{\"elements\": [{\"type\": \"nothing\"}]}");
+    failed++;
+    console.log("NO ERROR for an invalid description");
+  } catch (e) {
+    if (!/nothing/.test(e.message)) { failed++; console.log("UNEXPECTED ERROR " + e.message); }
+  }
+  // includes by URL (relative to the base), loaded by renderAsync
+  const base = "https://example.org/pics/page.html";
+  const body = "elements:\n  - {type: cloud, params: {label: URL}}\n";
+  const byURL = "include: [lib/cloud.yaml]\n" + body;
+  const byName = "include: [cloud]\n" + body;
+  try {
+    picture.render(byURL, { input: "yaml", base });
+    failed++; console.log("NO MISSING INCLUDE");
+  } catch (e) {
+    if (!e.missing || e.missing[0] !== "https://example.org/pics/lib/cloud.yaml") { failed++; console.log("WRONG MISSING " + e.message); }
+  }
+  globalThis.fetch = async (url) => ({ ok: true, text: async () => fs.readFileSync(path.join(web, "lib", url.split("/").pop()), "utf8") });
+  if (await picture.renderAsync(byURL, { input: "yaml", base }) !== picture.render(byName, { input: "yaml" })) { failed++; console.log("DIFFERENT include by URL"); }
+  // the documentation page with the anchors of the help
+  const doc = fs.readFileSync(path.join(web, "doc.html"), "utf8");
+  for (const ts of Object.values(picture.help().terms)) for (const t of ts) {
+    if (!doc.includes(`id="${t.anchor}"`)) { failed++; console.log("NO ANCHOR " + t.anchor); }
+  }
+  // the help
+  const h = picture.help();
+  if (!h.terms.rect || !h.examples.rect || !h.functions.between || !h.fields.corners) { failed++; console.log("INCOMPLETE help"); }
+  const n = globalThis.pictureExamples.length;
+  console.log(failed ? `${failed} of ${n} examples failed` : `ok: ${n} examples, conversion, pptx, errors, includes by URL and help`);
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

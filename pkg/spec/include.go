@@ -17,16 +17,26 @@ var IncludeLoader func(ref, dir string) (*yaml.Node, string, error)
 // includedKeys are the definitions taken from included descriptions.
 var includedKeys = []string{"vars", "functions", "styles", "components", "fonts"}
 
-// resolveIncludes merges the definitions of the included descriptions of
+// ResolveIncludes merges the definitions of the included descriptions of
 // a document mapping into it: variables, functions, styles, components and
 // fonts. Definitions of the document override included ones, later
 // includes override earlier ones. The elements and settings of included
-// descriptions are ignored.
-func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, error) {
+// descriptions are ignored. The result has no include. dir is the
+// directory of the description ("" for the working directory).
+func ResolveIncludes(m *yaml.Node, dir string) (*yaml.Node, error) {
+	res, _, err := resolveIncludes(m, dir, nil)
+	return res, err
+}
+
+// resolveIncludes resolves the includes; active are the descriptions being
+// included (to detect cycles). It also returns the included descriptions
+// of the included components by name (see Component.Source).
+func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, map[string]string, error) {
 	inc := mapGet(m, "include")
 	if inc == nil {
-		return m, nil
+		return m, nil, nil
 	}
+	sources := map[string]string{}
 	var refs []*yaml.Node
 	switch inc.Kind {
 	case yaml.ScalarNode:
@@ -34,10 +44,10 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, err
 	case yaml.SequenceNode:
 		refs = inc.Content
 	default:
-		return nil, errorf(inc, "include: a description or a list of descriptions expected")
+		return nil, nil, errorf(inc, "include: a description or a list of descriptions expected")
 	}
 	if IncludeLoader == nil {
-		return nil, errorf(inc, "include: no loader for included descriptions (import package frontends)")
+		return nil, nil, errorf(inc, "include: no loader for included descriptions (import package frontends)")
 	}
 	merged := map[string]*yaml.Node{}
 	for _, r := range refs {
@@ -49,38 +59,52 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, err
 				Ref  string `yaml:"ref"`
 			}
 			if err := decodeStrict(r, &e); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			if !isName(e.Name) {
-				return nil, errorf(r, "include: invalid name %q (a name qualifies the definitions of the description)", e.Name)
+				return nil, nil, errorf(r, "include: invalid name %q (a name qualifies the definitions of the description)", e.Name)
 			}
 			ref := mapGet(r, "ref")
 			if ref == nil || e.Ref == "" {
-				return nil, errorf(r, "include: ref (the description) expected")
+				return nil, nil, errorf(r, "include: ref (the description) expected")
 			}
 			qual, r = e.Name, ref
 		}
 		if r.Kind != yaml.ScalarNode || r.Value == "" {
-			return nil, errorf(r, "include: name of a description expected")
+			return nil, nil, errorf(r, "include: name of a description expected")
 		}
 		key := dir + "|" + r.Value
 		for _, a := range active {
 			if a == key {
-				return nil, errorf(r, "include: %s includes itself", r.Value)
+				return nil, nil, errorf(r, "include: %s includes itself", r.Value)
 			}
 		}
 		n, idir, err := IncludeLoader(r.Value, dir)
 		if err != nil {
-			return nil, errorf(r, "include %s: %s", r.Value, err)
+			return nil, nil, errorf(r, "include %s: %s", r.Value, err)
 		}
 		if n == nil || n.Kind != yaml.MappingNode {
 			continue
 		}
-		if n, err = resolveIncludes(n, idir, append(active, key)); err != nil {
-			return nil, fmt.Errorf("include %s: %w", r.Value, err)
+		n, inner, err := resolveIncludes(n, idir, append(active, key))
+		if err != nil {
+			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
 		}
 		if qual != "" {
 			n = qualify(n, qual)
+		}
+		if defs := mapGet(n, "components"); defs != nil && defs.Kind == yaml.MappingNode {
+			for i := 0; i < len(defs.Content); i += 2 {
+				name := defs.Content[i].Value
+				src, ok := inner[strings.TrimPrefix(name, qual+QualifierSeparator)]
+				if qual == "" {
+					src, ok = inner[name]
+				}
+				if !ok {
+					src = r.Value
+				}
+				sources[name] = src
+			}
 		}
 		for _, k := range includedKeys {
 			if v := mapGet(n, k); v != nil {
@@ -110,7 +134,13 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, err
 		}
 	}
 	res.Content = append(pre, res.Content...)
-	return res, nil
+	// components of the document override included ones
+	if defs := mapGet(m, "components"); defs != nil && defs.Kind == yaml.MappingNode {
+		for i := 0; i < len(defs.Content); i += 2 {
+			delete(sources, defs.Content[i].Value)
+		}
+	}
+	return res, sources, nil
 }
 
 // mergeMappings returns the entries of a and b, b overriding a (both

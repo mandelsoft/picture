@@ -1,0 +1,11 @@
+# Rectangles: size, corners, fill and labels
+background: white
+gap: 60
+
+elements:
+  - {name: r1, type: rect, text: default, caption: "type: rect"}
+  - {name: r2, type: rect, size: [100, 50], corners: {size: 10, style: round},
+     fill: {gradient: [lightsteelblue, white]}, shadow: true, text: rounded, caption: "corners: round, 10"}
+  - {name: r3, type: box, width: 70, height: 60, corners: {which: [ne, sw], size: 15},
+     fill: {pattern: ltupdiag, color: steelblue}, stroke: "1.5 steelblue", text: {value: cut, background: white}, caption: "corners: cut ne, sw"}
+  - {name: r4, type: rectangle, size: [80, 40], rotate: 20, stroke: "2 dashed indianred", text: rotated, caption: "rotate: 20"}
