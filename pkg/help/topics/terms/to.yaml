@@ -4,12 +4,25 @@ entries:
     - text: angles in degrees (counterclockwise, 0 is east), the sector runs counterclockwise from `from` to `to`
       section: Sectors
       anchor: sectors
-    - text: start and end point
+    - text: start and end point, also lists of points for a branched line
       section: Line
       anchor: line
+    - text: the points the spots lie on
+      section: Shapes between two points
+      anchor: shapes-between
+    - text: degrees  ·  of the full circle (`25%` is 90 degrees)  ·  error  ·  ✓
+      section: Expressions
+      anchor: value-types
+      example: sector
     - text: 'from: angles in degrees (counterclockwise, 0 is east), the sector runs counterclockwise from `from` to `to`'
       section: Sectors
       anchor: sectors
     - text: 'edges: the edges: lines (default type `line`) whose `from` and `to` refer to nodes'
       section: Graph
       anchor: graph
+    - text: 'spots: the two anchors of the shape on `from` and `to` (default `[w, e]`)'
+      section: Shapes between two points
+      anchor: shapes-between
+    - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'
+      section: Texts of lines
+      anchor: texts-of-lines

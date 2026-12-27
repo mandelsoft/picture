@@ -4,19 +4,19 @@
 # position loop (a compass direction, default n) with the radius size.
 # center moves the center of the circle away from the outline (default
 # 70% of the radius, 0 is a half circle).
-background white
-gap 40
+background: white
+gap: 40
 
-style node: box 60x36 fill aliceblue stroke 1.2 steelblue
+style node: box 60x36 fill: aliceblue stroke: "1.2 steelblue"
 
 a: "A" style node
-b: circle "B" radius 22 fill honeydew at a.c + (130,0)
-c: ellipse "C" 70x40 fill mistyrose at b.c + (130,0)
+b: circle "B" radius: 22 fill: honeydew at a.c + (130,0)
+c: ellipse "C" 70x40 fill: mistyrose at b.c + (130,0)
 arrow from a.* to a.*
-arrow from a.* to a.* loop e stroke crimson
-arrow from a.* to a.* loop {at: s, size: 14, center: 0} stroke seagreen
-arrow from a.* to a.* loop {at: w, size: 14, center: 90%} stroke slateblue
+arrow from a.* to a.* loop: "e" stroke: crimson
+arrow from a.* to a.* loop: {at: "s", size: 14, center: 0} stroke: seagreen
+arrow from a.* to a.* loop: {at: "w", size: 14, center: 90%} stroke: slateblue
 arrow from a.e to b.w
-arrow from b.* to b.* loop {at: ne, size: 14}
-arrow from c.* to c.* loop s block 6 fill gold stroke 1 darkgoldenrod
-arrow from b.n to c.n route curved via mid(b.n, c.n) + (0,35)
+arrow from b.* to b.* loop: {at: "ne", size: 14}
+arrow from c.* to c.* loop: "s" block: 6 fill: gold stroke: "1 darkgoldenrod"
+arrow from b.n to c.n curved via mid(b.n, c.n) + (0,35)

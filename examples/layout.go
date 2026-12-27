@@ -29,7 +29,7 @@ func Layout() *composer.Document {
 	// corner sizes: absolute, relative and different per edge
 	d.Rect("c1").Size(100, 60).At(d.Pt("0;0")).Fill("lightyellow").Corners(map[string]any{"which": []any{"ne"}, "size": []any{10, "50%"}, "style": "round"}).Text("ne: [10, 50%]")
 	d.Rect("c2").Size(100, 60).At(d.Pt("c1.e + (30;0)")).With("w").Fill("honeydew").Corners(map[string]any{"which": "all", "size": map[string]any{"before": 5, "after": "20%"}}).Text("before 5\nafter 20%")
-	d.Hexagon("c3").Radius(35).At(d.Pt("c2.e + (30;0)")).With("w").Fill("lavender").Corners([]any{map[string]any{"which": []any{"v1"}, "size": "45%", "style": "round"}, map[string]any{"which": []any{"v4"}, "size": []any{0, "40%"}}}).Text("v1, v4")
+	d.Hexagon("c3").Radius(35).At(d.Pt("c2.e + (30;0)")).With("w").Fill("lavender").Corners([]any{map[string]any{"which": []any{"v1"}, "size": composer.Percent(45), "style": "round"}, map[string]any{"which": []any{"v4"}, "size": []any{0, "40%"}}}).Text("v1, v4")
 	d.Triangle("tri").Size(90, 70).At(d.Pt("c3.e + (30;0)")).With("w").Fill("mistyrose").Text("centroid")
 	// around: frames enclosing other elements
 	d.Rect("f1").Around(d.Pt("c1"), d.Pt("c2")).Gap(8).Set(composer.FieldMinWidth, 280).Corners(map[string]any{"size": 10, "style": "round"}).Stroke("1 dashed gray")

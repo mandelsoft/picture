@@ -4,15 +4,27 @@ entries:
     - text: constants
       section: Expressions
       anchor: expressions
+    - text: 'mirror: `true`: the element is laid over the path from its end, mirrored like its back side (the flags of the library flag flying to the left)  ·  `false`'
+      section: Warped shapes
+      anchor: warped-shapes
     - text: 'linkCounts: `true`: the pipes are annotated with the number of the edges they carry, for each direction at its start (like multiplicities in UML)'
       section: Nested groups
       anchor: nested-groups
+    - text: 'taper: `true`: the line is a shape, thin at its ends and as wide as `block` in the middle, with the usual line ends, see Tapered lines'
+      section: Tapered lines
+      anchor: tapered-lines
+    - text: 'fitEnds: block arrows: `true` (default) fits flat ends to the form of the outline (also around corners, at the distance of `gap`) and moves heads back until they only touch it; `false` ends them straight at the clip points, see Block arrows'
+      section: Block arrows
+      anchor: block-arrows
+    - text: 'along: `true`: the text is rotated in the direction of the line at its position; it is turned by 180° where needed so that it never stands on its head (lines from right to left, vertical lines read from bottom to top). `above` is the side above the readable text'
+      section: Texts of lines
+      anchor: texts-of-lines
+    - text: 'follow: `true`: the text follows the line around its curves, character by character, see Texts following lines'
+      section: Texts following lines
+      anchor: texts-following-lines
     - text: 'bool: `true` or `false`'
       section: Typed parameters
       anchor: typed-parameters
     - text: 'steps: number of bands of plain colors instead of a smooth transition; `true`: one band per stop, in the color of the stop (explicit colors)'
       section: Fill
       anchor: fill
-    - text: 'along: `true`: the text is rotated in the direction of the line at its position; it is turned by 180° where needed so that it never stands on its head (lines from right to left, vertical lines read from bottom to top). `above` is the side above the readable text'
-      section: Texts of lines
-      anchor: texts-of-lines

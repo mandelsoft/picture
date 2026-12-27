@@ -20,7 +20,7 @@ elements:
     elements:
       - {type: line, from: "(-6;${height(y)})", to: "(${x(len(data)) - gap + 6};${height(y)})",
          stroke: "${y == 0 ? '1.2 black' : '0.6 dashed silver'}"}
-      - {type: text, anchor: e, at: "(-10;${height(y)})", text: {value: "${y}", size: 9, color: dimgray}}
+      - {type: text, anchor: e, at: "(-10;${height(y)})", text: {value: "${str(y)}", size: 9, color: dimgray}}
 
   # one bar per data entry
   - repeat: {var: d, index: i, values: "${data}"}
@@ -30,7 +30,7 @@ elements:
          fill: {gradient: {angle: 90, stops: ["${color(d.value)}", "${lighten(color(d.value), 40%)}"]}},
          stroke: "${darken(color(d.value), 30%)}"}
       - {type: text, anchor: n, at: "b${i}.s - (0;4)", text: {value: "${d.label}", size: 10}}
-      - {type: text, anchor: s, at: "b${i}.n + (0;2)", text: {value: "${d.value}", size: 9, bold: "${d.value == 88}"}}
+      - {type: text, anchor: s, at: "b${i}.n + (0;2)", text: {value: "${str(d.value)}", size: 9, bold: "${d.value == 88}"}}
       # mark increases against the previous month
       - if: "${i > 0 && d.value > data[i - 1].value}"
         type: arrow
@@ -51,4 +51,4 @@ elements:
     elements:
       - {type: rect, size: [14, 10], anchor: w, at: "(${x(len(data)) + 4};${height(top) - k * 14})",
          fill: "${color(v)}", stroke: none}
-      - {type: text, anchor: w, at: "(${x(len(data)) + 22};${height(top) - k * 14})", text: {value: "${v}", size: 9, color: dimgray}}
+      - {type: text, anchor: w, at: "(${x(len(data)) + 22};${height(top) - k * 14})", text: {value: "${str(v)}", size: 9, color: dimgray}}

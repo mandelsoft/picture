@@ -1,0 +1,18 @@
+# Tapered lines (block with taper: true): thin at the ends and as wide as
+# block in the middle, over the whole length of the line (also around its
+# corners). With a flash route it is a lightning bolt, with a curved route a
+# swoosh. The line ends are the usual heads of lines (in the color of the
+# stroke), at the pointed ends.
+background: white
+elements:
+  # lightning bolts
+  - {type: line, from: 0;0, to: 150;-60, route: flash, bend: 25%, block: 26, taper: true, fill: gold, stroke: "1 darkgoldenrod"}
+  - {type: arrow, from: 200;0, to: 360;-60, route: flash, bend: 20%, block: 18, taper: true, fill: orange, stroke: "1 chocolate"}
+  # swooshes
+  - {type: line, from: 0;-110, to: 160;-120, via: [70;-150], route: curved, block: 18, taper: true, fill: lightsteelblue, stroke: "1 steelblue"}
+  - {type: line, from: 200;-130, to: 360;-130, via: [250;-100, 310;-160], route: curved, block: 14, taper: true, fill: plum, stroke: "1 purple"}
+  # tapered arrows with different line ends
+  - {type: arrow, from: 0;-200, to: 160;-200, via: [80;-170], route: curved, block: 12, taper: true, fill: mistyrose, stroke: "1 crimson", arrow: {end: {type: stealth}}}
+  - {type: line, from: 200;-220, to: 360;-180, arrow: {start: {type: circle}, end: {type: diamond}}, block: 12, taper: true, fill: honeydew, stroke: "1 seagreen"}
+  - {type: line, from: 0;-260, to: 160;-260, route: flash, bend: 10, block: 10, taper: true, fill: lightcyan, stroke: "1 teal", arrow: {start: {type: bar}, end: {type: vee}}}
+  - {type: arrow, from: 200;-280, to: 360;-260, via: [280;-240], route: curved, arrow: both, block: 10, taper: true, fill: lavender, stroke: "1 slateblue"}

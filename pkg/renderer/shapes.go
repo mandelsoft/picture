@@ -17,11 +17,12 @@ import (
 
 	"github.com/mandelsoft/picture/pkg/datauri"
 	"github.com/mandelsoft/picture/pkg/geom"
+	"github.com/mandelsoft/picture/pkg/spec"
 )
 
 // stroked reports whether the element has a stroke by default.
 func (n *node) stroked() bool {
-	return n.typ != "text" && n.typ != "image"
+	return n.typ != "text" && n.typ != "image" && n.typ != "curvedtext"
 }
 
 // finishOutline applies the sector and the open edges to the outline of a
@@ -53,7 +54,7 @@ func (n *node) sector(ellipse bool) error {
 		}
 		c = p
 	}
-	a0, a1 := sec.From, sec.To
+	a0, a1 := sec.From.Degrees(), sec.To.Degrees()
 	for a1 <= a0 {
 		a1 += 360
 	}
@@ -241,11 +242,26 @@ var (
 	svgViewBoxExp = regexp.MustCompile(`<svg[^>]*?\sviewBox="[-0-9.]+[ ,]+[-0-9.]+[ ,]+([0-9.]+)[ ,]+([0-9.]+)"`)
 )
 
-// loadImage loads an image: a file or a data URI.
+// loadImage loads an image: a file, a data URI or a URL (http, https,
+// loaded by spec.URLLoader, which may also return a data URI).
 func loadImage(src string) (*imageData, error) {
 	var data []byte
 	var mime string
-	if datauri.Is(src) {
+	if spec.IsURL(src) {
+		if spec.URLLoader == nil {
+			return nil, fmt.Errorf("images given by URLs cannot be loaded (no loader)")
+		}
+		b, err := spec.URLLoader(src)
+		if err != nil {
+			return nil, err
+		}
+		data, mime = b, datauri.TypeOf(strings.SplitN(src, "?", 2)[0])
+		if datauri.Is(string(b[:min(len(b), 5)])) {
+			if data, mime, err = datauri.Decode(string(b)); err != nil {
+				return nil, err
+			}
+		}
+	} else if datauri.Is(src) {
 		b, m, err := datauri.Decode(src)
 		if err != nil {
 			return nil, err
@@ -305,11 +321,11 @@ func (n *node) buildImage() error {
 	case el.Size != nil:
 		w, h = dims(el, w, h)
 	case el.Width != nil && el.Height != nil:
-		w, h = *el.Width, *el.Height
+		w, h = el.Width.Value, el.Height.Value
 	case el.Width != nil:
-		w, h = *el.Width, *el.Width*img.h/img.w
+		w, h = el.Width.Value, el.Width.Value*img.h/img.w
 	case el.Height != nil:
-		w, h = *el.Height*img.w/img.h, *el.Height
+		w, h = el.Height.Value*img.w/img.h, el.Height.Value
 	}
 	n.w, n.h = w, h
 	n.verts = rectVerts(w, h)

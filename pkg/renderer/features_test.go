@@ -526,7 +526,7 @@ elements:
 	})
 
 	It("rejects invalid sides", func() {
-		Expect(renderError(`elements: [{type: line, from: 0;0, to: 9;0, text: {value: x, side: left}}]`)).To(MatchError(ContainSubstring("invalid side")))
+		Expect(renderError(`elements: [{type: line, from: 0;0, to: 9;0, text: {value: x, side: diagonal}}]`)).To(MatchError(ContainSubstring("invalid side")))
 	})
 })
 

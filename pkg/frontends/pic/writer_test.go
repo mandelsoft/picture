@@ -1,6 +1,8 @@
 package pic_test
 
 import (
+	"strings"
+
 	. "github.com/mandelsoft/goutils/testutils"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -23,7 +25,7 @@ elements:
   - {name: a, type: box, text: Start, size: [100, 50], fill: gold, shadow: true}
   - {name: b, type: diamond, text: "Check?", anchor: w, at: a.e + (60;0)}
   - {type: arrow, from: a.*, to: b.*}
-`)).To(Equal(`a: box "Start" 100x50 fill gold shadow
+`)).To(Equal(`a: box "Start" 100x50 fill: gold shadow
 b: diamond "Check?" with w at a.e + (60,0)
 arrow from a.* to b.*
 `))
@@ -37,7 +39,7 @@ elements:
 `)).To(Equal(`let c = steelblue
 let n = 3
 
-circle fill lighten(c, 20%) radius n * 2 at (n,0)
+circle fill: lighten(c, 20%) radius: n * 2 at (n,0)
 `))
 	})
 
@@ -45,11 +47,58 @@ circle fill lighten(c, 20%) radius n * 2 at (n,0)
 		Expect(toPIC(`
 vars: {fill: 1}
 elements:
-  - {type: rect, caption: "fill the box", text: {value: "a\nb", bold: true}, opacity: "0.5"}
+  - {type: rect, caption: "fill the box", text: {value: "a\nb", bold: true}}
 `)).To(Equal(`let fill = 1
 
-rect caption "fill the box" text {value: "a\nb", bold: true} opacity "0.5"
+rect caption: "fill the box" text: {value: "a\nb", bold}
 `))
+	})
+
+	It("writes texts marked by a backslash as strings and literals as values", func() {
+		Expect(toPIC(`
+components:
+  c:
+    params: {v: 0}
+    elements:
+      - {type: text, text: "${v}"}
+elements:
+  - {type: c, params: {v: \5mm}}
+  - {type: c, params: {v: 5mm}}
+  - {type: c, params: {v: {a: \1, b: 2cm}}}
+`)).To(ContainSubstring(`c v: "5mm"
+c v: 5mm
+c v: {a: "1", b: 2cm}
+`))
+		out := string(MustWithOffset(0, R(pic.FromYAMLText([]byte("elements:\n  - {type: box, opacity: \"0.5\"}\n")))))
+		Expect(out).To(Equal("box opacity: 0.5\n"))
+	})
+
+	It("marks strings read as values in YAML", func() {
+		out := string(MustWithOffset(0, R(pic.YAML([]byte(`component c(v = 0) { text "${v}" }
+c v: "5mm"
+c v: {a: "1", b: "x", d: 1}
+box "\\x"
+box "Start"
+`)))))
+		Expect(out).To(ContainSubstring(`v: \5mm`))
+		Expect(out).To(ContainSubstring(`v: {a: \1, b: x, d: 1}`))
+		Expect(out).To(ContainSubstring(`text: \\x`))
+		Expect(out).To(ContainSubstring(`text: Start`))
+	})
+
+	It("does not continue long comment lines", func() {
+		long := "# " + strings.Repeat("word ", 30)
+		Expect(toPIC(long + "\nelements: [{type: box}]\n")).To(HavePrefix(strings.TrimSpace(long) + "\n"))
+	})
+
+	It("keeps templates in angle anchors", func() {
+		Expect(toPIC(`
+vars:
+  a: 30
+elements:
+  - {name: e, type: ellipse}
+  - {type: point, at: "e.@${a}"}
+`)).To(ContainSubstring("at e.@${a}"))
 	})
 
 	It("orders the fields of elements without type", func() {
@@ -61,12 +110,14 @@ elements:
   - {style: node, text: A}
   - {style: node, size: [10, 10]}
   - {text: {bold: true}, style: node}
+  - {gap: 10, style: node}
 `)).To(Equal(`style node: box 80x30
-style shape: size [90, 40] fill gold
+style shape: size: (90, 40) fill: gold
 
 "A" style node
-style node size [10, 10]
-style node text {bold: true}
+style node size: (10, 10)
+text: {bold} style node
+style node gap: 10
 `))
 	})
 
@@ -87,22 +138,22 @@ elements:
     elements:
       - repeat: {var: i, count: "${k}"}
         elements:
-          - {type: circle, at: "(${i * 20};0)"}
+          - {type: circle, at: "(${i} * 20;0)"}
   - type: table
     rows:
       - [~, "x", {type: square}]
       - repeat: {var: r, values: [1, 2]}
         rows:
           - ["${r}"]
-`)).To(Equal(`component card(title: string, icon: element = {type: circle, radius: 8}, at: point = (0;0)) {
-  frame: rect "${title}"
+`)).To(Equal(`component card(title: string, icon: element = {type: circle, radius: 8}, at: point = (0,0)) {
+  frame: rect text: title
 }
 
-c: card title Hello at (1,2)
+c: card title: "Hello" at: (1,2)
 g: [
   let k = 2
   repeat i count k {
-    circle at (${i * 20},0)
+    circle at (i * 20,0)
   }
 ]
 table [
@@ -114,6 +165,66 @@ table [
 `))
 	})
 
+	It("writes points without the templates of declared names", func() {
+		out := string(Must(pic.FromYAMLText([]byte(`
+vars: {k: 2, w: 10}
+elements:
+  - {type: box, at: "(${k * 20};${-w})"}
+  - {type: box, at: "${p}"}
+  - {type: box, at: "(${x(k)};0)"}
+  - {type: box, at: "a.e + (${k + w};0)", via: ["(${k};0)", "b${k}.n"]}
+`))))
+		Expect(out).To(ContainSubstring("box at (k * 20,-w)\n"))
+		Expect(out).To(ContainSubstring("box at ${p}\n"))
+		Expect(out).To(ContainSubstring("box at (${x(k)},0)\n"))
+		Expect(out).To(ContainSubstring("box at a.e + (k + w,0) via (k,0), b${k}.n\n"))
+	})
+
+	It("writes the nodes, edges and groups of graphs and the children of trees as blocks", func() {
+		src := `
+elements:
+  - name: g
+    type: graph
+    nodes:
+      - {name: a, type: box, text: a}
+      - {name: b, type: circle}
+    edges:
+      - {from: a.*, to: b.*, arrow: end}
+    groups:
+      - {members: [a, b], caption: P}
+    edgeLength: 80
+  - type: tree
+    elements:
+      - {text: r, children: [{text: c}], fill: gold}
+`
+		out := string(Must(pic.FromYAMLText([]byte(src))))
+		Expect(out).To(Equal(`g: graph [
+  a: box "a"
+  b: circle
+  edges [
+    from a.* to b.* ->
+  ]
+  groups [
+    members: ["a", "b"] caption: "P"
+  ]
+] edgeLength: 80
+tree [
+  "r" fill: gold children [
+    "c"
+  ]
+]
+`))
+		Expect(translate(out)).To(YAMLEqual(src))
+	})
+
+	It("writes lists with expressions as flow collections", func() {
+		out := string(Must(pic.FromYAMLText([]byte(`
+elements:
+  - {type: tree, elements: [{text: r, children: "${kids}"}]}
+`))))
+		Expect(out).To(ContainSubstring(`"r" children: kids`))
+	})
+
 	It("keeps comments", func() {
 		Expect(toPIC(`# a picture
 background: white
@@ -121,7 +232,7 @@ elements:
   # the box
   - {type: box}  # inline
 `)).To(Equal(`# a picture
-background white
+background: white
 
 # the box
 box  # inline

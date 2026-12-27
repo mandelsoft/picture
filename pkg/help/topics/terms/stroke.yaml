@@ -5,6 +5,10 @@ entries:
       section: Stroke
       anchor: stroke
       more: 'Shapes and lines are drawn with a black outline of width 1 by default; `stroke: none` draws a shape without outline (only its fill).'
+    - text: draws the path (for example dashed as guide), see Stroke  ·  none
+      section: Stroke
+      anchor: stroke
+      more: 'Shapes and lines are drawn with a black outline of width 1 by default; `stroke: none` draws a shape without outline (only its fill).'
     - text: line style
       section: Line
       anchor: line

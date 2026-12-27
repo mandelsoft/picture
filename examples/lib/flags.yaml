@@ -1,0 +1,11 @@
+# Library flags: national flags as cloths of waving flags (flag of the
+# library flag, included): flying to the left a flag shows its back side,
+# its hoist at the pole (back: false keeps it readable).
+background: white
+gap: 40
+include: [{name: flags, ref: flags}]
+elements:
+  - {name: de, type: flags:flag, params: {cloth: flags:germany}}
+  - {name: se, type: flags:flag, params: {cloth: {type: flags:sweden, params: {h: 50}}, w: 80, side: left, poleColor: saddlebrown, pole: 140}}
+  - {name: us, type: flags:flag, params: {cloth: flags:unitedStates, w: 114, waves: 2, wave: 8}}
+  - {name: jp, type: flags:flag, params: {cloth: {type: flags:japan, params: {h: 40}}, w: 60, pole: 100, droop: 4}}

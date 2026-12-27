@@ -1,0 +1,28 @@
+# Components: parameterized graphics used as elements
+# (the PIC like version of components.yaml).
+background: white
+
+component server(label = "Server", color = lightsteelblue, w = 80) {
+  description: "a server with a label and a disk"
+  anchors: {in: box.w, out: box.e}     # additional named anchors of instances
+  box: rect size: (w, 50) corners: {size: 6, round} \
+       fill: {gradient: {angle: 90, stops: [color, white]}} text: {value: label, bold}
+  disk: ellipse size: (w / 2, 14) with .n at box.s - (0,6) fill: gray
+}
+
+component rack(name = "Rack") {
+  flow: down
+  gap: 10
+  top: server label: "${name} 1" color: lightgreen
+  bottom: server label: "${name} 2" color: khaki w: 100
+}
+
+r1: rack name: "Web" shadow
+s: server label: "Database" color: salmon with .in at r1.top.out + (120,-20) rotate: 15 scale: 1.2
+r2: rack name: "Cache" with .w at s.e + (120,0) rotate: -90
+
+# nested anchors and clip mode on nested elements
+line from r1.top.out to s.in ->
+line from r1.bottom.box.* to s.disk.* arrow: {end: "stealth"} stroke: "dashed steelblue"
+line from s.* to r2.top.box.* <->
+text with .n at r1.bottom.disk.s - (0,10) text: {value: "r1.bottom.disk", font: "monospace", size: 10, color: gray}

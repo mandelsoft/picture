@@ -4,6 +4,6 @@ entries:
     - text: the defaults of the edges (`type`, `style`, `stroke`, `arrow`, `route`, ...), overridden by the settings of each edge
       section: Graph
       anchor: graph
-    - text: 'minLength: at an edge (or in `edgeDefaults`): the minimal length of the edge, the distance of the outlines of its nodes (joint layout)'
+    - text: 'minLength: at an edge (or in `edgeDefaults`): the minimal length of the edge, the distance of the outlines of its nodes (joint layout), a length (`%` of `edgeLength`)'
       section: Graph
       anchor: graph

@@ -16,10 +16,10 @@ fields:
     - name: rotate
       doc: ""
     - name: size
-      doc: ""
+      doc: '(length) and Width of the symbol, lengths: relative ones refer to the default (size: 6 + 3 times the stroke width, width: 70% of the size).'
     - name: type
       doc: ""
     - name: upright
       doc: 'keeps the orientation of the symbol on the canvas: it is not rotated in line direction, but drawn as for a horizontal line ending on the right. The hotspot is given for this orientation.'
     - name: width
-      doc: ""
+      doc: 'Size (length) and Width of the symbol, lengths: relative ones refer to the default (size: 6 + 3 times the stroke width, width: 70% of the size).'

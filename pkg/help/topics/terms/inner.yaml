@@ -7,6 +7,9 @@ entries:
     - text: inner radius as fraction of the outer one (ring segments)  ·  0
       section: Sectors
       anchor: sectors
+    - text: ✓  ·  the fraction  ·  error  ·  error
+      section: Expressions
+      anchor: value-types
     - text: 'inside of the outline: the outer size of the shape is not changed by the width'
       section: Stroke
       anchor: stroke-align

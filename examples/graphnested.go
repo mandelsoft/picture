@@ -16,7 +16,8 @@ func init() { descriptions.Register("examples", "Graphnested", Graphnested) }
 // groupDefaults are the common settings of the groups; linkCounts annotates
 // the pipes with the number of edges per direction, the captions of the
 // outer groups are docked inside at the upper left corner; captions at a
-// side move along it away from the edges crossing the frame (see worker)
+// side move along it away from the edges crossing the frame (see worker);
+// users is placed relative to the frame of the group platform
 //
 // Graphnested composes graphnested.yaml.
 func Graphnested() *composer.Document {
@@ -30,7 +31,8 @@ func Graphnested() *composer.Document {
 	s3.Stroke(composer.Stroke().Width(1).Dash("dashed"))
 
 	gr1 := d.Graph("g").Set("edgeLength", 70).Set("groupLayout", "nested").Set("groupEdges", "split").Set("linkCounts", true).Set("edgeDefaults", map[string]any{"type": "arrow", "stroke": "1.1 dimgray"}).Set("groupLinks", map[string]any{"stroke": map[string]any{"width": 1, "lines": 2, "spacing": 2.5, "color": "slategray"}}).Set("groupDefaults", map[string]any{"corners": map[string]any{"size": 10, "style": "round"}, "caption": map[string]any{"position": "n", "anchor": "s", "size": 9}}).Set("groups", []any{map[string]any{"name": "platform", "style": "outer", "members": []any{"network", "storage"}, "caption": map[string]any{"value": "platform", "position": "nw", "anchor": "nw", "inside": true, "bold": true}}, map[string]any{"name": "network", "style": "inner", "fill": "aliceblue", "members": []any{"lb", "gw"}, "caption": map[string]any{"value": "network"}}, map[string]any{"name": "storage", "style": "inner", "fill": "honeydew", "members": []any{"db", "cache", "blob"}, "caption": map[string]any{"value": "storage"}}, map[string]any{"name": "apps", "style": "outer", "members": []any{"web", "worker"}, "caption": map[string]any{"value": "applications", "position": "nw", "anchor": "nw", "inside": true, "bold": true}}, map[string]any{"name": "web", "style": "inner", "fill": "lavenderblush", "members": []any{"ui", "api"}, "caption": map[string]any{"value": "web"}}, map[string]any{"name": "worker", "style": "inner", "fill": "lightyellow", "members": []any{"queue", "jobs"}, "caption": map[string]any{"value": "worker"}}})
-	s1.In(gr1, "users").Text("users").Fill("mistyrose")
+	// placed after the layout next to the group platform, at the height of lb
+	s1.In(gr1, "users").Text("users").Fill("mistyrose").With("e").At(d.Pt("(x(platform.w) - 50; y(lb))"))
 	s1.In(gr1, "ops").Text("ops").Fill("mistyrose")
 	s1.In(gr1, "lb").Text("lb")
 	s1.In(gr1, "gw").Text("gateway")

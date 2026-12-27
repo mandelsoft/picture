@@ -142,6 +142,14 @@ func (r *reader) collect(tree *elem) {
 			switch g.attr("prst") {
 			case "rect", "roundRect", "flowChartProcess", "flowChartAlternateProcess", "diamond", "flowChartDecision":
 				info.sites = []string{"n", "w", "s", "e"}
+			case "ellipse", "flowChartConnector":
+				info.sites = []string{"n", "nw", "w", "sw", "s", "se", "e", "ne"}
+			}
+		} else if g := k.path("spPr", "custGeom"); g != nil {
+			// the sites of free forms (for example those of the pptx
+			// backend) are on the outline: clip mode
+			for range g.path("cxnLst").children("cxn") {
+				info.sites = append(info.sites, "*")
 			}
 		}
 		r.ids[c.attr("id")] = info

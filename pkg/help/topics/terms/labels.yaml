@@ -4,4 +4,4 @@ entries:
     - text: further texts, see Text and Texts of lines
       section: Text
       anchor: text
-      more: 'Every element can carry a text (a label); `type: text` is an element consisting of a text box only. Text elements are positioned like every other element (`at`, `anchor`, `rotate`, `scale`); their size is the size of the text box (computed from the text and the font metrics, unless `width`/`height` are given), see Text element.'
+      more: 'Every element can carry a text (a label); `type: text` is an element consisting of a text box only. Text elements are positioned like every other element (`at`, `anchor`, `rotate`, `scale`); their size is the size of the text box (computed from the text and the font metrics, unless `width`/`height` are given), see Text element. The placement of the texts of lines is described in Texts of lines.'

@@ -115,12 +115,14 @@ func (e Edges) MarshalYAML() (any, error) {
 
 // Loop is the loop of a line from an element to itself: the position at
 // the element (a compass direction) and the radius and the distance of the center
-// of the circle from the outline (a number or a percentage of the radius,
-// default 70%; 0 gives a half circle). A string gives the position.
+// of the circle from the outline (a length: a number or a percentage of the
+// radius, default 70%; 0 gives a half circle). A string gives the position.
 type Loop struct {
-	At     string   `yaml:"at"`
-	Size   *float64 `yaml:"size"`
-	Center string   `yaml:"center"`
+	At string `yaml:"at"`
+	// Size is the radius, a length: a relative one refers to the default
+	// radius.
+	Size   *Length `yaml:"size"`
+	Center *Length `yaml:"center"`
 }
 
 func (l *Loop) UnmarshalYAML(n *yaml.Node) error {
@@ -129,9 +131,9 @@ func (l *Loop) UnmarshalYAML(n *yaml.Node) error {
 		return nil
 	}
 	var p struct {
-		At     string   `yaml:"at"`
-		Size   *float64 `yaml:"size"`
-		Center string   `yaml:"center"`
+		At     string  `yaml:"at"`
+		Size   *Length `yaml:"size"`
+		Center *Length `yaml:"center"`
 	}
 	if err := decodeStrict(n, &p); err != nil {
 		return err

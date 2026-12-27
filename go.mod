@@ -3,7 +3,7 @@ module github.com/mandelsoft/picture
 go 1.25.0
 
 require (
-	github.com/mandelsoft/goutils v0.0.0-20251119213939-8b151b4e6ff4
+	github.com/mandelsoft/goutils v0.0.0-20260407151801-9d4576be49b3
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.0
 	github.com/yuin/goldmark v1.8.8
@@ -22,7 +22,7 @@ require (
 	github.com/google/pprof v0.0.0-20260115054156-294ebfa9ad83 // indirect
 	github.com/gowebpki/jcs v1.0.1 // indirect
 	github.com/mandelsoft/filepath v0.0.0-20240223090642-3e2777258aa3 // indirect
-	github.com/mandelsoft/mdref v0.5.1 // indirect
+	github.com/mandelsoft/mdref v0.5.3-0.20261226125837-f10126b613ff // indirect
 	github.com/mandelsoft/vfs v0.4.5-0.20250514111339-d7b067920e91 // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	go.yaml.in/yaml/v2 v2.4.3 // indirect

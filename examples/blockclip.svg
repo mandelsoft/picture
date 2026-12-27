@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="604.4" height="765.286" viewBox="-141.1 -374.643 604.4 765.286">
+<rect x="-141.1" y="-374.643" width="604.4" height="765.286" fill="#ffffff"/>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(-95.5 -237.043)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(-95.5 -237.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">no gap</tspan></text></g>
+</g>
+<g>
+<path d="M 30 0 A 30 30 0 1 1 -30 0 A 30 30 0 1 1 30 0 Z" transform="translate(74.5 -334.043)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1.2"/>
+<g transform="translate(74.5 -334.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">circle</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -40 L 40 0 L 0 40 L -40 0 L 0 -40 Z" transform="translate(74.5 -177.043)" fill="#fff0f5" stroke="#db7093" stroke-width="1.2"/>
+<g transform="translate(74.5 -177.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">diamond</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-95.5 -237.043)"><path d="M 123.392 -60.044 L 127.852 -52.227 L 143.946 -82.134 L 110.011 -83.495 L 114.471 -75.678 L 16.891 -20 L 18.026 -20 L 19.161 -20 L 20.296 -20 L 21.431 -20 L 22.566 -20 L 23.701 -20 L 24.836 -20 L 25.971 -20 L 27.106 -20 L 28.241 -20 L 29.376 -20 L 30.511 -20 L 31.647 -20 L 32.782 -20 L 33.917 -20 L 35 -20 L 35 -19.971 L 35 -19.941 L 35 -19.323 L 35 -18.675 L 35 -18.028 L 35 -17.38 L 35 -16.732 L 35 -16.085 L 35 -15.437 L 35 -14.79 L 35 -14.142 L 35 -13.494 L 35 -12.847 L 35 -12.199 L 35 -11.551 L 35 -10.904 L 35 -10.256 L 35 -9.609 L 123.392 -60.044 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(-62.973 -269.419) rotate(-29.709)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-95.5 -237.043)"><path d="M 102.737 45.804 L 98.078 59.006 L 140.435 49.565 L 113.388 15.629 L 108.728 28.831 L 35 2.809 L 35 3.405 L 35 4.002 L 35 4.598 L 35 4.706 L 35 5.195 L 35 5.791 L 35 6.388 L 35 6.984 L 35 7.581 L 35 8.177 L 35 8.774 L 35 9.37 L 35 9.967 L 35 10.563 L 35 11.16 L 35 11.756 L 35 12.353 L 35 12.949 L 35 13.546 L 35 14.142 L 35 14.739 L 35 15.335 L 35 15.932 L 35 16.528 L 35 17.125 L 35 17.722 L 35 18.318 L 35 18.915 L 35 19.511 L 32.6 19.153 L 34.695 20 L 33.005 20 L 31.315 20 L 29.625 20 L 102.737 45.804 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(-52.734 -234.675) rotate(19.44)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(-95.5 34.957)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(-95.5 34.957)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">gap: 6</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -40 L 11.756 -16.18 L 38.042 -12.361 L 19.021 6.18 L 23.511 32.361 L 0 20 L -23.511 32.361 L -19.021 6.18 L -38.042 -12.361 L -11.756 -16.18 L 0 -40 Z" transform="translate(74.5 -62.043)" fill="#ffffe0" stroke="#daa520" stroke-width="1.2"/>
+<g transform="translate(74.5 -62.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">star</tspan></text></g>
+</g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(74.5 104.957)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(74.5 104.957)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">F</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-95.5 -237.043)"><path d="M 115.896 216.233 L 122.834 228.393 L 143.399 190.178 L 100.037 188.439 L 106.975 200.599 L 27.407 246 L 28.542 246 L 29.677 246 L 30.812 246 L 31.947 246 L 33.082 246 L 34.217 246 L 35.352 246 L 36.487 246 L 37.622 246 L 38.757 246 L 39.892 246 L 41 246 L 41 246.015 L 41 246.663 L 41 247.311 L 41 247.958 L 41 248.606 L 41 249.254 L 41 249.901 L 41 250.549 L 41 251.196 L 41 251.212 L 41 251.844 L 41 252.492 L 41 253.139 L 41 253.787 L 41 254.435 L 41 255.082 L 41 255.73 L 41 256.377 L 41 257.025 L 41 257.673 L 41 258.32 L 41 258.968 L 115.896 216.233 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(-57.761 -0.392) rotate(-29.709)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-95.5 -237.043)"><path d="M 64.154 308.149 L 98.993 322.495 L 95.566 330.817 L 129.05 325.138 L 109.273 297.528 L 105.846 305.851 L 71.007 291.505 L 74.434 283.183 L 40.95 288.862 L 60.727 316.472 L 64.154 308.149 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(-95.5 264.957)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(-95.5 264.957)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">curved</tspan></text></g>
+</g>
+<g>
+<path d="M 26 0 A 26 26 0 1 1 -26 0 A 26 26 0 1 1 26 0 Z" transform="translate(104.5 284.957)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1.2"/>
+</g>
+<g>
+<g transform="translate(-95.5 -237.043)"><path d="M 25.513 482.332 L 28.75 477.32 L 31.718 472.335 L 34.444 467.403 L 36.952 462.549 L 39.269 457.797 L 41.419 453.174 L 43.428 448.704 L 45.318 444.413 L 47.112 440.328 L 48.83 436.477 L 50.492 432.89 L 52.11 429.596 L 53.695 426.627 L 55.249 424.015 L 56.768 421.787 L 58.237 419.961 L 59.637 418.535 L 60.957 417.479 L 62.221 416.73 L 63.503 416.217 L 64.934 415.895 L 66.659 415.779 L 68.789 415.935 L 71.21 416.417 L 73.781 417.232 L 76.519 418.407 L 79.43 419.958 L 82.51 421.892 L 85.752 424.204 L 89.15 426.886 L 92.699 429.921 L 96.4 433.293 L 100.253 436.982 L 104.264 440.971 L 108.437 445.24 L 112.78 449.769 L 117.302 454.539 L 122.011 459.533 L 126.917 464.731 L 132.031 470.115 L 137.364 475.667 L 142.925 481.37 L 148.727 487.205 L 153.158 491.56 L 147.193 498.308 L 180.531 504.777 L 171.74 471.975 L 165.775 478.722 L 161.418 474.44 L 155.751 468.74 L 150.298 463.149 L 145.048 457.683 L 139.988 452.355 L 135.104 447.18 L 130.382 442.173 L 125.809 437.348 L 121.369 432.718 L 117.047 428.298 L 112.826 424.099 L 108.688 420.137 L 104.613 416.424 L 100.578 412.975 L 96.56 409.804 L 92.53 406.929 L 88.458 404.373 L 84.313 402.165 L 80.067 400.343 L 75.702 398.957 L 71.211 398.065 L 66.713 397.735 L 62.338 398.029 L 58.148 398.972 L 54.241 400.536 L 50.699 402.635 L 47.55 405.153 L 44.768 407.986 L 42.296 411.061 L 40.064 414.334 L 38.013 417.781 L 36.088 421.386 L 34.245 425.138 L 32.444 429.027 L 30.653 433.041 L 28.841 437.165 L 26.982 441.387 L 25.048 445.69 L 23.017 450.057 L 20.865 454.472 L 18.568 458.917 L 16.104 463.375 L 13.452 467.829 L 10.589 472.261 L 3.727 482 L 4.415 482 L 5.104 482 L 5.792 482 L 6.48 482 L 7.168 482 L 7.856 482 L 8.544 482 L 9.232 482 L 9.92 482 L 10.608 482 L 11.296 482 L 11.984 482 L 12.673 482 L 13.361 482 L 14.049 482 L 14.737 482 L 15.425 482 L 16.113 482 L 16.801 482 L 17.489 482 L 18.177 482 L 18.865 482 L 19.553 482 L 20.242 482 L 20.93 482 L 21.618 482 L 22.306 482 L 22.994 482 L 23.682 482 L 24.37 482 L 25.058 482 L 25.746 482 L 25.513 482.332 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(-88.269 234.776) rotate(-54.833)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-95.5 -237.043)"><path d="M 165.062 537.884 L 161.161 541.239 L 157.502 544.583 L 154.066 547.898 L 150.839 551.165 L 147.804 554.365 L 144.944 557.48 L 142.245 560.49 L 139.69 563.377 L 137.266 566.122 L 134.959 568.706 L 132.759 571.11 L 130.655 573.316 L 128.641 575.308 L 126.712 577.071 L 124.866 578.596 L 123.099 579.879 L 121.405 580.926 L 119.77 581.751 L 118.165 582.373 L 116.546 582.812 L 114.85 583.077 L 113.011 583.162 L 110.969 583.041 L 108.832 582.704 L 106.715 582.159 L 104.579 581.4 L 102.397 580.414 L 100.148 579.19 L 97.822 577.721 L 95.413 576.005 L 92.916 574.045 L 90.327 571.848 L 87.641 569.423 L 84.854 566.783 L 81.956 563.939 L 78.941 560.904 L 75.798 557.693 L 72.517 554.319 L 69.087 550.796 L 65.496 547.137 L 61.731 543.355 L 59.263 540.925 L 65.068 534.029 L 31.662 527.95 L 40.828 560.645 L 46.633 553.749 L 49.037 556.117 L 52.694 559.79 L 56.215 563.378 L 59.616 566.872 L 62.914 570.263 L 66.125 573.544 L 69.267 576.705 L 72.358 579.74 L 75.419 582.639 L 78.469 585.394 L 81.532 587.993 L 84.63 590.424 L 87.788 592.673 L 91.03 594.72 L 94.377 596.542 L 97.846 598.11 L 101.447 599.39 L 105.178 600.35 L 109.031 600.959 L 112.896 601.186 L 116.661 601.013 L 120.302 600.443 L 123.788 599.498 L 127.093 598.217 L 130.206 596.647 L 133.133 594.838 L 135.896 592.831 L 138.523 590.662 L 141.047 588.355 L 143.5 585.929 L 145.913 583.398 L 148.313 580.777 L 150.726 578.073 L 153.176 575.299 L 155.685 572.463 L 158.275 569.575 L 160.964 566.646 L 163.773 563.685 L 166.72 560.702 L 169.824 557.707 L 173.104 554.71 L 176.578 551.721 L 181.273 547.941 L 180.803 547.597 L 180.6 547.448 L 180.519 547.388 L 180.342 547.247 L 179.893 546.886 L 179.508 546.577 L 179.444 546.526 L 179.43 546.515 L 179.014 546.15 L 178.584 545.773 L 178.456 545.66 L 178.38 545.594 L 178.165 545.388 L 177.756 544.996 L 177.444 544.698 L 177.372 544.628 L 177.347 544.603 L 176.957 544.195 L 176.566 543.787 L 176.475 543.692 L 176.406 543.62 L 176.187 543.37 L 175.816 542.947 L 175.552 542.645 L 175.485 542.57 L 175.447 542.522 L 175.095 542.083 L 174.743 541.645 L 174.674 541.559 L 174.612 541.481 L 174.403 541.196 L 174.07 540.742 L 173.845 540.436 L 173.786 540.355 L 173.74 540.286 L 173.426 539.816 L 173.112 539.347 L 173.066 539.277 L 173.01 539.194 L 172.811 538.867 L 172.517 538.381 L 172.338 538.086 L 172.286 538.001 L 172.227 537.893 L 171.952 537.392 L 171.677 536.891 L 171.662 536.864 L 171.614 536.777 L 171.418 536.378 L 171.163 535.861 L 171.041 535.614 L 170.997 535.524 L 170.915 535.338 L 170.68 534.805 L 170.475 534.338 L 170.446 534.272 L 170.435 534.246 L 170.231 533.723 L 165.062 537.884 Z" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+</g>
+<g transform="translate(68.602 297.763) rotate(-38.84)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="end" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g transform="translate(0 368.643)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">fitted ends (default)</tspan></text></g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(226.7 -237.043)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(226.7 -237.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">no gap</tspan></text></g>
+</g>
+<g>
+<path d="M 30 0 A 30 30 0 1 1 -30 0 A 30 30 0 1 1 30 0 Z" transform="translate(396.7 -334.043)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1.2"/>
+<g transform="translate(396.7 -334.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">circle</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -40 L 40 0 L 0 40 L -40 0 L 0 -40 Z" transform="translate(396.7 -177.043)" fill="#fff0f5" stroke="#db7093" stroke-width="1.2"/>
+<g transform="translate(396.7 -177.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">diamond</tspan></text></g>
+</g>
+<g>
+<g transform="translate(226.7 -237.043)"><path d="M 39.46 -12.154 L 123.392 -60.044 L 127.852 -52.227 L 143.946 -82.134 L 110.011 -83.495 L 114.471 -75.678 L 30.54 -27.788 L 39.46 -12.154 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(259.227 -269.419) rotate(-29.709)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<g transform="translate(226.7 -237.043)"><path d="M 32.005 20.84 L 102.737 45.804 L 98.078 59.006 L 140.435 49.565 L 113.388 15.629 L 108.728 28.831 L 37.995 3.866 L 32.005 20.84 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(269.466 -234.675) rotate(19.44)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(226.7 34.957)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(226.7 34.957)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">gap: 6</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -40 L 11.756 -16.18 L 38.042 -12.361 L 19.021 6.18 L 23.511 32.361 L 0 20 L -23.511 32.361 L -19.021 6.18 L -38.042 -12.361 L -11.756 -16.18 L 0 -40 Z" transform="translate(396.7 -62.043)" fill="#ffffe0" stroke="#daa520" stroke-width="1.2"/>
+<g transform="translate(396.7 -62.043)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">star</tspan></text></g>
+</g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(396.7 104.957)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(396.7 104.957)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">F</tspan></text></g>
+</g>
+<g>
+<g transform="translate(226.7 -237.043)"><path d="M 44.672 256.873 L 117.377 215.388 L 124.315 227.548 L 144.879 189.334 L 101.518 187.595 L 108.456 199.754 L 35.751 241.239 L 44.672 256.873 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(264.439 -0.392) rotate(-29.709)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<g transform="translate(226.7 -237.043)"><path d="M 63.752 307.984 L 99.394 322.66 L 95.968 330.982 L 129.452 325.304 L 109.675 297.694 L 106.248 306.016 L 70.606 291.34 L 74.032 283.018 L 40.548 288.696 L 60.325 316.306 L 63.752 307.984 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+</g>
+<g>
+<path d="M -35 -20 L 35 -20 L 35 20 L -35 20 L -35 -20 Z" transform="translate(226.7 264.957)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(226.7 264.957)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">curved</tspan></text></g>
+</g>
+<g>
+<path d="M 26 0 A 26 26 0 1 1 -26 0 A 26 26 0 1 1 26 0 Z" transform="translate(426.7 284.957)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1.2"/>
+</g>
+<g>
+<g transform="translate(226.7 -237.043)"><path d="M 22.094 487.184 L 25.513 482.332 L 28.75 477.32 L 31.718 472.335 L 34.444 467.403 L 36.952 462.549 L 39.269 457.797 L 41.419 453.174 L 43.428 448.704 L 45.318 444.413 L 47.112 440.328 L 48.83 436.477 L 50.492 432.89 L 52.11 429.596 L 53.695 426.627 L 55.249 424.015 L 56.768 421.787 L 58.237 419.961 L 59.637 418.535 L 60.957 417.479 L 62.221 416.73 L 63.503 416.217 L 64.934 415.895 L 66.659 415.779 L 68.789 415.935 L 71.21 416.417 L 73.781 417.232 L 76.519 418.407 L 79.43 419.958 L 82.51 421.892 L 85.752 424.204 L 89.15 426.886 L 92.699 429.921 L 96.4 433.293 L 100.253 436.982 L 104.264 440.971 L 108.437 445.24 L 112.78 449.769 L 117.302 454.539 L 122.011 459.533 L 126.917 464.731 L 132.031 470.115 L 137.364 475.667 L 142.925 481.37 L 148.727 487.205 L 153.158 491.56 L 147.193 498.308 L 180.531 504.777 L 171.74 471.975 L 165.775 478.722 L 161.418 474.44 L 155.751 468.74 L 150.298 463.149 L 145.048 457.683 L 139.988 452.355 L 135.104 447.18 L 130.382 442.173 L 125.809 437.348 L 121.369 432.718 L 117.047 428.298 L 112.826 424.099 L 108.688 420.137 L 104.613 416.424 L 100.578 412.975 L 96.56 409.804 L 92.53 406.929 L 88.458 404.373 L 84.313 402.165 L 80.067 400.343 L 75.702 398.957 L 71.211 398.065 L 66.713 397.735 L 62.338 398.029 L 58.148 398.972 L 54.241 400.536 L 50.699 402.635 L 47.55 405.153 L 44.768 407.986 L 42.296 411.061 L 40.064 414.334 L 38.013 417.781 L 36.088 421.386 L 34.245 425.138 L 32.444 429.027 L 30.653 433.041 L 28.841 437.165 L 26.982 441.387 L 25.048 445.69 L 23.017 450.057 L 20.865 454.472 L 18.568 458.917 L 16.104 463.375 L 13.452 467.829 L 10.589 472.261 L 7.38 476.816 L 22.094 487.184 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g transform="translate(233.931 234.776) rotate(-54.833)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="start" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g>
+<g transform="translate(226.7 -237.043)"><path d="M 169.099 534.634 L 165.062 537.884 L 161.161 541.239 L 157.502 544.583 L 154.066 547.898 L 150.839 551.165 L 147.804 554.365 L 144.944 557.48 L 142.245 560.49 L 139.69 563.377 L 137.266 566.122 L 134.959 568.706 L 132.759 571.11 L 130.655 573.316 L 128.641 575.308 L 126.712 577.071 L 124.866 578.596 L 123.099 579.879 L 121.405 580.926 L 119.77 581.751 L 118.165 582.373 L 116.546 582.812 L 114.85 583.077 L 113.011 583.162 L 110.969 583.041 L 108.832 582.704 L 106.715 582.159 L 104.579 581.4 L 102.397 580.414 L 100.148 579.19 L 97.822 577.721 L 95.413 576.005 L 92.916 574.045 L 90.327 571.848 L 87.641 569.423 L 84.854 566.783 L 81.956 563.939 L 78.941 560.904 L 75.798 557.693 L 72.517 554.319 L 69.087 550.796 L 65.496 547.137 L 61.731 543.355 L 57.78 539.464 L 56.782 538.505 L 62.548 531.58 L 29.088 525.799 L 38.546 558.411 L 44.312 551.485 L 45.229 552.367 L 49.037 556.117 L 52.694 559.79 L 56.215 563.378 L 59.616 566.872 L 62.914 570.263 L 66.125 573.544 L 69.267 576.705 L 72.358 579.74 L 75.419 582.639 L 78.469 585.394 L 81.532 587.993 L 84.63 590.424 L 87.788 592.673 L 91.03 594.72 L 94.377 596.542 L 97.846 598.11 L 101.447 599.39 L 105.178 600.35 L 109.031 600.959 L 112.896 601.186 L 116.661 601.013 L 120.302 600.443 L 123.788 599.498 L 127.093 598.217 L 130.206 596.647 L 133.133 594.838 L 135.896 592.831 L 138.523 590.662 L 141.047 588.355 L 143.5 585.929 L 145.913 583.398 L 148.313 580.777 L 150.726 578.073 L 153.176 575.299 L 155.685 572.463 L 158.275 569.575 L 160.964 566.646 L 163.773 563.685 L 166.72 560.702 L 169.824 557.707 L 173.104 554.71 L 176.578 551.721 L 180.388 548.654 L 169.099 534.634 Z" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+</g>
+<g transform="translate(390.802 297.763) rotate(-38.84)"><text font-family="sans-serif" font-size="8" fill="#696969" text-anchor="end" dominant-baseline="central" font-style="italic"><tspan x="0" y="-4.8">clipped</tspan></text></g>
+</g>
+<g transform="translate(322.2 368.643)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">fitEnds: false</tspan></text></g>
+</svg>

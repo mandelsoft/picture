@@ -2,5 +2,5 @@
 term: w
 entries:
     - text: 'border point in direction of the corresponding point of the bounding box (rect: edge midpoints and corners; ellipse: points on the ellipse)'
-      section: Points
+      section: Anchors of shapes
       anchor: shape-anchors

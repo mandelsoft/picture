@@ -1,0 +1,42 @@
+# Clipped block arrows: with clip anchors (a.*) a flat end follows the
+# outline of its element, a head moves back until it only touches it.
+# Without gap a flat end lies on the outline (like covered by the
+# element), with gap it keeps this distance from the outline, also around
+# corners of boxes (the end takes the form of the corner) and for curved
+# starts. Wide heads at pointed or
+# indented outlines (diamond, star) touch the outline without reaching
+# into the element. On the right the same arrows with fitEnds: false: the
+# ends are straight at the clip points. The flat ends in clip mode are
+# tagged (clipped on both sides, fitted on the left).
+background: white
+gap: 60
+flow: right
+styles:
+  node: {type: box, size: [70, 40], fill: aliceblue, stroke: "1.2 steelblue"}
+  ba: {type: arrow, block: 18, fill: lightsteelblue, stroke: "1 steelblue"}
+components:
+  arrows:
+    params: {fit: true}
+    styles:
+      tagged: {text: {value: clipped, position: start, size: 8, color: dimgray, italic: true, along: true, gap: 12}}
+    elements:
+      # without gap: the ends lie on the outlines
+      - {name: a, style: node, text: "no gap"}
+      - {name: b, type: circle, radius: 30, fill: honeydew, stroke: "1.2 seagreen", text: circle, at: a.c + (170;97)}
+      - {name: c, type: diamond, size: [80, 80], fill: lavenderblush, stroke: "1.2 palevioletred", text: diamond, at: a.c + (170;-60)}
+      - {style: [ba, tagged], from: a.*, to: b.*, fitEnds: "${fit}"}
+      - {style: [ba, tagged], from: a.*, to: c.*, arrow: {width: 46}, fitEnds: "${fit}"}
+      # with gap: the ends keep the distance, around the corners of the box
+      - {name: d, style: node, text: "gap: 6", at: a.c + (0;-272)}
+      - {name: e, type: star, radius: 40, fill: lightyellow, stroke: "1.2 goldenrod", text: star, at: d.c + (170;97)}
+      - {name: f, style: node, text: F, at: d.c + (170;-70)}
+      - {style: [ba, tagged], from: d.*, to: e.*, gap: 6, arrow: {width: 46}, fitEnds: "${fit}"}
+      - {style: ba, from: d.*, to: f.*, gap: 6, arrow: both, fitEnds: "${fit}"}
+      # curved starts at a box and a circle, without and with gap
+      - {name: g, style: node, text: curved, at: d.c + (0;-230)}
+      - {name: h, type: circle, radius: 26, fill: honeydew, stroke: "1.2 seagreen", at: g.c + (200;-20)}
+      - {style: [ba, tagged], from: g.*, to: h.*, via: [g.c + (70;95)], route: curved, fitEnds: "${fit}"}
+      - {style: [ba, tagged], from: h.*, to: g.*, via: [g.c + (110;-90)], route: curved, gap: 6, fill: gold, stroke: "1 darkgoldenrod", fitEnds: "${fit}"}
+elements:
+  - {type: arrows, caption: "fitted ends (default)"}
+  - {type: arrows, params: {fit: false}, caption: "fitEnds: false"}

@@ -84,6 +84,9 @@ type Line struct {
 	// Symbols are the elements used as line end symbols.
 	Symbols []Item
 	Labels  []*Text
+	// From and To are the names of the elements the ends are attached to
+	// (an anchor or clip mode), "" for other points.
+	From, To string
 }
 
 // Image is an image drawn into the box of a shape.
@@ -145,6 +148,10 @@ type Text struct {
 	Background     Paint
 	Border         Stroke
 	Radius         float64
+	// Band is the background of a text set along a curve (canvas
+	// coordinates, closed), drawn with Background and Border instead of
+	// the box.
+	Band Path
 	// Runs are the parts of the lines of a text with markup (nil for plain
 	// texts), LineHeights the heights of the lines.
 	Runs        [][]Run
@@ -279,6 +286,16 @@ func (l *layout) sceneContext(s *scope) ([]Item, error) {
 			if err != nil {
 				return nil, err
 			}
+			if len(lbs) > 1 {
+				// the labels of an element (or the characters of a text
+				// following a curve) together
+				var items []Item
+				for _, lb := range lbs {
+					items = append(items, lb)
+				}
+				res = append(res, &Group{Name: id(it.n) + " labels", Type: it.n.typ, Opacity: 1, Items: items})
+				continue
+			}
 			for _, lb := range lbs {
 				res = append(res, lb)
 			}
@@ -290,6 +307,18 @@ func (l *layout) sceneContext(s *scope) ([]Item, error) {
 		}
 		if item != nil {
 			res = append(res, item)
+		}
+		if x, ok := it.n.warpXform(); ok {
+			// the path of a warped element
+			st, err := strokeOf(it.n.el.Warp.Stroke, true)
+			if err != nil {
+				return nil, fmt.Errorf("%s: warp: %w", it.n, err)
+			}
+			ln := &Line{Name: id(it.n) + " path", Type: "line", Path: parsePath(polyD(it.n.warpPath, false), x), Stroke: sceneStroke(st), Opacity: 1}
+			for _, p := range it.n.warpPath {
+				ln.Points = append(ln.Points, x.Apply(p))
+			}
+			res = append(res, ln)
 		}
 	}
 	return res, nil
@@ -359,6 +388,20 @@ func (l *layout) sceneNode(nd *node) (Item, error) {
 		if err != nil {
 			return nil, err
 		}
+		if len(nd.arms) > 0 {
+			// a branched line: a line per arm
+			var items []Item
+			for _, a := range nd.arms {
+				item, err := l.sceneNode(a)
+				if err != nil {
+					return nil, err
+				}
+				if item != nil {
+					items = append(items, item)
+				}
+			}
+			return &Group{Name: id(nd), Type: nd.typ, Opacity: opacity, Shadow: shadow, Items: items, Labels: labels}, nil
+		}
 		x := nd.scope.drawXform()
 		par := multiLines(el.Stroke, "")
 		ln := &Line{Name: id(nd), Type: nd.typ, Path: parsePath(nd.path.D(), x), Stroke: sceneStroke(st),
@@ -374,6 +417,12 @@ func (l *layout) sceneNode(nd *node) (Item, error) {
 		}
 		for _, p := range nd.pts {
 			ln.Points = append(ln.Points, x.Apply(p))
+		}
+		if e := nd.attached[0]; e != nil {
+			ln.From = id(e)
+		}
+		if e := nd.attached[1]; e != nil {
+			ln.To = id(e)
 		}
 		for _, h := range nd.heads {
 			if h.symbol != nil {
@@ -481,6 +530,17 @@ func sceneLabels(nd *node) ([]*Text, error) {
 			l.LineHeights = b.lineH
 		}
 		t := b.t
+		if lb.band != nil {
+			t = lb.bandText
+			for i, p := range lb.band {
+				op := byte('L')
+				if i == 0 {
+					op = 'M'
+				}
+				l.Band = append(l.Band, Segment{Op: op, Points: []geom.Vec{p}})
+			}
+			l.Band = append(l.Band, Segment{Op: 'Z'})
+		}
 		l.Background.None = true
 		if t.Background != "" {
 			c, err := color.Parse(t.Background)
@@ -494,7 +554,7 @@ func sceneLabels(nd *node) ([]*Text, error) {
 			return nil, fmt.Errorf("text border: %w", err)
 		}
 		l.Border = sceneStroke(st)
-		l.Radius = f(t.Radius, 0)
+		l.Radius = spec.LengthOf(t.Radius, 0, math.Min(b.bw, b.bh))
 		res = append(res, l)
 	}
 	return res, nil
@@ -550,7 +610,7 @@ func sceneGradient(g *spec.Gradient) (*Gradient, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := &Gradient{Angle: g.Angle, Center: geom.Vec{X: 0.5, Y: 0.5}, Radius: f(g.Radius, 0.5), Stops: stops}
+	res := &Gradient{Angle: g.Angle.Degrees(), Center: geom.Vec{X: 0.5, Y: 0.5}, Radius: f(g.Radius, 0.5), Stops: stops}
 	switch typ {
 	case "linear":
 	case "radial", "conic":

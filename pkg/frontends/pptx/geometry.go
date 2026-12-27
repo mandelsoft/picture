@@ -31,6 +31,11 @@ func fmtSscan(fmla string, v *float64) (int, error) {
 	return 0, strconv.ErrSyntax
 }
 
+// pin limits an adjust value to 0..max.
+func pin(a, max float64) float64 {
+	return math.Max(0, math.Min(a, max))
+}
+
 func v(x, y float64) geom.Vec { return geom.Vec{X: x, Y: y} }
 
 // ellipsePoints returns n points on an ellipse starting at the top
@@ -124,6 +129,94 @@ func presetPolygon(prst string, g *elem, w, h float64) []geom.Vec {
 		pts := []geom.Vec{v(hc-dx, h), v(hc-dx, y), v(0, y), v(hc, 0), v(w, y), v(hc+dx, y), v(hc+dx, h)}
 		if prst == "downArrow" {
 			return mirrorY(pts, h)
+		}
+		return pts
+	case "leftRightArrow":
+		a1 := pin(adj(g, "adj1", 50000), 1)
+		a2 := pin(adj(g, "adj2", 50000), 0.5*w/ss)
+		x2 := ss * a2
+		x3 := w - x2
+		dy := h * a1 / 2
+		y1, y2 := vc-dy, vc+dy
+		return []geom.Vec{v(0, vc), v(x2, 0), v(x2, y1), v(x3, y1), v(x3, 0), v(w, vc), v(x3, h), v(x3, y2), v(x2, y2), v(x2, h)}
+	case "upDownArrow":
+		a1 := pin(adj(g, "adj1", 50000), 1)
+		a2 := pin(adj(g, "adj2", 50000), 0.5*h/ss)
+		y2 := ss * a2
+		y3 := h - y2
+		dx := w * a1 / 2
+		x1, x2 := hc-dx, hc+dx
+		return []geom.Vec{v(0, y2), v(hc, 0), v(w, y2), v(x2, y2), v(x2, y3), v(w, y3), v(hc, h), v(0, y3), v(x1, y3), v(x1, y2)}
+	case "notchedRightArrow":
+		a1 := pin(adj(g, "adj1", 50000), 1)
+		a2 := pin(adj(g, "adj2", 50000), w/ss)
+		dx2 := ss * a2
+		x2 := w - dx2
+		dy1 := h * a1 / 2
+		y1, y2 := vc-dy1, vc+dy1
+		x1 := dy1 * dx2 / (h / 2)
+		return []geom.Vec{v(0, y1), v(x2, y1), v(x2, 0), v(w, vc), v(x2, h), v(x2, y2), v(0, y2), v(x1, vc)}
+	case "quadArrow", "leftRightUpArrow":
+		def := 22500.0
+		if prst == "leftRightUpArrow" {
+			def = 25000
+		}
+		a2 := pin(adj(g, "adj2", def), 0.5)
+		a1 := pin(adj(g, "adj1", def), 2*a2)
+		a3 := pin(adj(g, "adj3", def), (1-2*a2)/2)
+		x1 := ss * a3
+		dx2 := ss * a2
+		x2, x5 := hc-dx2, hc+dx2
+		dx3 := ss * a1 / 2
+		x3, x4 := hc-dx3, hc+dx3
+		x6 := w - x1
+		// the upper and the left/right arrows
+		top := []geom.Vec{v(x3, x1), v(x2, x1), v(hc, 0), v(x5, x1), v(x4, x1)}
+		if prst == "leftRightUpArrow" {
+			y2 := h - 2*dx2
+			y4 := h - dx2
+			y3, y5 := y4-dx3, y4+dx3
+			pts := []geom.Vec{v(0, y4), v(x1, y2), v(x1, y3), v(x3, y3)}
+			pts = append(pts, top...)
+			return append(pts, v(x4, y3), v(x6, y3), v(x6, y2), v(w, y4), v(x6, h), v(x6, y5), v(x1, y5), v(x1, h))
+		}
+		y2, y5 := vc-dx2, vc+dx2
+		y3, y4 := vc-dx3, vc+dx3
+		y6 := h - x1
+		pts := []geom.Vec{v(0, vc), v(x1, y2), v(x1, y3), v(x3, y3)}
+		pts = append(pts, top...)
+		return append(pts, v(x4, y3), v(x6, y3), v(x6, y2), v(w, vc), v(x6, y5), v(x6, y4), v(x4, y4), v(x4, y6),
+			v(x5, y6), v(hc, h), v(x2, y6), v(x3, y6), v(x3, y4), v(x1, y4), v(x1, y5))
+	case "leftUpArrow":
+		a2 := pin(adj(g, "adj2", 25000), 0.5)
+		a1 := pin(adj(g, "adj1", 25000), 2*a2)
+		a3 := pin(adj(g, "adj3", 25000), 1-2*a2)
+		x1 := ss * a3
+		dx2 := ss * a2 * 2
+		x2, y2 := w-dx2, h-dx2
+		dx4 := ss * a2
+		x4, y4 := w-dx4, h-dx4
+		dx3 := ss * a1 / 2
+		x3, x5 := x4-dx3, x4+dx3
+		y3, y5 := y4-dx3, y4+dx3
+		return []geom.Vec{v(0, y4), v(x1, y2), v(x1, y3), v(x3, y3), v(x3, x1), v(x2, x1), v(x4, 0), v(w, x1),
+			v(x5, x1), v(x5, y5), v(x1, y5), v(x1, h)}
+	case "bentUpArrow":
+		a1 := pin(adj(g, "adj1", 25000), 0.5)
+		a2 := pin(adj(g, "adj2", 25000), 0.5)
+		a3 := pin(adj(g, "adj3", 25000), 0.5)
+		y1 := ss * a3
+		x1 := w - ss*a2*2
+		x3 := w - ss*a2
+		dx2 := ss * a1 / 2
+		x2, x4 := x3-dx2, x3+dx2
+		y2 := h - ss*a1
+		return []geom.Vec{v(0, y2), v(x2, y2), v(x2, y1), v(x1, y1), v(x3, 0), v(w, y1), v(x4, y1), v(x4, h), v(0, h)}
+	case "lightningBolt":
+		var pts []geom.Vec
+		for _, p := range [][2]float64{{8472, 0}, {12860, 6080}, {11050, 6797}, {16577, 12007}, {14767, 12877}, {21600, 21600},
+			{10012, 14915}, {12222, 13987}, {5022, 9705}, {7602, 8382}, {0, 3890}} {
+			pts = append(pts, v(w*p[0]/21600, h*p[1]/21600))
 		}
 		return pts
 	case "chevron":

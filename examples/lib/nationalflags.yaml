@@ -1,0 +1,275 @@
+# The national flags of the library flags (in their official ratios, height
+# 30): flat rectangles, the cloth of a waving flag with type flags:flag.
+# Coats of arms and detailed emblems are simplified or omitted.
+background: white
+include: [{name: flags, ref: flags}]
+elements:
+  - type: group
+    flow: down
+    flowGap: 10
+    elements:
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:afghanistan, params: {h: 30}, caption: {value: afghanistan, size: 6, gap: 2}}
+          - {type: flags:albania, params: {h: 30}, caption: {value: albania, size: 6, gap: 2}}
+          - {type: flags:algeria, params: {h: 30}, caption: {value: algeria, size: 6, gap: 2}}
+          - {type: flags:andorra, params: {h: 30}, caption: {value: andorra, size: 6, gap: 2}}
+          - {type: flags:angola, params: {h: 30}, caption: {value: angola, size: 6, gap: 2}}
+          - {type: flags:antiguaAndBarbuda, params: {h: 30}, caption: {value: antiguaAndBarbuda, size: 6, gap: 2}}
+          - {type: flags:argentina, params: {h: 30}, caption: {value: argentina, size: 6, gap: 2}}
+          - {type: flags:armenia, params: {h: 30}, caption: {value: armenia, size: 6, gap: 2}}
+          - {type: flags:australia, params: {h: 30}, caption: {value: australia, size: 6, gap: 2}}
+          - {type: flags:austria, params: {h: 30}, caption: {value: austria, size: 6, gap: 2}}
+          - {type: flags:azerbaijan, params: {h: 30}, caption: {value: azerbaijan, size: 6, gap: 2}}
+          - {type: flags:bahamas, params: {h: 30}, caption: {value: bahamas, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:bahrain, params: {h: 30}, caption: {value: bahrain, size: 6, gap: 2}}
+          - {type: flags:bangladesh, params: {h: 30}, caption: {value: bangladesh, size: 6, gap: 2}}
+          - {type: flags:barbados, params: {h: 30}, caption: {value: barbados, size: 6, gap: 2}}
+          - {type: flags:belarus, params: {h: 30}, caption: {value: belarus, size: 6, gap: 2}}
+          - {type: flags:belgium, params: {h: 30}, caption: {value: belgium, size: 6, gap: 2}}
+          - {type: flags:belize, params: {h: 30}, caption: {value: belize, size: 6, gap: 2}}
+          - {type: flags:benin, params: {h: 30}, caption: {value: benin, size: 6, gap: 2}}
+          - {type: flags:bhutan, params: {h: 30}, caption: {value: bhutan, size: 6, gap: 2}}
+          - {type: flags:bolivia, params: {h: 30}, caption: {value: bolivia, size: 6, gap: 2}}
+          - {type: flags:bosniaAndHerzegovina, params: {h: 30}, caption: {value: bosniaAndHerzegovina, size: 6, gap: 2}}
+          - {type: flags:botswana, params: {h: 30}, caption: {value: botswana, size: 6, gap: 2}}
+          - {type: flags:brazil, params: {h: 30}, caption: {value: brazil, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:brunei, params: {h: 30}, caption: {value: brunei, size: 6, gap: 2}}
+          - {type: flags:bulgaria, params: {h: 30}, caption: {value: bulgaria, size: 6, gap: 2}}
+          - {type: flags:burkinaFaso, params: {h: 30}, caption: {value: burkinaFaso, size: 6, gap: 2}}
+          - {type: flags:burundi, params: {h: 30}, caption: {value: burundi, size: 6, gap: 2}}
+          - {type: flags:caboVerde, params: {h: 30}, caption: {value: caboVerde, size: 6, gap: 2}}
+          - {type: flags:cambodia, params: {h: 30}, caption: {value: cambodia, size: 6, gap: 2}}
+          - {type: flags:cameroon, params: {h: 30}, caption: {value: cameroon, size: 6, gap: 2}}
+          - {type: flags:canada, params: {h: 30}, caption: {value: canada, size: 6, gap: 2}}
+          - {type: flags:centralAfricanRepublic, params: {h: 30}, caption: {value: centralAfricanRepublic, size: 6, gap: 2}}
+          - {type: flags:chad, params: {h: 30}, caption: {value: chad, size: 6, gap: 2}}
+          - {type: flags:chile, params: {h: 30}, caption: {value: chile, size: 6, gap: 2}}
+          - {type: flags:china, params: {h: 30}, caption: {value: china, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:colombia, params: {h: 30}, caption: {value: colombia, size: 6, gap: 2}}
+          - {type: flags:comoros, params: {h: 30}, caption: {value: comoros, size: 6, gap: 2}}
+          - {type: flags:congo, params: {h: 30}, caption: {value: congo, size: 6, gap: 2}}
+          - {type: flags:drCongo, params: {h: 30}, caption: {value: drCongo, size: 6, gap: 2}}
+          - {type: flags:costaRica, params: {h: 30}, caption: {value: costaRica, size: 6, gap: 2}}
+          - {type: flags:ivoryCoast, params: {h: 30}, caption: {value: ivoryCoast, size: 6, gap: 2}}
+          - {type: flags:croatia, params: {h: 30}, caption: {value: croatia, size: 6, gap: 2}}
+          - {type: flags:cuba, params: {h: 30}, caption: {value: cuba, size: 6, gap: 2}}
+          - {type: flags:cyprus, params: {h: 30}, caption: {value: cyprus, size: 6, gap: 2}}
+          - {type: flags:czechia, params: {h: 30}, caption: {value: czechia, size: 6, gap: 2}}
+          - {type: flags:denmark, params: {h: 30}, caption: {value: denmark, size: 6, gap: 2}}
+          - {type: flags:djibouti, params: {h: 30}, caption: {value: djibouti, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:dominica, params: {h: 30}, caption: {value: dominica, size: 6, gap: 2}}
+          - {type: flags:dominicanRepublic, params: {h: 30}, caption: {value: dominicanRepublic, size: 6, gap: 2}}
+          - {type: flags:ecuador, params: {h: 30}, caption: {value: ecuador, size: 6, gap: 2}}
+          - {type: flags:egypt, params: {h: 30}, caption: {value: egypt, size: 6, gap: 2}}
+          - {type: flags:elSalvador, params: {h: 30}, caption: {value: elSalvador, size: 6, gap: 2}}
+          - {type: flags:equatorialGuinea, params: {h: 30}, caption: {value: equatorialGuinea, size: 6, gap: 2}}
+          - {type: flags:eritrea, params: {h: 30}, caption: {value: eritrea, size: 6, gap: 2}}
+          - {type: flags:estonia, params: {h: 30}, caption: {value: estonia, size: 6, gap: 2}}
+          - {type: flags:eswatini, params: {h: 30}, caption: {value: eswatini, size: 6, gap: 2}}
+          - {type: flags:ethiopia, params: {h: 30}, caption: {value: ethiopia, size: 6, gap: 2}}
+          - {type: flags:fiji, params: {h: 30}, caption: {value: fiji, size: 6, gap: 2}}
+          - {type: flags:finland, params: {h: 30}, caption: {value: finland, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:france, params: {h: 30}, caption: {value: france, size: 6, gap: 2}}
+          - {type: flags:gabon, params: {h: 30}, caption: {value: gabon, size: 6, gap: 2}}
+          - {type: flags:gambia, params: {h: 30}, caption: {value: gambia, size: 6, gap: 2}}
+          - {type: flags:georgia, params: {h: 30}, caption: {value: georgia, size: 6, gap: 2}}
+          - {type: flags:germany, params: {h: 30}, caption: {value: germany, size: 6, gap: 2}}
+          - {type: flags:ghana, params: {h: 30}, caption: {value: ghana, size: 6, gap: 2}}
+          - {type: flags:greece, params: {h: 30}, caption: {value: greece, size: 6, gap: 2}}
+          - {type: flags:grenada, params: {h: 30}, caption: {value: grenada, size: 6, gap: 2}}
+          - {type: flags:guatemala, params: {h: 30}, caption: {value: guatemala, size: 6, gap: 2}}
+          - {type: flags:guinea, params: {h: 30}, caption: {value: guinea, size: 6, gap: 2}}
+          - {type: flags:guineaBissau, params: {h: 30}, caption: {value: guineaBissau, size: 6, gap: 2}}
+          - {type: flags:guyana, params: {h: 30}, caption: {value: guyana, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:haiti, params: {h: 30}, caption: {value: haiti, size: 6, gap: 2}}
+          - {type: flags:honduras, params: {h: 30}, caption: {value: honduras, size: 6, gap: 2}}
+          - {type: flags:hungary, params: {h: 30}, caption: {value: hungary, size: 6, gap: 2}}
+          - {type: flags:iceland, params: {h: 30}, caption: {value: iceland, size: 6, gap: 2}}
+          - {type: flags:india, params: {h: 30}, caption: {value: india, size: 6, gap: 2}}
+          - {type: flags:indonesia, params: {h: 30}, caption: {value: indonesia, size: 6, gap: 2}}
+          - {type: flags:iran, params: {h: 30}, caption: {value: iran, size: 6, gap: 2}}
+          - {type: flags:iraq, params: {h: 30}, caption: {value: iraq, size: 6, gap: 2}}
+          - {type: flags:ireland, params: {h: 30}, caption: {value: ireland, size: 6, gap: 2}}
+          - {type: flags:israel, params: {h: 30}, caption: {value: israel, size: 6, gap: 2}}
+          - {type: flags:italy, params: {h: 30}, caption: {value: italy, size: 6, gap: 2}}
+          - {type: flags:jamaica, params: {h: 30}, caption: {value: jamaica, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:japan, params: {h: 30}, caption: {value: japan, size: 6, gap: 2}}
+          - {type: flags:jordan, params: {h: 30}, caption: {value: jordan, size: 6, gap: 2}}
+          - {type: flags:kazakhstan, params: {h: 30}, caption: {value: kazakhstan, size: 6, gap: 2}}
+          - {type: flags:kenya, params: {h: 30}, caption: {value: kenya, size: 6, gap: 2}}
+          - {type: flags:kiribati, params: {h: 30}, caption: {value: kiribati, size: 6, gap: 2}}
+          - {type: flags:northKorea, params: {h: 30}, caption: {value: northKorea, size: 6, gap: 2}}
+          - {type: flags:southKorea, params: {h: 30}, caption: {value: southKorea, size: 6, gap: 2}}
+          - {type: flags:kosovo, params: {h: 30}, caption: {value: kosovo, size: 6, gap: 2}}
+          - {type: flags:kuwait, params: {h: 30}, caption: {value: kuwait, size: 6, gap: 2}}
+          - {type: flags:kyrgyzstan, params: {h: 30}, caption: {value: kyrgyzstan, size: 6, gap: 2}}
+          - {type: flags:laos, params: {h: 30}, caption: {value: laos, size: 6, gap: 2}}
+          - {type: flags:latvia, params: {h: 30}, caption: {value: latvia, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:lebanon, params: {h: 30}, caption: {value: lebanon, size: 6, gap: 2}}
+          - {type: flags:lesotho, params: {h: 30}, caption: {value: lesotho, size: 6, gap: 2}}
+          - {type: flags:liberia, params: {h: 30}, caption: {value: liberia, size: 6, gap: 2}}
+          - {type: flags:libya, params: {h: 30}, caption: {value: libya, size: 6, gap: 2}}
+          - {type: flags:liechtenstein, params: {h: 30}, caption: {value: liechtenstein, size: 6, gap: 2}}
+          - {type: flags:lithuania, params: {h: 30}, caption: {value: lithuania, size: 6, gap: 2}}
+          - {type: flags:luxembourg, params: {h: 30}, caption: {value: luxembourg, size: 6, gap: 2}}
+          - {type: flags:madagascar, params: {h: 30}, caption: {value: madagascar, size: 6, gap: 2}}
+          - {type: flags:malawi, params: {h: 30}, caption: {value: malawi, size: 6, gap: 2}}
+          - {type: flags:malaysia, params: {h: 30}, caption: {value: malaysia, size: 6, gap: 2}}
+          - {type: flags:maldives, params: {h: 30}, caption: {value: maldives, size: 6, gap: 2}}
+          - {type: flags:mali, params: {h: 30}, caption: {value: mali, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:malta, params: {h: 30}, caption: {value: malta, size: 6, gap: 2}}
+          - {type: flags:marshallIslands, params: {h: 30}, caption: {value: marshallIslands, size: 6, gap: 2}}
+          - {type: flags:mauritania, params: {h: 30}, caption: {value: mauritania, size: 6, gap: 2}}
+          - {type: flags:mauritius, params: {h: 30}, caption: {value: mauritius, size: 6, gap: 2}}
+          - {type: flags:mexico, params: {h: 30}, caption: {value: mexico, size: 6, gap: 2}}
+          - {type: flags:micronesia, params: {h: 30}, caption: {value: micronesia, size: 6, gap: 2}}
+          - {type: flags:moldova, params: {h: 30}, caption: {value: moldova, size: 6, gap: 2}}
+          - {type: flags:monaco, params: {h: 30}, caption: {value: monaco, size: 6, gap: 2}}
+          - {type: flags:mongolia, params: {h: 30}, caption: {value: mongolia, size: 6, gap: 2}}
+          - {type: flags:montenegro, params: {h: 30}, caption: {value: montenegro, size: 6, gap: 2}}
+          - {type: flags:morocco, params: {h: 30}, caption: {value: morocco, size: 6, gap: 2}}
+          - {type: flags:mozambique, params: {h: 30}, caption: {value: mozambique, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:myanmar, params: {h: 30}, caption: {value: myanmar, size: 6, gap: 2}}
+          - {type: flags:namibia, params: {h: 30}, caption: {value: namibia, size: 6, gap: 2}}
+          - {type: flags:nauru, params: {h: 30}, caption: {value: nauru, size: 6, gap: 2}}
+          - {type: flags:nepal, params: {h: 30}, caption: {value: nepal, size: 6, gap: 2}}
+          - {type: flags:netherlands, params: {h: 30}, caption: {value: netherlands, size: 6, gap: 2}}
+          - {type: flags:newZealand, params: {h: 30}, caption: {value: newZealand, size: 6, gap: 2}}
+          - {type: flags:nicaragua, params: {h: 30}, caption: {value: nicaragua, size: 6, gap: 2}}
+          - {type: flags:niger, params: {h: 30}, caption: {value: niger, size: 6, gap: 2}}
+          - {type: flags:nigeria, params: {h: 30}, caption: {value: nigeria, size: 6, gap: 2}}
+          - {type: flags:northMacedonia, params: {h: 30}, caption: {value: northMacedonia, size: 6, gap: 2}}
+          - {type: flags:norway, params: {h: 30}, caption: {value: norway, size: 6, gap: 2}}
+          - {type: flags:oman, params: {h: 30}, caption: {value: oman, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:pakistan, params: {h: 30}, caption: {value: pakistan, size: 6, gap: 2}}
+          - {type: flags:palau, params: {h: 30}, caption: {value: palau, size: 6, gap: 2}}
+          - {type: flags:palestine, params: {h: 30}, caption: {value: palestine, size: 6, gap: 2}}
+          - {type: flags:panama, params: {h: 30}, caption: {value: panama, size: 6, gap: 2}}
+          - {type: flags:papuaNewGuinea, params: {h: 30}, caption: {value: papuaNewGuinea, size: 6, gap: 2}}
+          - {type: flags:paraguay, params: {h: 30}, caption: {value: paraguay, size: 6, gap: 2}}
+          - {type: flags:peru, params: {h: 30}, caption: {value: peru, size: 6, gap: 2}}
+          - {type: flags:philippines, params: {h: 30}, caption: {value: philippines, size: 6, gap: 2}}
+          - {type: flags:poland, params: {h: 30}, caption: {value: poland, size: 6, gap: 2}}
+          - {type: flags:portugal, params: {h: 30}, caption: {value: portugal, size: 6, gap: 2}}
+          - {type: flags:qatar, params: {h: 30}, caption: {value: qatar, size: 6, gap: 2}}
+          - {type: flags:romania, params: {h: 30}, caption: {value: romania, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:russia, params: {h: 30}, caption: {value: russia, size: 6, gap: 2}}
+          - {type: flags:rwanda, params: {h: 30}, caption: {value: rwanda, size: 6, gap: 2}}
+          - {type: flags:saintKittsAndNevis, params: {h: 30}, caption: {value: saintKittsAndNevis, size: 6, gap: 2}}
+          - {type: flags:saintLucia, params: {h: 30}, caption: {value: saintLucia, size: 6, gap: 2}}
+          - {type: flags:saintVincentAndTheGrenadines, params: {h: 30}, caption: {value: saintVincentAndTheGrenadines, size: 6, gap: 2}}
+          - {type: flags:samoa, params: {h: 30}, caption: {value: samoa, size: 6, gap: 2}}
+          - {type: flags:sanMarino, params: {h: 30}, caption: {value: sanMarino, size: 6, gap: 2}}
+          - {type: flags:saoTomeAndPrincipe, params: {h: 30}, caption: {value: saoTomeAndPrincipe, size: 6, gap: 2}}
+          - {type: flags:saudiArabia, params: {h: 30}, caption: {value: saudiArabia, size: 6, gap: 2}}
+          - {type: flags:senegal, params: {h: 30}, caption: {value: senegal, size: 6, gap: 2}}
+          - {type: flags:serbia, params: {h: 30}, caption: {value: serbia, size: 6, gap: 2}}
+          - {type: flags:seychelles, params: {h: 30}, caption: {value: seychelles, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:sierraLeone, params: {h: 30}, caption: {value: sierraLeone, size: 6, gap: 2}}
+          - {type: flags:singapore, params: {h: 30}, caption: {value: singapore, size: 6, gap: 2}}
+          - {type: flags:slovakia, params: {h: 30}, caption: {value: slovakia, size: 6, gap: 2}}
+          - {type: flags:slovenia, params: {h: 30}, caption: {value: slovenia, size: 6, gap: 2}}
+          - {type: flags:solomonIslands, params: {h: 30}, caption: {value: solomonIslands, size: 6, gap: 2}}
+          - {type: flags:somalia, params: {h: 30}, caption: {value: somalia, size: 6, gap: 2}}
+          - {type: flags:southAfrica, params: {h: 30}, caption: {value: southAfrica, size: 6, gap: 2}}
+          - {type: flags:southSudan, params: {h: 30}, caption: {value: southSudan, size: 6, gap: 2}}
+          - {type: flags:spain, params: {h: 30}, caption: {value: spain, size: 6, gap: 2}}
+          - {type: flags:sriLanka, params: {h: 30}, caption: {value: sriLanka, size: 6, gap: 2}}
+          - {type: flags:sudan, params: {h: 30}, caption: {value: sudan, size: 6, gap: 2}}
+          - {type: flags:suriname, params: {h: 30}, caption: {value: suriname, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:sweden, params: {h: 30}, caption: {value: sweden, size: 6, gap: 2}}
+          - {type: flags:switzerland, params: {h: 30}, caption: {value: switzerland, size: 6, gap: 2}}
+          - {type: flags:syria, params: {h: 30}, caption: {value: syria, size: 6, gap: 2}}
+          - {type: flags:taiwan, params: {h: 30}, caption: {value: taiwan, size: 6, gap: 2}}
+          - {type: flags:tajikistan, params: {h: 30}, caption: {value: tajikistan, size: 6, gap: 2}}
+          - {type: flags:tanzania, params: {h: 30}, caption: {value: tanzania, size: 6, gap: 2}}
+          - {type: flags:thailand, params: {h: 30}, caption: {value: thailand, size: 6, gap: 2}}
+          - {type: flags:timorLeste, params: {h: 30}, caption: {value: timorLeste, size: 6, gap: 2}}
+          - {type: flags:togo, params: {h: 30}, caption: {value: togo, size: 6, gap: 2}}
+          - {type: flags:tonga, params: {h: 30}, caption: {value: tonga, size: 6, gap: 2}}
+          - {type: flags:trinidadAndTobago, params: {h: 30}, caption: {value: trinidadAndTobago, size: 6, gap: 2}}
+          - {type: flags:tunisia, params: {h: 30}, caption: {value: tunisia, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:turkey, params: {h: 30}, caption: {value: turkey, size: 6, gap: 2}}
+          - {type: flags:turkmenistan, params: {h: 30}, caption: {value: turkmenistan, size: 6, gap: 2}}
+          - {type: flags:tuvalu, params: {h: 30}, caption: {value: tuvalu, size: 6, gap: 2}}
+          - {type: flags:uganda, params: {h: 30}, caption: {value: uganda, size: 6, gap: 2}}
+          - {type: flags:ukraine, params: {h: 30}, caption: {value: ukraine, size: 6, gap: 2}}
+          - {type: flags:unitedArabEmirates, params: {h: 30}, caption: {value: unitedArabEmirates, size: 6, gap: 2}}
+          - {type: flags:unitedKingdom, params: {h: 30}, caption: {value: unitedKingdom, size: 6, gap: 2}}
+          - {type: flags:unitedStates, params: {h: 30}, caption: {value: unitedStates, size: 6, gap: 2}}
+          - {type: flags:uruguay, params: {h: 30}, caption: {value: uruguay, size: 6, gap: 2}}
+          - {type: flags:uzbekistan, params: {h: 30}, caption: {value: uzbekistan, size: 6, gap: 2}}
+          - {type: flags:vanuatu, params: {h: 30}, caption: {value: vanuatu, size: 6, gap: 2}}
+          - {type: flags:vaticanCity, params: {h: 30}, caption: {value: vaticanCity, size: 6, gap: 2}}
+      - type: group
+        flow: right
+        flowGap: 10
+        elements:
+          - {type: flags:venezuela, params: {h: 30}, caption: {value: venezuela, size: 6, gap: 2}}
+          - {type: flags:vietnam, params: {h: 30}, caption: {value: vietnam, size: 6, gap: 2}}
+          - {type: flags:yemen, params: {h: 30}, caption: {value: yemen, size: 6, gap: 2}}
+          - {type: flags:zambia, params: {h: 30}, caption: {value: zambia, size: 6, gap: 2}}
+          - {type: flags:zimbabwe, params: {h: 30}, caption: {value: zimbabwe, size: 6, gap: 2}}

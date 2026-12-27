@@ -107,9 +107,9 @@ func inlineImages(n *yaml.Node) error {
 }
 
 // inline replaces a file name by the data URI of the file (not for data
-// URIs, expressions and empty values).
+// URIs, URLs, loaded when rendered, expressions and empty values).
 func inline(v *yaml.Node, file, what string) error {
-	if v.Value == "" || datauri.Is(v.Value) || strings.Contains(v.Value, "${") {
+	if v.Value == "" || datauri.Is(v.Value) || spec.IsURL(v.Value) || strings.Contains(v.Value, "${") {
 		return nil
 	}
 	data, err := os.ReadFile(file)

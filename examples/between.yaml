@@ -1,0 +1,24 @@
+# Shapes between two points: a shape with from and to is stretched and
+# turned so that its spots (default w and e) lie on from and to; thickness
+# is its extent across the line. With the clip anchor (a.*) it ends at the
+# outlines of the elements without overlapping them; gap moves the ends
+# (negative: into the elements).
+background: white
+elements:
+  - {name: a, type: box, text: client, fill: aliceblue}
+  - {name: b, type: circle, text: server, fill: honeydew, at: a.c + (240;-110)}
+  - {name: c, type: box, text: store, fill: lightyellow, at: a.c + (0;-220)}
+  # labels are placed like the texts of lines (left and right in the direction
+  # of from to to), by default along the line
+  - type: oval
+    from: a.*
+    to: b.*
+    thickness: 22
+    text: request
+    fill: lightblue
+    stroke: steelblue
+    labels: [{value: "1", position: start, side: left}, {value: "n", position: end, side: left}, {value: async, side: right, size: 9, color: dimgray}]
+  - {type: diamond, from: a.s, to: c.n, thickness: 34, gap: 6, fill: mistyrose, stroke: crimson, labels: [{value: reads, position: start, side: left}]}
+  # spots: the anchors on from and to; the wide base is moved back until
+  # it only touches the element
+  - {type: triangle, from: c.*, to: b.*, spots: [s, n], thickness: 40, fill: plum, stroke: purple}

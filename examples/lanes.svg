@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="291.2" height="329.2" viewBox="-45.6 -28.6 291.2 329.2">
+<rect x="-45.6" y="-28.6" width="291.2" height="329.2" fill="#ffffff"/>
+<g id="a">
+<path d="M -29 -18 L 29 -18 A 6 6 0 0 1 35 -12 L 35 12 A 6 6 0 0 1 29 18 L -29 18 A 6 6 0 0 1 -35 12 L -35 -12 A 6 6 0 0 1 -29 -18 Z" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">A</tspan></text></g>
+</g>
+<g id="b">
+<path d="M 24 0 A 24 24 0 1 1 -24 0 A 24 24 0 1 1 24 0 Z" transform="translate(169 30)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1.2"/>
+<g transform="translate(169 30)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">B</tspan></text></g>
+</g>
+<g>
+</g>
+<g id="c">
+<path d="M -29 -18 L 29 -18 A 6 6 0 0 1 35 -12 L 35 12 A 6 6 0 0 1 29 18 L -29 18 A 6 6 0 0 1 -35 12 L -35 -12 A 6 6 0 0 1 -29 -18 Z" transform="translate(0 106)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(0 106)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">C</tspan></text></g>
+</g>
+<g id="d">
+<path d="M 40 0 A 40 20 0 1 1 -40 0 A 40 20 0 1 1 40 0 Z" transform="translate(195 126)" fill="#fff0f5" stroke="#db7093" stroke-width="1.2"/>
+<g transform="translate(195 126)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">D</tspan></text></g>
+</g>
+<g>
+</g>
+<g id="e">
+<path d="M -29 -18 L 29 -18 A 6 6 0 0 1 35 -12 L 35 12 A 6 6 0 0 1 29 18 L -29 18 A 6 6 0 0 1 -35 12 L -35 -12 A 6 6 0 0 1 -29 -18 Z" transform="translate(0 212)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(0 212)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">E</tspan></text></g>
+</g>
+<g id="f">
+<path d="M -29 -18 L 29 -18 A 6 6 0 0 1 35 -12 L 35 12 A 6 6 0 0 1 29 18 L -29 18 A 6 6 0 0 1 -35 12 L -35 -12 A 6 6 0 0 1 -29 -18 Z" transform="translate(200 272)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.2"/>
+<g transform="translate(200 272)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">F</tspan></text></g>
+</g>
+<g>
+</g>
+<g>
+<g><path d="M 38.938 3.865 L 142.143 22.186" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 142.143 22.186 L 132.908 16.992" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g><path d="M 141.095 28.093 L 38.938 9.959" fill="none" stroke="#2f4f4f" stroke-width="1.3"/>
+<path d="M 38.938 9.959 L 48.173 15.153" fill="none" stroke="#2f4f4f" stroke-width="1.3" stroke-linejoin="miter"/>
+</g>
+</g>
+<g>
+<g><path d="M 17.885 88 C 56.743 68.367 69.497 46.335 95.6 48.734 C 121.704 51.132 135.053 75.562 174.506 102.39" fill="none" stroke="#4682b4" stroke-width="1"/>
+<path d="M 181.535 107.169 L 175.864 99.504 L 172.322 104.714 Z" fill="#4682b4"/>
+</g>
+</g>
+<g>
+<g><path d="M 32.853 89.401 C 63.926 73.7 71.924 54.585 95 58 C 118.076 61.415 133.155 83.945 171.31 109.891" fill="none" stroke="#808080" stroke-width="1" stroke-dasharray="4 3"/>
+</g>
+</g>
+<g>
+<g><path d="M 163.067 113.96 C 128.734 90.613 114.48 70.685 94.4 67.266 C 74.32 63.847 68.493 80.356 42.587 93.446" fill="none" stroke="#dc143c" stroke-width="1"/>
+<path d="M 35 97.279 L 44.453 96.032 L 41.612 90.409 Z" fill="#dc143c"/>
+</g>
+</g>
+<g>
+<g><path d="M 35 203 L 209 203 L 209 254" fill="none" stroke="#2e8b57" stroke-width="2"/>
+</g>
+</g>
+<g>
+<g><path d="M 35 209 L 203 209 L 203 254" fill="none" stroke="#daa520" stroke-width="2"/>
+</g>
+</g>
+<g>
+<g><path d="M 35 221 L 191 221 L 191 243" fill="none" stroke="#dc143c" stroke-width="2"/>
+<path d="M 191 254 L 195.2 242 L 186.8 242 Z" fill="#dc143c"/>
+</g>
+</g>
+</svg>

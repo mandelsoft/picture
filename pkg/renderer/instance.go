@@ -88,8 +88,11 @@ func (n *node) buildGroup() error {
 	if flow == "" {
 		flow = n.scope.flow
 	}
-	gap := f(n.el.FlowGap, n.scope.gap)
-	return n.buildContent("group", &spec.ComponentBody{Flow: flow, Gap: &gap, Anchors: n.el.Anchors, Elements: n.el.Elements}, n.styles, nil)
+	gap := n.el.FlowGap
+	if gap == nil {
+		gap = n.scope.gap
+	}
+	return n.buildContent("group", &spec.ComponentBody{Flow: flow, Gap: gap, Anchors: n.el.Anchors, Elements: n.el.Elements}, n.styles, nil)
 }
 
 // buildContent builds a node with nested elements (component instance or

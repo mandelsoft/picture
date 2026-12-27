@@ -6,11 +6,52 @@
 # groupDefaults are the common settings of the groups; linkCounts annotates
 # the pipes with the number of edges per direction, the captions of the
 # outer groups are docked inside at the upper left corner; captions at a
-# side move along it away from the edges crossing the frame (see worker)
-background white
+# side move along it away from the edges crossing the frame (see worker);
+# users is placed relative to the frame of the group platform
+background: white
 
-style n: box 56x26 corners {size: 6, style: round} fill white stroke 1 steelblue
-style outer: stroke 1 slategray fill whitesmoke corners {size: 14, style: round}
-style inner: stroke {width: 1, dash: dashed}
+style n: box 56x26 corners: {size: 6, round} fill: white stroke: "1 steelblue"
+style outer: stroke: "1 slategray" fill: whitesmoke corners: {size: 14, round}
+style "inner": stroke: {width: 1, dash: "dashed"}
 
-g: graph edgeLength 70 groupLayout nested groupEdges split linkCounts edgeDefaults {type: arrow, stroke: 1.1 dimgray} groupLinks {stroke: {width: 1, lines: 2, spacing: 2.5, color: slategray}} groupDefaults {corners: {size: 10, style: round}, caption: {position: n, anchor: s, size: 9}} groups [{name: platform, style: outer, members: [network, storage], caption: {value: platform, position: nw, anchor: nw, inside: true, bold: true}}, {name: network, style: inner, fill: aliceblue, members: [lb, gw], caption: {value: network}}, {name: storage, style: inner, fill: honeydew, members: [db, cache, blob], caption: {value: storage}}, {name: apps, style: outer, members: [web, worker], caption: {value: applications, position: nw, anchor: nw, inside: true, bold: true}}, {name: web, style: inner, fill: lavenderblush, members: [ui, api], caption: {value: web}}, {name: worker, style: inner, fill: lightyellow, members: [queue, jobs], caption: {value: worker}}] nodes [{name: users, style: n, text: users, fill: mistyrose}, {name: ops, style: n, text: ops, fill: mistyrose}, {name: lb, style: n, text: lb}, {name: gw, style: n, text: gateway}, {name: db, style: n, text: db}, {name: cache, style: n, text: cache}, {name: blob, style: n, text: blob}, {name: ui, style: n, text: ui}, {name: api, style: n, text: api}, {name: queue, style: n, text: queue}, {name: jobs, style: n, text: jobs}] edges [{from: users.*, to: lb.*}, {from: lb.*, to: gw.*}, {from: gw.*, to: ui.*}, {from: gw.*, to: api.*}, {from: ui.*, to: api.*}, {from: api.*, to: db.*}, {from: api.*, to: cache.*}, {from: api.*, to: queue.*}, {from: queue.*, to: jobs.*}, {from: jobs.*, to: blob.*}, {from: jobs.*, to: db.*}, {from: ops.*, to: gw.*}, {from: ops.*, to: jobs.*}]
+g: graph [
+  # placed after the layout next to the group platform, at the height of lb
+  users: "users" style n fill: mistyrose with e at (x(platform.w) - 50, y(lb))
+  ops: "ops" style n fill: mistyrose
+  lb: "lb" style n
+  gw: "gateway" style n
+  db: "db" style n
+  cache: "cache" style n
+  blob: "blob" style n
+  ui: "ui" style n
+  api: "api" style n
+  queue: "queue" style n
+  jobs: "jobs" style n
+  edges [
+    from users.* to lb.*
+    from lb.* to gw.*
+    from gw.* to ui.*
+    from gw.* to api.*
+    from ui.* to api.*
+    from api.* to db.*
+    from api.* to cache.*
+    from api.* to queue.*
+    from queue.* to jobs.*
+    from jobs.* to blob.*
+    from jobs.* to db.*
+    from ops.* to gw.*
+    from ops.* to jobs.*
+  ]
+  groups [
+    platform: style outer members: ["network", "storage"] caption: {value: "platform", \
+        position: "nw", nw, inside, bold}
+    network: style inner fill: aliceblue members: ["lb", "gw"] caption: {value: "network"}
+    storage: style inner fill: honeydew members: ["db", "cache", "blob"] caption: {value: "storage"}
+    apps: style outer members: ["web", "worker"] caption: {value: "applications", position: "nw", \
+        nw, inside, bold}
+    web: style inner fill: lavenderblush members: ["ui", "api"] caption: {value: "web"}
+    worker: style inner fill: lightyellow members: ["queue", "jobs"] caption: {value: "worker"}
+  ]
+] edgeLength: 70 nested split linkCounts edgeDefaults: {type: arrow, stroke: "1.1 dimgray"} \
+    groupLinks: {stroke: {width: 1, lines: 2, spacing: 2.5, color: slategray}} \
+    groupDefaults: {corners: {size: 10, round}, caption: {position: "n", s, size: 9}}

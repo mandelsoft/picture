@@ -2,5 +2,5 @@
 term: mid
 entries:
     - text: middle of the line
-      section: Points
+      section: Anchors of lines
       anchor: line-anchors

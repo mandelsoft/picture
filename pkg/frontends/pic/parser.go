@@ -3,6 +3,7 @@ package pic
 import (
 	"reflect"
 	"regexp"
+	"sort"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -55,6 +56,10 @@ const (
 	ctxComponent
 	ctxGroup
 	ctxRepeat
+	// ctxGraph is the block of a graph: its nodes, edges [...], groups [...]
+	ctxGraph
+	// ctxList is the block of a list of elements (key [ statements ])
+	ctxList
 )
 
 // body collects the content of a document, component, group or repeat.
@@ -91,8 +96,14 @@ func (b *body) mapping(m *yaml.Node) *yaml.Node {
 
 type parser struct {
 	*lexer
+	// toks are the tokens read so far (on demand: an expression read by the
+	// expression parser replaces the tokens after it, see resync)
 	toks []token
 	i    int
+	// all are the tokens of the whole source for the prescans of
+	// declarations
+	all    []token
+	lexErr error
 	// params of the components (attributes of their instances)
 	params map[string]map[string]bool
 	// ptypes are the types of the parameters
@@ -104,14 +115,16 @@ type parser struct {
 // ToYAML translates a description into its YAML representation (the
 // mapping of the document).
 func ToYAML(src []byte) (*yaml.Node, error) {
-	l := newLexer(string(src))
-	toks, err := l.tokens()
+	p, err := newParser(string(src))
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{lexer: l, toks: toks, params: map[string]map[string]bool{}, ptypes: map[string]map[string]string{}}
+	p.params, p.ptypes = map[string]map[string]bool{}, map[string]map[string]string{}
 	p.prescanComponents()
 	b, err := p.statements(ctxDocument, "")
+	if p.lexErr != nil {
+		return nil, p.lexErr
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -121,15 +134,57 @@ func ToYAML(src []byte) (*yaml.Node, error) {
 	return b.mapping(&yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Line: 1, Column: 1}), nil
 }
 
-func (p *parser) peek() token { return p.toks[p.i] }
+// newParser returns a parser for a source: the tokens are read on demand,
+// the tokens of the whole source are read for the prescans (and to report
+// the errors of the lexer first).
+func newParser(src string) (*parser, error) {
+	all, err := newLexer(src).tokens()
+	if err != nil {
+		return nil, err
+	}
+	return &parser{lexer: newLexer(src), all: all}, nil
+}
+
+// fill reads the tokens up to index i (the last token is the end).
+func (p *parser) fill(i int) {
+	for len(p.toks) <= i && (len(p.toks) == 0 || p.toks[len(p.toks)-1].kind != tEOF) {
+		t, err := p.lexer.next()
+		if err != nil {
+			if p.lexErr == nil {
+				p.lexErr = err
+			}
+			t = token{kind: tEOF, start: len(p.Src), end: len(p.Src)}
+		}
+		p.toks = append(p.toks, t)
+	}
+}
+
+// resync continues reading at an offset (after a part read by another
+// parser): the tokens read ahead are dropped.
+func (p *parser) resync(off int) {
+	p.toks = p.toks[:p.i]
+	p.Off = off
+}
+
+// allIndex returns the index of the current token in all.
+func (p *parser) allIndex() int {
+	start := p.peek().start
+	return sort.Search(len(p.all), func(i int) bool { return p.all[i].start >= start })
+}
+
+func (p *parser) peek() token {
+	p.fill(p.i)
+	return p.toks[p.i]
+}
 func (p *parser) peekAt(k int) token {
+	p.fill(p.i + k)
 	if p.i+k < len(p.toks) {
 		return p.toks[p.i+k]
 	}
 	return p.toks[len(p.toks)-1]
 }
 func (p *parser) advance() token {
-	t := p.toks[p.i]
+	t := p.peek()
 	if t.kind != tEOF {
 		p.i++
 	}
@@ -211,8 +266,49 @@ func (p *parser) statements(ctx context, closer string) (*body, error) {
 
 func (p *parser) statement(ctx context, closer string, b *body) error {
 	t := p.peek()
-	// named element
-	if (t.kind == tWord || t.kind == tString) && p.is(p.peekAt(1), ":") {
+	// settings: key: value, flags
+	settings := map[context]map[string]bool{ctxDocument: documentKeys, ctxComponent: componentKeys}[ctx]
+	if t.kind == tWord && settings[t.text] && !spec.IsElementType(t.text) {
+		st := map[context]reflect.Type{ctxDocument: documentType, ctxComponent: componentType}[ctx]
+		switch next := p.peekAt(1); {
+		case p.is(next, ":"):
+			p.advance()
+			p.advance()
+			v, err := p.fieldValue(fieldOf(st, t.text), func(t token) bool { return p.endOfStatement(t, closer) })
+			if err != nil {
+				return err
+			}
+			b.settings = append(b.settings, p.key(t.text, t), v)
+			return nil
+		case p.endOfStatement(next, closer) && isFlag(st, t.text):
+			p.advance()
+			b.settings = append(b.settings, p.key(t.text, t), p.node(yaml.ScalarNode, "!!bool", "true", t))
+			return nil
+		}
+	}
+	// the edges and groups of a graph: edges [ statements ]
+	if ctx == ctxGraph && t.kind == tWord && (t.text == "edges" || t.text == "groups") && p.is(p.peekAt(1), "[") {
+		p.advance()
+		v, err := p.listBlock()
+		if err != nil {
+			return err
+		}
+		b.settings = append(b.settings, p.key(t.text, t), v)
+		return nil
+	}
+	if ctx == ctxList && t.kind == tWord {
+		switch t.text {
+		case "let", "func", "component":
+			return p.errorf(t.start, "%s is not possible in a list of elements", t.text)
+		case "style":
+			if n := p.peekAt(1); (n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
+				return p.errorf(t.start, "styles cannot be declared in a list of elements")
+			}
+		}
+	}
+	// named element (a word that is an attribute starts an element without
+	// type: fill: gold)
+	if (t.kind == tWord && !elementKeys[t.text] || t.kind == tString) && p.is(p.peekAt(1), ":") {
 		p.advance()
 		p.advance()
 		e, err := p.element(closer, &t)
@@ -230,7 +326,7 @@ func (p *parser) statement(ctx context, closer string, b *body) error {
 			return p.function(closer, b)
 		case "style":
 			// style name: element (otherwise style is an attribute of an element)
-			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup) &&
+			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph) &&
 				(n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
 				return p.style(closer, b)
 			}
@@ -245,16 +341,6 @@ func (p *parser) statement(ctx context, closer string, b *body) error {
 				return err
 			}
 			p.addElement(b, e)
-			return nil
-		}
-		settings := map[context]map[string]bool{ctxDocument: documentKeys, ctxComponent: componentKeys}[ctx]
-		if settings[t.text] && !spec.IsElementType(t.text) {
-			p.advance()
-			v, err := p.value(t.text, closer, nil, modeOf(t.text, modeValue))
-			if err != nil {
-				return err
-			}
-			b.settings = append(b.settings, p.key(t.text, t), v)
 			return nil
 		}
 	}
@@ -297,7 +383,8 @@ func (p *parser) element(closer string, name *token) (*yaml.Node, error) {
 			b.elements = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
 		}
 		b.mapping(m)
-	case t.kind == tWord && arrows[t.text] == "" && (spec.IsElementType(t.text) || p.params[t.text] != nil || !elementKeys[t.text]):
+	case t.kind == tWord && arrows[t.text] == "" && !p.is(p.peekAt(1), ":") &&
+		(spec.IsElementType(t.text) || p.params[t.text] != nil || !elementKeys[t.text] && implied[t.text] == ""):
 		p.advance()
 		typ = t.text
 		m.Content = append(m.Content, p.key("type", t), p.node(yaml.ScalarNode, "!!str", t.text, t))
@@ -325,46 +412,138 @@ func (p *parser) element(closer string, name *token) (*yaml.Node, error) {
 			continue
 		}
 		key := t.text
-		switch {
-		case key == "with":
+		if key == "with" {
 			a := p.advance()
 			if a.kind != tWord {
 				return nil, p.errorf(a.start, "anchor expected after with, found %s", a)
 			}
 			m.Content = append(m.Content, p.key("anchor", t), p.node(yaml.ScalarNode, "!!str", strings.TrimPrefix(a.text, "."), a))
 			continue
-		// parameters of components take precedence over element fields
-		case p.params[typ][key]:
-			pm := modeValue
-			if p.ptypes[typ][key] == "point" {
-				pm = modePoint
-			}
-			v, err := p.value(key, closer, p.params[typ], pm)
+		}
+		if listFields[key] && p.is(p.peek(), "[") && !p.params[typ][key] {
+			v, err := p.listBlock()
 			if err != nil {
 				return nil, err
-			}
-			if params == nil {
-				params = p.node(yaml.MappingNode, "!!map", "", t)
-				m.Content = append(m.Content, p.key("params", t), params)
-			}
-			params.Content = append(params.Content, p.key(key, t), v)
-		case elementKeys[key]:
-			v, err := p.value(key, closer, p.params[typ], modeOf(key, modeValue))
-			if err != nil {
-				return nil, err
-			}
-			if key == "text" && mergeText(m, v) {
-				continue
 			}
 			m.Content = append(m.Content, p.key(key, t), v)
-		default:
+			continue
+		}
+		keyed := p.is(p.peek(), ":")
+		if keyed {
+			p.advance()
+		}
+		v, param, err := p.attribute(typ, key, keyed, closer)
+		if err != nil {
+			return nil, err
+		}
+		if v == nil {
 			if typ != "" && p.params[typ] != nil {
 				return nil, p.errorf(t.start, "unknown attribute %q (no element field and no parameter of component %q)", key, typ)
 			}
 			return nil, p.errorf(t.start, "unknown attribute %q", key)
 		}
+		switch {
+		case param:
+			if params == nil {
+				params = p.node(yaml.MappingNode, "!!map", "", t)
+				m.Content = append(m.Content, p.key("params", t), params)
+			}
+			params.Content = append(params.Content, p.key(key, t), v)
+		case !keyed && implied[key] != "" && !sentence[key] && !isFlag(elementType, key):
+			m.Content = append(m.Content, p.key(implied[key], t), v)
+		case key == "text" && mergeText(m, v):
+		default:
+			m.Content = append(m.Content, p.key(key, t), v)
+		}
 	}
 	return m, nil
+}
+
+// sentence are the attributes that are parts of a sentence: the word and
+// a value (names of styles and elements, points, a condition).
+var sentence = map[string]bool{"style": true, "above": true, "below": true, "use": true, "at": true, "from": true, "to": true,
+	"via": true, "around": true, "if": true}
+
+// attribute parses the value of an attribute of an element of a type
+// after its word (and the colon, if keyed). Parameters of components take
+// precedence over element fields. The value is nil for unknown attributes.
+func (p *parser) attribute(typ, key string, keyed bool, closer string) (*yaml.Node, bool, error) {
+	params := p.params[typ]
+	stop := p.attrStop(closer, params)
+	at := p.peek()
+	switch {
+	case params[key]:
+		if !keyed {
+			// a flag
+			return p.node(yaml.ScalarNode, "!!bool", "true", at), true, nil
+		}
+		v, err := p.fieldValue(paramField(p.ptypes[typ][key]), stop)
+		return v, true, err
+	case keyed && elementKeys[key]:
+		v, err := p.fieldValue(elementField(key), stop)
+		return v, false, err
+	case keyed:
+		return nil, false, nil
+	case key == "if":
+		v, err := p.expression(stop, 0)
+		return v, false, err
+	case sentence[key]:
+		v, err := p.sentenceValue(key, stop)
+		return v, false, err
+	case isFlag(elementType, key):
+		return p.node(yaml.ScalarNode, "!!bool", "true", at), false, nil
+	case implied[key] != "":
+		return p.node(yaml.ScalarNode, "!!str", key, at), false, nil
+	}
+	return nil, false, nil
+}
+
+// attrStop returns the stop of attribute values: the end of the statement
+// and the words starting an attribute.
+func (p *parser) attrStop(closer string, params map[string]bool) func(token) bool {
+	return func(t token) bool {
+		if p.endOfStatement(t, closer) {
+			return true
+		}
+		if t.kind != tWord {
+			return false
+		}
+		w := t.text
+		return arrows[w] != "" || w == "with" || sentence[w] || params[w] || isFlag(elementType, w) || implied[w] != "" ||
+			elementKeys[w] && p.colonAfter(t) || listFields[w] && p.bracketAfter(t)
+	}
+}
+
+// bracketAfter reports whether a [ follows a token.
+func (p *parser) bracketAfter(t token) bool {
+	s := strings.TrimLeft(p.src[t.end:], " \t")
+	return strings.HasPrefix(s, "[")
+}
+
+// listBlock parses a block of a list of elements: [ statements ], each
+// statement is an entry of the list.
+func (p *parser) listBlock() (*yaml.Node, error) {
+	open := p.advance()
+	b, err := p.statements(ctxList, "]")
+	if err != nil {
+		return nil, err
+	}
+	if _, err := p.expect("]"); err != nil {
+		return nil, err
+	}
+	if b.vars != nil || b.functions != nil || b.styles != nil || len(b.settings) > 0 {
+		return nil, p.errorf(open.start, "a list of elements contains only elements")
+	}
+	if b.elements == nil {
+		return p.node(yaml.SequenceNode, "!!seq", "", open), nil
+	}
+	return b.elements, nil
+}
+
+// colonAfter reports whether a colon follows a token.
+func (p *parser) colonAfter(t token) bool {
+	s := strings.TrimLeft(p.src[t.end:], " \t")
+	return strings.HasPrefix(s, ":")
 }
 
 // positional parses the texts and the size following the type.
@@ -393,59 +572,50 @@ func (p *parser) positional(m *yaml.Node) error {
 		break
 	}
 	if len(texts) > 0 {
-		m.Content = append(m.Content, p.key("text", first), p.node(yaml.ScalarNode, "!!str", strings.Join(texts, "\n"), first))
+		m.Content = append(m.Content, p.key("text", first), p.text(strings.Join(texts, "\n"), first))
 	}
 	return nil
 }
 
-// terminates reports whether a token ends a value: the end of the
-// statement, an attribute or an arrow.
-func (p *parser) terminates(t token, closer string, params map[string]bool) bool {
-	if p.endOfStatement(t, closer) {
-		return true
-	}
-	return t.kind == tWord && (elementKeys[t.text] || params[t.text] || arrows[t.text] != "")
-}
-
-// value parses the value of an attribute or setting: a flow collection
-// ({...}, [...] in YAML syntax), a quoted string or the text up to the next
-// attribute (without value: true).
-func (p *parser) value(key, closer string, params map[string]bool, m mode) (*yaml.Node, error) {
+// sentenceValue parses the value of an attribute given as part of a
+// sentence: names (of styles and elements) or points (lists separated by
+// commas), up to the next attribute.
+func (p *parser) sentenceValue(key string, stop func(token) bool) (*yaml.Node, error) {
+	f := elementField(key)
 	t := p.peek()
 	switch {
-	case p.terminates(t, closer, params):
-		return p.node(yaml.ScalarNode, "!!bool", "true", t), nil
+	case stop(t) && t.kind != tWord && t.kind != tString:
+		return nil, p.errorf(t.start, "value of %s expected, found %s", key, t)
 	case p.is(t, "{") || p.is(t, "["):
-		n, err := p.flow()
-		if err == nil {
-			p.exprNode(n, m)
-		}
-		return n, err
-	case t.kind == tString && p.terminates(p.peekAt(1), closer, params):
+		return p.fieldValue(f, stop)
+	case t.kind == tString && stop(p.peekAt(1)):
 		p.advance()
-		return p.node(yaml.ScalarNode, "!!str", t.text, t), nil
+		return p.text(t.text, t), nil
 	}
-	start, end, err := p.raw(func(t token) bool { return p.terminates(t, closer, params) })
+	start, end, err := p.raw(stop)
 	if err != nil {
 		return nil, err
 	}
-	text := vectors(strings.TrimSpace(p.src[start.start:end]))
+	text := strings.TrimSpace(joinLines(p.src[start.start:end]))
+	point := listKeys[key] || base(f.t) == pointType
+	if point {
+		text = vectors(text)
+	}
 	if listKeys[key] {
 		seq := p.node(yaml.SequenceNode, "!!seq", "", start)
 		for _, part := range splitTop(text) {
-			seq.Content = append(seq.Content, p.node(yaml.ScalarNode, "!!str", p.exprText(strings.TrimSpace(part), m), start))
+			seq.Content = append(seq.Content, p.node(yaml.ScalarNode, "!!str", p.wrapNames(strings.TrimSpace(part)), start))
 		}
 		return seq, nil
 	}
-	return p.exprScalar(text, start, m), nil
-}
-
-// exprScalar returns the scalar of a value with expressions.
-func (p *parser) exprScalar(text string, at token, m mode) *yaml.Node {
-	if e := p.exprText(text, m); e != text {
-		return p.node(yaml.ScalarNode, "!!str", e, at)
+	if point {
+		return p.node(yaml.ScalarNode, "!!str", p.wrapNames(text), start), nil
 	}
-	return p.plain(text, at)
+	if w := p.wrapNames(text); w != text {
+		// a declared name gives the name (of a style or an element)
+		return p.node(yaml.ScalarNode, "!!str", w, start), nil
+	}
+	return p.plain(text, start), nil
 }
 
 // raw consumes tokens up to a terminating token outside of brackets and
@@ -462,7 +632,7 @@ func (p *parser) raw(stop func(token) bool) (token, int, error) {
 			}
 			break
 		}
-		if depth == 0 && stop(t) {
+		if depth == 0 && stop(t) && !(t.start == start.start && t.kind == tWord) {
 			break
 		}
 		if t.kind == tPunct {
@@ -485,56 +655,37 @@ func (p *parser) raw(stop func(token) bool) (token, int, error) {
 	return start, end, nil
 }
 
-// flow parses a YAML flow collection.
-func (p *parser) flow() (*yaml.Node, error) {
-	open := p.advance()
-	close := map[string]string{"{": "}", "[": "]"}[open.text]
-	depth := 1
-	end := open.end
-	for depth > 0 {
-		t := p.advance()
-		switch {
-		case t.kind == tEOF:
-			return nil, p.errorf(open.start, "%q without %q", open.text, close)
-		case p.is(t, "{") || p.is(t, "["):
-			depth++
-		case p.is(t, "}") || p.is(t, "]"):
-			depth--
-		}
-		end = t.end
-	}
-	return p.parseFlow(p.src[open.start:end], open)
+// text returns the node of a quoted string: a string is always a text,
+// in YAML it is marked by a backslash if it would be read as value (5mm).
+func (p *parser) text(s string, t token) *yaml.Node {
+	return p.node(yaml.ScalarNode, "!!str", escapeText(s), t)
 }
 
-// parseFlow parses YAML flow syntax located at a token. Unquoted ${...}
-// templates are quoted.
-func (p *parser) parseFlow(text string, at token) (*yaml.Node, error) {
-	var doc yaml.Node
-	if err := yaml.Unmarshal([]byte(quoteFlow(vectors(text))), &doc); err != nil {
-		msg := strings.TrimPrefix(err.Error(), "yaml: ")
-		if i := strings.Index(msg, ": "); strings.HasPrefix(msg, "line ") && i > 0 {
-			msg = msg[i+2:]
-		}
-		return nil, p.errorf(at.start, "%s", msg)
+// escapeText marks a text by a leading backslash if it would be read as
+// value in YAML (5mm) or starts with a backslash.
+func escapeText(s string) string {
+	if spec.NeedsEscape(s) {
+		return "\\" + s
 	}
-	if len(doc.Content) == 0 {
-		return p.node(yaml.ScalarNode, "!!null", "", at), nil
-	}
-	pos := p.position(at.start)
-	var shift func(n *yaml.Node)
-	shift = func(n *yaml.Node) {
-		if n.Line == 1 {
-			n.Column += pos.Column - 1
+	return s
+}
+
+// escapeTexts marks the quoted texts of flow syntax (values, not keys).
+func escapeTexts(n *yaml.Node) {
+	switch n.Kind {
+	case yaml.ScalarNode:
+		if n.Style&(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle) != 0 && n.ShortTag() == "!!str" {
+			n.Value = escapeText(n.Value)
 		}
-		n.Line += pos.Line - 1
+	case yaml.MappingNode:
+		for i := 1; i < len(n.Content); i += 2 {
+			escapeTexts(n.Content[i])
+		}
+	default:
 		for _, c := range n.Content {
-			shift(c)
+			escapeTexts(c)
 		}
 	}
-	n := doc.Content[0]
-	shift(n)
-	plainFlow(n)
-	return n, nil
 }
 
 // splitTop splits a text at commas outside of brackets and templates.
@@ -567,7 +718,7 @@ func (p *parser) let(closer string, b *body) error {
 	if _, err := p.expect("="); err != nil {
 		return err
 	}
-	v, err := p.settingValue(closer, modeValue)
+	v, err := p.settingValue(closer)
 	if err != nil {
 		return err
 	}
@@ -575,25 +726,20 @@ func (p *parser) let(closer string, b *body) error {
 	return nil
 }
 
-// settingValue parses a value up to the end of the statement.
-func (p *parser) settingValue(closer string, m mode) (*yaml.Node, error) {
-	t := p.peek()
-	switch {
-	case p.is(t, "{") || p.is(t, "["):
-		n, err := p.flow()
-		if err == nil {
-			p.exprNode(n, m)
-		}
-		return n, err
-	case t.kind == tString && p.endOfStatement(p.peekAt(1), closer):
-		p.advance()
-		return p.node(yaml.ScalarNode, "!!str", t.text, t), nil
-	}
+// settingValue parses a value of a declaration up to the end of the
+// statement.
+func (p *parser) settingValue(closer string) (*yaml.Node, error) {
+	return p.fieldValue(field{}, func(t token) bool { return p.endOfStatement(t, closer) })
+}
+
+// rawValue returns the text up to the end of the statement (the
+// expression of a function).
+func (p *parser) rawValue(closer string) (*yaml.Node, error) {
 	start, end, err := p.raw(func(t token) bool { return p.endOfStatement(t, closer) })
 	if err != nil {
 		return nil, err
 	}
-	return p.exprScalar(strings.TrimSpace(p.src[start.start:end]), start, m), nil
+	return p.node(yaml.ScalarNode, "!!str", strings.TrimSpace(joinLines(p.src[start.start:end])), start), nil
 }
 
 // function parses a function: func name(args) = expression.
@@ -604,15 +750,14 @@ func (p *parser) function(closer string, b *body) error {
 	if err != nil {
 		return err
 	}
-	head := strings.Join(strings.Fields(p.src[start.start:end]), "")
+	head := strings.Join(strings.Fields(joinLines(p.src[start.start:end])), "")
 	if _, err := p.expect("="); err != nil {
 		return err
 	}
-	v, err := p.settingValue(closer, modeNone)
+	v, err := p.rawValue(closer)
 	if err != nil {
 		return err
 	}
-	v.Tag = "!!str"
 	b.add(&b.functions, p.key(head, n), v)
 	return nil
 }
@@ -664,7 +809,7 @@ func (p *parser) component(b *body) error {
 			if p.is(p.peek(), "=") {
 				p.advance()
 				var err error
-				if def, err = p.paramDefault(); err != nil {
+				if def, err = p.paramDefault(scalarText(typ)); err != nil {
 					return err
 				}
 			}
@@ -725,21 +870,9 @@ func (p *parser) component(b *body) error {
 	return nil
 }
 
-// paramDefault parses the default value of a parameter.
-func (p *parser) paramDefault() (*yaml.Node, error) {
-	t := p.peek()
-	switch {
-	case p.is(t, "{") || p.is(t, "["):
-		return p.flow()
-	case t.kind == tString:
-		p.advance()
-		return p.node(yaml.ScalarNode, "!!str", t.text, t), nil
-	}
-	start, end, err := p.raw(func(t token) bool { return p.is(t, ",") || p.is(t, ")") || t.kind == tNL })
-	if err != nil {
-		return nil, err
-	}
-	return p.plain(strings.TrimSpace(p.src[start.start:end]), start), nil
+// paramDefault parses the default value of a parameter of a type.
+func (p *parser) paramDefault(typ string) (*yaml.Node, error) {
+	return p.fieldValue(paramField(typ), func(t token) bool { return p.is(t, ",") || p.is(t, ")") || t.kind == tNL || t.kind == tEOF })
 }
 
 // repeat parses a repetition:
@@ -848,42 +981,31 @@ func (p *parser) repeat(kind string) (*yaml.Node, error) {
 
 var specWords = map[string]bool{"count": true, "from": true, "to": true, "step": true, "in": true, "if": true}
 
-// specValue parses a value of the specification of a repetition: a flow
-// sequence or the text up to a keyword of the specification or {.
+// specValue parses a value of the specification of a repetition up to a
+// keyword of the specification or {.
 func (p *parser) specValue() (*yaml.Node, error) {
-	if p.is(p.peek(), "[") {
-		v, err := p.flow()
-		if err != nil {
-			return nil, err
-		}
-		p.exprNode(v, modeValue)
-		return v, nil
-	}
-	start, end, err := p.raw(func(t token) bool {
+	return p.fieldValue(field{}, func(t token) bool {
 		return p.is(t, "{") || t.kind == tNL || t.kind == tEOF || (t.kind == tWord && specWords[t.text])
 	})
-	if err != nil {
-		return nil, err
-	}
-	return p.exprScalar(strings.TrimSpace(p.src[start.start:end]), start, modeValue), nil
 }
 
 // prescanComponents registers the parameters (and their types) of the
 // components declared in the description, so that the attributes of
 // instances are known also before the declaration of their component.
 func (p *parser) prescanComponents() {
-	for i := 0; i+1 < len(p.toks); i++ {
-		t := p.toks[i]
-		if t.kind != tWord || t.text != "component" || p.toks[i+1].kind != tWord ||
-			i > 0 && p.toks[i-1].kind != tNL && !p.is(p.toks[i-1], ";") {
+	toks := p.all
+	for i := 0; i+1 < len(toks); i++ {
+		t := toks[i]
+		if t.kind != tWord || t.text != "component" || toks[i+1].kind != tWord ||
+			i > 0 && toks[i-1].kind != tNL && !p.is(toks[i-1], ";") {
 			continue
 		}
-		name := p.toks[i+1].text
+		name := toks[i+1].text
 		ps, ts := map[string]bool{}, map[string]string{}
-		if j := i + 2; j < len(p.toks) && p.is(p.toks[j], "(") {
+		if j := i + 2; j < len(toks) && p.is(toks[j], "(") {
 			depth, expectName := 0, true
-			for j++; j < len(p.toks) && p.toks[j].kind != tEOF; j++ {
-				t := p.toks[j]
+			for j++; j < len(toks) && toks[j].kind != tEOF; j++ {
+				t := toks[j]
 				if depth == 0 && p.is(t, ")") {
 					break
 				}
@@ -900,8 +1022,8 @@ func (p *parser) prescanComponents() {
 				}
 				if depth == 0 && expectName && t.kind == tWord {
 					ps[t.text] = true
-					if j+2 < len(p.toks) && p.is(p.toks[j+1], ":") && p.toks[j+2].kind == tWord {
-						ts[t.text] = p.toks[j+2].text
+					if j+2 < len(toks) && p.is(toks[j+1], ":") && toks[j+2].kind == tWord {
+						ts[t.text] = toks[j+2].text
 					}
 				}
 				expectName = false

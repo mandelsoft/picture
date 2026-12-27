@@ -15,7 +15,7 @@ var _ = Describe("parallel lines and collapsed groups", func() {
 		s = Stroke{}
 		Expect(yaml.Unmarshal([]byte(`{lines: 2, spacing: 3}`), &s)).To(Succeed())
 		Expect(s.Lines.Widths).To(Equal([]float64{1, 1}))
-		Expect(*s.Spacing).To(Equal(3.0))
+		Expect(*s.Spacing).To(Equal(Absolute(3)))
 		s = Stroke{}
 		Expect(yaml.Unmarshal([]byte(`{lines: [1, 2, 1]}`), &s)).To(Succeed())
 		Expect(s.Lines.Widths).To(Equal([]float64{1, 2, 1}))

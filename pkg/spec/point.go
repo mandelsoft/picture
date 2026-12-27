@@ -74,6 +74,41 @@ type Point struct {
 	// outside of: points of element specifications given as parameter
 	// values are evaluated at the call site (see MarkOuter).
 	Outer int
+	// List are the points of a list of points (from and to of branched
+	// lines), Terms is empty then.
+	List []*Point
+}
+
+// Points returns the points of a point: the points of a list, else the
+// point itself.
+func (p *Point) Points() []*Point {
+	if p == nil {
+		return nil
+	}
+	if len(p.List) > 0 {
+		return p.List
+	}
+	return []*Point{p}
+}
+
+// isVector reports whether a sequence is a vector [x, y]: two numbers (or
+// expressions of numbers, not point expressions with names).
+func isVector(n *yaml.Node) bool {
+	if len(n.Content) != 2 {
+		return false
+	}
+	for _, e := range n.Content {
+		if e.Kind != yaml.ScalarNode {
+			return false
+		}
+		if _, err := strconv.ParseFloat(strings.TrimSuffix(strings.TrimSpace(e.Value), "%"), 64); err != nil {
+			// a length with unit: 2cm
+			if q, ok := expr.ParseQuantity(e.Value); !ok || q.Kind != expr.KindLength {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // NewPoint returns an absolute point.
@@ -87,8 +122,33 @@ func NewPoint(x, y float64) *Point {
 func (p *Point) String() string { return p.Src }
 
 // UnmarshalYAML accepts an expression string, a sequence [x, y]
-// or a mapping {x: .., y: ..}.
+// or a mapping {x: .., y: ..}. Other sequences are lists of points (List,
+// for from and to of branched lines): [a.s, b.s], [[0, 0], [10, 20]].
 func (p *Point) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.SequenceNode && !isVector(n) {
+		*p = Point{}
+		var src []string
+		for _, e := range n.Content {
+			q := &Point{}
+			if err := q.UnmarshalYAML(e); err != nil {
+				return err
+			}
+			if q.Outer == 0 {
+				q.Outer = outerLevel(n)
+			}
+			if len(q.List) > 0 {
+				return Errorf(PosOf(e), "a list of points cannot contain lists")
+			}
+			p.List = append(p.List, q)
+			src = append(src, q.Src)
+		}
+		if len(p.List) == 0 {
+			return Errorf(PosOf(n), "an empty list of points")
+		}
+		p.Src = "[" + strings.Join(src, ", ") + "]"
+		p.Outer = outerLevel(n)
+		return nil
+	}
 	switch n.Kind {
 	case yaml.ScalarNode:
 		q, err := ParsePoint(n.Value)
@@ -155,6 +215,51 @@ func (p *parser) number(signed bool) (float64, error) {
 		return 0, fmt.Errorf("invalid number %q", p.s[start:p.pos])
 	}
 	return v, nil
+}
+
+// unit reads the unit of a number of a kind (length or angle) and returns
+// the value in px or degrees: 2cm, 45deg, 0.5rad.
+func (p *parser) unit(v float64, kind expr.Kind) (float64, error) {
+	start := p.pos
+	u := ""
+	if strings.HasPrefix(p.s[p.pos:], "°") {
+		u = "°"
+		p.pos += len(u)
+	} else {
+		for p.pos < len(p.s) && (p.s[p.pos] >= 'a' && p.s[p.pos] <= 'z') {
+			p.pos++
+		}
+		u = p.s[start:p.pos]
+	}
+	if u == "" {
+		return v, nil
+	}
+	q, err := expr.In(v, u)
+	if err != nil {
+		return 0, fmt.Errorf("unknown unit %q at position %d", u, start+1)
+	}
+	if q.Kind != kind {
+		return 0, fmt.Errorf("%s expected at position %d, found %s", article(kind), start+1, q)
+	}
+	return q.V, nil
+}
+
+// length reads a number with an optional length unit (px).
+func (p *parser) length(signed bool) (float64, error) {
+	v, err := p.number(signed)
+	if err != nil {
+		return 0, err
+	}
+	return p.unit(v, expr.KindLength)
+}
+
+// angle reads a number with an optional angle unit (degrees).
+func (p *parser) angle(signed bool) (float64, error) {
+	v, err := p.number(signed)
+	if err != nil {
+		return 0, err
+	}
+	return p.unit(v, expr.KindAngle)
 }
 
 func (p *parser) expect(c byte) error {
@@ -323,6 +428,12 @@ func (p *parser) primary(nested bool) (*PExpr, bool, error) {
 		if err != nil {
 			return nil, false, err
 		}
+		if p.pos < len(p.s) && p.s[p.pos] != '%' {
+			// a length: 2cm
+			if v, err = p.unit(v, expr.KindLength); err != nil {
+				return nil, false, err
+			}
+		}
 		if p.pos < len(p.s) {
 			switch p.s[p.pos] {
 			case ',':
@@ -335,14 +446,14 @@ func (p *parser) primary(nested bool) (*PExpr, bool, error) {
 					break
 				}
 				p.pos++
-				y, err := p.number(true)
+				y, err := p.length(true)
 				if err != nil {
 					return nil, false, err
 				}
 				return &PExpr{Op: "term", Term: &Term{Sign: 1, Kind: TermVec, X: v, Y: y}}, true, nil
 			case '@':
 				p.pos++
-				a, err := p.number(true)
+				a, err := p.angle(true)
 				if err != nil {
 					return nil, false, err
 				}
@@ -401,7 +512,7 @@ func (p *parser) ref() (Term, error) {
 		switch c := p.peek(); {
 		case c == '@':
 			p.pos++
-			a, err := p.number(true)
+			a, err := p.angle(true)
 			if err != nil {
 				return Term{}, err
 			}
@@ -464,11 +575,12 @@ func outerLevel(n *yaml.Node) int {
 }
 
 // pointFields are the fields of element specifications holding points.
-var pointFields = map[string]bool{"at": true, "from": true, "to": true, "via": true, "around": true}
+var pointFields = map[string]bool{"at": true, "from": true, "to": true, "via": true, "around": true, "junction": true}
 
 // MarkOuter returns a copy of an element specification given as parameter
-// value whose points (at, from, to, via, around) are evaluated one
-// component instance further outside: at the call site.
+// value whose points (at, from, to, via, around, junction) are evaluated one
+// component instance further outside: at the call site (also junction and
+// the points of lists of from and to).
 func MarkOuter(n *yaml.Node) *yaml.Node {
 	c := expr.CopyNode(n)
 	if c.Kind != yaml.MappingNode {
@@ -482,7 +594,7 @@ func MarkOuter(n *yaml.Node) *yaml.Node {
 		if !pointFields[k] {
 			continue
 		}
-		if (k == "via" || k == "around") && v.Kind == yaml.SequenceNode {
+		if v.Kind == yaml.SequenceNode && (k == "via" || k == "around" || ((k == "from" || k == "to") && !isVector(v))) {
 			for _, e := range v.Content {
 				mark(e)
 			}

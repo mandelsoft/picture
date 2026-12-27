@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"github.com/mandelsoft/picture/pkg/expr"
 	"reflect"
 	"regexp"
 	"strconv"
@@ -58,6 +59,12 @@ func checkKnown(n *yaml.Node, t reflect.Type) error {
 			}
 			if err := scalarError(n.Content[i+1], ft, k.Value+": "); err != nil {
 				return err
+			}
+			if t.ConvertibleTo(textType) && k.Value == "value" {
+				// the content of a text: the value of an expression must be a text
+				if err := textError(n.Content[i+1], k.Value+": "); err != nil {
+					return err
+				}
 			}
 			if err := checkDecoder(k.Value, n.Content[i+1], ft); err != nil {
 				return err
@@ -170,6 +177,21 @@ func scalarError(n *yaml.Node, t reflect.Type, prefix string) error {
 	return nil
 }
 
+// textError reports the value of an expression that is no text (a number
+// or boolean) given where a text is expected.
+func textError(n *yaml.Node, prefix string) error {
+	if n.Kind != yaml.ScalarNode || n.Style&yaml.TaggedStyle == 0 {
+		return nil
+	}
+	switch n.ShortTag() {
+	case "!!int", "!!float":
+		return Errorf(PosOf(n), "%sa text expected, found the number %s (str(...) converts it)", prefix, n.Value)
+	case "!!bool":
+		return Errorf(PosOf(n), "%sa text expected, found %s (str(...) converts it)", prefix, n.Value)
+	}
+	return nil
+}
+
 // decodeScalar decodes a scalar value of a type with its own decoder with
 // a positioned error.
 func decodeScalar[T any](n *yaml.Node, v *T) error {
@@ -239,4 +261,47 @@ func percentToNumber(n *yaml.Node, t reflect.Type) {
 	}
 	n.Value = strconv.FormatFloat(v/100, 'g', -1, 64)
 	n.Tag = "!!float"
+}
+
+// markTexts marks the texts given with a leading backslash (\5mm) as text
+// values without the backslash: a text value is a text everywhere, it is
+// never read as value (expr.FromNode, fields of lengths and angles).
+func markTexts(n *yaml.Node) {
+	switch n.Kind {
+	case yaml.ScalarNode:
+		if n.ShortTag() == "!!str" && n.Style&yaml.TaggedStyle == 0 && strings.HasPrefix(n.Value, "\\") {
+			n.Value = n.Value[1:]
+			n.Style |= yaml.TaggedStyle
+		}
+	case yaml.MappingNode:
+		for i := 1; i < len(n.Content); i += 2 {
+			markTexts(n.Content[i])
+		}
+	default:
+		for _, c := range n.Content {
+			markTexts(c)
+		}
+	}
+}
+
+// isTextValue reports whether a node is a text value (\5mm, 5mm).
+func isTextValue(n *yaml.Node) bool {
+	return n.Kind == yaml.ScalarNode && n.ShortTag() == "!!str" && n.Style&yaml.TaggedStyle != 0
+}
+
+// Unescape returns the text of a literal given for a text: without the
+// leading backslash (\5mm is 5mm).
+func Unescape(s string) string { return strings.TrimPrefix(s, "\\") }
+
+// NeedsEscape reports whether a text needs a leading backslash in YAML to
+// stay a text: it would be read as value (5mm) or starts with a backslash.
+func NeedsEscape(s string) bool {
+	if strings.HasPrefix(s, "\\") {
+		return true
+	}
+	if hasExpressions(s) {
+		return false
+	}
+	_, ok := expr.LiteralValue(s)
+	return ok
 }

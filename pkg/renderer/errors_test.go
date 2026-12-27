@@ -35,7 +35,7 @@ elements:
 		Entry("template in component", errCard+`          - {name: x, type: box, width: "${title * 2}"}
 elements:
   - {name: c1, type: card, params: {title: A}}
-`, `line 8:41: width: "${title * 2}": *: "A" is no number
+`, `line 8:41: width: "${title * 2}": *: the text "A" is no number (val(t) reads a text as value)
     in component "card" (line 2:3)
     instantiated by element "c1" (line 10:5)`),
 		Entry("parameter", errCard+`          - {type: box}
@@ -93,11 +93,11 @@ elements:
 			Expect(renderError(src)).To(MatchError(ContainSubstring(want)))
 		},
 		Entry(nil, "elements:\n  - {type: box, layer: back}\n", `line 2:24: layer: invalid value "back" (a number expected)`),
-		Entry(nil, "elements:\n  - {type: box, size: abc}\n", `line 2:23: size: invalid value "abc"`),
-		Entry(nil, "elements:\n  - {type: box, stroke: {width: x}}\n", `line 2:33: stroke: width: invalid value "x"`),
+		Entry(nil, "elements:\n  - {type: box, size: abc}\n", `line 2:23: size: invalid length "abc"`),
+		Entry(nil, "elements:\n  - {type: box, stroke: {width: x}}\n", `line 2:33: stroke: width: invalid length "x"`),
 		Entry(nil, "elements:\n  - {type: box, shadow: maybe}\n", `shadow: invalid value "maybe" (true or false expected)`),
-		Entry(nil, "elements:\n  - {type: box, rotate: [1]}\n", `line 2:25: rotate: a number expected`),
-		Entry(nil, "elements:\n  - {type: box, gap: [1, a]}\n", `line 2:26: gap: invalid value "a"`),
-		Entry(nil, "elements:\n  - {type: box, text: {border: {width: z}}}\n", `text: border: width: invalid value "z"`),
+		Entry(nil, "elements:\n  - {type: box, rotate: [1]}\n", `line 2:25: rotate: an angle (a number of degrees`),
+		Entry(nil, "elements:\n  - {type: box, gap: [1, a]}\n", `line 2:26: gap: invalid length "a"`),
+		Entry(nil, "elements:\n  - {type: box, text: {border: {width: z}}}\n", `text: border: width: invalid length "z"`),
 	)
 })

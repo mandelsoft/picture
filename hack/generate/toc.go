@@ -15,7 +15,7 @@ const (
 	tocEnd   = "<!-- /toc -->"
 )
 
-var heading = regexp.MustCompile(`^(#{2,4})\s+(.*?)\s*#*\s*$`)
+var heading = regexp.MustCompile(`^(#{2,5})\s+(.*?)\s*#*\s*$`)
 
 // anchorLine is an anchor of mdref ({{name}}): in the line before a heading
 // it is the explicit anchor of the heading, stable against changes of the
@@ -46,7 +46,7 @@ func anchorOf(dest string) string {
 }
 
 // toc replaces the text between the toc markers of a markdown file by a
-// table of contents of its headings (levels 2 to 4). It reports whether the
+// table of contents of its headings (levels 2 to 5). It reports whether the
 // file was changed.
 func toc(file string) (bool, error) {
 	data, err := os.ReadFile(file)

@@ -2,8 +2,35 @@
 # Graphs with groups: the members of a group are laid out close together,
 # the frame of a group (an element with around) is drawn behind its nodes
 # and kept free of the other nodes
-background white
+background: white
 
-style n: circle radius 16 fill aliceblue stroke 1 steelblue
+style n: circle radius: 16 fill: aliceblue stroke: "1 steelblue"
 
-g: graph edgeLength 90 edgeDefaults {type: arrow, stroke: 1.2 dimgray} groups [{members: [a, b, c, d], fill: lavender, stroke: 1 slateblue, corners: {size: 12, style: round}, caption: {value: team A, position: n, anchor: s}}, {members: [e, f, g2], fill: honeydew, stroke: 1 seagreen, corners: {size: 12, style: round}, caption: {value: team B, position: n, anchor: s}}] nodes [{name: a, style: n, text: a}, {name: e, style: n, text: e}, {name: b, style: n, text: b}, {name: f, style: n, text: f}, {name: c, style: n, text: c}, {name: g2, style: n, text: g}, {name: d, style: n, text: d}, {name: h, style: n, text: h}] edges [{from: a.*, to: b.*}, {from: b.*, to: c.*}, {from: c.*, to: d.*}, {from: d.*, to: a.*}, {from: e.*, to: f.*}, {from: f.*, to: g2.*}, {from: a.*, to: e.*}, {from: c.*, to: g2.*}, {from: h.*, to: d.*}, {from: h.*, to: f.*}]
+g: graph [
+  a: "a" style n
+  e: "e" style n
+  b: "b" style n
+  f: "f" style n
+  c: "c" style n
+  g2: "g" style n
+  d: "d" style n
+  h: "h" style n
+  edges [
+    from a.* to b.*
+    from b.* to c.*
+    from c.* to d.*
+    from d.* to a.*
+    from e.* to f.*
+    from f.* to g2.*
+    from a.* to e.*
+    from c.* to g2.*
+    from h.* to d.*
+    from h.* to f.*
+  ]
+  groups [
+    members: ["a", "b", "c", "d"] fill: lavender stroke: "1 slateblue" corners: {size: 12, round} \
+        caption: {value: "team A", position: "n", s}
+    members: ["e", "f", "g2"] fill: honeydew stroke: "1 seagreen" corners: {size: 12, round} \
+        caption: {value: "team B", position: "n", s}
+  ]
+] edgeLength: 90 edgeDefaults: {type: arrow, stroke: "1.2 dimgray"}

@@ -8,12 +8,15 @@ entries:
     - text: 'flow: `right` (default), `left`, `up`, `down`: placement of elements without `at`'
       section: Document
       anchor: document
+    - text: 'centroid: area centroid of the outline: the default reference point (`at` without `anchor`, `a` without anchor, line end symbols) and the default position of labels; for instances the center'
+      section: Anchors of shapes
+      anchor: shape-anchors
+    - text: 'pull: list of pulls: `at` (a point of the element: an anchor `ne`, `s`, `v2`, `@30`, …, a point expression `c + (30;0)` or an anchor of a part `d.c`), `by` (the vector `[x, y]`, y up) and `radius` (a length, `%` of the distance of the farthest point: the points within it follow, the less the farther they are; default the distance of the farthest point of the outline: the whole shape follows, only that point stays)'
+      section: Distorted shapes
+      anchor: distorted-shapes
     - text: 'flow: flow direction of the elements without `at`  ·  enclosing flow'
       section: Group
       anchor: group
     - text: 'flow: direction and distance for elements without `at` (like the document)'
       section: Components
       anchor: components
-    - text: 'centroid: area centroid of the outline: the default reference point (`at` without `anchor`, `a` without anchor, line end symbols) and the default position of labels; for instances the center'
-      section: Points
-      anchor: shape-anchors

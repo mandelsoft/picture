@@ -1,0 +1,49 @@
+# Anchors: named points of elements, used as a.<anchor>. Compass anchors are
+# border points in the direction of the points of the bounding box (for a
+# box its corners and edge midpoints, for a trapezoid ne lies on the top
+# edge, not at the vertex v2), vertices v<i> are numbered clockwise, the
+# centroid is the visual center (for a triangle below c), @<angle> are
+# border points in a direction. Lines have their ends, points (v<i>) and
+# positions along them (30%).
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+styles:
+  shape: {fill: aliceblue, stroke: "1.5 steelblue"}
+  mark: {type: circle, radius: 3, fill: crimson, stroke: none}
+  tag: {type: text, text: {size: 8, color: crimson}}
+elements:
+  # compass anchors and the center of a box
+  - {name: box, type: box, style: shape, size: [100, 50], caption: {value: compass anchors, gap: 14}}
+  - repeat: {var: a, index: k, values: "${compass}"}
+    elements:
+      - {style: mark, at: "box.${a}"}
+      - {style: tag, text: "${a}", at: "box.${a} + polar(10, ${90 - k * 45})"}
+  - {style: mark, at: box.c}
+  - {style: tag, text: c, at: box.c + (0;8)}
+  # vertices and a compass anchor of a trapezoid
+  - {name: trap, type: trapezoid, style: shape, size: [110, 50], at: box.c + (170;0), caption: {value: vertices, gap: 14}}
+  - repeat: {var: i, values: [1, 2, 3, 4]}
+    elements:
+      - {style: mark, at: "trap.v${i}"}
+      - {style: tag, text: "v${i}", at: "trap.v${i} + polar(10, ${[135, 45, -45, -135][i - 1]})"}
+  - {style: mark, at: trap.ne}
+  - {style: tag, text: ne, at: trap.ne + (12;0)}
+  # center and centroid of a triangle
+  - {name: tri, type: triangle, style: shape, size: [80, 70], at: trap.c + (160;0), caption: {value: c and centroid, gap: 14}}
+  - {style: mark, at: tri.c}
+  - {style: tag, text: c, at: tri.c + (10;0)}
+  - {style: mark, at: tri.centroid}
+  - {style: tag, text: centroid, at: tri.centroid + (0;-9)}
+  # angle anchors of an ellipse
+  - {name: ell, type: ellipse, style: shape, size: [100, 50], at: box.c + (0;-120), caption: {value: angle anchors, gap: 24}}
+  - repeat: {var: a, values: [30, 135, 250]}
+    elements:
+      - {style: mark, at: "ell.@${a}"}
+      - {style: tag, text: "@${a}", at: "ell.@${a} + polar(13, ${a})"}
+  # anchors of a line
+  - {name: l, type: arrow, from: ell.c + (110;-15), via: [ell.c + (190;25)], to: ell.c + (290;-15), stroke: "1.5 steelblue", caption: {value: anchors of lines, gap: 14}}
+  - repeat: {var: a, values: [start, 30%, v2, end]}
+    elements:
+      - {style: mark, at: "l.${a}"}
+      - {style: tag, text: "${a}", at: "l.${a} + (0;-10)"}

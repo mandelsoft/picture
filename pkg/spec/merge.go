@@ -16,6 +16,13 @@ func Merge[T any](dst, src *T) {
 	mergeValue(reflect.ValueOf(dst).Elem(), reflect.ValueOf(src).Elem())
 }
 
+var (
+	lengthType = reflect.TypeOf(Length{})
+	angleType  = reflect.TypeOf(Angle{})
+	textType   = reflect.TypeOf(Text{})
+	strokeType = reflect.TypeOf(Stroke{})
+)
+
 func mergeValue(d, s reflect.Value) {
 	for i := 0; i < s.NumField(); i++ {
 		sf := s.Field(i)
@@ -23,7 +30,24 @@ func mergeValue(d, s reflect.Value) {
 			continue
 		}
 		df := d.Field(i)
-		if sf.Kind() == reflect.Pointer && sf.Elem().Kind() == reflect.Struct {
+		if (s.Type() == textType && s.Type().Field(i).Name == "Size" || s.Type() == strokeType && s.Type().Field(i).Name == "Width") && !df.IsNil() {
+			// a relative font size and stroke width refer to the inherited one
+			if l := sf.Interface().(*Length); l.Relative {
+				base := *df.Interface().(*Length)
+				switch {
+				case !base.Relative:
+					base = Absolute(l.Apply(base.Value))
+				case base.x == nil && l.x == nil:
+					base.Value *= l.Value
+				default:
+					base = *l
+				}
+				df.Set(reflect.ValueOf(&base))
+				continue
+			}
+		}
+		// lengths are values: a given length replaces the earlier one (also 0)
+		if sf.Kind() == reflect.Pointer && sf.Elem().Kind() == reflect.Struct && sf.Elem().Type() != lengthType && sf.Elem().Type() != angleType {
 			if df.IsNil() {
 				df.Set(reflect.New(sf.Elem().Type()))
 			}

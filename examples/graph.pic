@@ -2,10 +2,29 @@
 # Graphs: free nodes placed by a stress layout, a node fixed relative to a
 # free node (moved with it as a rigid cluster), a node fixed relative to an
 # element outside of the graph, and an element the free nodes avoid
-background white
+background: white
 
-style n: circle radius 18 fill aliceblue stroke 1 steelblue
+style n: circle radius: 18 fill: aliceblue stroke: "1 steelblue"
 
-ext: box "outside (avoided)" 150x90 fill lightyellow stroke 1 goldenrod at (0,0)
-g: graph edgeLength 80 avoid [ext] edgeDefaults {type: arrow, stroke: 1.2 dimgray} nodes [{name: x, type: box, size: [60, 26], text: x @ ext, fill: mistyrose, at: ext.e + (50,0), anchor: w}, {name: a, style: n, text: a}, {name: b, type: box, size: [60, 26], text: b @ a, fill: honeydew, at: a.e + (40,0), anchor: w}, {name: c, style: n, text: c}, {name: d, style: n, text: d}, {name: e, style: n, text: e}, {name: f, style: n, text: f}] edges [{from: x.*, to: a.*}, {from: x.*, to: c.*, stroke: {width: 2.5, color: steelblue}}, {from: a.*, to: d.*, stroke: {dash: dashed}}, {from: c.*, to: d.*, stroke: {dash: dotted, width: 2, color: seagreen}}, {from: d.*, to: e.*, arrow: both, stroke: {color: crimson}, minLength: 90}, {from: e.*, to: f.*, route: curved, stroke: {dash: dashdot, color: darkorange}}, {from: f.*, to: c.*, type: line, stroke: {width: 4, color: lightgray, cap: round}}, {from: b.*, to: e.*, stroke: {width: 1.5, color: purple, dash: [8, 3]}}]
-line from ext.e to g.x.w stroke {dash: dashed, color: gray}
+ext: box "outside (avoided)" 150x90 fill: lightyellow stroke: "1 goldenrod" at (0,0)
+g: graph [
+  x: box "x @ ext" 60x26 fill: mistyrose at ext.e + (50,0) with w
+  a: "a" style n
+  b: box "b @ a" 60x26 fill: honeydew at a.e + (40,0) with w
+  c: "c" style n
+  d: "d" style n
+  e: "e" style n
+  f: "f" style n
+  edges [
+    # the edges take the edgeDefaults, single settings are overridden
+    from x.* to a.*
+    from x.* to c.* stroke: {width: 2.5, color: steelblue}
+    from a.* to d.* stroke: {dash: "dashed"}
+    from c.* to d.* stroke: {dash: "dotted", width: 2, color: seagreen}
+    from d.* to e.* <-> stroke: {color: crimson} minLength: 90
+    from e.* to f.* curved stroke: {dash: "dashdot", color: darkorange}
+    line from f.* to c.* stroke: {width: 4, color: lightgray, cap: round}
+    from b.* to e.* stroke: {width: 1.5, color: purple, dash: [8, 3]}
+  ]
+] edgeLength: 80 avoid: [ext] edgeDefaults: {type: arrow, stroke: "1.2 dimgray"}
+line from ext.e to g.x.w stroke: {dash: "dashed", color: gray}

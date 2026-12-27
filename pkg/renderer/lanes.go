@@ -33,7 +33,9 @@ func (s *scope) addLanes(host *node) error {
 	base.Name, base.Text, base.Labels, base.Caption = "", nil, nil, nil
 	base.Lanes, base.LaneGap, base.Style = nil, nil, nil
 	// the default distance grows with the width of the lines
-	gap := f(el.LaneGap, math.Max(6, 4*strokeWidth(el.Stroke, true)))
+	// relative: of the width of the line
+	sw := strokeWidth(el.Stroke, true)
+	gap := spec.LengthOf(el.LaneGap, math.Max(6, 4*sw), sw)
 	var pos []float64
 	p := 0.0
 	for i, l := range el.Lanes {
@@ -51,7 +53,7 @@ func (s *scope) addLanes(host *node) error {
 			return host.fail(fmt.Errorf("%s: lanes[%d]: a lane is a line", host, i+1))
 		}
 		if i > 0 {
-			p += f(le.LaneGap, gap)
+			p += spec.LengthOf(le.LaneGap, gap, sw)
 		}
 		pos = append(pos, p)
 		// a deep copy of the line, overridden by the lane
@@ -73,7 +75,7 @@ func (s *scope) addLanes(host *node) error {
 	}
 	// the line itself is not drawn
 	h := *el
-	zero := 0.0
+	zero := spec.Absolute(0)
 	h.Stroke = &spec.Stroke{Width: &zero}
 	h.Arrow = &spec.Arrows{Start: &spec.Head{Type: "none"}, End: &spec.Head{Type: "none"}}
 	h.Fill = nil

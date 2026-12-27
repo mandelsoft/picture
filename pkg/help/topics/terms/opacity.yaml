@@ -4,6 +4,9 @@ entries:
     - text: see Shadow and opacity
       section: Shadow and opacity
       anchor: shadow-and-opacity
+    - text: ✓  ·  the fraction  ·  error  ·  error
+      section: Expressions
+      anchor: value-types
     - text: 'group: ordering context: `open` or `closed`  ·  open, closed with `opacity`/`shadow`'
       section: Group
       anchor: group

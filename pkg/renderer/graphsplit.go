@@ -241,14 +241,14 @@ func (sp *edgeSplitter) annotate() {
 		if par := multiLines(e.Stroke, ""); par != nil {
 			gap += par.total / 2
 		} else if e.Stroke != nil && e.Stroke.Width != nil {
-			gap += *e.Stroke.Width / 2
+			gap += e.Stroke.Width.Apply(1) / 2
 		}
 		add := func(n int, pos, side string) {
 			if n == 0 {
 				return
 			}
-			g := gap
-			e.Labels = append(e.Labels, &spec.Text{Value: fmt.Sprint(n), Position: pos, Size: &size, Color: "dimgray", Gap: &g, Side: side})
+			g, sz := spec.Absolute(gap), spec.Absolute(size)
+			e.Labels = append(e.Labels, &spec.Text{Value: fmt.Sprint(n), Position: pos, Size: &sz, Color: "dimgray", Gap: &g, Side: side})
 		}
 		add(c[0], "start", "above")
 		add(c[1], "end", "below")

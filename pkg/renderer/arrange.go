@@ -60,7 +60,7 @@ func (n *node) buildArranged() error {
 	}
 	elems = append(elems, el.Elements...)
 	n.arranged = a
-	gap := 0.0
+	gap := spec.Absolute(0)
 	return n.buildContent(n.typ, &spec.ComponentBody{Flow: "right", Gap: &gap, Anchors: el.Anchors, Elements: elems}, n.styles, nil)
 }
 
@@ -136,18 +136,24 @@ func (s *scope) arrange() error {
 // distance gap, otherwise the anchors have the distance cell(sizes) + gap.
 func (s *scope) arrangeAlign(nodes []*node, boxes []geom.Rect, anchors []geom.Vec, cellX, cellY string) error {
 	o := s.owner
-	var gx, gy *float64
+	var gx, gy *spec.Length
 	if o.el.Gap != nil {
 		gx, gy = o.el.Gap.X, o.el.Gap.Y
 	}
 	pos := make([]geom.Vec, len(nodes))
-	axis := func(gap *float64, fn string, coord func(*geom.Vec) *float64, min, max, size func(geom.Rect) float64) error {
+	axis := func(gap *spec.Length, fn string, coord func(*geom.Vec) *float64, min, max, size func(geom.Rect) float64) error {
 		if gap == nil {
 			for i := range nodes {
 				*coord(&pos[i]) = -*coord(&anchors[i])
 			}
 			return nil
 		}
+		// relative: of the largest element along the axis
+		largest := 0.0
+		for i := range nodes {
+			largest = math.Max(largest, size(boxes[i]))
+		}
+		g := gap.Apply(largest)
 		if fn == "" {
 			fn = "max"
 		}
@@ -156,7 +162,7 @@ func (s *scope) arrangeAlign(nodes []*node, boxes []geom.Rect, anchors []geom.Ve
 			for i := range nodes {
 				c := next - min(boxes[i])
 				*coord(&pos[i]) = c
-				next = c + max(boxes[i]) + *gap
+				next = c + max(boxes[i]) + g
 			}
 			return nil
 		}
@@ -168,7 +174,7 @@ func (s *scope) arrangeAlign(nodes []*node, boxes []geom.Rect, anchors []geom.Ve
 		if err != nil {
 			return err
 		}
-		step += *gap
+		step += g
 		for i := range nodes {
 			*coord(&pos[i]) = float64(i)*step - *coord(&anchors[i])
 		}
@@ -196,10 +202,12 @@ func (s *scope) arrangeAlign(nodes []*node, boxes []geom.Rect, anchors []geom.Ve
 func (s *scope) arrangeTable(nodes []*node, boxes []geom.Rect, anchors []geom.Vec, names []string, cellX, cellY string) error {
 	o := s.owner
 	a := o.arranged
-	gx, gy := 0.0, 0.0
-	if o.el.Gap != nil {
-		gx, gy = f(o.el.Gap.X, 0), f(o.el.Gap.Y, 0)
+	// relative: of the largest element per axis
+	var lw, lh float64
+	for _, b := range boxes {
+		lw, lh = math.Max(lw, b.Width()), math.Max(lh, b.Height())
 	}
+	gx, gy := o.el.Gap.Apply(0, lw, lh)
 	extent := func(fn string, count int, idx func(cellPos) int, size func(geom.Rect) float64) ([]float64, error) {
 		res := make([]float64, count)
 		if fn == "" || strings.EqualFold(fn, "pack") {

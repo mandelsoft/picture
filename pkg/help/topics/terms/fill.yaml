@@ -8,9 +8,9 @@ entries:
     - text: 'types: the types with fields (`element`, `stroke`, `fill`, ...)'
       section: Help and browser
       anchor: help-and-browser
-    - text: 'closed: closes the line chain (from the last point back to `from`): a closed line is filled with `fill`'
-      section: Line
-      anchor: line
     - text: 'groupDefaults: the defaults of the groups (like a style: `fill`, `stroke`, `corners`, `caption`, ...)'
       section: Nested groups
       anchor: nested-groups
+    - text: 'closed: closes the line chain (from the last point back to `from`): a closed line is filled with `fill`'
+      section: Line
+      anchor: line

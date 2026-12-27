@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"unicode"
@@ -11,6 +12,9 @@ import (
 
 	"github.com/mandelsoft/picture/lib"
 )
+
+// libFS is the library of the repository (yaml2go runs in its root).
+var libFS = os.DirFS("lib")
 
 // libraryComponents returns the components of the included library
 // entries (not hidden by components of the description).
@@ -26,7 +30,11 @@ func libraryComponents(include *yaml.Node, own map[string]bool) map[string]bool 
 		if strings.ContainsAny(r.Value, `/\`) || filepath.Ext(r.Value) != "" {
 			continue
 		}
-		data, err := fs.ReadFile(lib.FS, r.Value+".yaml")
+		p, ok := lib.Find(libFS, r.Value, ".yaml")
+		if !ok {
+			continue
+		}
+		data, err := fs.ReadFile(libFS, p)
 		if err != nil {
 			continue
 		}

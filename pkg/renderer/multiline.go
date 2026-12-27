@@ -21,8 +21,8 @@ func multiLines(s *spec.Stroke, align string) *parallel {
 	if s == nil || s.Lines == nil || len(s.Lines.Widths) < 2 {
 		return nil
 	}
-	w := f(s.Width, 1)
-	gap := f(s.Spacing, 2*w)
+	w := spec.LengthOf(s.Width, 1, 1)
+	gap := spec.LengthOf(s.Spacing, 2*w, w)
 	p := &parallel{}
 	for i, k := range s.Lines.Widths {
 		p.widths = append(p.widths, k*w)

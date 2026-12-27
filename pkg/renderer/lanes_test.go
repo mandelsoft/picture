@@ -74,7 +74,7 @@ elements:
 		Expect(e.typ).To(Equal("line"))
 		Expect(e.lanes).To(HaveLen(2))
 		Expect(e.lanes[0].el.Stroke.Color).To(Equal("red"))
-		Expect(*e.lanes[0].el.Stroke.Width).To(Equal(3.0))
+		Expect(*e.lanes[0].el.Stroke.Width).To(HaveField("Value", 3.0))
 		// the distance grows with the width
 		Expect(e.lanes[0].laneOff).To(BeNumerically("~", 6, 1e-9))
 		Expect(f.lanes).To(HaveLen(2))
@@ -201,7 +201,7 @@ elements:
 elements:
   - {name: a, type: box}
   - {from: a.*, to: a.*, loop: {at: e, center: x}}
-`)).To(MatchError(ContainSubstring("a number or a percentage expected")))
+`)).To(MatchError(ContainSubstring("loop: center: invalid length")))
 	})
 	It("reports invalid loops", func() {
 		Expect(renderError(`
@@ -284,6 +284,21 @@ elements:
   - {name: a, type: box}
   - {name: b, type: box, at: 100;-50}
   - {from: a.e, to: b.w, route: manhattan, bend: x}
-`)).To(MatchError(ContainSubstring("a number or a percentage expected")))
+`)).To(MatchError(ContainSubstring("bend: invalid length")))
+	})
+})
+
+var _ = Describe("manhattan routes through via points", func() {
+	It("have no stubs at the via points", func() {
+		l := layoutOf(`
+elements:
+  - {name: a, type: box, size: [80, 50], at: 0;0}
+  - {name: b, type: box, size: [80, 50], at: 200;-120}
+  - {name: l, from: a.e, via: [200;0], to: b.n, route: manhattan}
+`)
+		pts := l.root.byName["l"].pts
+		Expect(pts).To(HaveLen(3))
+		Expect(pts[1].X).To(BeNumerically("~", 200, 1e-6))
+		Expect(pts[2].X).To(BeNumerically("~", 200, 1e-6))
 	})
 })

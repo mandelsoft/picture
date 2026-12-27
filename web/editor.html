@@ -133,30 +133,59 @@
 const $ = (id) => document.getElementById(id);
 const src = $("src"), gutter = $("gutter");
 const store = "picture-editor";
+// the country of the viewer (ISO 3166-1 alpha-2): the region of the
+// preferred languages of the browser, "" if unknown
+function viewerCountry() {
+  for (const l of navigator.languages || [navigator.language]) {
+    try {
+      const r = new Intl.Locale(l).maximize().region;
+      if (/^[A-Z]{2}$/.test(r || "")) return r;
+    } catch (e) { /* an invalid language tag */ }
+  }
+  return "";
+}
+const country = viewerCountry();
 const initial = `# Edit the description: the picture is rendered while you type.
 # Click an element of the picture to go to its description (the stack below
 # shows its nesting), hover a word for help, type "a." to complete anchors.
+# Type "type: flags:" for the national flags of the library.
 background: white
-include: [database]
+gap: 40
+include: [{name: flags, ref: flags}]
+vars:
+  # your country (from the language of the browser)
+  country: "${country}"
 styles:
-  node: {fill: {gradient: {angle: 270, stops: [white, lightsteelblue]}}, corners: {size: 8, style: round}}
+  shape: {stroke: none}
+  link: {type: line, stroke: "2.4 #9fb0c4"}
 components:
-  server:
-    params: {label: Server}
-    anchors: {in: box.w, out: box.e}
+  # the cloth: the tile of the logo and the greeting
+  hello:
     elements:
-      - {name: box, type: rect, style: node, size: [100, 46], text: "\${label}"}
-      - {name: led, type: circle, radius: 4, fill: limegreen, at: box.ne + (-10;10)}
+      - {name: cloth, type: box, size: [150, 112], fill: white, stroke: "1 #9fb0c4"}
+      - {name: tile, type: square, size: 60, corners: {size: 14, style: round}, at: cloth.n + (0;-38), stroke: none,
+         fill: {gradient: {angle: 90, stops: ["#1b2533", "#34465c"]}}}
+      - {name: tr, style: shape, type: triangle, size: [20, 18], at: tile.c + (0;13), anchor: c, fill: gold}
+      - {name: ci, style: shape, type: circle, radius: 9, at: tile.c + (-14;-12), fill: tomato}
+      - {name: sq, style: shape, type: square, size: 17, corners: {size: 4, style: round}, at: tile.c + (14;-12), fill: "#4f9be0"}
+      - {style: link, from: tr.*, to: ci.*}
+      - {style: link, from: tr.*, to: sq.*}
+      - {style: link, from: ci.*, to: sq.*}
+      - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
 elements:
-  - {name: a, type: server, params: {label: Web}}
-  - {name: b, type: server, params: {label: API}, at: a.e + (70;0), anchor: w}
-  - {name: db, type: database, params: {label: Orders}, at: b.e + (70;0), anchor: w}
-  - {type: arrow, from: a.out, to: b.in}
-  - {type: arrow, from: b.*, to: db.*}
+  - {name: yours, type: flags:flag, params: {cloth: "flags:\${flagCodes[country]}", pole: 120}, if: "\${has(flagCodes, country)}"}
+  - {name: hello, type: flags:flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
+  - {name: de, type: flags:flag, params: {cloth: flags:germany, pole: 120}}
 `;
 let picture = null, timer = 0, lastSVG = "", badLine = 0;
 
+// save keeps the description in the browser; the unchanged initial picture
+// is not kept (a new version of it is shown then)
 function save() {
+  if (src.value === initial && $("format").value === "yaml") {
+    localStorage.removeItem(store);
+    return;
+  }
   localStorage.setItem(store, JSON.stringify({ text: src.value, format: $("format").value }));
 }
 
@@ -420,7 +449,17 @@ function wordAt(index) {
 function componentsOf() {
   const res = {};
   for (const el of $("right").querySelectorAll("[data-component]")) res[el.getAttribute("data-component")] = el.getAttribute("data-src-in");
+  // all components of the description, also of includes (not instantiated)
+  for (const c of componentList()) if (!(c.name in res)) res[c.name] = c.in || "";
   return res;
+}
+
+// componentList returns the components the renderer lists in the SVG
+// (metadata picture-components: name, in, description).
+function componentList() {
+  const m = $("right").querySelector("metadata#picture-components");
+  if (!m) return [];
+  try { return JSON.parse(m.textContent); } catch (e) { return []; }
 }
 
 function helpHTML(w) {
@@ -439,8 +478,12 @@ function helpHTML(w) {
     parts.push(link("functions", "Functions"));
   } else if (w.ctx === "type" && w.word in comps) {
     kind = "component";
-    parts.push(`<p>${comps[w.word] ? "a component of the included description <b>" + esc(comps[w.word]) + "</b>" : "a component of this description"}</p>`);
-    if (comps[w.word]) parts.push(link("library", "Library"));
+    const from = comps[w.word];
+    const info = componentList().find((c) => c.name === w.word);
+    if (info && info.description) parts.push(`<p>${esc(info.description)}</p>`);
+    parts.push(`<p>${from ? "a component of the included description <b>" + esc(from) + "</b>" : "a component of this description"}</p>`);
+    // the section of a description of the library, else the includes
+    if (from) parts.push(/^[a-z]+$/.test(from) ? link("library-" + from, "Library: " + from) : link("include-and-library", "Include and library"));
   } else {
     if (help.types.includes(w.word) && w.ctx !== "field") kind = "element type";
     else if (fields.length) kind = "field";
@@ -575,7 +618,9 @@ function candidates(force) {
     const items = [];
     const comps = componentsOf();
     if (m) {
-      for (const c of Object.keys(comps).sort()) items.push({ text: c, info: "component" });
+      const desc = {};
+      for (const c of componentList()) desc[c.name] = c.description;
+      for (const c of Object.keys(comps).sort()) items.push({ text: c, info: desc[c] || (comps[c] ? "component of " + comps[c] : "component") });
       for (const t of (help ? help.types : [])) items.push({ text: t, info: "element type" });
     } else {
       for (const c of svg.querySelectorAll("[id]")) if (!c.id.includes(".")) items.push({ text: c.id, info: "element · " + (c.getAttribute("data-type") || "") });
@@ -722,20 +767,33 @@ $("svg").onclick = () => {
   a.click();
 };
 
-// the examples (optional)
+// the initial picture and the examples (optional)
 const examples = globalThis.pictureExamples || [];
+{
+  const o = document.createElement("option");
+  o.value = "#initial";
+  o.textContent = "the initial picture";
+  $("example").appendChild(o);
+}
 for (const ex of examples) {
   const o = document.createElement("option");
   o.value = ex.group + "/" + ex.name;
   o.textContent = ex.group + " / " + ex.name;
   $("example").appendChild(o);
 }
-if (!examples.length) $("example").style.display = "none";
 $("example").onchange = (e) => {
-  const ex = examples.find((x) => x.group + "/" + x.name === e.target.value);
+  const v = e.target.value;
+  const ex = examples.find((x) => x.group + "/" + x.name === v);
   e.target.value = "";
-  if (!ex || !picture) return;
+  if (!picture) return;
   const format = $("format").value;
+  if (v === "#initial") {
+    src.value = format === "yaml" ? initial : picture.convert(initial, { input: "yaml", output: format });
+    updateGutter();
+    render();
+    return;
+  }
+  if (!ex) return;
   src.value = format === "json" ? ex.description : picture.convert(ex.description, { input: "json", output: format });
   updateGutter();
   render();

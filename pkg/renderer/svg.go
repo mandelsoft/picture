@@ -60,6 +60,9 @@ func (l *layout) svg() ([]byte, error) {
 	out.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
 	fmt.Fprintf(&out, `<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="%s %s %s %s">`+"\n",
 		n(c.Width()), n(c.Height()), n(c.Min.X), n(c.Min.Y), n(c.Width()), n(c.Height()))
+	if l.opts.SourcePositions {
+		out.WriteString(componentsMetadata(doc))
+	}
 	if r.defs.Len() > 0 {
 		out.WriteString("<defs>\n")
 		out.WriteString(r.defs.String())
@@ -154,6 +157,13 @@ func (nd *node) bbox(x geom.Xform, shadow bool, draw ...bool) (geom.Rect, error)
 			}
 		}
 		bb = bb.Expand(strokeWidth(nd.el.Stroke, true) / 2 * x.S)
+	}
+	if nd.warpPath != nil && nd.el.Warp != nil && nd.el.Warp.Stroke != nil {
+		// the drawn path of a warped element
+		fx := x.Compose(nd.frameFor(dr))
+		for _, p := range nd.warpPath {
+			bb.Add(fx.Apply(p))
+		}
 	}
 	lbs, err := nd.labels(x, dr)
 	if err != nil {
@@ -304,6 +314,14 @@ func (r *renderer) element(nd *node) error {
 			}
 		}
 	}
+	if x, ok := nd.warpXform(); ok {
+		// the path of a warped element
+		st, err := strokeOf(el.Warp.Stroke, true)
+		if err != nil {
+			return fmt.Errorf("%s: warp: %w", nd, err)
+		}
+		fmt.Fprintf(b, `<path d="%s"%s fill="none"%s/>`+"\n", polyD(nd.warpPath, false), attr("transform", x.SVG()), st.attrs())
+	}
 	if err := r.labels(nd); err != nil {
 		return err
 	}
@@ -372,6 +390,20 @@ func (r *renderer) heads(nd *node, st strokeStyle) {
 // paint servers and filters
 
 func (r *renderer) fillAttrs(fl *spec.Fill) (string, error) {
+	s, err := r.fillPaint(fl)
+	if err == nil && fl != nil && s != ` fill="none"` {
+		switch strings.ToLower(fl.Rule) {
+		case "", "nonzero":
+		case "evenodd":
+			s += ` fill-rule="evenodd"`
+		default:
+			return "", fmt.Errorf("fill: invalid rule %q (use nonzero or evenodd)", fl.Rule)
+		}
+	}
+	return s, err
+}
+
+func (r *renderer) fillPaint(fl *spec.Fill) (string, error) {
 	none := ` fill="none"`
 	if fl == nil || (fl.None != nil && *fl.None) {
 		return none, nil
@@ -440,7 +472,7 @@ func (r *renderer) gradientIn(g *spec.Gradient, box *geom.Rect) (string, error) 
 	var end string
 	switch typ {
 	case "linear":
-		d := geom.Dir(g.Angle)
+		d := geom.Dir(g.Angle.Degrees())
 		fmt.Fprintf(&b, `<linearGradient id="@ID@"%s x1="%s" y1="%s" x2="%s" y2="%s">`, units,
 			px(0.5-d.X/2), py(0.5-d.Y/2), px(0.5+d.X/2), py(0.5+d.Y/2))
 		end = "</linearGradient>\n"
@@ -658,7 +690,8 @@ func (l *layout) canvasRect() (geom.Rect, error) {
 	if !bb.Valid {
 		bb.Add(geom.Vec{})
 	}
-	return bb.Expand(f(doc.Margin, 10)), nil
+	// relative: of the larger side of the bounding box
+	return bb.Expand(spec.LengthOf(doc.Margin, 10, math.Max(bb.Width(), bb.Height()))), nil
 }
 
 // sourceFrame is an entry of the nesting stack of an element (see
@@ -732,4 +765,31 @@ func (r *renderer) sourceAttrs(nd *node) string {
 		res += attr("data-stack", string(data))
 	}
 	return res
+}
+
+// componentInfo describes a component available to the description, for
+// the completion of editors.
+type componentInfo struct {
+	Name        string `json:"name"`
+	In          string `json:"in,omitempty"` // the included description
+	Description string `json:"description,omitempty"`
+}
+
+// componentsMetadata returns the metadata element listing the components
+// of the description, its own and the included ones (qualified names of
+// named includes), see Options.SourcePositions.
+func componentsMetadata(doc *spec.Document) string {
+	if len(doc.Components) == 0 {
+		return ""
+	}
+	list := make([]componentInfo, 0, len(doc.Components))
+	for name, c := range doc.Components {
+		list = append(list, componentInfo{Name: name, In: c.Source, Description: c.Description})
+	}
+	sort.Slice(list, func(i, j int) bool { return list[i].Name < list[j].Name })
+	data, err := json.Marshal(list)
+	if err != nil {
+		return ""
+	}
+	return `<metadata id="picture-components">` + esc(string(data)) + "</metadata>\n"
 }

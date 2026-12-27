@@ -4,3 +4,9 @@ entries:
     - text: '`[[x, y], ...]`: arbitrary polygon (y up), recentered on its bounding box; `width`/`height` scale it'
       section: Polygon
       anchor: polygon
+    - text: the path, at least two points
+      section: Curved text
+      anchor: curved-text
+    - text: the points of the path, relative to the shape (y up)
+      section: Warped shapes
+      anchor: warped-shapes

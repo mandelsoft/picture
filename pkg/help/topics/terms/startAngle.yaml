@@ -7,3 +7,7 @@ entries:
     - text: direction of the first tip  ·  90 (top)
       section: Star
       anchor: star
+    - text: degrees  ·  of the full circle (`25%` is 90 degrees)  ·  error  ·  ✓
+      section: Expressions
+      anchor: value-types
+      example: sector

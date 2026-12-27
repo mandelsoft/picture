@@ -9,7 +9,11 @@ import (
 func (p *parser) arranged(typ string, m *yaml.Node) error {
 	open := p.advance()
 	if typ == "align" || typ == "tree" || typ == "graph" {
-		b, err := p.statements(ctxGroup, "]")
+		ctx := ctxGroup
+		if typ == "graph" {
+			ctx = ctxGraph
+		}
+		b, err := p.statements(ctx, "]")
 		if err != nil {
 			return err
 		}
@@ -18,6 +22,16 @@ func (p *parser) arranged(typ string, m *yaml.Node) error {
 		}
 		if b.elements == nil {
 			b.elements = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
+		}
+		if typ == "graph" {
+			// the statements of a graph are its nodes
+			b.mapping(m)
+			for i := 0; i+1 < len(m.Content); i += 2 {
+				if m.Content[i].Value == "elements" && m.Content[i+1] == b.elements {
+					m.Content[i].Value = "nodes"
+				}
+			}
+			return nil
 		}
 		b.mapping(m)
 		return nil
@@ -83,7 +97,7 @@ func (p *parser) cells(closer string) (*yaml.Node, error) {
 			seq.Content = append(seq.Content, p.node(yaml.ScalarNode, "!!null", "~", t))
 		case t.kind == tString && p.endOfStatement(p.peekAt(1), closer):
 			p.advance()
-			seq.Content = append(seq.Content, p.node(yaml.ScalarNode, "!!str", t.text, t))
+			seq.Content = append(seq.Content, p.text(t.text, t))
 		case t.kind == tWord && t.text == "repeat":
 			e, err := p.repeat("cells")
 			if err != nil {

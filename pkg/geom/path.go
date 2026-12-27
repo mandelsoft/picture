@@ -13,7 +13,38 @@ type Path struct {
 	d      strings.Builder
 	Flat   []Vec
 	Closed bool
-	cur    Vec
+	// Subs are the subpaths (by MoveTo and Append): where their points
+	// start in Flat and whether they are closed. Empty for paths of one
+	// part built otherwise (Polygon, Ellipse).
+	Subs []Subpath
+	cur  Vec
+}
+
+// Subpath is a part of a path: its points start at Start in Flat.
+type Subpath struct {
+	Start  int
+	Closed bool
+}
+
+// Parts returns the points of the subpaths and whether they are closed
+// (one part for a path without Subs).
+func (p *Path) Parts() ([][]Vec, []bool) {
+	if len(p.Subs) == 0 {
+		return [][]Vec{p.Flat}, []bool{p.Closed}
+	}
+	var pts [][]Vec
+	var closed []bool
+	for i, s := range p.Subs {
+		end := len(p.Flat)
+		if i+1 < len(p.Subs) {
+			end = p.Subs[i+1].Start
+		}
+		if end > s.Start {
+			pts = append(pts, p.Flat[s.Start:end])
+			closed = append(closed, s.Closed)
+		}
+	}
+	return pts, closed
 }
 
 // D returns the SVG path data.
@@ -31,6 +62,10 @@ func (p *Path) cmd(c string, args ...float64) {
 }
 
 func (p *Path) MoveTo(v Vec) {
+	if len(p.Subs) == 0 && len(p.Flat) > 0 {
+		p.Subs = append(p.Subs, Subpath{Closed: p.Closed})
+	}
+	p.Subs = append(p.Subs, Subpath{Start: len(p.Flat)})
 	p.cmd("M", v.X, v.Y)
 	p.Flat = append(p.Flat, v)
 	p.cur = v
@@ -80,6 +115,9 @@ func (p *Path) ArcTo(c, to Vec) {
 func (p *Path) Close() {
 	p.cmd("Z")
 	p.Closed = true
+	if len(p.Subs) > 0 {
+		p.Subs[len(p.Subs)-1].Closed = true
+	}
 }
 
 // Ellipse returns the outline of an ellipse centered at the origin.
@@ -258,4 +296,25 @@ func Num(v float64) string {
 		return "0"
 	}
 	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+// Append appends the subpaths of q (a path with several subpaths, like the
+// arms of a branched line). Flat gets the points of q: it is no polyline
+// then, only the points of the path.
+func (p *Path) Append(q *Path) {
+	if p.d.Len() > 0 {
+		p.d.WriteByte(' ')
+	}
+	p.d.WriteString(q.d.String())
+	if len(p.Subs) == 0 && len(p.Flat) > 0 {
+		p.Subs = append(p.Subs, Subpath{Closed: p.Closed})
+	}
+	if len(q.Subs) == 0 {
+		p.Subs = append(p.Subs, Subpath{Start: len(p.Flat), Closed: q.Closed})
+	}
+	for _, s := range q.Subs {
+		p.Subs = append(p.Subs, Subpath{Start: len(p.Flat) + s.Start, Closed: s.Closed})
+	}
+	p.Flat = append(p.Flat, q.Flat...)
+	p.cur = q.cur
 }

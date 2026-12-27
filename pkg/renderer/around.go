@@ -57,10 +57,8 @@ func (s *scope) placeAround(n *node) error {
 			return err
 		}
 	}
-	gx, gy := 0.0, 0.0
-	if el.Gap != nil {
-		gx, gy = f(el.Gap.X, 0), f(el.Gap.Y, 0)
-	}
+	// relative: of the size of the enclosed elements
+	gx, gy := el.Gap.Apply(0, bb.Width(), bb.Height())
 	W, H := bb.Width()+2*gx, bb.Height()+2*gy
 	box := geom.Xform{Rot: n.rot, S: 1}.Apply(bb.Min.Lerp(bb.Max, 0.5))
 	mw, mh, err := minSize(n)
@@ -123,7 +121,8 @@ func (s *scope) placeAround(n *node) error {
 func (n *node) resize(w, h float64) error {
 	el := n.el
 	el.Size, el.Radius = nil, nil
-	el.Width, el.Height = &w, &h
+	wl, hl := spec.Absolute(w), spec.Absolute(h)
+	el.Width, el.Height = &wl, &hl
 	return n.build()
 }
 
@@ -168,13 +167,13 @@ func minSize(n *node) (float64, float64, error) {
 	el := n.el
 	var w, h float64
 	if el.MinSize != nil {
-		w, h = el.MinSize.W, el.MinSize.H
+		w, h = el.MinSize.W.Value, el.MinSize.H.Value
 	}
 	if el.MinWidth != nil {
-		w = *el.MinWidth
+		w = el.MinWidth.Value
 	}
 	if el.MinHeight != nil {
-		h = *el.MinHeight
+		h = el.MinHeight.Value
 	}
 	if w < 0 || h < 0 {
 		return 0, 0, fmt.Errorf("%s: the minimal size must not be negative", n)
@@ -190,10 +189,7 @@ func (n *node) captionRoom(bb *geom.Rect) error {
 	if t.Value == "" {
 		return nil
 	}
-	if t.Size == nil {
-		size := 10.0
-		t.Size = &size
-	}
+	t.Size = captionSize(t.Size)
 	b, err := n.scope.l.layoutText(&t, false, n.styles)
 	if err != nil {
 		return fmt.Errorf("%s: caption: %w", n, err)
@@ -205,7 +201,7 @@ func (n *node) captionRoom(bb *geom.Rect) error {
 			w = h
 		}
 	}
-	gap := f(t.Gap, 4)
+	gap := spec.LengthOf(t.Gap, 4, b.fs.size)
 	pos := strings.ToLower(strings.TrimSpace(t.Position))
 	if pos == "" {
 		pos = "s"

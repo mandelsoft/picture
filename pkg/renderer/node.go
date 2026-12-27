@@ -86,7 +86,10 @@ type node struct {
 	laneRoute  string
 	laneClosed bool
 	laneDirs   [2]geom.Vec
-	state      int
+	// blockEnds are the outlines the ends of a block arrow are clipped at
+	// (clip mode), nil for other ends
+	blockEnds [2]*blockEnd
+	state     int
 
 	// lines
 	pts []geom.Vec // end points and via points (scope coordinates)
@@ -95,6 +98,33 @@ type node struct {
 	track []geom.Vec
 	path  *geom.Path // drawn path (scope coordinates)
 	heads []*head
+	// trackOnly: only the track of the line is computed (the arms of
+	// branched block arrows)
+	trackOnly bool
+	// junction is the point where a branched line branches
+	junction *geom.Vec
+	// starts and ends are the ends of the arms of a branched line
+	starts, ends []geom.Vec
+	// arms are the lines of the arms of a branched line (not of block
+	// arrows): the scene (PowerPoint shapes) draws them as lines
+	arms []*node
+	// between marks a shape between two points (from and to): pts and
+	// track are the line between its spots, its labels are placed like
+	// those of lines
+	between bool
+	// warpPath is the path of a warped element (local coordinates, inner
+	// coordinates of groups and instances), drawn with warp.stroke
+	warpPath []geom.Vec
+	// orig is the geometry of a warped or distorted element before, for
+	// the anchors of the original (anchorBase: original)
+	orig *origGeom
+	// attached are the elements the ends of a line are attached to
+	attached [2]*node
+	// curved are the characters of a curvedtext, curvedBand the band
+	// around them (local coordinates), curvedBlock the laid out text
+	curved      []curvedGlyph
+	curvedBand  []geom.Vec
+	curvedBlock *textBlock
 
 	// component instances
 	inner *scope
@@ -151,17 +181,18 @@ func f(p *float64, def float64) float64 {
 
 func dims(el *spec.Element, dw, dh float64) (float64, float64) {
 	w, h := dw, dh
+	// (relative sizes are resolved by resolveSizes)
 	if el.Size != nil {
-		w, h = el.Size.W, el.Size.H
+		w, h = el.Size.W.Value, el.Size.H.Value
 	}
 	if el.Radius != nil {
-		w, h = 2**el.Radius, 2**el.Radius
+		w, h = 2*el.Radius.Value, 2*el.Radius.Value
 	}
 	if el.Width != nil {
-		w = *el.Width
+		w = el.Width.Value
 	}
 	if el.Height != nil {
-		h = *el.Height
+		h = el.Height.Value
 	}
 	return w, h
 }
@@ -169,13 +200,13 @@ func dims(el *spec.Element, dw, dh float64) (float64, float64) {
 func diameter(el *spec.Element, def float64) float64 {
 	switch {
 	case el.Radius != nil:
-		return 2 * *el.Radius
+		return 2 * el.Radius.Value
 	case el.Width != nil:
-		return *el.Width
+		return el.Width.Value
 	case el.Height != nil:
-		return *el.Height
+		return el.Height.Value
 	case el.Size != nil:
-		return el.Size.W
+		return el.Size.W.Value
 	}
 	return def
 }
@@ -196,11 +227,20 @@ func regularVerts(n int, w, h, start float64) []geom.Vec {
 
 // build computes the local geometry of an element.
 func (n *node) build() error {
+	if err := n.resolveSizes(); err != nil {
+		return err
+	}
 	if err := n.buildShape(); err != nil {
+		return err
+	}
+	if err := n.applyWarp(); err != nil {
 		return err
 	}
 	if n.kind == lineKind && n.el.Resizable != nil && !*n.el.Resizable {
 		return fmt.Errorf("%s: resizable: false is not possible for lines (they follow their points)", n)
+	}
+	if n.kind == lineKind && n.el.Warpable != nil && !*n.el.Warpable {
+		return fmt.Errorf("%s: warpable: false is not possible for lines (they follow their points)", n)
 	}
 	return n.alignStroke()
 }
@@ -248,7 +288,7 @@ func (n *node) buildShape() error {
 			n.typ = "rect"
 		}
 	}
-	n.rot = f(el.Rotate, 0)
+	n.rot = spec.AngleOf(el.Rotate, 0)
 	n.upright = el.Upright != nil && *el.Upright
 	n.keepSize = n.typ == "text" && !n.scope.scalesTexts()
 	if el.Resizable != nil {
@@ -281,6 +321,9 @@ func (n *node) buildShape() error {
 	if el.Block != nil && n.typ != "line" && n.typ != "arrow" && n.typ != "connector" {
 		return fmt.Errorf("%s: block is only possible for lines", n)
 	}
+	if el.Taper != nil && el.Block == nil {
+		return fmt.Errorf("%s: taper is only possible for block arrows (block)", n)
+	}
 	if el.Members != nil && n.typ != "graph" {
 		return fmt.Errorf("%s: members are only possible for the groups of graphs", n)
 	}
@@ -293,15 +336,21 @@ func (n *node) buildShape() error {
 	if !arranged && (el.Rows != nil || el.Cell != nil || el.CellAnchor != "") {
 		return fmt.Errorf("%s: rows, cell and cellAnchor are only possible for align and table", n)
 	}
-	if !arranged && el.Gap != nil && el.Around == nil && n.typ != "line" && n.typ != "arrow" && n.typ != "connector" {
-		return fmt.Errorf("%s: gap is only possible with around, for lines and for align and table", n)
+	if !arranged && el.Gap != nil && el.Around == nil && el.From == nil && el.To == nil && n.typ != "line" && n.typ != "arrow" && n.typ != "connector" {
+		return fmt.Errorf("%s: gap is only possible with around, for lines, shapes between two points and for align and table", n)
 	}
 	if n.typ != "group" && !arranged && (el.Elements != nil || len(el.Anchors) > 0 || el.Flow != "" || el.FlowGap != nil) {
 		return fmt.Errorf("%s: elements, anchors, flow and flowGap are only possible for groups (type group)", n)
 	}
+	if (el.Spots != nil || el.Thickness != nil) && (el.From == nil || el.To == nil) {
+		return fmt.Errorf("%s: spots and thickness are only possible for shapes with from and to", n)
+	}
 	ellipse := false
 	switch n.typ {
 	case "line", "arrow", "connector":
+		if el.Spots != nil || el.Thickness != nil {
+			return fmt.Errorf("%s: spots and thickness are only possible for shapes with from and to (lines: block)", n)
+		}
 		n.kind = lineKind
 		n.scale = 1
 		return nil
@@ -335,6 +384,20 @@ func (n *node) buildShape() error {
 		n.w, n.h = dims(el, 60, 50)
 		apex := f(el.Apex, 0.5)
 		n.verts = []geom.Vec{{-n.w/2 + apex*n.w, -n.h / 2}, {n.w / 2, n.h / 2}, {-n.w / 2, n.h / 2}}
+	case "trapezoid":
+		n.w, n.h = dims(el, 80, 50)
+		top := spec.LengthOf(el.TopWidth, 0.6*n.w, n.w)
+		bottom := spec.LengthOf(el.BottomWidth, n.w, n.w)
+		if top < 0 || bottom < 0 || top > n.w+1e-9 || bottom > n.w+1e-9 || top+bottom <= 0 {
+			return fmt.Errorf("%s: the edges of a trapezoid (topWidth, bottomWidth) must lie between 0 and the width", n)
+		}
+		// clockwise from the upper left corner (y down)
+		n.verts = []geom.Vec{{-top / 2, -n.h / 2}, {top / 2, -n.h / 2}, {bottom / 2, n.h / 2}, {-bottom / 2, n.h / 2}}
+		if top == 0 {
+			n.verts = n.verts[1:]
+		} else if bottom == 0 {
+			n.verts = n.verts[:3]
+		}
 	case "diamond", "rhombus":
 		n.w, n.h = dims(el, 60, 60)
 		n.verts = []geom.Vec{{0, -n.h / 2}, {n.w / 2, 0}, {0, n.h / 2}, {-n.w / 2, 0}}
@@ -356,7 +419,7 @@ func (n *node) buildShape() error {
 			return fmt.Errorf("%s: a polygon needs at least 3 sides", n)
 		}
 		n.w, n.h = dims(el, 60, 60)
-		n.verts = regularVerts(sides, n.w, n.h, f(el.StartAngle, 90))
+		n.verts = regularVerts(sides, n.w, n.h, spec.AngleOf(el.StartAngle, 90))
 	case "star":
 		sides := 5
 		if el.Sides != nil {
@@ -367,8 +430,8 @@ func (n *node) buildShape() error {
 		}
 		n.w, n.h = dims(el, 60, 60)
 		inner := f(el.Inner, 0.5)
-		outer := regularVerts(sides, n.w, n.h, f(el.StartAngle, 90))
-		in := regularVerts(sides, n.w*inner, n.h*inner, f(el.StartAngle, 90)-180/float64(sides))
+		outer := regularVerts(sides, n.w, n.h, spec.AngleOf(el.StartAngle, 90))
+		in := regularVerts(sides, n.w*inner, n.h*inner, spec.AngleOf(el.StartAngle, 90)-180/float64(sides))
 		for i := range outer {
 			n.verts = append(n.verts, outer[i], in[i])
 		}
@@ -383,6 +446,8 @@ func (n *node) buildShape() error {
 			return err
 		}
 		return n.finishOutline(false)
+	case "curvedtext":
+		return n.buildCurvedText()
 	case "image", "picture":
 		n.typ = "image"
 		if err := n.buildImage(); err != nil {
@@ -478,7 +543,7 @@ func (n *node) cornerList(verts []geom.Vec, closed bool) ([]geom.Corner, error) 
 				cnt := len(verts)
 				before := verts[i].Dist(verts[(i-1+cnt)%cnt])
 				after := verts[i].Dist(verts[(i+1)%cnt])
-				res[i] = geom.Corner{In: c.Size.Before.Abs(before), Out: c.Size.After.Abs(after), Round: round}
+				res[i] = geom.Corner{In: c.Size.Before.Apply(before), Out: c.Size.After.Apply(after), Round: round}
 			}
 		}
 	}
@@ -548,6 +613,9 @@ func (n *node) localAnchor(a string) (geom.Vec, error) {
 	if p, ok := n.anchors[a]; ok {
 		return n.inner.eval(p, nil)
 	}
+	if p, ok, err := n.originalAnchor(a); ok {
+		return p, err
+	}
 	a = strings.ToLower(a)
 	switch {
 	case a == "":
@@ -603,6 +671,23 @@ func (n *node) anchor(a string) (geom.Vec, error) {
 
 func (n *node) lineAnchor(a string) (geom.Vec, error) {
 	a = strings.ToLower(strings.TrimSpace(a))
+	if n.junction != nil {
+		// a branched line: the junction and the ends of the arms (start1,
+		// end2, ...)
+		if a == "junction" {
+			return *n.junction, nil
+		}
+		for _, e := range []struct {
+			prefix string
+			pts    []geom.Vec
+		}{{"start", n.starts}, {"end", n.ends}} {
+			if s, ok := strings.CutPrefix(a, e.prefix); ok && s != "" {
+				if i, err := strconv.Atoi(s); err == nil && i >= 1 && i <= len(e.pts) {
+					return e.pts[i-1], nil
+				}
+			}
+		}
+	}
 	switch a {
 	case "start", "from", "begin":
 		return n.pts[0], nil
@@ -619,7 +704,7 @@ func (n *node) lineAnchor(a string) (geom.Vec, error) {
 	if v, err := spec.ParseOffset(a); err == nil {
 		return geom.PolylineAt(n.track, math.Max(0, math.Min(1, v))), nil
 	}
-	return geom.Vec{}, fmt.Errorf("%s: unknown line anchor %q (use start, mid, end, v<n>, <n>%% or a fraction like 0.3)", n, a)
+	return geom.Vec{}, fmt.Errorf("%s: unknown line anchor %q (use start, mid, end, v<n>, <n>%% or a fraction like 0.3; for branched lines also junction, start<n> and end<n>)", n, a)
 }
 
 // clipToward returns the border point (scope coordinates) on the line

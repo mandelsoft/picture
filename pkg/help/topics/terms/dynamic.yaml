@@ -2,8 +2,8 @@
 term: dynamic
 entries:
     - text: 'the instance and its enclosing elements, then the document: instances can be formatted differently (themes)'
-      section: Static and dynamic scope of components
+      section: Style scopes
       anchor: static-and-dynamic-scope-of-components
     - text: 'styleScope: default style scope of components: `static` (default) or `dynamic`, see Style scopes'
-      section: Static and dynamic scope of components
+      section: Style scopes
       anchor: static-and-dynamic-scope-of-components

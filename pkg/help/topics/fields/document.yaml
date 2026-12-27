@@ -22,9 +22,9 @@ fields:
     - name: height
       doc: Width and Height fix the canvas size. If omitted, the canvas is computed from the bounding box of all elements plus Margin.
     - name: include
-      doc: 'are descriptions whose definitions (variables, functions, styles, components and fonts) are used by this description: names of the library or files relative to the description. They are resolved when parsing.'
+      doc: 'are descriptions whose definitions (variables, functions, styles, components and fonts) are used by this description: names of the library, files (relative to the description, else searched in the search path PICTURE_LIB; without extension .yaml, .pic, ... are tried) or URLs. They are resolved when parsing.'
     - name: margin
-      doc: Width and Height fix the canvas size. If omitted, the canvas is computed from the bounding box of all elements plus Margin.
+      doc: 'is a length: a relative margin refers to the larger side of the bounding box of all elements.'
     - name: styleScope
       doc: 'is the default style scope of components: static (default) or dynamic.'
     - name: styles

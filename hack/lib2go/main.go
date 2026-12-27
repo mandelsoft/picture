@@ -1,5 +1,5 @@
 // Command lib2go generates the Go functions of package library for the
-// components of the built-in library (lib/*.yaml): per component a
+// components of the library (lib/<name>/<name>.yaml): per component a
 // function adding an instance to a document, a constructor and an instance
 // type with a setter per parameter.
 //
@@ -11,7 +11,7 @@
 // (composer.Document.IncludePackage): their components get the prefix of
 // the package in the document (the last element of the import path,
 // numbered if used by another package, or set with Document.Qualifier).
-// Only the built-in library is included without prefix.
+// Only the library lib is included without prefix.
 package main
 
 import (
@@ -32,19 +32,19 @@ import (
 
 // options of the generation
 type options struct {
-	pkgPath string // import path of the package, "" for the built-in library
+	pkgPath string // import path of the package, "" for the library lib
 	pkgName string
 	src     string // directory of the descriptions (for comments)
 	ref     string // prefix of the include references
 }
 
 func main() {
-	src := flag.String("src", "", "directory of the descriptions (default: the built-in library)")
+	src := flag.String("src", "", "directory of the descriptions (default: the library lib)")
 	target := flag.String("out", "pkg/library", "directory of the generated package")
 	pkgPath := flag.String("package", "", "import path of the generated package (required with -src)")
 	ref := flag.String("ref", "", "directory prefix of the include references (like lib/); default: the entry names (found with PICTURE_LIB)")
 	flag.Parse()
-	var files fs.FS = lib.FS
+	var files fs.FS = os.DirFS("lib")
 	opts := options{pkgName: "library", src: "lib/"}
 	if *src != "" {
 		if *pkgPath == "" {
@@ -59,29 +59,22 @@ func main() {
 			fail(err)
 		}
 	}
-	entries, err := fs.ReadDir(files, ".")
-	if err != nil {
-		fail(err)
-	}
 	written := 0
-	for _, e := range entries {
-		name := e.Name()
-		ext := filepath.Ext(name)
-		if ext != ".yaml" && ext != ".yml" {
-			continue
-		}
+	// the entries: <name>.yaml or <name>/<name>.yaml
+	for _, entry := range lib.Names(files, ".yaml", ".yml") {
+		name, _ := lib.Find(files, entry, ".yaml", ".yml")
 		data, err := fs.ReadFile(files, name)
 		if err != nil {
 			fail(err)
 		}
-		code, err := generate(strings.TrimSuffix(name, ext), name, data, opts)
+		code, err := generate(entry, name, data, opts)
 		if err != nil {
 			fail(fmt.Errorf("%s: %w", name, err))
 		}
 		if code == nil {
 			continue // a description without components
 		}
-		out := filepath.Join(*target, strings.TrimSuffix(name, ext)+".go")
+		out := filepath.Join(*target, entry+".go")
 		if old, err := os.ReadFile(out); err == nil && bytes.Equal(old, code) {
 			continue
 		}
@@ -190,7 +183,7 @@ func generate(entry, file string, data []byte, o options) ([]byte, error) {
 		fmt.Fprintf(&b, "func %s(d *composer.Document, name ...string) *%sInstance {\n\ti := New%s(d, name...)\n\td.Append(i.Instance)\n\treturn i\n}\n\n", gn, gn, gn)
 		fmt.Fprintf(&b, "// New%s returns an instance of the component %s (including %q of the\n// library into d), for example for groups or components (Append).\n", gn, cname, entry)
 		if o.pkgPath == "" {
-			// the built-in library: without prefix
+			// the library lib: without prefix
 			fmt.Fprintf(&b, "func New%s(d *composer.Document, name ...string) *%sInstance {\n\td.Include(%q)\n\treturn &%sInstance{composer.NewInstance(%q, name...)}\n}\n\n", gn, gn, entry, gn, cname)
 		} else {
 			// other packages: qualified with the prefix of the package

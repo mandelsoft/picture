@@ -1,6 +1,8 @@
-// Package expr implements the expression language used in ${...}
-// substitutions: numbers, strings, booleans and lists, operators,
-// built-in and user defined functions.
+// Package expr implements the expression language: typed values (numbers,
+// ratios, lengths, angles, strings, booleans, colors and lists), the parser
+// on a scanner, operators, built-in and user defined functions. Its
+// embedding into the description formats (${...} templates in YAML texts,
+// values in PIC) is up to the formats.
 package expr
 
 import (
@@ -36,6 +38,12 @@ func TypeName(v Value) string {
 		return "structure"
 	case Color:
 		return "color"
+	case Quantity:
+		return v.Kind.String()
+	case Relative:
+		return "relative value"
+	case Dim:
+		return "dimension"
 	}
 	return fmt.Sprintf("%T", v)
 }
@@ -65,6 +73,12 @@ func String(v Value) (string, error) {
 		return strconv.FormatBool(v), nil
 	case Color:
 		return v.String(), nil
+	case Quantity:
+		return v.String(), nil
+	case Relative:
+		return v.String(), nil
+	case Dim:
+		return v.String(), nil
 	case []Value:
 		var parts []string
 		for _, e := range v {
@@ -79,29 +93,26 @@ func String(v Value) (string, error) {
 	return "", fmt.Errorf("a %s cannot be converted to text", TypeName(v))
 }
 
-// Number converts a value to a number. Strings are parsed.
+// Number converts a value to a number: a ratio to its fraction. Strings
+// are parsed. Lengths and angles are no numbers.
 func Number(v Value) (float64, error) {
 	switch v := v.(type) {
 	case float64:
 		return v, nil
+	case Quantity:
+		if v.Kind == KindRatio {
+			return v.V, nil
+		}
+		return 0, fmt.Errorf("number expected, found %s", v.Kind.article())
 	case bool:
 		if v {
 			return 1, nil
 		}
 		return 0, nil
 	case string:
-		s := strings.TrimSpace(v)
-		if strings.HasSuffix(s, "%") {
-			f, err := strconv.ParseFloat(strings.TrimSpace(s[:len(s)-1]), 64)
-			if err == nil {
-				return f / 100, nil
-			}
-		}
-		f, err := strconv.ParseFloat(s, 64)
-		if err != nil {
-			return 0, fmt.Errorf("%q is no number", v)
-		}
-		return f, nil
+		return 0, fmt.Errorf("the text %q is no number (val(t) reads a text as value)", v)
+	case Relative:
+		return 0, errRelative
 	}
 	return 0, fmt.Errorf("number expected, found %s", TypeName(v))
 }
@@ -144,82 +155,4 @@ func List(v Value) ([]Value, error) {
 		return res, nil
 	}
 	return nil, fmt.Errorf("list expected, found %s", TypeName(v))
-}
-
-// FromNode converts a YAML node to a value: scalars to numbers, booleans
-// and strings, sequences to lists, mappings stay nodes.
-func FromNode(n *yaml.Node) Value {
-	switch n.Kind {
-	case yaml.DocumentNode:
-		if len(n.Content) == 1 {
-			return FromNode(n.Content[0])
-		}
-	case yaml.AliasNode:
-		return FromNode(n.Alias)
-	case yaml.ScalarNode:
-		switch n.ShortTag() {
-		case "!!int", "!!float":
-			if f, err := strconv.ParseFloat(strings.ReplaceAll(n.Value, "_", ""), 64); err == nil {
-				return f
-			}
-			var f float64
-			if n.Decode(&f) == nil {
-				return f
-			}
-		case "!!bool":
-			var b bool
-			if n.Decode(&b) == nil {
-				return b
-			}
-		case "!!null":
-			return nil
-		}
-		return n.Value
-	case yaml.SequenceNode:
-		res := []Value{}
-		for _, e := range n.Content {
-			res = append(res, FromNode(e))
-		}
-		return res
-	}
-	return n
-}
-
-// ToNode converts a value to a YAML node.
-func ToNode(v Value) *yaml.Node {
-	switch v := v.(type) {
-	case nil:
-		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!null", Value: "null"}
-	case float64:
-		tag := "!!float"
-		if v == math.Trunc(v) && math.Abs(v) < 1e15 {
-			tag = "!!int"
-		}
-		return &yaml.Node{Kind: yaml.ScalarNode, Tag: tag, Value: FormatNumber(v)}
-	case bool:
-		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!bool", Value: strconv.FormatBool(v)}
-	case string:
-		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: v}
-	case Color:
-		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: v.String()}
-	case []Value:
-		n := &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
-		for _, e := range v {
-			n.Content = append(n.Content, ToNode(e))
-		}
-		return n
-	case *yaml.Node:
-		return CopyNode(v)
-	}
-	return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: fmt.Sprint(v)}
-}
-
-// CopyNode returns a deep copy of a node.
-func CopyNode(n *yaml.Node) *yaml.Node {
-	c := *n
-	c.Content = nil
-	for _, e := range n.Content {
-		c.Content = append(c.Content, CopyNode(e))
-	}
-	return &c
 }

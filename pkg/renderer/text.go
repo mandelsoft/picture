@@ -33,7 +33,7 @@ func (l *layout) fontOf(t *spec.Text) (fontStyle, error) {
 		if t.Font != "" {
 			fs.family = t.Font
 		}
-		fs.size = f(t.Size, 12)
+		fs.size = spec.LengthOf(t.Size, 12, 12)
 		if fs.size <= 0 {
 			return fs, fmt.Errorf("text: size must be positive")
 		}
@@ -124,10 +124,7 @@ func (l *layout) layoutText(t *spec.Text, textElement bool, styles *spec.Styles,
 		width := t.Wrap.Width
 		if width == 0 && t.Wrap.Auto && len(avail) > 0 && avail[0] > 0 {
 			// inside the padding, at least a margin of the text
-			pad := 0.3 * fs.size
-			if t.Padding != nil {
-				pad = *t.Padding
-			}
+			pad := spec.LengthOf(t.Padding, 0.3*fs.size, fs.size)
 			width = avail[0] - 2*pad
 		}
 		if width > 0 {
@@ -144,7 +141,7 @@ func (l *layout) layoutText(t *spec.Text, textElement bool, styles *spec.Styles,
 	b.h = float64(len(b.lines)) * fs.lh
 	switch {
 	case t != nil && t.Padding != nil:
-		b.pad = *t.Padding
+		b.pad = t.Padding.Apply(fs.size)
 	case textElement || (t != nil && (t.Background != "" || t.Border != nil)):
 		b.pad = 0.3 * fs.size
 	}
@@ -204,6 +201,10 @@ type label struct {
 	b  *textBlock
 	x  geom.Xform // text coordinates -> target coordinates (without stretching)
 	tl geom.Vec   // upper left corner of the box in text coordinates
+	// band is the background of a text set along a curve (target
+	// coordinates), drawn with the background and border of bandText
+	band     []geom.Vec
+	bandText *spec.Text
 }
 
 // stretched maps unscaled text coordinates into target coordinates.
@@ -252,7 +253,7 @@ func (n *node) placeBlock(t *spec.Text, b *textBlock, target geom.Xform, draw bo
 	}
 	anchor := t.Anchor
 	var x geom.Xform
-	if n.kind == lineKind {
+	if n.kind == lineKind || (n.between && t != n.el.Text) {
 		var err error
 		if x, anchor, err = n.lineLabel(t, b, off); err != nil {
 			return nil, err
@@ -274,13 +275,20 @@ func (n *node) placeBlock(t *spec.Text, b *textBlock, target geom.Xform, draw bo
 		if err != nil {
 			return nil, err
 		}
+		if d, ok := compass[strings.ToLower(strings.TrimSpace(anchor))]; ok && t.Gap != nil && !d.IsZero() {
+			// the distance from the position, away from the anchor of the
+			// text box (at the sides with the leading, see caption)
+			dir := d.Mul(-1).Norm()
+			off = off.Add(dir.Mul(t.Gap.Apply(b.fs.size)))
+			off.X += dir.X * sideLeading * b.fs.size
+		}
 		x = n.frameFor(draw).Compose(geom.Xform{T: lp.Add(off), S: 1})
 	}
 	x = target.Compose(x)
 	if t.Upright != nil && *t.Upright {
 		x.Rot = 0
 	}
-	x.Rot += f(t.Rotate, 0)
+	x.Rot += spec.AngleOf(t.Rotate, 0)
 	tl, err := b.topLeft(anchor)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", n, err)
@@ -292,6 +300,11 @@ func (r *renderer) label(lb *label) error {
 	b := lb.b
 	fs := b.fs
 	out := &r.body
+	if lb.band != nil {
+		if err := r.band(lb); err != nil {
+			return err
+		}
+	}
 	tr := lb.x.SVG()
 	if fs.sx != 1 || fs.sy != 1 {
 		tr += fmt.Sprintf(" scale(%s %s)", n(fs.sx), n(fs.sy))
@@ -322,7 +335,7 @@ func (r *renderer) label(lb *label) error {
 		}
 		rad := ""
 		if t.Radius != nil {
-			rad = fmt.Sprintf(` rx="%s"`, n(*t.Radius))
+			rad = fmt.Sprintf(` rx="%s"`, n(t.Radius.Apply(math.Min(b.bw, b.bh))))
 		}
 		fmt.Fprintf(out, `<rect x="%s" y="%s" width="%s" height="%s"%s%s%s/>`,
 			n(lb.tl.X), n(lb.tl.Y), n(b.bw), n(b.bh), rad, fill, st.attrs())
@@ -451,15 +464,33 @@ func (n *node) hasLabels() bool {
 // labels returns the text label and the caption of an element (if given).
 func (n *node) labels(target geom.Xform, draw bool) ([]*label, error) {
 	var res []*label
-	if hasText(n.el.Text) {
-		lb, err := n.label(target, draw)
-		if err != nil {
-			return nil, err
+	if hasText(n.el.Text) && n.curvedBlock != nil {
+		res = append(res, glyphLabels(n.curved, n.curvedBlock, target.Compose(n.frameFor(draw)), n.curvedBand)...)
+	} else if hasText(n.el.Text) {
+		if follows(n.el.Text) {
+			lbs, err := n.followLabels(n.el.Text, target)
+			if err != nil {
+				return nil, err
+			}
+			res = append(res, lbs...)
+		} else {
+			lb, err := n.label(target, draw)
+			if err != nil {
+				return nil, err
+			}
+			res = append(res, lb)
 		}
-		res = append(res, lb)
 	}
 	for i, t := range n.el.Labels {
 		if !hasText(t) {
+			continue
+		}
+		if follows(t) {
+			lbs, err := n.followLabels(t, target)
+			if err != nil {
+				return nil, fmt.Errorf("labels[%d]: %w", i+1, err)
+			}
+			res = append(res, lbs...)
 			continue
 		}
 		lb, err := n.labelFor(t, target, draw)
@@ -483,10 +514,7 @@ func (n *node) labels(target geom.Xform, draw bool) ([]*label, error) {
 // the side given by position (default s), with distance gap.
 func (n *node) caption(target geom.Xform, draw bool) (*label, error) {
 	t := *n.el.Caption
-	if t.Size == nil {
-		size := 10.0
-		t.Size = &size
-	}
+	t.Size = captionSize(t.Size)
 	if t.Color == "" {
 		t.Color = "dimgray"
 	}
@@ -510,9 +538,15 @@ func (n *node) caption(target geom.Xform, draw bool) (*label, error) {
 	} else {
 		box = n.flowBox(n.frameFor(draw))
 	}
-	gap := f(t.Gap, 4)
+	gap := spec.LengthOf(t.Gap, 4, b.fs.size)
 	inside := t.Inside != nil && *t.Inside
 	p := edge(box, d).Add(geom.Vec{X: d.X, Y: d.Y}.Norm().Mul(gap))
+	if !inside && (t.Orient == "" || strings.EqualFold(strings.TrimSpace(t.Orient), "horizontal")) {
+		// the text box is tight at the left and right of the glyphs but
+		// has the leading and ascent above and below them: the same
+		// visual distance at the sides
+		p.X += d.X * sideLeading * b.fs.size
+	}
 	if inside {
 		p = edge(box, d).Sub(d.Mul(gap))
 	}
@@ -556,7 +590,7 @@ func (n *node) caption(target geom.Xform, draw bool) (*label, error) {
 	if t.Upright != nil && *t.Upright {
 		x.Rot = 0
 	}
-	x.Rot += rot + f(t.Rotate, 0)
+	x.Rot += rot + spec.AngleOf(t.Rotate, 0)
 	tl, err := b.topLeft(anchor)
 	if err != nil {
 		return nil, fmt.Errorf("%s: caption: %w", n, err)
@@ -632,7 +666,7 @@ func (n *node) lineLabel(t *spec.Text, b *textBlock, off geom.Vec) (geom.Xform, 
 
 	anchor, d := t.Anchor, geom.Vec{}
 	if anchor == "" {
-		gap := f(t.Gap, 2)
+		gap := spec.LengthOf(t.Gap, 2, b.fs.size)
 		v := ""
 		switch lp.side {
 		case "above":
@@ -641,11 +675,36 @@ func (n *node) lineLabel(t *spec.Text, b *textBlock, off geom.Vec) (geom.Xform, 
 			v, d = "n", geom.Vec{Y: gap}
 		}
 		anchor = v + lp.h
+		switch lp.side {
+		case "w":
+			anchor, d = "e", geom.Vec{X: -gap}
+		case "e":
+			anchor, d = "w", geom.Vec{X: gap}
+		}
 		if anchor == "" {
 			anchor = "c"
 		}
 		if t.Offset != nil && !lp.along {
 			d = geom.Vec{}
+		}
+		if n.between && !d.IsZero() {
+			// the distance from the outline of the shape
+			sd := d
+			if lp.along {
+				a := dir
+				if lp.flipped {
+					a = a.Mul(-1)
+				}
+				sd = d.Rotate(a.Angle())
+			}
+			hit, tan, ok := n.outlineHit(p, sd.Norm())
+			if ok && lp.along && t.Anchor == "" {
+				// along the outline at the point of the text, outside of it
+				return n.outlineLabel(hit, tan, dir, sd.Norm(), d.Len(), lp, off)
+			}
+			if ok {
+				d = d.Mul((d.Len() + hit.Sub(p).Len()) / d.Len())
+			}
 		}
 	}
 	if !lp.along {
@@ -668,7 +727,7 @@ func frac(s, l float64) float64 {
 type linePos struct {
 	s       float64 // position as length along the line
 	end     string  // start, end or empty
-	side    string  // above, below, center
+	side    string  // above, below, center; w, e: beside steep lines
 	along   bool
 	flipped bool   // along: the text is turned to stay readable
 	h       string // horizontal side of the text box at the position: w, e or empty
@@ -707,12 +766,41 @@ func (n *node) linePlacement(t *spec.Text) (linePos, error) {
 		lp.side = "below"
 	case "center", "centered", "on":
 		lp.side = "center"
+	case "left", "right":
+		lp.side = strings.ToLower(t.Side)
 	default:
-		return lp, fmt.Errorf("%s: invalid side %q (use above, below or center)", n, t.Side)
+		return lp, fmt.Errorf("%s: invalid side %q (use above, below, left, right or center)", n, t.Side)
 	}
-	lp.along = t.Along != nil && *t.Along
+	// shapes between two points: along the line by default
+	lp.along = (t.Along != nil && *t.Along) || (t.Along == nil && n.between)
 	dir := geom.PolylineDir(n.track, frac(lp.s, L))
 	lp.flipped = dir.X < -1e-9 || (math.Abs(dir.X) <= 1e-9 && dir.Y > 0)
+	if lp.side == "left" || lp.side == "right" {
+		// left and right in the direction of the line: above or below the
+		// text, for horizontal texts at steep lines beside it (w, e)
+		nrm := dir.Perp()
+		if lp.side == "right" {
+			nrm = nrm.Mul(-1)
+		}
+		up := geom.Vec{Y: -1}
+		if lp.along {
+			a := dir
+			if lp.flipped {
+				a = a.Mul(-1)
+			}
+			up = up.Rotate(a.Angle())
+		}
+		switch c := nrm.Dot(up); {
+		case c > 0.5 || (lp.along && c > 0):
+			lp.side = "above"
+		case c < -0.5 || lp.along:
+			lp.side = "below"
+		case nrm.X < 0:
+			lp.side = "w"
+		default:
+			lp.side = "e"
+		}
+	}
 	// the text extends into the line: in reading direction to the right at
 	// the start, to the left at the end
 	right := lp.end == "start"
@@ -780,4 +868,16 @@ func (n *node) headLength(atEnd bool, p, inward geom.Vec) float64 {
 		}
 	}
 	return res
+}
+
+// sideLeading is the additional distance of a caption at the left or right
+// of an element, relative to the font size: the visual space above and
+// below the glyphs within the text box.
+const sideLeading = 0.25
+
+// captionSize returns the absolute font size of a caption (default 10, a
+// relative size refers to it).
+func captionSize(l *spec.Length) *spec.Length {
+	v := spec.Absolute(spec.LengthOf(l, 10, 10))
+	return &v
 }

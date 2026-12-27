@@ -6,4 +6,4 @@ fields:
     - name: center
       doc: ""
     - name: size
-      doc: ""
+      doc: 'is the radius, a length: a relative one refers to the default radius.'

@@ -8,12 +8,12 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/mandelsoft/picture/pkg/scan"
 )
 
-// Pos is a position in the YAML source.
-type Pos struct {
-	Line, Column int
-}
+// Pos is a position in a source (the YAML source or another format).
+type Pos = scan.Pos
 
 // PosOf returns the position of a node.
 func PosOf(n *yaml.Node) Pos {
@@ -21,25 +21,6 @@ func PosOf(n *yaml.Node) Pos {
 		return Pos{}
 	}
 	return Pos{Line: n.Line, Column: n.Column}
-}
-
-// IsValid reports whether the position is known.
-func (p Pos) IsValid() bool { return p.Line > 0 }
-
-// Format returns the position, prefixed by the file name if given.
-func (p Pos) Format(file string) string {
-	switch {
-	case !p.IsValid():
-		return ""
-	case p.Column == 0 && file != "":
-		return fmt.Sprintf("%s:%d", file, p.Line)
-	case p.Column == 0:
-		return fmt.Sprintf("line %d", p.Line)
-	case file != "":
-		return fmt.Sprintf("%s:%d:%d", file, p.Line, p.Column)
-	default:
-		return fmt.Sprintf("line %d:%d", p.Line, p.Column)
-	}
 }
 
 // Frame is an entry of the context of an error, like a call stack entry:
@@ -215,6 +196,15 @@ func annotate(seq *yaml.Node, elems []*Element) {
 		}
 		e.Origin = o
 		annotate(mapGet(n, "elements"), e.Elements)
+		// the nodes, edges and groups of graphs, the children of trees and the
+		// lanes of lines
+		annotate(mapGet(n, "nodes"), e.Nodes)
+		annotate(mapGet(n, "groups"), e.Groups)
+		annotate(mapGet(n, "children"), e.Children)
+		annotate(mapGet(n, "lanes"), e.Lanes)
+		if e.Edges != nil {
+			annotate(mapGet(n, "edges"), e.Edges.List)
+		}
 		if rows := mapGet(n, "rows"); rows != nil && rows.Kind == yaml.SequenceNode && len(rows.Content) == len(e.Rows) {
 			for k, r := range rows.Content {
 				annotate(r, e.Rows[k])

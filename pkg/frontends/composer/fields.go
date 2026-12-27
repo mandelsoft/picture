@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/mandelsoft/picture/pkg/spec"
 )
 
 // field is a field of a YAML mapping.
@@ -112,6 +114,20 @@ func toNode(v any) (*yaml.Node, error) {
 		return m, addFields(m, v.specFields())
 	case Point:
 		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: v.String()}, nil
+	case spec.Length:
+		return quantityNode(v.MarshalYAML())
+	case *spec.Length:
+		if v == nil {
+			return toNode(nil)
+		}
+		return toNode(*v)
+	case spec.Angle:
+		return quantityNode(v.MarshalYAML())
+	case *spec.Angle:
+		if v == nil {
+			return toNode(nil)
+		}
+		return toNode(*v)
 	case Expr:
 		x, err := v.value()
 		if err != nil {
@@ -162,4 +178,16 @@ func toNode(v any) (*yaml.Node, error) {
 		return nil, err
 	}
 	return &n, nil
+}
+
+// quantityNode returns the node of a length or angle: a number or a text
+// (2cm, 30%, 2cm + 30%).
+func quantityNode(v any, err error) (*yaml.Node, error) {
+	if err != nil {
+		return nil, err
+	}
+	if f, ok := v.(float64); ok {
+		return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!float", Value: strconv.FormatFloat(f, 'f', -1, 64)}, nil
+	}
+	return &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: fmt.Sprint(v)}, nil
 }

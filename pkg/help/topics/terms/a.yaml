@@ -5,5 +5,5 @@ entries:
       section: Points
       anchor: point-terms
     - text: 'centroid: area centroid of the outline: the default reference point (`at` without `anchor`, `a` without anchor, line end symbols) and the default position of labels; for instances the center'
-      section: Points
+      section: Anchors of shapes
       anchor: shape-anchors

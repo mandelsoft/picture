@@ -2,5 +2,5 @@
 term: origin
 entries:
     - text: origin of the element's coordinate system (for component instances the origin of the component)
-      section: Points
+      section: Anchors of shapes
       anchor: shape-anchors

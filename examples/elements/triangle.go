@@ -21,6 +21,6 @@ func Triangle() *composer.Document {
 	d.Triangle("t2").Apex(0).Fill("lightgreen").Caption("apex: 0")
 	d.Triangle("t3").Apex(1).Width(80).Fill("lightpink").Caption("apex: 1")
 	d.Triangle("t4").Size(60, 50).Corners(map[string]any{"size": 8, "style": "round"}).Fill("lightblue").Stroke("2 steelblue").Caption("round corners")
-	d.Triangle("t5").Rotate(180).Corners(map[string]any{"which": "v1", "size": "20%"}).Fill("thistle").Caption("rotate: 180, cut v1")
+	d.Triangle("t5").Rotate(180).Corners(map[string]any{"which": "v1", "size": composer.Percent(20)}).Fill("thistle").Caption("rotate: 180, cut v1")
 	return d
 }

@@ -4,34 +4,36 @@
 # inserted into the component, their points are evaluated at the call site.
 # Elements depending on the outside are laid out after the drawing and do
 # not count for the size of the instance.
-background white
+background: white
 
 component note(target: elementref, text: string) {
-  box: rect 90x26 fill lightyellow stroke 1 goldenrod corners {which: [ne], size: 8} text {value: ${text}, size: 10}
-  arrow from box.* to "target.*" stroke {width: 1, color: goldenrod, dash: [3, 2]}
+  box: rect 90x26 fill: lightyellow stroke: "1 goldenrod" corners: {which: ["ne"], size: 8} \
+      text: {value: text, size: 10}
+  arrow from box.* to "target.*" stroke: {width: 1, color: goldenrod, dash: [3, 2]}
 }
 
 # a list of references, passed on to a nested instance
 component hub(members: elementrefs, title: string) {
-  c: circle radius 22 fill steelblue stroke none text {value: ${title}, color: white, bold: true}
+  c: circle radius: 22 fill: steelblue stroke: none text: {value: title, color: white, bold}
   repeat m in members {
-    line from c.* to m.* stroke 1.5 steelblue
+    line from c.* to ${m}.* stroke: "1.5 steelblue"
   }
-  note at c.w - (90,0) target c text "${len(members)} members"
+  note at c.w - (90,0) target: "c" text: "${len(members)} members"
 }
 
 # an inserted element: placed at the call site, referenced in the component
 component tagged(tag: element, label: string) {
-  box: box 70x24 fill honeydew text {value: ${label}, size: 10}
+  box: box 70x24 fill: honeydew text: {value: label, size: 10}
   tag: use tag
-  line from box.* to "tag.*" stroke 1 seagreen
+  line from box.* to "tag.*" stroke: "1 seagreen"
 }
 
 servers: [
   web: box "web" 60x30
   api: box "api" 60x30
   db: ellipse "db" 60x34
-] flow right flowGap 30
-hub at servers.s - (0,110) title lb members [servers.web, servers.api]
-note at servers.db.ne + (70,40) target servers.db text primary database
-tagged at servers.web.n + (-60,70) label frontend tag {type: star, radius: 8, fill: gold, stroke: darkgoldenrod, at: servers.web.nw}
+] right flowGap: 30
+hub at servers.s - (0,110) title: "lb" members: ["servers.web", "servers.api"]
+note at servers.db.ne + (70,40) target: "servers.db" text: "primary database"
+tagged at servers.web.n + (-60,70) label: "frontend" tag: {type: star, radius: 8, fill: gold, \
+    stroke: darkgoldenrod, at: servers.web.nw}

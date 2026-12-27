@@ -2,7 +2,10 @@
 term: centroid
 entries:
     - text: 'area centroid of the outline: the default reference point (`at` without `anchor`, `a` without anchor, line end symbols) and the default position of labels; for instances the center'
-      section: Points
+      section: Anchors of shapes
+      anchor: shape-anchors
+    - text: 'center: center of the bounding box (for triangles not the visual center, see `centroid`)'
+      section: Anchors of shapes
       anchor: shape-anchors
     - text: 'cellAnchor: default anchor of the elements  ·  `centroid`'
       section: Align
@@ -10,6 +13,3 @@ entries:
     - text: 'a: reference point of element `a`: its `centroid` (the center for symmetric shapes and instances)'
       section: Points
       anchor: point-terms
-    - text: 'center: center of the bounding box (for triangles not the visual center, see `centroid`)'
-      section: Points
-      anchor: shape-anchors

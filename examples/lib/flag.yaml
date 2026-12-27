@@ -1,0 +1,31 @@
+# Library flag: waving flags on poles. The cloth is any element: a
+# component (here the logo of picture with a text), a box with a text, a
+# text alone (a box without fill and stroke), stripes. waves sets the
+# number of waves, wave their height and droop how far the end falls; side
+# left lets the flag fly to the left, poleColor colors the pole.
+background: white
+gap: 40
+include: [flag]
+styles:
+  shape: {stroke: none}
+  link: {type: line, stroke: "2.4 #9fb0c4"}
+components:
+  # the cloth: the tile of the logo and the greeting
+  hello:
+    elements:
+      - {name: cloth, type: box, size: [150, 112], fill: white, stroke: "1 #9fb0c4"}
+      - {name: tile, type: square, size: 60, corners: {size: 14, style: round}, at: cloth.n + (0;-38), stroke: none,
+         fill: {gradient: {angle: 90, stops: ["#1b2533", "#34465c"]}}}
+      - {name: tr, style: shape, type: triangle, size: [20, 18], at: tile.c + (0;13), anchor: c, fill: gold}
+      - {name: ci, style: shape, type: circle, radius: 9, at: tile.c + (-14;-12), fill: tomato}
+      - {name: sq, style: shape, type: square, size: 17, corners: {size: 4, style: round}, at: tile.c + (14;-12), fill: "#4f9be0"}
+      - {style: link, from: tr.*, to: ci.*}
+      - {style: link, from: tr.*, to: sq.*}
+      - {style: link, from: ci.*, to: sq.*}
+      - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
+elements:
+  - {name: hello, type: flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
+  - {name: st, type: flag, params: {cloth: {type: stripes, params: {colors: [gold, seagreen, gold], vertical: true}}, side: left, poleColor: saddlebrown, pole: 140}}
+  - name: word
+    type: flag
+    params: {cloth: {type: box, size: [130, 36], fill: none, stroke: none, text: {value: WELCOME, size: 22, bold: true, color: crimson}}, w: 130, waves: 2.5, wave: 9, droop: 4, pole: 110, poleColor: steelblue}

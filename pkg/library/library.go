@@ -1,4 +1,4 @@
-// Package library offers the components of the built-in library (directory
+// Package library offers the components of the library (directory
 // lib of the module) as Go functions for package composer: per component a
 // function adding an instance to a document (and including the library
 // entry), a constructor for instances in groups or components, and an

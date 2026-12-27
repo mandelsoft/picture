@@ -4,3 +4,6 @@ entries:
     - text: scale factor (also scales strokes and texts)
       section: Elements
       anchor: elements
+    - text: ✓  ·  the fraction  ·  error  ·  error
+      section: Expressions
+      anchor: value-types

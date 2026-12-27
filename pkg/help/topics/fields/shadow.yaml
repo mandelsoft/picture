@@ -2,13 +2,13 @@
 type: Shadow
 fields:
     - name: blur
-      doc: ""
+      doc: 'DX, DY and Blur are lengths (relative: of their defaults 3, -3, 2).'
     - name: color
       doc: ""
     - name: dx
-      doc: ""
+      doc: 'DX, DY and Blur are lengths (relative: of their defaults 3, -3, 2).'
     - name: dy
-      doc: ""
+      doc: 'DX, DY and Blur are lengths (relative: of their defaults 3, -3, 2).'
     - name: enabled
       doc: ""
     - name: opacity

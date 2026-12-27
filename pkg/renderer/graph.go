@@ -14,7 +14,7 @@ import (
 type graphInfo struct {
 	edges [][2]string // the names of the nodes connected by edges
 	// minLengths are the minimal lengths of the edges (0 for none)
-	minLengths []float64
+	minLengths []*spec.Length
 	// groups are the members of the groups, frames the names of their frames
 	groups [][]string
 	frames map[string]bool
@@ -40,7 +40,7 @@ func (n *node) buildGraph() error {
 	if el.Rows != nil || el.Cell != nil || el.CellAnchor != "" || el.Flow != "" {
 		return fmt.Errorf("%s: rows, cell, cellAnchor and flow are not possible for a graph", n)
 	}
-	if el.EdgeLength != nil && *el.EdgeLength <= 0 {
+	if el.EdgeLength != nil && el.EdgeLength.Value <= 0 {
 		return fmt.Errorf("%s: edgeLength must be positive", n)
 	}
 	g := &graphInfo{frames: map[string]bool{}}
@@ -91,7 +91,8 @@ func (n *node) buildGraph() error {
 					gap = 30
 				}
 			}
-			c.Gap = &spec.Gap{X: &gap, Y: &gap}
+			gx, gy := spec.Absolute(gap), spec.Absolute(gap)
+			c.Gap = &spec.Gap{X: &gx, Y: &gy}
 		}
 		var members []string
 		for j, p := range c.Around {
@@ -119,6 +120,11 @@ func (n *node) buildGraph() error {
 			return fmt.Errorf("%s: elements[%d] is empty", n, i+1)
 		}
 		if spec.InferType(e) != "line" {
+			// shapes between two nodes are edges for the layout
+			if a, b := pointRef(e.From), pointRef(e.To); a != "" && b != "" {
+				g.edges = append(g.edges, [2]string{a, b})
+				g.minLengths = append(g.minLengths, e.MinLength)
+			}
 			elems = append(elems, e)
 			continue
 		}
@@ -135,7 +141,7 @@ func (n *node) buildGraph() error {
 		}
 		if a, b := pointRef(l.From), pointRef(l.To); a != "" && b != "" {
 			g.edges = append(g.edges, [2]string{a, b})
-			g.minLengths = append(g.minLengths, f(l.MinLength, 0))
+			g.minLengths = append(g.minLengths, l.MinLength)
 		}
 		if el.GroupEdges == "split" {
 			elems = append(elems, sp.split(l, g, frameNames)...)
@@ -147,7 +153,7 @@ func (n *node) buildGraph() error {
 		sp.annotate()
 	}
 	n.arranged = &arrangement{graph: g}
-	gap := 0.0
+	gap := spec.Absolute(0)
 	return n.buildContent(n.typ, &spec.ComponentBody{Flow: "right", Gap: &gap, Anchors: el.Anchors, Elements: elems}, n.styles, nil)
 }
 
@@ -202,11 +208,10 @@ func refs(p *spec.Point) []string {
 func (s *scope) arrangeGraph() error {
 	o := s.owner
 	g := o.arranged.graph
-	length := f(o.el.EdgeLength, 100)
 	var nodes []*node
 	index := map[string]int{}
 	for _, m := range s.nodes {
-		if m.kind == lineKind || m.labelHost != nil || g.frames[m.name] {
+		if m.kind == lineKind || m.labelHost != nil || g.frames[m.name] || m.el.From != nil || m.el.To != nil {
 			continue
 		}
 		if m.name != "" {
@@ -218,6 +223,12 @@ func (s *scope) arrangeGraph() error {
 	if N == 0 {
 		return nil
 	}
+	// relative: of the largest node
+	largest := 0.0
+	for _, m := range nodes {
+		largest = math.Max(largest, math.Max(m.w*m.scale, m.h*m.scale))
+	}
+	length := spec.LengthOf(o.el.EdgeLength, 100, largest)
 	free := make([]bool, N)
 	deps := make([][]int, N) // the graph nodes a node refers to
 	for i, m := range nodes {
@@ -269,6 +280,33 @@ func (s *scope) arrangeGraph() error {
 			}
 		case len(rs) > 1:
 			late[i] = true
+		}
+	}
+	// nodes placed relative to the frames of groups (and the nodes
+	// depending on them) are placed after the layout, when the frames are
+	// known
+	for i, m := range nodes {
+		if free[i] {
+			continue
+		}
+		for _, r := range refs(m.el.At) {
+			if g.frames[r] {
+				late[i], cluster[i] = true, -1
+			}
+		}
+	}
+	for changed := true; changed; {
+		changed = false
+		for i := range nodes {
+			if free[i] || late[i] {
+				continue
+			}
+			for _, j := range deps[i] {
+				if late[j] {
+					late[i], cluster[i], changed = true, -1, true
+					break
+				}
+			}
 		}
 	}
 	// the fixed nodes are resolved first
@@ -374,8 +412,9 @@ func (s *scope) arrangeGraph() error {
 	// the minimal lengths of edges: the distance of the outlines
 	minLen := map[[2]int]float64{}
 	for k, e := range edgeIndices(g.edges, index) {
-		if k < len(g.minLengths) && g.minLengths[k] > 0 && e[0] >= 0 && e[1] >= 0 {
-			minLen[e] = math.Max(minLen[e], g.minLengths[k])
+		// relative: of the edge length
+		if k < len(g.minLengths) && spec.LengthOf(g.minLengths[k], 0, length) > 0 && e[0] >= 0 && e[1] >= 0 {
+			minLen[e] = math.Max(minLen[e], g.minLengths[k].Apply(length))
 			minLen[[2]int{e[1], e[0]}] = minLen[e]
 		}
 	}
@@ -669,12 +708,11 @@ func (s *scope) arrangeGraph() error {
 	return nil
 }
 
-// groupGap returns the distance of the frame of a group to its members.
-func groupGap(e *spec.Element) float64 {
-	if e.Gap != nil {
-		return math.Max(f(e.Gap.X, 10), f(e.Gap.Y, 10))
-	}
-	return 10
+// groupGap returns the distance of the frame of a group to its members
+// (relative: of the size of the box of the members).
+func groupGap(e *spec.Element, r geom.Rect) float64 {
+	gx, gy := e.Gap.Apply(10, r.Width(), r.Height())
+	return math.Max(gx, gy)
 }
 
 // expand replaces the names of groups in the members of groups by their
@@ -728,15 +766,15 @@ func (g *graphInfo) expand(frames []string) error {
 // groupFrame returns the area of the frame of a group around the box of
 // its members: expanded by the gap and the caption above or below.
 func groupFrame(e *spec.Element, r geom.Rect) geom.Rect {
-	r = r.Expand(groupGap(e))
+	r = r.Expand(groupGap(e, r))
 	if t := e.Caption; t != nil && t.Value != "" {
 		lines := float64(strings.Count(t.Value, "\n") + 1)
-		h := f(t.Size, 10)*1.3*lines + f(t.Gap, 4)
+		h := captionSize(t.Size).Value*1.3*lines + spec.LengthOf(t.Gap, 4, captionSize(t.Size).Value)
 		chars := 0
 		for _, s := range strings.Split(t.Value, "\n") {
 			chars = max(chars, len([]rune(s)))
 		}
-		w := f(t.Size, 10)*0.6*float64(chars) + f(t.Gap, 4)
+		w := captionSize(t.Size).Value*0.6*float64(chars) + spec.LengthOf(t.Gap, 4, captionSize(t.Size).Value)
 		if o := strings.ToLower(strings.TrimSpace(t.Orient)); o == "side" || o == "tangent" {
 			w = h
 		}

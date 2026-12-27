@@ -24,7 +24,7 @@ var _ = Describe("texts given as parts", func() {
 		t, err := textOf(`{value: [x, {text: i, script: sub}], size: 14, align: left}`)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(t.Value).To(Equal("x_{i}"))
-		Expect(*t.Size).To(Equal(14.0))
+		Expect(*t.Size).To(Equal(Absolute(14)))
 		Expect(t.Align).To(Equal("left"))
 		Expect(*t.Markup).To(BeTrue())
 	})

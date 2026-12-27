@@ -2,12 +2,12 @@
 # Points on outlines: border(a, b) is the point where the imaginary line
 # from the center of a to b crosses the outline of a, for example to put
 # elements onto the connection of two elements
-background white
+background: white
 
-a: box "a" 90x50 at (0,0) fill aliceblue
-b: circle "b" radius 30 at (200,90) fill honeydew
-line from a to b stroke {dash: dotted, color: gray}
-circle radius 7 fill crimson stroke none at border(a, b)
-circle radius 7 fill steelblue stroke none at border(b, a)
+a: box "a" 90x50 at (0,0) fill: aliceblue
+b: circle "b" radius: 30 at (200,90) fill: honeydew
+line from a to b stroke: {dash: "dotted", color: gray}
+circle radius: 7 fill: crimson stroke: none at border(a, b)
+circle radius: 7 fill: steelblue stroke: none at border(b, a)
 text "border(a, b)" with se at border(a, b) + (-8,8)
 text "border(b, a)" with ne at border(b, a) + (-8,-8)

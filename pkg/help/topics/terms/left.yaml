@@ -2,14 +2,23 @@
 term: left
 entries:
     - text: 'border point in direction of the corresponding point of the bounding box (rect: edge midpoints and corners; ellipse: points on the ellipse)'
-      section: Points
+      section: Anchors of shapes
       anchor: shape-anchors
     - text: 'flow: `right` (default), `left`, `up`, `down`: placement of elements without `at`'
       section: Document
       anchor: document
+    - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
+      section: Curved text
+      anchor: curved-text
     - text: 'flow: the direction of growth: `down` (default), `up`, `right` or `left`'
       section: Tree
       anchor: tree
-    - text: 'gap: the horizontal and vertical distance of the nodes (`[x, y]`, default `[20, 40]`, for `right` and `left` `[40, 12]`)'
+    - text: 'gap: the horizontal and vertical distance of the nodes (lengths `[x, y]`, `%` of the largest node, default `[20, 40]`, for `right` and `left` `[40, 12]`)'
       section: Tree
       anchor: tree
+    - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'
+      section: Texts of lines
+      anchor: texts-of-lines
+    - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'
+      section: Texts of lines
+      anchor: texts-of-lines

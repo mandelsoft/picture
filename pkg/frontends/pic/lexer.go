@@ -3,8 +3,9 @@ package pic
 import (
 	"fmt"
 	"strings"
-	"unicode/utf8"
 
+	"github.com/mandelsoft/picture/pkg/expr"
+	"github.com/mandelsoft/picture/pkg/scan"
 	"github.com/mandelsoft/picture/pkg/spec"
 )
 
@@ -27,41 +28,53 @@ type token struct {
 
 const punct = ":;,=()[]{}"
 
-// lexer splits a description into tokens. Words are runs of characters
-// that are no white space, punctuation or quotes; ${...} templates are
-// part of words. # starts a comment at the beginning of a line or after
-// white space if it is followed by white space (#ff0000 is a color). A
-// backslash at the end of a line continues the line.
+// picPunct is the punctuation of the format.
+var picPunct = scan.NewTokens(":", ";", ",", "=", "(", ")", "[", "]", "{", "}")
+
+// picTokens is the token table of the scanner: the tokens of the
+// expressions, extended by the punctuation and the arrows of the format, so
+// that an expression ends at them (b -> is b and the arrow).
+var picTokens = scan.NewTokens(picPunct, "->", "<-", "<->", expr.Tokens)
+
+// picSpace is the white space of the format: spaces and tabs, a backslash
+// at the end of a line (the line is continued) and comments; line breaks
+// only in brackets (in an expression).
+func picSpace(s *scan.Scanner) int {
+	src, i := s.Src, s.Off
+	switch c := src[i]; {
+	case c == ' ' || c == '\t' || c == '\r':
+		return 1
+	case c == '\\' && restOfLineBlank(src, i+1):
+		// line continuation
+		return skipLine(src, i+1) - i
+	case c == '#' && commentStart(src, i):
+		return skipToEOL(src, i) - i
+	case c == '\n' && s.Depth > 0:
+		return 1
+	}
+	return 0
+}
+
+// lexer splits a description into tokens on a scanner with the white space
+// and the token table of the format. Words are runs of characters that are
+// no white space, punctuation or quotes; ${...} templates are part of
+// words. # starts a comment at the beginning of a line or after white
+// space if it is followed by white space (#ff0000 is a color). A backslash
+// at the end of a line continues the line.
 type lexer struct {
-	src   string
-	pos   int
-	lines []int // byte offsets of the line starts
+	*scan.Scanner
+	src string
 }
 
 func newLexer(src string) *lexer {
-	l := &lexer{src: src, lines: []int{0}}
-	for i, c := range src {
-		if c == '\n' {
-			l.lines = append(l.lines, i+1)
-		}
-	}
-	return l
+	s := scan.New(src, picSpace)
+	s.Tokens = picTokens
+	return &lexer{Scanner: s, src: src}
 }
 
 // position returns the position (1-based line and column in runes) of a
 // byte offset.
-func (l *lexer) position(off int) spec.Pos {
-	lo, hi := 0, len(l.lines)-1
-	for lo < hi {
-		m := (lo + hi + 1) / 2
-		if l.lines[m] <= off {
-			lo = m
-		} else {
-			hi = m - 1
-		}
-	}
-	return spec.Pos{Line: lo + 1, Column: utf8.RuneCountInString(l.src[l.lines[lo]:off]) + 1}
-}
+func (l *lexer) position(off int) spec.Pos { return l.Position(off) }
 
 func (l *lexer) errorf(off int, format string, args ...any) error {
 	return spec.Errorf(l.position(off), format, args...)
@@ -82,73 +95,65 @@ func (l *lexer) tokens() ([]token, error) {
 }
 
 func (l *lexer) next() (token, error) {
-	for l.pos < len(l.src) {
-		c := l.src[l.pos]
-		switch {
-		case c == ' ' || c == '\t' || c == '\r':
-			l.pos++
-		case c == '\\' && l.restOfLineBlank(l.pos+1):
-			// line continuation
-			l.pos = l.skipLine(l.pos + 1)
-		case c == '#' && l.commentStart(l.pos):
-			l.pos = l.skipToEOL(l.pos)
-		default:
-			return l.token()
-		}
+	l.Skip()
+	if l.EOF() {
+		return token{kind: tEOF, start: l.Off, end: l.Off}, nil
 	}
-	return token{kind: tEOF, start: l.pos, end: l.pos}, nil
+	return l.token()
 }
 
 func (l *lexer) token() (token, error) {
-	start := l.pos
-	c := l.src[l.pos]
+	start := l.Off
+	c := l.Src[l.Off]
 	switch {
 	case c == '\n':
-		l.pos++
-		return token{kind: tNL, text: "\n", start: start, end: l.pos}, nil
+		l.Off++
+		return token{kind: tNL, text: "\n", start: start, end: l.Off}, nil
 	case strings.IndexByte(punct, c) >= 0:
-		l.pos++
-		return token{kind: tPunct, text: string(c), start: start, end: l.pos}, nil
+		// the punctuation of the format (== is two =, the token table of the
+		// scanner is for the expressions)
+		l.Off++
+		return token{kind: tPunct, text: string(c), start: start, end: l.Off}, nil
 	case c == '"' || c == '\'':
 		s, err := l.str(c)
 		if err != nil {
 			return token{}, err
 		}
-		return token{kind: tString, text: s, start: start, end: l.pos}, nil
+		return token{kind: tString, text: s, start: start, end: l.Off}, nil
 	}
-	for l.pos < len(l.src) {
-		c := l.src[l.pos]
-		if c == '$' && l.pos+1 < len(l.src) && l.src[l.pos+1] == '{' {
+	for l.Off < len(l.Src) {
+		c := l.Src[l.Off]
+		if c == '$' && l.Off+1 < len(l.Src) && l.Src[l.Off+1] == '{' {
 			if err := l.template(); err != nil {
 				return token{}, err
 			}
 			continue
 		}
-		if c == ':' && qualifiedColon(l.src, start, l.pos) {
+		if c == ':' && qualifiedColon(l.Src, start, l.Off) {
 			// a qualified name (outer:inner:name) is one word
-			l.pos++
+			l.Off++
 			continue
 		}
 		if c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '"' || c == '\'' || strings.IndexByte(punct, c) >= 0 {
 			break
 		}
-		l.pos++
+		l.Off++
 	}
-	return token{kind: tWord, text: l.src[start:l.pos], start: start, end: l.pos}, nil
+	return token{kind: tWord, text: l.Src[start:l.Off], start: start, end: l.Off}, nil
 }
 
 // template skips a ${...} template (nested braces and quoted strings).
 func (l *lexer) template() error {
-	start := l.pos
+	start := l.Off
 	depth := 0
-	for l.pos < len(l.src) {
-		switch c := l.src[l.pos]; c {
+	for l.Off < len(l.Src) {
+		switch c := l.Src[l.Off]; c {
 		case '{':
 			depth++
 		case '}':
 			depth--
 			if depth == 0 {
-				l.pos++
+				l.Off++
 				return nil
 			}
 		case '"', '\'':
@@ -159,7 +164,7 @@ func (l *lexer) template() error {
 		case '\n':
 			return l.errorf(start, "unterminated ${...}")
 		}
-		l.pos++
+		l.Off++
 	}
 	return l.errorf(start, "unterminated ${...}")
 }
@@ -167,20 +172,28 @@ func (l *lexer) template() error {
 // str reads a quoted string: "..." with the escapes \n, \t, \", \\ and
 // '...' without escapes.
 func (l *lexer) str(q byte) (string, error) {
-	start := l.pos
-	l.pos++
+	start := l.Off
+	l.Off++
 	var b strings.Builder
-	for l.pos < len(l.src) {
-		c := l.src[l.pos]
+	for l.Off < len(l.Src) {
+		c := l.Src[l.Off]
 		switch {
 		case c == q:
-			l.pos++
+			l.Off++
 			return b.String(), nil
 		case c == '\n':
 			return "", l.errorf(start, "unterminated string")
-		case c == '\\' && q == '"' && l.pos+1 < len(l.src):
-			l.pos++
-			switch e := l.src[l.pos]; e {
+		case c == '\\' && q == '"' && restOfLineBlank(l.Src, l.Off+1):
+			// the string is continued on the next line (without the line
+			// break and the indentation)
+			l.Off = skipLine(l.Src, l.Off+1)
+			for l.Off < len(l.Src) && (l.Src[l.Off] == ' ' || l.Src[l.Off] == '\t') {
+				l.Off++
+			}
+			continue
+		case c == '\\' && q == '"' && l.Off+1 < len(l.Src):
+			l.Off++
+			switch e := l.Src[l.Off]; e {
 			case 'n':
 				b.WriteByte('\n')
 			case 't':
@@ -191,49 +204,49 @@ func (l *lexer) str(q byte) (string, error) {
 		default:
 			b.WriteByte(c)
 		}
-		l.pos++
+		l.Off++
 	}
 	return "", l.errorf(start, "unterminated string")
 }
 
-func (l *lexer) commentStart(i int) bool {
-	if i > 0 && l.src[i-1] != ' ' && l.src[i-1] != '\t' && l.src[i-1] != '\n' {
+func commentStart(src string, i int) bool {
+	if i > 0 && src[i-1] != ' ' && src[i-1] != '\t' && src[i-1] != '\n' {
 		return false
 	}
-	if i+1 >= len(l.src) {
+	if i+1 >= len(src) {
 		return true
 	}
-	switch l.src[i+1] {
+	switch src[i+1] {
 	case ' ', '\t', '\r', '\n', '#', '!':
 		return true
 	}
 	// a comment at the beginning of a line
 	j := i - 1
-	for j >= 0 && (l.src[j] == ' ' || l.src[j] == '\t') {
+	for j >= 0 && (src[j] == ' ' || src[j] == '\t') {
 		j--
 	}
-	return j < 0 || l.src[j] == '\n'
+	return j < 0 || src[j] == '\n'
 }
 
-func (l *lexer) restOfLineBlank(i int) bool {
-	for ; i < len(l.src) && l.src[i] != '\n'; i++ {
-		if l.src[i] != ' ' && l.src[i] != '\t' && l.src[i] != '\r' {
+func restOfLineBlank(src string, i int) bool {
+	for ; i < len(src) && src[i] != '\n'; i++ {
+		if src[i] != ' ' && src[i] != '\t' && src[i] != '\r' {
 			return false
 		}
 	}
 	return true
 }
 
-func (l *lexer) skipToEOL(i int) int {
-	for i < len(l.src) && l.src[i] != '\n' {
+func skipToEOL(src string, i int) int {
+	for i < len(src) && src[i] != '\n' {
 		i++
 	}
 	return i
 }
 
-func (l *lexer) skipLine(i int) int {
-	i = l.skipToEOL(i)
-	if i < len(l.src) {
+func skipLine(src string, i int) int {
+	i = skipToEOL(src, i)
+	if i < len(src) {
 		i++
 	}
 	return i

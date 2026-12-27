@@ -1,0 +1,40 @@
+# Library flags/icons: the detailed flags of flag-icons (MIT license),
+# converted into paths: with coats of arms and emblems, in the ratio 4:3,
+# they can wave (the cloth of flag). Below them the simplified flags of the
+# library flags in their official ratios.
+background: white
+include:
+  - {name: fi, ref: flags/icons}
+  - {name: flags, ref: flags}
+styles:
+  label: {caption: {size: 8, gap: 3}}
+elements:
+  - type: group
+    flow: down
+    flowGap: 14
+    elements:
+      - type: group
+        flow: right
+        flowGap: 12
+        elements:
+          - {type: fi:spain, params: {h: 45}, style: label, caption: {value: "fi:spain"}}
+          - {type: fi:mexico, params: {h: 45}, style: label, caption: {value: "fi:mexico"}}
+          - {type: fi:portugal, params: {h: 45}, style: label, caption: {value: "fi:portugal"}}
+          - {type: fi:brazil, params: {h: 45}, style: label, caption: {value: "fi:brazil"}}
+          - {type: fi:serbia, params: {h: 45}, style: label, caption: {value: "fi:serbia"}}
+      - type: group
+        flow: right
+        flowGap: 12
+        elements:
+          - {type: flags:spain, params: {h: 45}, style: label, caption: {value: "flags:spain"}}
+          - {type: flags:mexico, params: {h: 45}, style: label, caption: {value: "flags:mexico"}}
+          - {type: flags:portugal, params: {h: 45}, style: label, caption: {value: "flags:portugal"}}
+          - {type: flags:brazil, params: {h: 45}, style: label, caption: {value: "flags:brazil"}}
+          - {type: flags:serbia, params: {h: 45}, style: label, caption: {value: "flags:serbia"}}
+      - type: group
+        flow: right
+        flowGap: 40
+        elements:
+          - {type: fi:flag, params: {cloth: fi:spain, w: 110, pole: 140}}
+          - {type: fi:flag, params: {cloth: fi:mexico, w: 110, pole: 140, side: left}}
+          - {type: fi:flag, params: {cloth: {type: fi:brazil, params: {h: 60}}, w: 110, pole: 0, waves: 2}}

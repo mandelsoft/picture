@@ -16,6 +16,7 @@ browser.
   - [Help and browser]({{help-and-browser}})
 - [Example]({{example}})
 - [Coordinates]({{coordinates}})
+- [Lengths]({{lengths}})
 - [Document]({{document}})
 - [Elements]({{elements}})
   - [Placement]({{placement}})
@@ -23,27 +24,37 @@ browser.
   - [Enclosing other elements]({{enclosing-other-elements}})
   - [Drawing order]({{drawing-order}})
 - [Element types]({{element-types}})
+- [Anchors]({{anchors}})
+  - [Anchors of shapes]({{shape-anchors}})
+  - [Anchors of lines]({{line-anchors}})
+  - [Anchors of rotated elements]({{anchors-of-rotated-elements}})
+  - [Further anchors]({{further-anchors}})
+- [Shape elements]({{shape-elements}})
   - [Rectangle]({{rectangle}})
   - [Square]({{square}})
   - [Circle]({{circle}})
   - [Ellipse]({{ellipse}})
   - [Triangle]({{triangle}})
+  - [Trapezoid]({{trapezoid}})
   - [Diamond]({{diamond}})
   - [Polygon]({{polygon}})
   - [Star]({{star}})
   - [Path]({{path}})
   - [Image]({{image}})
+  - [Text element]({{text-element}})
+  - [Curved text]({{curved-text}})
+  - [Point]({{point}})
+- [Modifications of elements]({{element-modifications}})
   - [Smooth outlines]({{smooth-outlines}})
   - [Sectors]({{sectors}})
-  - [Text element]({{text-element}})
-  - [Point]({{point}})
-  - [Line]({{line}})
-  - [Arrow]({{arrow}})
-    - [Hotspot and clipping]({{hotspot-and-clipping}})
-    - [Connectors]({{connectors}})
-    - [Block arrows]({{block-arrows}})
-    - [Loops]({{loops}})
-    - [Lanes]({{lanes}})
+  - [Warped shapes]({{warped-shapes}})
+  - [Distorted shapes]({{distorted-shapes}})
+    - [Anchors of warped and distorted elements]({{anchor-base}})
+  - [Upright elements]({{upright-elements}})
+  - [Resizable elements]({{resizable-elements}})
+  - [Not warpable elements]({{warpable-elements}})
+- [Grouping elements]({{grouping-elements}})
+  - [Group]({{group}})
   - [Align]({{align}})
   - [Table]({{table}})
   - [Tree]({{tree}})
@@ -51,9 +62,22 @@ browser.
     - [Groups of nodes]({{groups-of-nodes}})
     - [Nested groups]({{nested-groups}})
     - [Closed groups]({{closed-groups}})
-  - [Group]({{group}})
-    - [Upright elements]({{upright-elements}})
-    - [Resizable elements]({{resizable-elements}})
+- [Lines, arrows and connectors]({{lines-arrows-connectors}})
+  - [Line]({{line}})
+    - [Arrow]({{arrow}})
+    - [Hotspot and clipping]({{hotspot-and-clipping}})
+    - [Connectors]({{connectors}})
+    - [Clipping]({{clipping}})
+    - [Block arrows]({{block-arrows}})
+    - [Branched lines]({{branched-lines}})
+    - [Flash lines]({{flash-lines}})
+    - [Tapered lines]({{tapered-lines}})
+    - [Shapes between two points]({{shapes-between}})
+    - [Loops]({{loops}})
+    - [Lanes]({{lanes}})
+  - [Texts of lines]({{texts-of-lines}})
+    - [Texts following lines]({{texts-following-lines}})
+- [Definitions]({{definitions}})
   - [Components]({{components}})
     - [Typed parameters]({{typed-parameters}})
     - [Element references]({{element-references}})
@@ -70,8 +94,21 @@ browser.
     - [Library: chevron]({{library-chevron}})
     - [Library: heart]({{library-heart}})
     - [Library: hierarchy]({{library-hierarchy}})
+    - [Library: flag]({{library-flag}})
+    - [Library: flags]({{library-flags}})
+  - [Styles]({{styles}})
+    - [Style scopes]({{style-scopes}})
+      - [Static and dynamic scope of components]({{static-and-dynamic-scope-of-components}})
+  - [Variables and expressions]({{variables-and-expressions}})
+    - [Variables]({{variables}})
+    - [Expressions]({{expressions}})
+      - [Numbers, ratios, lengths and angles]({{value-types}})
+    - [Built-in functions]({{built-in-functions}})
+      - [Colors]({{color-functions}})
+      - [Functions]({{functions}})
+    - [User defined functions]({{user-defined-functions}})
+    - [Repeat and conditions]({{repeat-and-conditions}})
 - [Points]({{points}})
-  - [Anchors of rotated elements]({{anchors-of-rotated-elements}})
 - [Corners]({{corners}})
 - [Stroke]({{stroke}})
 - [Fill]({{fill}})
@@ -80,23 +117,12 @@ browser.
 - [Text]({{text}})
   - [Elements as labels]({{elements-as-labels}})
   - [Formatted texts]({{formatted-texts}})
-  - [Texts of lines]({{texts-of-lines}})
 - [Fonts]({{fonts}})
-- [Variables and expressions]({{variables-and-expressions}})
-  - [Variables]({{variables}})
-  - [Expressions]({{expressions}})
-  - [Built-in functions]({{built-in-functions}})
-    - [Colors]({{color-functions}})
-    - [Functions]({{functions}})
-  - [User defined functions]({{user-defined-functions}})
-  - [Repeat and conditions]({{repeat-and-conditions}})
-- [Styles]({{styles}})
-  - [Style scopes]({{style-scopes}})
-    - [Static and dynamic scope of components]({{static-and-dynamic-scope-of-components}})
 - [PIC like format]({{pic-like-format}})
 - [Go API]({{go-api}})
 - [Error messages]({{error-messages}})
 - [Development]({{development}})
+- [License]({{license}})
 <!-- /toc -->
 
 `picture` renders a YAML description of a drawing to SVG. Elements are basic
@@ -165,7 +191,18 @@ PowerPoint 2016, rendered if a browser is available): it stays a vector
 graphic, but it is one picture. With `shapes` it is drawn with PowerPoint
 shapes in one group: rectangles, ellipses and free forms with their texts,
 connectors with PowerPoint line ends (other line ends as free forms),
-colors, gradients, patterns, dashes and shadows. A picture with the size of
+colors, gradients, patterns, dashes and shadows. Elements made of several
+shapes (components, groups, shapes and lines with separate texts, the
+characters of texts following curves) are groups of their own, so that
+they can be moved as a whole. Straight lines and manhattan lines with up
+to three bends become connectors (manhattan lines bent connectors)
+attached to the shapes at their ends (an anchor or clip mode), so that
+they follow the shapes moved in PowerPoint: PowerPoint has connection
+sites instead of anchors and does not clip. The ends become connection
+sites of free forms, for rectangles and ellipses only the sites of
+PowerPoint are possible (the middles of the sides, for ellipses also the
+points at 45°); other ends at them are not attached. The frontend reads
+the attachments as anchors or clip mode. A picture with the size of
 the slide covers the slide, others are fitted into it with a margin.
 
 The frontend `pptx` reads PowerPoint slides: it translates a slide of a presentation into a
@@ -181,8 +218,9 @@ name=value`):
 | `crop` | crop the picture to its elements (default: the size of the slide) |
 
 Rectangles, rounded rectangles, ellipses and diamonds become elements of
-their type; triangles, polygons, stars, block arrows, flow chart symbols
-and other presets become polygons with the outline of PowerPoint, free forms
+their type; triangles, polygons, stars, block arrows (also double, notched, bent and
+multi-way arrows), lightning bolts, flow chart symbols and other presets
+become polygons with the outline of PowerPoint, free forms
 become paths (with their curves and arcs), pies, block arcs and donuts
 become ellipses with a sector, pictures become images. Lines and
 connectors become lines (bent connectors as manhattan, curved connectors as
@@ -239,10 +277,10 @@ builds it into `gen/web` (not checked in) with an example page
 shows its description and its nesting, hovering a word shows its help,
 `name.` completes parts and anchors) and a page with descriptions in place
 (`minimal.html`), published by a [workflow](.github/workflows/pages.yaml) as
-[playground](https://mandelsoft.github.io/picture/editor.html) on GitHub Pages. The pages work as files (`file://`). Included descriptions
-are taken from the built-in library or loaded by URLs (`include:
-[lib/cloud.yaml]`, relative to the page; the library is copied to
-`gen/web/lib`), see [web/README.md](web/README.md).
+[playground](https://mandelsoft.github.io/picture/editor.html) on GitHub Pages. The pages work as files (`file://`), but load
+the library and included descriptions only when served: the library is
+copied to `gen/web/lib` and loaded by URL (`include: [cloud]` from
+`lib/cloud/cloud.yaml` relative to the page), see [web/README.md](web/README.md).
 
 More examples: [layout](examples/layout.svg), [fonts](examples/fonts.svg),
 [components](examples/components.svg), [line ends](examples/lineends.svg),
@@ -282,16 +320,80 @@ points up**. Angles are given in degrees, 0° points east, 90° north, and
 positive rotations are counterclockwise. This applies to points, offsets,
 polygon points, text offsets, shadow offsets and gradient centers.
 
+Coordinates are numbers in px (the unit of the picture) or lengths with a
+unit, angles numbers in degrees or angles with a unit (see
+[Numbers, ratios, lengths and angles]({{value-types}})): `at: 2cm;1cm`,
+`at: [1in, 1cm]`, `at: a.e + (1cm; 0)`, polar vectors `2cm@0.1turn`,
+anchors at an angle `a.@0.5rad`, polygon points `[[0, 0], [1in, 0], [0,
+1in]]`.
+
+{{lengths}}
+## Lengths
+
+Distances are *lengths*: a number (absolute, in px, the unit of the
+picture), a length with unit (`2cm`, `12pt`, `1in`), a percentage (`30%`) of
+a reference given by the place the length is used, or an expression of
+them (`2cm + 10%`, `min(30%, 1in)`, see
+[Numbers, ratios, lengths and angles]({{value-types}})). Angles are
+numbers (degrees), angles with unit (`0.5rad`, `0.25turn`, `45°`) or
+percentages of the full circle.
+
+| field | reference of a percentage |
+|-------|---------------------------|
+| `gap` of texts (labels, captions, follow labels, texts of lines) | the font size of the text |
+| `gap` of `warp` | the height of the element |
+| `gap` of the flow (document, components), `flowGap` of groups | the larger of the two neighbouring elements in flow direction |
+| `gap` of `align`, `table`, `tree` and `graph` | the largest element along the axis |
+| `gap` of `around` (also the frames of graph groups) | the width and height of the enclosed elements |
+| `gap` of lines and shapes `between` points | the distance of the ends |
+| `laneGap` | the width of the line |
+| `radius` of `pull` | the distance of the farthest point of the outline (`100%`: the whole shape follows) |
+| `size` of `corners` | the length of the respective edge |
+| `size`, `width`, `height` of elements, `minSize`, `minWidth`, `minHeight` | the size given for the enclosing group or component instance, at the top level the canvas (`width`, `height` of the document); an error if it has no size |
+| `radius` of elements | half of the smaller side of the enclosing element |
+| `size` of texts | the size that applies without it (from the defaults and styles, else 12, for captions 10), as `em` in CSS; also for parts of formatted texts |
+| `width` of strokes | the width that applies without it (from the defaults and styles, else 1) |
+| `padding` of texts | the font size |
+| `spacing` of strokes (parallel lines) | the stroke width |
+| `margin` of the document | the larger side of the bounding box of all elements |
+| `block` of lines | the distance of the ends (branched lines: the longest arm) |
+| `thickness` of shapes between points | the default, the extent of the shape |
+| `edgeLength` of graphs | the largest node |
+| `minLength` of graph edges | the `edgeLength` |
+| `dx`, `dy`, `blur` of shadows | their defaults (`3`, `-3`, `2`) |
+| `radius` of text boxes | the smaller side of the box (`50%`: round ends; curved texts: the height of the band) |
+| `size`, `width` of line end symbols | their default: size `6` + 3 times the stroke width, width 70% of the size (block arrows: their default) |
+| `size` of `loop` | the default radius |
+| `bend` of lines | manhattan and curved routes: the distance of the ends along the first segment; flash routes: the length of a segment |
+| `center` of `loop` | the radius of the loop |
+
+Because the percentage is resolved where the length is used, it can be
+passed as parameter of a component and applies to each use with its own
+reference (here 50% of the font size of each label):
+
+![lengths](examples/lengths.png)
+
+```yaml
+{{include}{../examples/lengths.yaml}}
+```
+
+In the Go library a length is a `spec.Length` (`composer.Percent(30)`,
+`composer.Absolute(5)` or a plain number).
+
+For lengths a percentage is relative; for other numbers it is just another
+notation of a fraction (`opacity: 50%` is `0.5`, see
+[Expressions]({{expressions}})).
+
 {{document}}
 ## Document
 
 | field        | meaning                                                                   |
 |--------------|---------------------------------------------------------------------------|
 | `width`, `height` | fixed canvas (origin bottom left); default: bounding box of all elements |
-| `margin`     | margin around the bounding box (default 10)                               |
+| `margin`     | margin around the bounding box (default 10), a [length]({{lengths}})       |
 | `background` | canvas color                                                              |
 | `flow`       | `right` (default), `left`, `up`, `down`: placement of elements without `at` |
-| `gap`        | distance between elements placed by flow (default 0)                      |
+| `gap`        | distance between elements placed by flow (default 0), a [length]({{lengths}})            |
 | `defaults`   | element settings for all shapes and lines (text elements take only `text`) |
 | `styles`     | named element settings, see [Styles]({{styles}})                             |
 | `components` | parameterized graphics, see [Components]({{components}})         |
@@ -314,12 +416,14 @@ given order. Every element has a `type`:
 | `circle` | [circle]({{circle}}) |
 | `ellipse` (`oval`) | [ellipse]({{ellipse}}) |
 | `triangle` | [triangle]({{triangle}}) |
+| `trapezoid` | [trapezoid]({{trapezoid}}) |
 | `diamond` (`rhombus`) | [diamond]({{diamond}}) |
 | `polygon` (`ngon`), `pentagon`, `hexagon`, `octagon` | [regular or arbitrary polygon]({{polygon}}) |
 | `star` | [star]({{star}}) |
 | `path` | [free outline of lines, arcs and curves]({{path}}) |
 | `image` (`picture`) | [image (PNG, JPEG, GIF, SVG)]({{image}}) |
 | `text` | [text box]({{text-element}}) |
+| `curvedtext` | [text along a path]({{curved-text}}) |
 | `point` (`coordinate`) | [invisible point]({{point}}) to position other elements |
 | `line` (`connector`) | [line]({{line}}) |
 | `arrow` | [line with an arrow head]({{arrow}}) |
@@ -345,11 +449,14 @@ Common fields of all elements:
 | `rotate` | rotation in degrees (counterclockwise) around the center |
 | `upright` | keep the orientation relative to the canvas when enclosing groups or instances are rotated, see [Upright elements]({{upright-elements}}) |
 | `resizable` | scale with enclosing groups or instances (default: false for texts, true for others), see [Resizable elements]({{resizable-elements}}) |
+| `warpable` | warp and distort with enclosing groups or instances (`warp`, `skew`, `pull`; default true), see [Not warpable elements]({{warpable-elements}}) |
 | `compass` | orientation of the compass anchors of a rotated element: `rotated` (default) or `fixed`, see [Anchors of rotated elements]({{anchors-of-rotated-elements}}) |
 | `scale` | scale factor (also scales strokes and texts) |
 | `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements]({{enclosing-other-elements}}) |
 | `stroke`, `fill` | outline and filling, see [Stroke]({{stroke}}) and [Fill]({{fill}}) |
 | `corners` | cut or rounded corners, see [Corners]({{corners}}) |
+| `warp`, `warpTexts` | lay a shape, group or component instance over a path, see [Warped shapes]({{warped-shapes}}) |
+| `skew`, `pull`, `anchorBase` | shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see [Distorted shapes]({{distorted-shapes}}) |
 | `shadow`, `opacity` | see [Shadow and opacity]({{shadow-and-opacity}}) |
 | `text` | label, see [Text]({{text}}) |
 | `caption` | text outside of the element, see [Captions]({{captions}}) |
@@ -398,7 +505,7 @@ caption:
   anchor: s                         # side of the text box (default: facing the element)
   inside: true                      # inside of the bounding box (default anchor: the position)
   orient: side                      # horizontal (default), side or tangent
-  size: 9                           # all text settings, default size 10, color dimgray
+  size: 9                           # all text settings, default size 10 (80%: 8), color dimgray
 ```
 
 `orient` turns a caption: `horizontal` (default), `side` (at the left and
@@ -413,8 +520,6 @@ the element.
 ```yaml
 {{include}{../examples/captionorient.yaml}}
 ```
-
-In the PIC like format: [captionorient.pic](examples/captionorient.pic)
 
 With `inside: true` the caption is placed inside of the bounding box at
 its position, elements with `around` make room for it (a frame with its
@@ -444,7 +549,8 @@ elements:
 ### Enclosing other elements
 
 `around` positions and sizes an element so that it encloses other elements
-(their bounding boxes including labels) or points, with distance `gap`:
+(their bounding boxes including labels) or points, with distance `gap` (a
+[length]({{lengths}}) per axis, `%` of the size of the enclosed elements):
 
 ```yaml
 - name: frame
@@ -504,10 +610,113 @@ layer: {parent: -1}     # inside a component: layer in the enclosing context
 {{element-types}}
 ## Element types
 
-Each section shows an example of the element type (taken from
+The points of elements used to place and connect them are described in
+[Anchors]({{anchors}}). The element types are grouped in
+[Shape elements]({{shape-elements}}),
+[Modifications of elements]({{element-modifications}}) (fields that
+modify an existing element),
+[Grouping elements]({{grouping-elements}}),
+[Lines, arrows and connectors]({{lines-arrows-connectors}}) and
+[Definitions]({{definitions}}) (components, libraries, styles and
+variables). Each section shows an example of the element type (taken from
 [examples/elements](examples/elements)) and its source. All shapes accept the
 [common fields]({{elements}}); shapes with vertices also accept
 [corners]({{corners}}). Sizes default to the values given in the tables.
+Sizes (`size`, `width`, `height`, `radius`) are [lengths]({{lengths}}): a
+percentage refers to the size of the enclosing element (top level: the
+canvas).
+A size is given as one value for both, a pair `[w, h]`, a mapping
+`{width: w, height: h}` or a dimension: `100x50`, `5cmx2cm` or
+`(10%, 20mm)`; a leading `\` keeps it a text (`\100x50`). The other
+pairs (`scale`, `offset`, `skew`) take dimensions as well, for example
+`scale: 2x1` or `offset: (10, -20)`.
+
+{{anchors}}
+## Anchors
+
+Anchors are named points of elements: `a.ne` is the upper right point of
+the element `a`, `l.30%` the point at 30% of the length of the line `l`.
+They place elements (`at`, `anchor`), connect lines (`from`, `to`,
+`via`) and are the terms of [point expressions]({{points}})
+(`a.e + (20;0)`). Every element has the anchors of its kind; groups and
+component instances add their own named anchors, see below.
+
+![anchors](examples/anchors.png)
+
+```yaml
+{{include}{../examples/anchors.yaml}}
+```
+
+{{shape-anchors}}
+### Anchors of shapes
+
+| anchor | meaning |
+|--------|---------|
+| `center`, `c` | center of the bounding box (for triangles not the visual center, see `centroid`) |
+| `n`, `s`, `e`, `w`, `ne`, `nw`, `se`, `sw` (also `north`, …, `top`, `bottom`, `left`, `right`) | border point in direction of the corresponding point of the bounding box (rect: edge midpoints and corners; ellipse: points on the ellipse) |
+| `@<angle>` | border point in direction `<angle>` (relative to the element's rotation, see `compass`) |
+| `v<i>` | vertex `i` (1-based; rect: 1=nw, 2=ne, 3=se, 4=sw); for cut or rounded corners the middle of the corner |
+| `origin` | origin of the element's coordinate system (for component instances the origin of the component) |
+| `centroid` | area centroid of the outline: the default reference point (`at` without `anchor`, `a` without anchor, line end symbols) and the default position of labels; for instances the center |
+
+All border anchors respect cut and rounded corners.
+
+{{line-anchors}}
+### Anchors of lines
+
+| anchor | meaning |
+|--------|---------|
+| `start`, `end` | end points (the tips of the line end symbols) |
+| `mid`, `center` | middle of the line |
+| `<n>%`, `<f>` | point at `n` percent (or the fraction `f`) of the length from start to end (also along `via` points): `l.30%`, `l.0.3` |
+| `v<i>` | point `i` of the line (`from`, `via`..., `to`) |
+| `junction` | the junction of a [branched line]({{branched-lines}}) |
+| `start<n>`, `end<n>` | the start or end of arm `n` of a branched line |
+
+{{anchors-of-rotated-elements}}
+### Anchors of rotated elements
+
+The compass anchors (`n`, `ne`, …, `@<angle>`) of a rotated element rotate
+with it by default (`compass: rotated`): `b.n` is the middle of the edge
+that was the top edge before the rotation. With `compass: fixed` they refer
+to the directions of the enclosing coordinate system (the canvas, or the
+coordinate system of the enclosing group or instance, which may be rotated
+itself): `b.n` is the highest point of the outline, `b.e` the rightmost
+one; for an edge perpendicular to the direction it is the middle of the
+edge. Without rotation both are the same.
+
+`compass` also applies to the element's own `anchor`: with
+`{rotate: 30, compass: fixed, anchor: s, at: base.n}` the lowest point of
+the rotated element is put onto `base.n`. Other anchors (`v<i>`,
+`centroid`, named anchors of components) always rotate with the element.
+
+![compass](examples/compass.png)
+
+```yaml
+{{include}{../examples/compass.yaml}}
+```
+
+{{further-anchors}}
+### Further anchors
+
+| anchor | meaning |
+|--------|---------|
+| `a.<name>` | named anchors of groups, aligns, tables, trees, graphs and component instances (`anchors: {in: box.w}`), see [Group]({{group}}) and [Components]({{components}}) |
+| `s.box.<anchor>` | an anchor of a part of a group or instance (any depth) |
+| `a.*` | the clip anchor at the ends of lines: the border point towards the other end, see [Clipping]({{clipping}}) |
+
+The anchors of warped and distorted elements refer to the modified
+outline, `anchorBase` selects the original one, see
+[Anchors of warped and distorted elements]({{anchor-base}}).
+
+{{shape-elements}}
+## Shape elements
+
+Shapes are the visible elements: closed outlines (rectangle, square, circle,
+ellipse, triangle, trapezoid, diamond, polygon, star, path), images, texts
+and points.
+Their outlines can be modified, see
+[Modifications of elements]({{element-modifications}}).
 
 {{rectangle}}
 ### Rectangle
@@ -517,7 +726,7 @@ Type `rect`, also `box` or `rectangle`. The default element type.
 | field | meaning | default |
 |-------|---------|---------|
 | `width`, `height` | size | 80, 50 |
-| `size` | `[w, h]` or a single value for both | |
+| `size` | `[w, h]`, `{width: w, height: h}`, `wxh` or a single value for both | |
 
 Anchors: `center`, the compass directions (`n`, `ne`, … : edge midpoints and
 corners), `@<angle>` (border point in this direction), `v1`…`v4` (vertices
@@ -529,8 +738,6 @@ corners the corner anchors are on the cut or arc.
 ```yaml
 {{include}{../examples/elements/rect.yaml}}
 ```
-
-In the PIC like format: [elements/rect.pic](examples/elements/rect.pic)
 
 {{square}}
 ### Square
@@ -550,8 +757,6 @@ quarter circle.
 ```yaml
 {{include}{../examples/elements/square.yaml}}
 ```
-
-In the PIC like format: [elements/square.pic](examples/elements/square.pic)
 
 {{circle}}
 ### Circle
@@ -574,8 +779,6 @@ circle. Circles and ellipses have no corners.
 {{include}{../examples/elements/circle.yaml}}
 ```
 
-In the PIC like format: [elements/circle.pic](examples/elements/circle.pic)
-
 {{ellipse}}
 ### Ellipse
 
@@ -584,7 +787,7 @@ Type `ellipse`, also `oval`.
 | field | meaning | default |
 |-------|---------|---------|
 | `width`, `height` | axes | 80, 50 |
-| `size` | `[w, h]` or a single value for both | |
+| `size` | `[w, h]`, `{width: w, height: h}`, `wxh` or a single value for both | |
 | `radius` | radius for both axes | |
 
 The compass anchors are the points on the ellipse in direction of the
@@ -597,8 +800,6 @@ that it encloses the given elements.
 ```yaml
 {{include}{../examples/elements/ellipse.yaml}}
 ```
-
-In the PIC like format: [elements/ellipse.pic](examples/elements/ellipse.pic)
 
 {{triangle}}
 ### Triangle
@@ -621,7 +822,30 @@ lies on the hypotenuse. Labels are placed at the centroid by default.
 {{include}{../examples/elements/triangle.yaml}}
 ```
 
-In the PIC like format: [elements/triangle.pic](examples/elements/triangle.pic)
+{{trapezoid}}
+### Trapezoid
+
+Type `trapezoid`: a top and a bottom edge, centered, with the slanted
+edges between them.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `width`, `height`, `size` | size of the bounding box | 80, 50 |
+| `topWidth` | length of the top edge, a [length]({{lengths}}) (`%` of the width), 0 up to the width | 60% |
+| `bottomWidth` | length of the bottom edge, like `topWidth` | 100% |
+
+Vertices (clockwise): `v1` upper left, `v2` upper right, `v3` lower
+right, `v4` lower left. With `topWidth: 0` (or `bottomWidth: 0`) the trapezoid is
+a triangle with three vertices. The compass anchors are border points in
+direction of the corresponding points of the bounding box: `ne` of the
+default trapezoid lies on the right slanted edge, not at `v2`. A
+parallelogram is a box with [`skew`]({{distorted-shapes}}).
+
+![trapezoid](examples/elements/trapezoid.png)
+
+```yaml
+{{include}{../examples/elements/trapezoid.yaml}}
+```
 
 {{diamond}}
 ### Diamond
@@ -640,8 +864,6 @@ anchors `n`, `e`, `s`, `w` are the vertices, typical for flow charts.
 ```yaml
 {{include}{../examples/elements/diamond.yaml}}
 ```
-
-In the PIC like format: [elements/diamond.pic](examples/elements/diamond.pic)
 
 {{polygon}}
 ### Polygon
@@ -668,8 +890,6 @@ Vertices are numbered clockwise starting with the vertex at `startAngle`
 {{include}{../examples/elements/polygon.yaml}}
 ```
 
-In the PIC like format: [elements/polygon.pic](examples/elements/polygon.pic)
-
 {{star}}
 ### Star
 
@@ -691,8 +911,6 @@ corners give a soft star.
 ```yaml
 {{include}{../examples/elements/star.yaml}}
 ```
-
-In the PIC like format: [elements/star.pic](examples/elements/star.pic)
 
 {{path}}
 ### Path
@@ -723,13 +941,13 @@ path:
 {{include}{../examples/elements/path.yaml}}
 ```
 
-In the PIC like format: [elements/path.pic](examples/elements/path.pic)
-
 {{image}}
 ### Image
 
 Type `image`, also `picture`: a bitmap or SVG image given by `src`, a file
-(relative to the description) or a data URI (`data:image/png;base64,...`).
+(relative to the description), a URL (`https://...`, loaded when rendered;
+the web editor loads it by JavaScript, `-resolve` keeps it) or a data URI
+(`data:image/png;base64,...`).
 PNG, JPEG, GIF and SVG are possible. Without `width` and `height` the image
 has its natural size; with only one of them it keeps its aspect ratio.
 `fit` selects how it fills the box: `contain` (default: complete, centered),
@@ -743,7 +961,70 @@ background, and they rotate, scale and cast shadows like shapes.
 {{include}{../examples/elements/image.yaml}}
 ```
 
-In the PIC like format: [elements/image.pic](examples/elements/image.pic)
+{{text-element}}
+### Text element
+
+Type `text`: a box consisting of a text only. Its size is computed from the
+text and the [font metrics]({{fonts}}) (plus padding, default 0.3 × font size),
+unless `width`/`height` are given. All [text settings]({{text}}) are possible.
+The box is not drawn by default: use `text.background`, `text.border` and
+`text.radius`, or `stroke`, `fill` and `corners` like for a rectangle.
+
+Text elements are positioned like other elements. Without `anchor`, the
+anchor follows the alignment: `w` for `align: left`, `e` for `align: right`,
+so left aligned texts are placed with their left side at `at`. Every other
+element can carry a text as label (`text` field), the same settings apply.
+
+![text](examples/elements/text.png)
+
+```yaml
+{{include}{../examples/elements/text.yaml}}
+```
+
+{{curved-text}}
+### Curved text
+
+Type `curvedtext`: a text set along a path given by `points` (local
+coordinates, `route: straight`, `curved` or `arc`), character by character like
+[texts following lines]({{texts-following-lines}}). Its outline is the band
+around the text along the path: `fill` and `stroke` draw it (default
+none), and it gives the size of the element, its anchors and clipping
+(`t.*`). So a curved text is placed like any element (`at`, flow, align
+and table) and can be the label of another element (`labels: [{element:
+{type: curvedtext, ...}}]`).
+
+| field | meaning |
+|-------|---------|
+| `points` | the path, at least two points |
+| `route` | `straight` (default), `curved`: a spline through the points, or `arc`: the circular arc through three points (start, a point on the arc, end) |
+| `corners` | cut or rounded corners of the band, see [Corners]({{corners}}): the vertices 1 to 4 are the start and the end of the upper side, the end and the start of the lower side |
+| `text` | the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size) |
+
+![curvedtext](examples/curvedtext.png)
+
+```yaml
+{{include}{../examples/curvedtext.yaml}}
+```
+
+{{point}}
+### Point
+
+Type `point`, also `coordinate`: an invisible element without size. Points
+name positions used by other elements, for example to compute coordinates
+once and use them several times. All anchors of a point are its position.
+
+![point](examples/elements/point.png)
+
+```yaml
+{{include}{../examples/elements/point.yaml}}
+```
+
+{{element-modifications}}
+## Modifications of elements
+
+Fields that modify an existing element: they smooth or cut its outline,
+warp, skew or pull it, or exclude parts of groups and component instances
+from the rotation, the scaling and the distortion of the whole.
 
 {{smooth-outlines}}
 ### Smooth outlines
@@ -757,8 +1038,6 @@ polygons, stars, `points`) by a closed spline through its vertices
 ```yaml
 {{include}{../examples/elements/smooth.yaml}}
 ```
-
-In the PIC like format: [elements/smooth.pic](examples/elements/smooth.pic)
 
 {{sectors}}
 ### Sectors
@@ -781,44 +1060,523 @@ anchors of the element stay those of the complete shape.
 {{include}{../examples/elements/sector.yaml}}
 ```
 
-In the PIC like format: [elements/sector.pic](examples/elements/sector.pic)
+{{warped-shapes}}
+### Warped shapes
 
-{{text-element}}
-### Text element
+`warp` lays a shape, a group or a component instance over a path: the
+width of the element runs along the path (stretched to its length), the
+height across it, so that the horizontal center line of the element
+becomes the path (for example bent arrows, banners, crescents).
 
-Type `text`: a box consisting of a text only. Its size is computed from the
-text and the [font metrics]({{fonts}}) (plus padding, default 0.3 × font size),
-unless `width`/`height` are given. All [text settings]({{text}}) are possible.
-The box is not drawn by default: use `text.background`, `text.border` and
-`text.radius`, or `stroke`, `fill` and `corners` like for a rectangle.
+| field | meaning | default |
+|-------|---------|---------|
+| `points` | the points of the path, relative to the shape (y up) | |
+| `route` | `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points) | `straight` |
+| `side` | `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it) | `center` |
+| `gap` | distance of the element from the path (`above` and `below`), negative values move the path into the element; a [length]({{lengths}}), `%` of the height | 0 |
+| `mirror` | `true`: the element is laid over the path from its end, mirrored like its back side (the flags of the library [flag](lib/flag/README.md) flying to the left) | `false` |
+| `stroke` | draws the path (for example dashed as guide), see [Stroke]({{stroke}}) | none |
 
-Text elements are positioned like other elements. Without `anchor`, the
-anchor follows the alignment: `w` for `align: left`, `e` for `align: right`,
-so left aligned texts are placed with their left side at `at`. Every other
-element can carry a text as label (`text` field), the same settings apply.
+The outline is mapped point by point, corners, sectors and open edges
+included; anchors, clipping and the size refer to the warped outline
+(centered again). The text is warped with the shape: set character by
+character along the warped center line of the text, like a [curved
+text]({{curved-text}}) (no `position`, `anchor`, `offset`, `rotate` or
+markup). With `warpTexts: false` it keeps its form and is only moved to
+the warped center. Labels are placed at the anchors of the warped shape.
+Of groups and component instances all parts are warped: shapes, their
+texts, nested groups and instances, lines with their line ends; the
+outline of the element is its warped box. Images cannot be warped (in
+groups and instances they are kept), a part with `warpable: false` keeps
+its form, see [Not warpable elements]({{warpable-elements}}).
+On the inner side of a bend an element must not reach beyond the radius
+of the bend, else its outline folds.
 
-![text](examples/elements/text.png)
+A diamond with [labels following its outline]({{texts-following-lines}})
+and the same diamond laid over an arc (the path dashed):
+
+![warpdiamond](examples/warpdiamond.png)
 
 ```yaml
-{{include}{../examples/elements/text.yaml}}
+{{include}{../examples/warpdiamond.yaml}}
 ```
 
-In the PIC like format: [elements/text.pic](examples/elements/text.pic)
+More warped shapes and component instances, each next to its original with the straight line that becomes the path:
 
-{{point}}
-### Point
-
-Type `point`, also `coordinate`: an invisible element without size. Points
-name positions used by other elements, for example to compute coordinates
-once and use them several times. All anchors of a point are its position.
-
-![point](examples/elements/point.png)
+![warp](examples/warp.png)
 
 ```yaml
-{{include}{../examples/elements/point.yaml}}
+{{include}{../examples/warp.yaml}}
 ```
 
-In the PIC like format: [elements/point.pic](examples/elements/point.pic)
+{{distorted-shapes}}
+### Distorted shapes
+
+`skew` shears a shape, a group or a component instance, `pull` pulls
+anchors of it in a direction, the outline around them follows smoothly.
+
+| field | meaning |
+|-------|---------|
+| `skew` | `[x, y]`: the angles (degrees or with unit: `5deg`, `0.1rad`) by which the vertical edges lean to the right (`x`) and the horizontal edges rise to the right (`y`), less than 80 |
+| `pull` | list of pulls: `at` (a point of the element: an anchor `ne`, `s`, `v2`, `@30`, …, a point expression `c + (30;0)` or an anchor of a part `d.c`), `by` (the vector `[x, y]`, y up) and `radius` (a [length]({{lengths}}), `%` of the distance of the farthest point: the points within it follow, the less the farther they are; default the distance of the farthest point of the outline: the whole shape follows, only that point stays) |
+
+The skew is applied first (around the center), then the pulls in their
+order, each at the position of its anchor moved by the previous ones.
+The outline, the parts of groups and component instances (with their
+lines and line ends) and the texts are mapped as for [warped
+shapes]({{warped-shapes}}) (`warpTexts`), also together with `warp` (after
+it). Anchors, clipping and the size refer to the distorted outline.
+Images cannot be distorted, parts with `warpable: false` keep their form
+(see [Not warpable elements]({{warpable-elements}})).
+
+`pull` accepts any point of the element as `at`: an anchor, also angle
+anchors (`@135`, the border point in that direction) and vertices
+(`v2`), a point expression of its anchors and vectors (`c + (30;0)`,
+also inside the shape: the outline within the radius around it
+follows) and, for groups and component instances, anchors of their
+parts (`d.c`).
+
+![pull](examples/pull.png)
+
+```yaml
+{{include}{../examples/pull.yaml}}
+```
+
+{{anchor-base}}
+#### Anchors of warped and distorted elements
+
+`anchorBase` selects the geometry the compass, angle and vertex anchors of a
+warped or distorted element refer to (also those of `pull`, which always
+refer to the original):
+
+| value | anchors |
+|-------|---------|
+| `result` | (default) the border points of the warped or distorted outline in their directions |
+| `original` | the anchors of the original, moved with the element |
+
+Own anchors (`anchors`), the center and the centroid are not affected.
+
+![anchorbase](examples/anchorbase.png)
+
+```yaml
+{{include}{../examples/anchorbase.yaml}}
+```
+
+{{upright-elements}}
+### Upright elements
+
+Rotating a group or an instance rotates its elements with it. With
+`upright: true` an element keeps its orientation relative to the canvas:
+only its position (its center) is rotated with the enclosing elements, for
+example a text in a rotated sign. A `rotate` of an upright element is the
+rotation relative to the canvas.
+
+`upright` only affects drawing: the layout always refers to the
+orientation of the component. Anchors (`l.n`, `l.e`, …), the outline used
+for clipping lines, `around`, flow placement and the bounding box of the
+enclosing group are computed as without `upright` and rotate with the
+enclosing elements, so the layout does not change when an instance is
+rotated. Only the drawing (outline, text, label and caption) is turned
+around the element's center. For elements that are not rotationally
+symmetric, anchors and clipped line ends therefore lie on the outline of
+the component, not on the drawn one. This works for all elements, through all
+levels of groups and instances, and for line end symbols, which then do
+not follow the direction of the line.
+
+The `upright` of a [text]({{text}}) (`text: {upright: true}`) does the same
+for the label of an element only.
+
+![upright](examples/upright.png)
+
+```yaml
+{{include}{../examples/upright.yaml}}
+```
+
+{{resizable-elements}}
+### Resizable elements
+
+Scaling a group or an instance (`scale`, also by `around`) scales its
+elements with it, except text elements: they are not resizable by default
+and keep their size, so a text stays readable in a smaller or larger
+instance. `resizable` selects this for any element: with `resizable: false`
+an element keeps its size relative to the canvas, only its position (its
+center) is scaled with the enclosing elements; `resizable: true` lets a
+text element scale. An own `scale` of the element still applies. Like
+`upright`, `resizable` only affects drawing, the layout refers to the size
+of the component. Lines follow their points, `resizable: false` is not
+possible for them; labels and captions scale with their element.
+
+`scaleTexts: true` at a group or instance makes all its text elements
+(also those of nested instances) resizable, so the same component can be
+used in different sizes, texts included. A `resizable` of an element
+still wins.
+
+![resizable](examples/resizable.png)
+
+```yaml
+{{include}{../examples/resizable.yaml}}
+```
+
+{{warpable-elements}}
+### Not warpable elements
+
+Warping or distorting a group or an instance ([`warp`]({{warped-shapes}}),
+[`skew` and `pull`]({{distorted-shapes}})) maps its parts with it:
+shapes, texts, nested groups and instances and lines. With
+`warpable: false` a part keeps its form: it is only moved with its center
+(the center is mapped), its orientation and size stay, also for its own
+parts. Unlike `upright` and `resizable`, its anchors and its outline for
+clipping are those of the drawn, not distorted form. Lines of the
+distorted element are mapped with it (they follow their points), so
+`warpable: false` is not possible for them; for the text of a warped
+shape there is `warpTexts: false`.
+
+![warpable](examples/warpable.png)
+
+```yaml
+{{include}{../examples/warpable.yaml}}
+```
+
+{{grouping-elements}}
+## Grouping elements
+
+Elements that contain other elements and place them: groups, alignments,
+tables, trees and graphs. They are placed, rotated, scaled and referenced
+as a whole, their parts by `group.part`.
+
+{{group}}
+### Group
+
+Type `group` (the default for elements with `elements`): elements given in
+place, which are placed, rotated, scaled, ordered and referenced as a whole,
+like an instance of a component without parameters.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `elements` | the elements of the group | |
+| `anchors` | additional named anchors: `{in: a.w}` | |
+| `flow` | flow direction of the elements without `at` | enclosing flow |
+| `flowGap` | distance of elements placed by flow, a [length]({{lengths}}) | enclosing gap |
+| `group` | ordering context: `open` or `closed` | open, closed with `opacity`/`shadow` |
+
+- The elements are given with the same syntax as on the top level and may
+  be groups or component instances themselves. Their names only have to
+  be unique inside the group; from outside they are addressed by paths
+  (`g.b.ne`, `g.row.x.*`).
+- Points inside the group refer to the group's coordinate system. They
+  can also refer to elements outside the group, from the inside out up to
+  the next component (components are self-contained). Such a group is
+  positioned by its content: its coordinate system is the one of the
+  enclosing context, so it must not have `at`, `around`, `anchor`,
+  `rotate` or `scale`, and it is not placed by flow. Its elements are
+  placed relative to the outer elements, for example below a header:
+
+  ```yaml
+  - {name: head, type: box, size: [120, 30]}
+  - name: body
+    elements:
+      - {name: x, type: box, anchor: nw, at: head.sw - (0;10)}
+      - {name: y, type: box, anchor: w, at: x.e + (20;0)}
+  ```
+
+  An outer element cannot in turn depend on such a group (cyclic
+  dependency).
+- The outline of a group is the bounding box of its content, so `g.ne`,
+  `g.*`, `around: [g]` and `around` on a group itself work like for
+  instances. `origin` is the origin of the group's coordinate system.
+- Groups are open ordering contexts, with `opacity` or `shadow` they are
+  closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
+  default the gap of the enclosing context (`gap` is the gap for `around`).
+- `rotate` and `scale` of a single element are the short form of a group
+  with one element.
+
+![group](examples/elements/group.png)
+
+```yaml
+{{include}{../examples/elements/group.yaml}}
+```
+
+{{align}}
+### Align
+
+Type `align`: a group whose elements are aligned and distributed. Every
+element has a reference point, its `anchor` (default `cellAnchor`,
+default the `centroid`).
+
+| field | meaning | default |
+|-------|---------|---------|
+| `elements` | the elements | |
+| `gap` | distance per axis: a [length]({{lengths}}) (both axes, `%` of the largest element), `[x, y]` or `{x: 10}`, `{y: 10}` | no gap |
+| `cell` | cell size on axes with gap: `max`, `min`, `avg`, `pack` or a function, also per axis: `{x: max, y: pack}` | `max` |
+| `cellAnchor` | default anchor of the elements | `centroid` |
+| `anchors` | additional named anchors | |
+
+- On an axis **without gap** the anchors of all elements get the same
+  coordinate: `gap: {x: 10}` puts the anchors on a horizontal line, the
+  elements are aligned at their top (`n`), center (`c`) or bottom (`s`).
+  Without any gap all anchors coincide.
+- On an axis **with gap** the elements follow each other in list order
+  (from left to right, from top to bottom). With `cell: pack` the bounding
+  boxes have the distance gap. Otherwise the anchors have the distance
+  cell + gap, where the cell is computed from the sizes (widths or heights)
+  of all elements: `max` (all elements in cells of the largest size),
+  `min`, `avg` or a [function]({{functions}}) of the document taking the list
+  of sizes: `cell: pitch` with `functions: {"pitch(sizes)": "max(sizes) + 5"}`.
+- Elements with `at` or `around`, and lines, are not arranged: they are
+  placed as usual, relative to the arranged elements.
+- The whole is placed like a group with `at` and `anchor` (or by flow),
+  its outline is the bounding box of the content.
+
+```yaml
+- type: align              # bottom aligned, 10 between the boxes
+  gap: {x: 10}
+  cell: pack
+  cellAnchor: s
+  elements:
+    - {type: square, size: 30}
+    - {type: circle, radius: 25}
+```
+
+![align](examples/align.png)
+
+```yaml
+{{include}{../examples/align.yaml}}
+```
+
+{{table}}
+### Table
+
+Type `table` (the default for elements with `rows`): elements arranged in
+rows and columns.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `rows` | the rows: lists of cells | |
+| `gap` | distance between columns and rows: a [length]({{lengths}}) (`%` of the largest element), `[x, y]` or `{x: .., y: ..}` | 0 |
+| `cell` | cell size: `pack`, `max`, `min`, `avg` or a function, also per axis `{x: .., y: ..}` | `pack` |
+| `cellAnchor` | default position of the elements in their cells: `c` or a compass direction | `c` |
+| `anchors` | additional named anchors | |
+
+- A cell is an element, a text (a text element, `"${s}"` too) or `~` (an
+  empty cell). Rows may have different lengths: the number of columns is
+  the length of the longest row.
+- With `cell: pack` every column is as wide as its widest element and
+  every row as high as its highest one. Otherwise all columns (rows) have
+  the width (height) computed from the widths (heights) of all elements,
+  like for [align]({{align}}).
+- The `anchor` of an element (default `cellAnchor`) is a compass
+  direction: the element's bounding box is put to this position of its
+  cell, for example `w` to the middle of the left side. This is a position
+  of the box, not a reference point: by default (`c`) the box is centered
+  in its cell, also for triangles.
+- Rows and cells can be repeated: a `repeat` entry in `rows` has `rows`
+  as body, a `repeat` entry in a row `elements` (cells).
+- The elements of the cells cannot have `at` or `around`. They are
+  addressed by name like the elements of a group: `t.a.ne`.
+
+```yaml
+- type: table
+  gap: {x: 20, y: 10}
+  rows:
+    - [{type: square, size: 30}, {type: circle, radius: 30}]
+    - ["square", "circle"]           # texts below the largest element
+    - repeat: {values: [1, 2], var: k}
+      rows:
+        - - repeat: {values: [5, 10], var: r}
+            elements:
+              - {type: circle, radius: "${r * k}"}
+```
+
+![table](examples/table.png)
+
+```yaml
+{{include}{../examples/table.yaml}}
+```
+
+{{tree}}
+### Tree
+
+Type `tree`: a tree of elements. `elements` are the roots, every node is
+an element (any shape, text, group, component instance) and may have
+`children`, a list of nodes again with children. All nodes of a depth lie
+on one level over all subtrees: a row (flow `down`, the default, or `up`)
+or a column (`right` or `left`); within a level a node is centered on its
+level. A node is centered over its children, subtrees do not overlap.
+
+| field | meaning |
+|-------|---------|
+| `elements` | the roots of the tree (several roots give a forest) |
+| `children` | (at a node) the child nodes |
+| `flow` | the direction of growth: `down` (default), `up`, `right` or `left` |
+| `gap` | the horizontal and vertical distance of the nodes (lengths `[x, y]`, `%` of the largest node, default `[20, 40]`, for `right` and `left` `[40, 12]`) |
+| `edges` | the line specification of the edges: `type` (`line`, default, or `arrow`), `style`, `stroke`, `arrow`, `route` (for example `manhattan` or `curved`), labels, ... |
+
+The edges run from the side of a node facing its children (`s` for flow
+down) to the opposite side of the child (`n`). The nodes are placed by the
+tree (`at` and `around` are not possible for them); with a `name` they can
+be referenced from outside like the elements of groups (`org.c.ne`).
+
+A node can be a tree itself, for example a subtree growing to the right in
+a tree growing down (a **crosswise subtree**): it is one block on the
+level of its root, the root (its first root) lies on the level line
+like the other nodes of the level, the edge ends at the root, and the
+whole subtree counts for the width and the extent of the level.
+
+```yaml
+- type: tree
+  edges: {route: manhattan}
+  elements:
+    - {type: box, text: Root, children: [{type: box, text: A}, {type: box, text: B, children: [...]}]}
+```
+
+![tree](examples/tree.png)
+
+```yaml
+{{include}{../examples/tree.yaml}}
+```
+
+{{graph}}
+### Graph
+
+Type `graph`: nodes and edges placed by a layout. `nodes` are the nodes
+(all elements except lines), `edges` are the edges (lines between nodes,
+`from` and `to` refer to nodes). Nodes without `at` are free: a stress layout places
+them so that their distances approximate the lengths of the shortest paths
+between them (times `edgeLength`), overlaps of nodes are removed
+afterwards. Nodes with `at` are fixed:
+
+- relative to other fixed nodes or to elements **outside** of the graph:
+  they keep their position, the free nodes are placed around them (the
+  graph is then positioned by its content, so `at` and `anchor` of the
+  graph are not possible);
+- relative to **one free node**: they form a rigid cluster with it, the
+  layout moves the cluster as a whole;
+- relative to several free nodes: they are placed by their `at` after the
+  layout;
+- relative to the **frame of a group** (`at: platform.e + (50;0)`, also
+  together with nodes: `at: "(x(platform.w) - 50; y(lb))"`): they are
+  placed by their `at` after the layout, when the frames are known, for
+  example next to a group (see the [nested groups]({{nested-groups}})).
+
+| field | meaning |
+|-------|---------|
+| `nodes` | the nodes: elements except lines |
+| `edges` | the edges: lines (default type `line`) whose `from` and `to` refer to nodes |
+| `edgeLength` | the ideal length of the edges, a [length]({{lengths}}) (`%` of the largest node, default `100`) |
+| `minLength` | at an edge (or in `edgeDefaults`): the minimal length of the edge, the distance of the outlines of its nodes (joint layout), a [length]({{lengths}}) (`%` of `edgeLength`) |
+| `edgeDefaults` | the defaults of the edges (`type`, `style`, `stroke`, `arrow`, `route`, ...), overridden by the settings of each edge |
+| `avoid` | elements outside of the graph whose areas the free nodes do not overlap, for example elements that fixed nodes refer to |
+| `groups` | groups of nodes laid out close together: frame elements (default type `box`, `gap` 10) whose `members` lists the names of their nodes (and groups); the frames are drawn behind the nodes, other free nodes are kept out of them |
+| `groupEdges` | `direct` (default) or `split`: edges to nodes of other groups end at the frame of the group, edges from there lead to the nodes (see below) |
+| `groupLayout`, `groupDefaults`, `groupLinks` | the layout, the defaults and the links of groups, see [Nested groups]({{nested-groups}}) |
+| `collapsed` | the closed groups, see [Closed groups]({{closed-groups}}) |
+
+The layout is deterministic. Nodes are referenced from outside by the
+name of the graph: `g.x.n`.
+
+![graph](examples/graph.png)
+
+```yaml
+{{include}{../examples/graph.yaml}}
+```
+
+{{groups-of-nodes}}
+#### Groups of nodes
+
+The nodes of a graph can be grouped with `groups`: the layout prefers
+short distances between the members of a group and longer ones to the
+other nodes, the frame of a group is kept free of the other free nodes. A frame with `stroke: none` and
+`fill: none` only keeps the nodes together. Frames are named (default
+`group_N`) and can be referenced like other elements: `g.group_1.n`.
+
+![graph groups](examples/graphgroups.png)
+
+```yaml
+{{include}{../examples/graphgroups.yaml}}
+```
+
+With `groupEdges: split` an edge between nodes of different groups is
+split: the edge ends at the frame of the group of its target, an edge
+from there leads to the target node. If the source is a member of
+another group, its part starts at the frame of that group, an edge from
+the source node leads there. Edges with the same source (or source group)
+and target group share the edge between them, which takes the settings
+(and text) of the first of them; the edges inside of the groups take the
+same settings without `via` and texts. Groups without common members are
+kept apart by half of `edgeLength`.
+
+![graph split edges](examples/graphsplit.png)
+
+```yaml
+{{include}{../examples/graphsplit.yaml}}
+```
+
+{{nested-groups}}
+#### Nested groups
+
+Groups may contain groups: `members` lists nodes and the names of other
+groups. Groups containing groups have a default `gap` of 30, room for
+the pipes between the frames. With `groupLayout: nested` the groups are laid out recursively:
+bottom up, the content of each group is laid out on its own, which gives
+the size of its frame; top down, the frames are laid out as nodes of the
+enclosing group (or the graph), and the points where the edges to the
+other nodes meet a frame are fixed for the layout of its content. Nodes
+with edges to the outside move towards these points. This needs groups
+that are disjoint or nested (no partial overlaps) and no fixed nodes in
+groups, otherwise the joint layout (`groupLayout: joint`, the default) is
+used. Split edges pass the frames of all groups from the outside in.
+
+| field | meaning |
+|-------|---------|
+| `groupLayout` | `joint` (default): all nodes are laid out together, the groups by attraction; `nested`: the groups are laid out recursively as nodes |
+| `groupDefaults` | the defaults of the groups (like a style: `fill`, `stroke`, `corners`, `caption`, ...) |
+| `groupLinks` | the settings of the parts of split edges between the frames of two groups, for example a double line as a pipe: `{stroke: {lines: 2, spacing: 2.5}}` |
+| `linkCounts` | `true`: the pipes are annotated with the number of the edges they carry, for each direction at its start (like multiplicities in UML) |
+
+Parts of edges in opposite directions between the same frames or nodes
+are drawn as one part with line ends at both ends (also inside of the
+groups). The caption of a group can be docked at every side or corner of
+its frame (`position`, `anchor`), with `inside: true` inside of the
+frame, for example at the upper left corner:
+`caption: {value: apps, position: nw, anchor: nw, inside: true}`; the
+layout makes room for it. A caption at a side (`n`, `s`, `e`, `w`, without
+`offset` and `rotate`) moves along the side away from the edges crossing
+the frame there.
+
+![graph nested](examples/graphnested.png)
+
+```yaml
+{{include}{../examples/graphnested.yaml}}
+```
+
+{{closed-groups}}
+#### Closed groups
+
+A closed group is shown as a node instead of its members: the frame
+element with its caption (or text) inside. Edges to its members end at
+the node, edges inside of the group are omitted, multiple edges between
+the same nodes are merged. Enclosing groups contain the node instead of
+the members. The closed groups are given by `collapsed`:
+
+- at a group: `collapsed: true`;
+- at the graph: the list of the names of the closed groups, or `true` for
+  all groups. The list can be given by a parameter of a component:
+  `collapsed: ${closed}`.
+
+The groups are named by `name` (default `group_N`).
+
+![graph collapsed](examples/graphcollapsed.png)
+
+```yaml
+{{include}{../examples/graphcollapsed.yaml}}
+```
+
+{{lines-arrows-connectors}}
+## Lines, arrows and connectors
+
+Lines connect points and elements: plain lines, arrows, block arrows,
+branched, flash and tapered lines, shapes between two points, loops and
+lanes, and their texts.
 
 {{line}}
 ### Line
@@ -827,16 +1585,18 @@ Type `line`, also `connector`. A line is given by points, not by `at`:
 
 | field | meaning |
 |-------|---------|
-| `from`, `to` | start and end point |
+| `from`, `to` | start and end point, also lists of points for a [branched line]({{branched-lines}}) |
 | `via` | list of intermediate points |
+| `junction` | the point where a [branched line]({{branched-lines}}) branches (default: the center of its ends) |
 | `corners` | cut or rounded corners at the `via` points |
 | `arrow` | line end symbols, see [Arrow]({{arrow}}) |
 | `stroke` | line style |
-| `route` | `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points |
-| `gap` | distance of the line ends from their points, for clip mode (`a.*`) from the outlines: one number for both ends or `[start, end]` |
+| `route` | `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points, `flash` (also `lightning`): each segment as a zigzag like a lightning, see [Flash lines]({{flash-lines}}) |
+| `gap` | distance of the line ends from their points, for clip mode (`a.*`) from the outlines: one [length]({{lengths}}) for both ends or `[start, end]` (`%` of the distance of the ends); negative values extend the line beyond its points (into the elements) |
 | `lanes`, `laneGap` | parallel lanes, see [Lanes]({{lanes}}) |
-| `block` | width of a block arrow: the line is drawn as a filled outline, see [Block arrows]({{block-arrows}}) |
-| `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`) |
+| `block` | width of a block arrow, a [length]({{lengths}}) (`%` of the distance of the ends, branched lines: of the longest arm): the line is drawn as a filled outline, see [Block arrows]({{block-arrows}}) |
+| `taper` | `true`: the line is a shape, thin at its ends and as wide as `block` in the middle, with the usual line ends, see [Tapered lines]({{tapered-lines}}) |
+| `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a [length]({{lengths}}): a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`) |
 | `loop` | the loop of a line from an element to itself (`from: a.*, to: a.*`): its position, a compass direction (default `n`), or `{at: e, size: 12}` with the radius, see [Loops]({{loops}}) |
 | `closed` | closes the line chain (from the last point back to `from`): a closed line is filled with `fill` |
 
@@ -871,18 +1631,14 @@ the tangent. Closed lines must not have arrow heads.
 {{include}{../examples/routes.yaml}}
 ```
 
-In the PIC like format: [routes.pic](examples/routes.pic)
-
 ![line](examples/elements/line.png)
 
 ```yaml
 {{include}{../examples/elements/line.yaml}}
 ```
 
-In the PIC like format: [elements/line.pic](examples/elements/line.pic)
-
 {{arrow}}
-### Arrow
+#### Arrow
 
 Type `arrow`: a [line]({{line}}) with an arrow head at the end by default.
 Every line can get symbols at its start and end with `arrow`:
@@ -893,7 +1649,7 @@ arrow: hollow diamond  # shorthand for the end symbol
 arrow:
   start: hollow circle           # [fill] type
   end: {type: square, fill: lightblue, color: navy, size: 10, width: 8}
-  size: 12                       # defaults for both ends
+  size: 12                       # defaults for both ends (lengths: 200% is twice the default)
 ```
 
 Built-in line end symbols:
@@ -934,8 +1690,6 @@ two opposite lines with `half-left` give an equilibrium arrow ⇌.
 ```yaml
 {{include}{../examples/elements/arrow.yaml}}
 ```
-
-In the PIC like format: [elements/arrow.pic](examples/elements/arrow.pic)
 
 {{hotspot-and-clipping}}
 #### Hotspot and clipping
@@ -995,7 +1749,29 @@ and instances the center)
 {{include}{../examples/lineends.yaml}}
 ```
 
-In the PIC like format: [lineends.pic](examples/lineends.pic)
+Square line ends between offset triangles, a component with typed
+parameters for the end points, the clipping and the hotspot:
+
+| variant | result |
+|---------|--------|
+| `from: a.*, to: b.*` | clipped at the triangles: the squares are centered on the borders, the line ends at the squares |
+| `from: a.centroid, to: b.centroid` | not clipped: the squares are centered on the centroids |
+| `clip: false` | the line is not clipped at the symbols: it shows through the transparent square up to its center |
+| `hotspot: e` | the middle of the east side of the squares (the front side in line direction) is put onto the end point at the triangle: the squares lie on the line outside of the triangles |
+
+![squareends](examples/squareends.png)
+
+```yaml
+{{include}{../examples/squareends.yaml}}
+```
+
+Upright line ends keep their orientation for every line direction:
+
+![uprightends](examples/uprightends.png)
+
+```yaml
+{{include}{../examples/uprightends.yaml}}
+```
 
 {{connectors}}
 #### Connectors
@@ -1015,7 +1791,41 @@ equilibrium arrow, `half-right` puts the barbs inside. A line with
 {{include}{../examples/halfarrows.yaml}}
 ```
 
-In the PIC like format: [halfarrows.pic](examples/halfarrows.pic)
+{{clipping}}
+#### Clipping
+
+There is no field to switch clipping on: a line end is clipped when it
+refers to an element with the clip anchor `*` (or `clip`) instead of an
+anchor:
+
+```yaml
+- {type: arrow, from: a.*, to: b.*}          # both ends at the outlines
+- {type: arrow, from: a.e, to: b.*}          # only the end at b clipped
+- {type: arrow, from: a.*, to: b.*, gap: 6}  # 6 units before the outlines
+- {type: arrow, from: s.box.*, to: b.*}      # a part of an instance
+```
+
+The clip anchor is only possible as the first term of `from` and `to`
+(see [Points]({{points}})). The line is computed between the centroids of
+the elements (or towards the neighboring `via` point) and ends where it crosses the outline: so every element can
+be connected without choosing an anchor, the line points to its center.
+For distorted elements the distorted outline is used.
+
+| field | effect at clipped ends |
+|-------|------------------------|
+| `gap` | distance from the outline (one length or `[start, end]`); negative values extend the line into the element |
+| `fitEnds` | block arrows: `true` (default) fits flat ends to the form of the outline (also around corners, at the distance of `gap`) and moves heads back until they only touch it; `false` ends them straight at the clip points, see [Block arrows]({{block-arrows}}) |
+
+A line from an element to itself in clip mode is a loop, see
+[Loops]({{loops}}). Not to be confused with `clip` of line end symbols:
+it decides whether the line ends at the border of the symbol or at its
+hotspot, see [Hotspot and clipping]({{hotspot-and-clipping}}).
+
+![clip](examples/clip.png)
+
+```yaml
+{{include}{../examples/clip.yaml}}
+```
 
 {{block-arrows}}
 #### Block arrows
@@ -1036,13 +1846,29 @@ arrow has no outline, only its fill. With a style setting `type` and
 `block` the block arrow is a connector type of its own (see
 [Styles]({{styles}})).
 
+With clip anchors (`a.*`) the ends of a block arrow are fitted to the
+outlines of the elements: a flat end follows the outline (at a box
+corner, for example, it takes the form of the corner), a head moves back
+until it only touches the outline, also at pointed or indented outlines.
+At a corner of an element the end takes the form of the corner. Without `gap` a flat end lies on
+the outline, as if the element covered the start of the arrow; with `gap` the ends keep this distance from the
+outline. This holds for curved and manhattan routes as well, not for
+loops. With `fitEnds: false` the ends are straight at the clip points
+(on the right of the example):
+
+![blockclip](examples/blockclip.png)
+
+```yaml
+{{include}{../examples/blockclip.yaml}}
+```
+
+The other forms of block arrows:
+
 ![block arrows](examples/blockarrows.png)
 
 ```yaml
 {{include}{../examples/blockarrows.yaml}}
 ```
-
-In the PIC like format: [blockarrows.pic](examples/blockarrows.pic)
 
 The same connectors as normal lines:
 
@@ -1052,7 +1878,97 @@ The same connectors as normal lines:
 {{include}{../examples/connectors.yaml}}
 ```
 
-In the PIC like format: [connectors.pic](examples/connectors.pic)
+{{branched-lines}}
+#### Branched lines
+
+`from` and `to` can be lists of points (`to: [b.*, c.*]`): the line
+branches at the `junction`. It runs from each start to the junction and
+from there to each end, each of these arms routed like a line of its own
+(`route`, clip mode, `gap` at the starts and ends); the start head of
+`arrow` is drawn at every start, the end head at every end. Without
+`junction` it is the center of the starts and ends (with clip mode: of
+the centers of the elements). A list of two numbers is a vector
+(`[10, 20]`), a list of vectors is given by nested lists
+(`[[0, 0], [10, 20]]`). `via` and lanes are not possible for branched
+lines.
+
+A block arrow (`block`) gets one outline around all arms: the arms are
+ordered around the junction and their sides meet there, like the T and
+cross block arrows of presentation programs, but connected to the
+elements. The arms should leave the junction in different directions
+(manhattan arms leaving it in the same direction overlap).
+
+The anchors of a branched line are those of the line from the first start
+over the junction to the first end, and `junction`, `start<n>` and
+`end<n>` (the ends of the arms).
+
+![branches](examples/branches.png)
+
+```yaml
+{{include}{../examples/branches.yaml}}
+```
+
+{{flash-lines}}
+#### Flash lines
+
+`route: flash` draws each segment of a line as a zigzag like a lightning:
+forward beyond the middle on one side, back across the segment and to its
+end. `bend` gives the amplitude, a number or a percentage of the length
+of the segment (default `15%`). Flash lines can have line ends, be block
+arrows and branch. A [tapered]({{tapered-lines}}) flash line is a lightning bolt.
+
+![flash](examples/flash.png)
+
+```yaml
+{{include}{../examples/flash.yaml}}
+```
+
+{{tapered-lines}}
+#### Tapered lines
+
+`taper: true` draws a line with a `block` width as a filled shape: thin at
+its ends and as wide as `block` in the middle, over the whole length of
+the line, also around its corners. With a [flash route]({{flash-lines}}) it
+is a lightning bolt, with a curved route a swoosh. The line ends are the
+usual heads of lines (in the color of the stroke, their size follows the
+width) at the pointed ends, not the heads of block arrows.
+
+![taper](examples/taper.png)
+
+```yaml
+{{include}{../examples/taper.yaml}}
+```
+
+{{shapes-between}}
+#### Shapes between two points
+
+A shape (not a line) with `from` and `to` is a connector: it is
+stretched along the line between two of its anchors, the `spots`
+(default `w` and `e`), and turned so that they lie on `from` and `to`.
+`thickness` is its extent across the line, the length follows the
+points. Its `labels` are placed like the [texts of lines]({{texts-of-lines}})
+(`position`, `side`, also `left` and `right`, `gap`), by default along
+the outline: at the point of the outline beside their position, turned
+along its tangent there (readable) and `gap` away from it. With
+`follow: true` they follow the rounding of the outline, see
+[Texts following lines]({{texts-following-lines}}).
+The `text` stays inside the shape and turns with it. With the clip anchor (`a.*`) the shape ends at the outlines of the
+elements without overlapping them (a wide end moves back until it only
+touches the element). `at`, `around`, `anchor` and `rotate` are not possible then. In
+a [graph]({{graph}}) such shapes are edges for the layout.
+
+| field | meaning |
+|-------|---------|
+| `from`, `to` | the points the spots lie on |
+| `spots` | the two anchors of the shape on `from` and `to` (default `[w, e]`) |
+| `thickness` | the extent across the line, a [length]({{lengths}}) (default and 100%: the extent of the shape) |
+| `gap` | distance of the ends from their points (or the outlines): one [length]({{lengths}}) or `[start, end]` (`%` of the distance of the points), negative values move them into the elements |
+
+![between](examples/between.png)
+
+```yaml
+{{include}{../examples/between.yaml}}
+```
 
 {{loops}}
 #### Loops
@@ -1063,10 +1979,10 @@ to itself in clip mode (`from: a.*, to: a.*`) is a loop: an arc of a
 circle around the point of the outline in the direction `loop` (a compass
 direction, default `n`), from where it leaves the outline to where it
 enters it again (counterclockwise). `loop: {at: ne, size: 14}` also gives
-the radius (default half the distance from the center to the outline, 8
-to 25). A line from an anchor to the same anchor (`from: a.w, to: a.w`)
+the radius, a [length]({{lengths}}) (default half the distance from the
+center to the outline, 8 to 25; `150%` is 1.5 times the default). A line from an anchor to the same anchor (`from: a.w, to: a.w`)
 is a loop at this side. `center` gives the distance of the center of the
-circle from the outline, a number or a percentage of the radius (default
+circle from the outline, a [length]({{lengths}}): a number or a percentage of the radius (default
 `70%`): `0` is a half circle, larger values give a larger part of a
 circle with the ends closer to the position (`loop: {at: w, size: 14,
 center: 90%}`). Line ends, `gap` and block arrows work as for other lines.
@@ -1076,8 +1992,6 @@ center: 90%}`). Line ends, `gap` and block arrows work as for other lines.
 ```yaml
 {{include}{../examples/loops.yaml}}
 ```
-
-In the PIC like format: [loops.pic](examples/loops.pic)
 
 {{lanes}}
 #### Lanes
@@ -1097,7 +2011,7 @@ The default distance of the lanes grows with the width of the stroke
 | field | meaning |
 |-------|---------|
 | `lanes` | the lanes, listed from the left to the right of the direction of the line (like the ends start and end follow its direction): for a line to the east from top to bottom, for a line to the north from left to right |
-| `laneGap` | the distance of the lanes (default 4 times the stroke width, at least `6`); at a lane: its distance to the previous lane |
+| `laneGap` | the distance of the lanes, a [length]({{lengths}}) (`%` of the stroke width; default 4 times the stroke width, at least `6`); at a lane: its distance to the previous lane |
 | `reverse` | at a lane: the lane runs in the opposite direction (its line ends are swapped) |
 
 Lanes are lines: every setting of a line is possible at a lane (except the
@@ -1105,441 +2019,97 @@ points and the route given by the line), also `gap`, the distance of the
 line ends from the outlines (given at the line, it applies to all lanes).
 
 Lanes follow the route of the line (`via`, `manhattan`, `curved`); closed
-lines have no lanes. In the example above the equilibrium style connects a
-box and an ellipse at different heights; a further example:
+lines have no lanes. The example shows an equilibrium style between a box
+and a circle at different heights, three lanes on a curved route (an
+arrow, a dashed line and a reversed arrow) and lanes on a manhattan route
+with a wider gap before the last lane; the [connectors]({{connectors}})
+use the equilibrium style as well.
+
+![lanes](examples/lanes.png)
 
 ```yaml
-- {from: a.*, to: b.*, route: curved, via: [a.c + (0;-60)], laneGap: 8,
-   lanes: [{type: arrow}, {stroke: {dash: dashed}}, {type: arrow, reverse: true}]}
+{{include}{../examples/lanes.yaml}}
 ```
 
-Square line ends between offset triangles, a component with typed
-parameters for the end points, the clipping and the hotspot:
+{{texts-of-lines}}
+### Texts of lines
 
-| variant | result |
-|---------|--------|
-| `from: a.*, to: b.*` | clipped at the triangles: the squares are centered on the borders, the line ends at the squares |
-| `from: a.centroid, to: b.centroid` | not clipped: the squares are centered on the centroids |
-| `clip: false` | the line is not clipped at the symbols: it shows through the transparent square up to its center |
-| `hotspot: e` | the middle of the east side of the squares (the front side in line direction) is put onto the end point at the triangle: the squares lie on the line outside of the triangles |
-
-![squareends](examples/squareends.png)
-
-```yaml
-{{include}{../examples/squareends.yaml}}
-```
-
-In the PIC like format: [squareends.pic](examples/squareends.pic)
-
-Upright line ends keep their orientation for every line direction:
-
-![uprightends](examples/uprightends.png)
-
-```yaml
-{{include}{../examples/uprightends.yaml}}
-```
-
-In the PIC like format: [uprightends.pic](examples/uprightends.pic)
-
-{{align}}
-### Align
-
-Type `align`: a group whose elements are aligned and distributed. Every
-element has a reference point, its `anchor` (default `cellAnchor`,
-default the `centroid`).
-
-| field | meaning | default |
-|-------|---------|---------|
-| `elements` | the elements | |
-| `gap` | distance per axis: a number (both axes), `[x, y]` or `{x: 10}`, `{y: 10}` | no gap |
-| `cell` | cell size on axes with gap: `max`, `min`, `avg`, `pack` or a function, also per axis: `{x: max, y: pack}` | `max` |
-| `cellAnchor` | default anchor of the elements | `centroid` |
-| `anchors` | additional named anchors | |
-
-- On an axis **without gap** the anchors of all elements get the same
-  coordinate: `gap: {x: 10}` puts the anchors on a horizontal line, the
-  elements are aligned at their top (`n`), center (`c`) or bottom (`s`).
-  Without any gap all anchors coincide.
-- On an axis **with gap** the elements follow each other in list order
-  (from left to right, from top to bottom). With `cell: pack` the bounding
-  boxes have the distance gap. Otherwise the anchors have the distance
-  cell + gap, where the cell is computed from the sizes (widths or heights)
-  of all elements: `max` (all elements in cells of the largest size),
-  `min`, `avg` or a [function]({{functions}}) of the document taking the list
-  of sizes: `cell: pitch` with `functions: {"pitch(sizes)": "max(sizes) + 5"}`.
-- Elements with `at` or `around`, and lines, are not arranged: they are
-  placed as usual, relative to the arranged elements.
-- The whole is placed like a group with `at` and `anchor` (or by flow),
-  its outline is the bounding box of the content.
-
-```yaml
-- type: align              # bottom aligned, 10 between the boxes
-  gap: {x: 10}
-  cell: pack
-  cellAnchor: s
-  elements:
-    - {type: square, size: 30}
-    - {type: circle, radius: 25}
-```
-
-![align](examples/align.png)
-
-```yaml
-{{include}{../examples/align.yaml}}
-```
-
-In the PIC like format: [align.pic](examples/align.pic)
-
-{{table}}
-### Table
-
-Type `table` (the default for elements with `rows`): elements arranged in
-rows and columns.
-
-| field | meaning | default |
-|-------|---------|---------|
-| `rows` | the rows: lists of cells | |
-| `gap` | distance between columns and rows: a number, `[x, y]` or `{x: .., y: ..}` | 0 |
-| `cell` | cell size: `pack`, `max`, `min`, `avg` or a function, also per axis `{x: .., y: ..}` | `pack` |
-| `cellAnchor` | default position of the elements in their cells: `c` or a compass direction | `c` |
-| `anchors` | additional named anchors | |
-
-- A cell is an element, a text (a text element, `"${s}"` too) or `~` (an
-  empty cell). Rows may have different lengths: the number of columns is
-  the length of the longest row.
-- With `cell: pack` every column is as wide as its widest element and
-  every row as high as its highest one. Otherwise all columns (rows) have
-  the width (height) computed from the widths (heights) of all elements,
-  like for [align]({{align}}).
-- The `anchor` of an element (default `cellAnchor`) is a compass
-  direction: the element's bounding box is put to this position of its
-  cell, for example `w` to the middle of the left side. This is a position
-  of the box, not a reference point: by default (`c`) the box is centered
-  in its cell, also for triangles.
-- Rows and cells can be repeated: a `repeat` entry in `rows` has `rows`
-  as body, a `repeat` entry in a row `elements` (cells).
-- The elements of the cells cannot have `at` or `around`. They are
-  addressed by name like the elements of a group: `t.a.ne`.
-
-```yaml
-- type: table
-  gap: {x: 20, y: 10}
-  rows:
-    - [{type: square, size: 30}, {type: circle, radius: 30}]
-    - ["square", "circle"]           # texts below the largest element
-    - repeat: {values: [1, 2], var: k}
-      rows:
-        - - repeat: {values: [5, 10], var: r}
-            elements:
-              - {type: circle, radius: "${r * k}"}
-```
-
-![table](examples/table.png)
-
-```yaml
-{{include}{../examples/table.yaml}}
-```
-
-In the PIC like format: [table.pic](examples/table.pic)
-
-{{tree}}
-### Tree
-
-Type `tree`: a tree of elements. `elements` are the roots, every node is
-an element (any shape, text, group, component instance) and may have
-`children`, a list of nodes again with children. All nodes of a depth lie
-on one level over all subtrees: a row (flow `down`, the default, or `up`)
-or a column (`right` or `left`); within a level a node is centered on its
-level. A node is centered over its children, subtrees do not overlap.
+Texts of lines (`text` and `labels`) are placed at `position` (`start`,
+`mid`, `end`, `v<i>`, `30%` or `0.3`, default `mid`):
 
 | field | meaning |
 |-------|---------|
-| `elements` | the roots of the tree (several roots give a forest) |
-| `children` | (at a node) the child nodes |
-| `flow` | the direction of growth: `down` (default), `up`, `right` or `left` |
-| `gap` | the horizontal and vertical distance of the nodes (`[x, y]`, default `[20, 40]`, for `right` and `left` `[40, 12]`) |
-| `edges` | the line specification of the edges: `type` (`line`, default, or `arrow`), `style`, `stroke`, `arrow`, `route` (for example `manhattan` or `curved`), labels, ... |
+| `side` | `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line |
+| `gap` | distance from the line (default 2), a [length]({{lengths}}) (`%` of the font size) |
+| `along` | `true`: the text is rotated in the direction of the line at its position; it is turned by 180° where needed so that it never stands on its head (lines from right to left, vertical lines read from bottom to top). `above` is the side above the readable text |
+| `follow` | `true`: the text follows the line around its curves, character by character, see [Texts following lines]({{texts-following-lines}}) |
 
-The edges run from the side of a node facing its children (`s` for flow
-down) to the opposite side of the child (`n`). The nodes are placed by the
-tree (`at` and `around` are not possible for them); with a `name` they can
-be referenced from outside like the elements of groups (`org.c.ne`).
+Texts at `start` are left aligned, they begin a little inside the line
+(behind a line end symbol) and extend into the line; texts at `end` are
+right aligned accordingly, like multiplicities in UML diagrams. With
+`follow: true` a text follows the line around its curves, see
+[Texts following lines]({{texts-following-lines}}). Other texts
+are centered at their position, but moved along the line where needed, so
+that they do not extend beyond the ends of the line and its line end
+symbols (if the line is long enough). The lines of a multi-line text are
+aligned the same way, unless `align` is given. Horizontal texts at the ends
+of nearly vertical lines are centered. With `along`, `offset` is given in
+the direction of the text; an explicit `anchor` replaces the automatic
+placement. Without `along` the text stays horizontal and is put above,
+below or centered on the position.
 
-A node can be a tree itself, for example a subtree growing to the right in
-a tree growing down (a **crosswise subtree**): it is one block on the
-level of its root, the root (its first root) lies on the level line
-like the other nodes of the level, the edge ends at the root, and the
-whole subtree counts for the width and the extent of the level.
-
-```yaml
-- type: tree
-  edges: {route: manhattan}
-  elements:
-    - {type: box, text: Root, children: [{type: box, text: A}, {type: box, text: B, children: [...]}]}
-```
-
-![tree](examples/tree.png)
+![linelabels](examples/linelabels.png)
 
 ```yaml
-{{include}{../examples/tree.yaml}}
+{{include}{../examples/linelabels.yaml}}
 ```
 
-In the PIC like format: [tree.pic](examples/tree.pic)
+Text sizes are computed from font metrics, see [Fonts]({{fonts}}).
 
-{{graph}}
-### Graph
+{{texts-following-lines}}
+#### Texts following lines
 
-Type `graph`: nodes and edges placed by a layout. `nodes` are the nodes
-(all elements except lines), `edges` are the edges (lines between nodes,
-`from` and `to` refer to nodes). Nodes without `at` are free: a stress layout places
-them so that their distances approximate the lengths of the shortest paths
-between them (times `edgeLength`), overlaps of nodes are removed
-afterwards. Nodes with `at` are fixed:
+`follow: true` sets a text of a line (`text` and `labels`) or a label of
+a shape character by character along the line or the outline of the
+shape, also around curves and roundings. At a [shape between two
+points]({{shapes-between}}) the position is a position of the line, at
+other shapes a compass direction (default `n`): the text follows the
+outline where the direction from the center meets it, outside of it with
+the distance `gap`, with `inside: true` inside, with `side: center` on
+it (for example an arch above a circle). Corners of the outline are rounded a
+little for the text, so that it bends smoothly around them, for example
+at the tip of a diamond:
 
-- relative to other fixed nodes or to elements **outside** of the graph:
-  they keep their position, the free nodes are placed around them (the
-  graph is then positioned by its content, so `at` and `anchor` of the
-  graph are not possible);
-- relative to **one free node**: they form a rigid cluster with it, the
-  layout moves the cluster as a whole;
-- relative to several free nodes: they are placed by their `at` after the
-  layout.
-
-| field | meaning |
-|-------|---------|
-| `nodes` | the nodes: elements except lines |
-| `edges` | the edges: lines (default type `line`) whose `from` and `to` refer to nodes |
-| `edgeLength` | the ideal length of the edges (default `100`) |
-| `minLength` | at an edge (or in `edgeDefaults`): the minimal length of the edge, the distance of the outlines of its nodes (joint layout) |
-| `edgeDefaults` | the defaults of the edges (`type`, `style`, `stroke`, `arrow`, `route`, ...), overridden by the settings of each edge |
-| `avoid` | elements outside of the graph whose areas the free nodes do not overlap, for example elements that fixed nodes refer to |
-| `groups` | groups of nodes laid out close together: frame elements (default type `box`, `gap` 10) whose `members` lists the names of their nodes (and groups); the frames are drawn behind the nodes, other free nodes are kept out of them |
-| `groupEdges` | `direct` (default) or `split`: edges to nodes of other groups end at the frame of the group, edges from there lead to the nodes (see below) |
-| `groupLayout`, `groupDefaults`, `groupLinks` | the layout, the defaults and the links of groups, see [Nested groups]({{nested-groups}}) |
-| `collapsed` | the closed groups, see [Closed groups]({{closed-groups}}) |
-
-The layout is deterministic. Nodes are referenced from outside by the
-name of the graph: `g.x.n`.
-
-![graph](examples/graph.png)
+![followlabels](examples/followlabels.png)
 
 ```yaml
-{{include}{../examples/graph.yaml}}
+{{include}{../examples/followlabels.yaml}}
 ```
 
-In the PIC like format: [graph.pic](examples/graph.pic)
+The text is turned to stay readable (the curve is walked from left to
+right), `position`, `side` (also `left` and `right`) and `gap` work as
+for other texts of lines. The lines of a text are set line by line beside
+the curve: above it the last line is next to it and the others further
+out, below it the first one; with `side: center` the curve runs through
+the middle of the text. A text along any path is a line with
+`stroke: none` (or a light stroke) through the points of the path, as
+element with its own outline see [Curved text]({{curved-text}}). A
+`background` or `border` of such a text is drawn as band around the text
+along the curve, `radius` rounds its corners. Texts with `follow` cannot
+have markup, nor `anchor`, `offset`, `rotate` or `upright`.
 
-{{groups-of-nodes}}
-#### Groups of nodes
-
-The nodes of a graph can be grouped with `groups`: the layout prefers
-short distances between the members of a group and longer ones to the
-other nodes, the frame of a group is kept free of the other free nodes. A frame with `stroke: none` and
-`fill: none` only keeps the nodes together. Frames are named (default
-`group_N`) and can be referenced like other elements: `g.group_1.n`.
-
-![graph groups](examples/graphgroups.png)
+![follow](examples/follow.png)
 
 ```yaml
-{{include}{../examples/graphgroups.yaml}}
+{{include}{../examples/follow.yaml}}
 ```
 
-In the PIC like format: [graphgroups.pic](examples/graphgroups.pic)
+{{definitions}}
+## Definitions
 
-With `groupEdges: split` an edge between nodes of different groups is
-split: the edge ends at the frame of the group of its target, an edge
-from there leads to the target node. If the source is a member of
-another group, its part starts at the frame of that group, an edge from
-the source node leads there. Edges with the same source (or source group)
-and target group share the edge between them, which takes the settings
-(and text) of the first of them; the edges inside of the groups take the
-same settings without `via` and texts. Groups without common members are
-kept apart by half of `edgeLength`.
-
-![graph split edges](examples/graphsplit.png)
-
-```yaml
-{{include}{../examples/graphsplit.yaml}}
-```
-
-In the PIC like format: [graphsplit.pic](examples/graphsplit.pic)
-
-{{nested-groups}}
-#### Nested groups
-
-Groups may contain groups: `members` lists nodes and the names of other
-groups. Groups containing groups have a default `gap` of 30, room for
-the pipes between the frames. With `groupLayout: nested` the groups are laid out recursively:
-bottom up, the content of each group is laid out on its own, which gives
-the size of its frame; top down, the frames are laid out as nodes of the
-enclosing group (or the graph), and the points where the edges to the
-other nodes meet a frame are fixed for the layout of its content. Nodes
-with edges to the outside move towards these points. This needs groups
-that are disjoint or nested (no partial overlaps) and no fixed nodes in
-groups, otherwise the joint layout (`groupLayout: joint`, the default) is
-used. Split edges pass the frames of all groups from the outside in.
-
-| field | meaning |
-|-------|---------|
-| `groupLayout` | `joint` (default): all nodes are laid out together, the groups by attraction; `nested`: the groups are laid out recursively as nodes |
-| `groupDefaults` | the defaults of the groups (like a style: `fill`, `stroke`, `corners`, `caption`, ...) |
-| `groupLinks` | the settings of the parts of split edges between the frames of two groups, for example a double line as a pipe: `{stroke: {lines: 2, spacing: 2.5}}` |
-| `linkCounts` | `true`: the pipes are annotated with the number of the edges they carry, for each direction at its start (like multiplicities in UML) |
-
-Parts of edges in opposite directions between the same frames or nodes
-are drawn as one part with line ends at both ends (also inside of the
-groups). The caption of a group can be docked at every side or corner of
-its frame (`position`, `anchor`), with `inside: true` inside of the
-frame, for example at the upper left corner:
-`caption: {value: apps, position: nw, anchor: nw, inside: true}`; the
-layout makes room for it. A caption at a side (`n`, `s`, `e`, `w`, without
-`offset` and `rotate`) moves along the side away from the edges crossing
-the frame there.
-
-![graph nested](examples/graphnested.png)
-
-```yaml
-{{include}{../examples/graphnested.yaml}}
-```
-
-In the PIC like format: [graphnested.pic](examples/graphnested.pic)
-
-{{closed-groups}}
-#### Closed groups
-
-A closed group is shown as a node instead of its members: the frame
-element with its caption (or text) inside. Edges to its members end at
-the node, edges inside of the group are omitted, multiple edges between
-the same nodes are merged. Enclosing groups contain the node instead of
-the members. The closed groups are given by `collapsed`:
-
-- at a group: `collapsed: true`;
-- at the graph: the list of the names of the closed groups, or `true` for
-  all groups. The list can be given by a parameter of a component:
-  `collapsed: ${closed}`.
-
-The groups are named by `name` (default `group_N`).
-
-![graph collapsed](examples/graphcollapsed.png)
-
-```yaml
-{{include}{../examples/graphcollapsed.yaml}}
-```
-
-In the PIC like format: [graphcollapsed.pic](examples/graphcollapsed.pic)
-
-{{group}}
-### Group
-
-Type `group` (the default for elements with `elements`): elements given in
-place, which are placed, rotated, scaled, ordered and referenced as a whole,
-like an instance of a component without parameters.
-
-| field | meaning | default |
-|-------|---------|---------|
-| `elements` | the elements of the group | |
-| `anchors` | additional named anchors: `{in: a.w}` | |
-| `flow` | flow direction of the elements without `at` | enclosing flow |
-| `flowGap` | distance of elements placed by flow | enclosing gap |
-| `group` | ordering context: `open` or `closed` | open, closed with `opacity`/`shadow` |
-
-- The elements are given with the same syntax as on the top level and may
-  be groups or component instances themselves. Their names only have to
-  be unique inside the group; from outside they are addressed by paths
-  (`g.b.ne`, `g.row.x.*`).
-- Points inside the group refer to the group's coordinate system. They
-  can also refer to elements outside the group, from the inside out up to
-  the next component (components are self-contained). Such a group is
-  positioned by its content: its coordinate system is the one of the
-  enclosing context, so it must not have `at`, `around`, `anchor`,
-  `rotate` or `scale`, and it is not placed by flow. Its elements are
-  placed relative to the outer elements, for example below a header:
-
-  ```yaml
-  - {name: head, type: box, size: [120, 30]}
-  - name: body
-    elements:
-      - {name: x, type: box, anchor: nw, at: head.sw - (0;10)}
-      - {name: y, type: box, anchor: w, at: x.e + (20;0)}
-  ```
-
-  An outer element cannot in turn depend on such a group (cyclic
-  dependency).
-- The outline of a group is the bounding box of its content, so `g.ne`,
-  `g.*`, `around: [g]` and `around` on a group itself work like for
-  instances. `origin` is the origin of the group's coordinate system.
-- Groups are open ordering contexts, with `opacity` or `shadow` they are
-  closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
-  default the gap of the enclosing context (`gap` is the gap for `around`).
-- `rotate` and `scale` of a single element are the short form of a group
-  with one element.
-
-![group](examples/elements/group.png)
-
-```yaml
-{{include}{../examples/elements/group.yaml}}
-```
-
-In the PIC like format: [elements/group.pic](examples/elements/group.pic)
-
-{{upright-elements}}
-#### Upright elements
-
-Rotating a group or an instance rotates its elements with it. With
-`upright: true` an element keeps its orientation relative to the canvas:
-only its position (its center) is rotated with the enclosing elements, for
-example a text in a rotated sign. A `rotate` of an upright element is the
-rotation relative to the canvas.
-
-`upright` only affects drawing: the layout always refers to the
-orientation of the component. Anchors (`l.n`, `l.e`, …), the outline used
-for clipping lines, `around`, flow placement and the bounding box of the
-enclosing group are computed as without `upright` and rotate with the
-enclosing elements, so the layout does not change when an instance is
-rotated. Only the drawing (outline, text, label and caption) is turned
-around the element's center. For elements that are not rotationally
-symmetric, anchors and clipped line ends therefore lie on the outline of
-the component, not on the drawn one. This works for all elements, through all
-levels of groups and instances, and for line end symbols, which then do
-not follow the direction of the line.
-
-The `upright` of a [text]({{text}}) (`text: {upright: true}`) does the same
-for the label of an element only.
-
-![upright](examples/upright.png)
-
-```yaml
-{{include}{../examples/upright.yaml}}
-```
-
-In the PIC like format: [upright.pic](examples/upright.pic)
-
-{{resizable-elements}}
-#### Resizable elements
-
-Scaling a group or an instance (`scale`, also by `around`) scales its
-elements with it, except text elements: they are not resizable by default
-and keep their size, so a text stays readable in a smaller or larger
-instance. `resizable` selects this for any element: with `resizable: false`
-an element keeps its size relative to the canvas, only its position (its
-center) is scaled with the enclosing elements; `resizable: true` lets a
-text element scale. An own `scale` of the element still applies. Like
-`upright`, `resizable` only affects drawing, the layout refers to the size
-of the component. Lines follow their points, `resizable: false` is not
-possible for them; labels and captions scale with their element.
-
-`scaleTexts: true` at a group or instance makes all its text elements
-(also those of nested instances) resizable, so the same component can be
-used in different sizes, texts included. A `resizable` of an element
-still wins.
-
-![resizable](examples/resizable.png)
-
-```yaml
-{{include}{../examples/resizable.yaml}}
-```
-
-In the PIC like format: [resizable.pic](examples/resizable.pic)
+Definitions are used by the elements: components (element types of their
+own), includes and libraries, styles, variables, expressions and
+functions.
 
 {{components}}
 ### Components
@@ -1581,7 +2151,7 @@ The fields of a component definition:
 | field | meaning |
 |-------|---------|
 | `description` | text describing the component (shown by the help of editors) |
-| `params` | the parameters: name and default value, or `{type: .., default: .., description: ..}` (types `any`, `number`, `int`, `string`, `bool`, `color`, `point`, `list`, `element`, `elements`, `elementref`, `elementrefs`, `style`); a parameter without default (`~`) is required |
+| `params` | the parameters: name and default value, or `{type: .., default: .., description: ..}` (types `any`, `number`, `length`, `int`, `string`, `bool`, `color`, `point`, `list`, `element`, `elements`, `elementref`, `elementrefs`, `style`); a parameter without default (`~`) is required |
 | `elements` | the elements drawn for each instance, in the coordinate system of the component |
 | `anchors` | additional named anchors of the instances: points relative to the elements (`in: box.w`) |
 | `exports` | named values of the instances (numbers or lists): `s1.name` in points, [`exports(e)`]({{exports}}) in expressions |
@@ -1628,8 +2198,6 @@ parameter values in `params`.
 {{include}{../examples/elements/component.yaml}}
 ```
 
-In the PIC like format: [elements/component.pic](examples/elements/component.pic)
-
 {{typed-parameters}}
 #### Typed parameters
 
@@ -1650,6 +2218,7 @@ params:
 |------|-------|
 | `any` | any value (default) |
 | `number`, `int` | number, integral number |
+| `length` | a number (px) or an absolute [length]({{value-types}}) like `2cm`, given to the component as number in px |
 | `string` | text |
 | `bool` | `true` or `false` |
 | `color` | [color]({{colors}}) |
@@ -1690,8 +2259,6 @@ keeps its call site.
 {{include}{../examples/params.yaml}}
 ```
 
-In the PIC like format: [params.pic](examples/params.pic)
-
 {{element-references}}
 #### Element references
 
@@ -1718,8 +2285,6 @@ count for the size and the outline of the instance.
 ```yaml
 {{include}{../examples/refs.yaml}}
 ```
-
-In the PIC like format: [refs.pic](examples/refs.pic)
 
 {{exports}}
 #### Exports
@@ -1813,35 +2378,68 @@ spaces (`net:cloud`); a named element needs a space after its colon
 {{include}{../examples/qualified.yaml}}
 ```
 
-In the PIC like format: [qualified.pic](examples/qualified.pic)
+The library is the directory [lib](lib) of the repository. It is not built
+into the command line tool, it is found by the search path `PICTURE_LIB`:
+a list (separated like `PATH`) of directories (a copy of [lib](lib) or
+others) and base URLs, like the library of the playground
+(`PICTURE_LIB=https://mandelsoft.github.io/picture/lib/`, always the
+version of `main`). The web pages load it from `lib/` relative to the page
+(option `library`).
 
-An entry without directory and extension is taken from the library: first
-from the directories listed in the environment variable `PICTURE_LIB`
-(separated like `PATH`), then from the built-in library (directory
-[lib](lib) of the repository). Other entries are files relative to the
-including description, in any supported input format.
+An include is searched like this:
 
-The built-in library (each entry has its own description in [lib](lib)):
+- a URL or an absolute file is loaded as given,
+- a relative file is searched relative to the including description, then
+  in the entries of the search path, the first one that has it is taken
+  (`include: [shapes/box.yaml]` with `PICTURE_LIB=~/pics:/opt/pics`:
+  `./shapes/box.yaml`, `~/pics/shapes/box.yaml`, `/opt/pics/shapes/box.yaml`),
+- a library entry (a name without extension and directory, or
+  `entry/part`: `cloud`, `flags/icons`) is searched the other way round:
+  in the search path first, then relative to the including description
+  (a description `actor.yaml` can include the library entry `actor`),
+- at last a library entry beside the including description in a library: `lib/flags/flags.yaml`
+  includes `flag`, that is `lib/flag/flag.yaml`. So a library file can also
+  be included directly by its path or URL (`include:
+  [https://mandelsoft.github.io/picture/lib/flags/flags.yaml]`).
+
+The extension can be omitted: then `.yaml`, `.yml` and the extensions of
+the other input formats (`.pic`, ...) are tried, each as `name<ext>` and
+as `name/<last element of name><ext>` in its own directory: `cloud` is
+`cloud.yaml` or `cloud/cloud.yaml` (or `cloud.pic`, ...), like the entries
+of [lib](lib) (each with its documentation `cloud/README.md`), `flags/icons`
+is `flags/icons.yaml` (a further description of the entry `flags`). With
+an extension only the file with that extension is taken. Nothing can be
+tried by URL (a base URL of the search path or a description loaded by
+URL): there the first URL is taken, without extension `name.yaml`, for a
+name without directory `name/name.yaml`. A description loaded by URL
+includes files relative to its URL and library entries from the search
+path.
+
+The library (each entry has its own description in [lib](lib)):
 
 | name | content |
 |------|---------|
-| [`cloud`](lib/cloud.md) | a cloud: asymmetric puffs, or the pictograms `round` and `flat` |
-| [`database`](lib/database.md) | a database cylinder |
-| [`document`](lib/document.md) | a document with a wavy bottom edge, also stacked |
-| [`note`](lib/note.md) | a note with a folded corner |
-| [`callout`](lib/callout.md) | a speech bubble with a tail |
-| [`actor`](lib/actor.md) | a stick figure for persons and roles |
-| [`chevron`](lib/chevron.md) | an arrow shaped process step |
-| [`heart`](lib/heart.md) | a heart |
-| [`hierarchy`](lib/hierarchy.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
+| [`cloud`](lib/cloud/README.md) | a cloud: asymmetric puffs, or the pictograms `round` and `flat` |
+| [`database`](lib/database/README.md) | a database cylinder |
+| [`document`](lib/document/README.md) | a document with a wavy bottom edge, also stacked |
+| [`note`](lib/note/README.md) | a note with a folded corner |
+| [`callout`](lib/callout/README.md) | a speech bubble with a tail |
+| [`actor`](lib/actor/README.md) | a stick figure for persons and roles |
+| [`chevron`](lib/chevron/README.md) | an arrow shaped process step |
+| [`heart`](lib/heart/README.md) | a heart |
+| [`flag`](lib/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
+| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones in `flags/icons` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
+| [`hierarchy`](lib/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
 
 All of them take a `label` (a text or an [element]({{elements-as-labels}})) and
-a `look` (a [style]({{styles}}) overriding the default look). In Go they are
+a `look` (a [style]({{styles}}) overriding the default look), except
+`flag` (its flag takes any element as cloth) and `flags` (the national
+flags). In Go they are
 offered as functions of package [`pkg/library`](pkg/library).
 
 The command `hack/lib2go` generates such a Go package also for other
 descriptions (`go run ./hack/lib2go -src dir -out pkg/shapes -package
-example.com/x/pkg/shapes [-ref dir/]`). Only the built-in library is
+example.com/x/pkg/shapes [-ref dir/]`). Only the library [lib](lib) is
 included without prefix: the functions of other packages include their
 descriptions as named includes (`Document.IncludePackage`), the prefix
 belongs to the full import path of the package (its last element,
@@ -1854,7 +2452,7 @@ and the written description names the prefixes
 {{library-cloud}}
 #### Library: `cloud`
 
-{{include}{lib/cloud.md}{doc}}
+{{include}{lib/cloud/README.md}{doc}}
 
 ![cloud](examples/lib/cloud.png)
 
@@ -1862,12 +2460,10 @@ and the written description names the prefixes
 {{include}{../examples/lib/cloud.yaml}}
 ```
 
-In the PIC like format: [lib/cloud.pic](examples/lib/cloud.pic)
-
 {{library-database}}
 #### Library: `database`
 
-{{include}{lib/database.md}{doc}}
+{{include}{lib/database/README.md}{doc}}
 
 ![database](examples/lib/database.png)
 
@@ -1875,12 +2471,10 @@ In the PIC like format: [lib/cloud.pic](examples/lib/cloud.pic)
 {{include}{../examples/lib/database.yaml}}
 ```
 
-In the PIC like format: [lib/database.pic](examples/lib/database.pic)
-
 {{library-document}}
 #### Library: `document`
 
-{{include}{lib/document.md}{doc}}
+{{include}{lib/document/README.md}{doc}}
 
 ![document](examples/lib/document.png)
 
@@ -1888,12 +2482,10 @@ In the PIC like format: [lib/database.pic](examples/lib/database.pic)
 {{include}{../examples/lib/document.yaml}}
 ```
 
-In the PIC like format: [lib/document.pic](examples/lib/document.pic)
-
 {{library-note}}
 #### Library: `note`
 
-{{include}{lib/note.md}{doc}}
+{{include}{lib/note/README.md}{doc}}
 
 ![note](examples/lib/note.png)
 
@@ -1901,12 +2493,10 @@ In the PIC like format: [lib/document.pic](examples/lib/document.pic)
 {{include}{../examples/lib/note.yaml}}
 ```
 
-In the PIC like format: [lib/note.pic](examples/lib/note.pic)
-
 {{library-callout}}
 #### Library: `callout`
 
-{{include}{lib/callout.md}{doc}}
+{{include}{lib/callout/README.md}{doc}}
 
 ![callout](examples/lib/callout.png)
 
@@ -1914,12 +2504,10 @@ In the PIC like format: [lib/note.pic](examples/lib/note.pic)
 {{include}{../examples/lib/callout.yaml}}
 ```
 
-In the PIC like format: [lib/callout.pic](examples/lib/callout.pic)
-
 {{library-actor}}
 #### Library: `actor`
 
-{{include}{lib/actor.md}{doc}}
+{{include}{lib/actor/README.md}{doc}}
 
 ![actor](examples/lib/actor.png)
 
@@ -1927,12 +2515,10 @@ In the PIC like format: [lib/callout.pic](examples/lib/callout.pic)
 {{include}{../examples/lib/actor.yaml}}
 ```
 
-In the PIC like format: [lib/actor.pic](examples/lib/actor.pic)
-
 {{library-chevron}}
 #### Library: `chevron`
 
-{{include}{lib/chevron.md}{doc}}
+{{include}{lib/chevron/README.md}{doc}}
 
 ![chevron](examples/lib/chevron.png)
 
@@ -1940,12 +2526,10 @@ In the PIC like format: [lib/actor.pic](examples/lib/actor.pic)
 {{include}{../examples/lib/chevron.yaml}}
 ```
 
-In the PIC like format: [lib/chevron.pic](examples/lib/chevron.pic)
-
 {{library-heart}}
 #### Library: `heart`
 
-{{include}{lib/heart.md}{doc}}
+{{include}{lib/heart/README.md}{doc}}
 
 ![heart](examples/lib/heart.png)
 
@@ -1953,12 +2537,10 @@ In the PIC like format: [lib/chevron.pic](examples/lib/chevron.pic)
 {{include}{../examples/lib/heart.yaml}}
 ```
 
-In the PIC like format: [lib/heart.pic](examples/lib/heart.pic)
-
 {{library-hierarchy}}
 #### Library: `hierarchy`
 
-{{include}{lib/hierarchy.md}{doc}}
+{{include}{lib/hierarchy/README.md}{doc}}
 
 ![hierarchy](examples/lib/hierarchy.png)
 
@@ -1966,7 +2548,448 @@ In the PIC like format: [lib/heart.pic](examples/lib/heart.pic)
 {{include}{../examples/lib/hierarchy.yaml}}
 ```
 
-In the PIC like format: [lib/hierarchy.pic](examples/lib/hierarchy.pic)
+{{library-flag}}
+#### Library: `flag`
+
+{{include}{lib/flag/README.md}{doc}}
+
+![flag](examples/lib/flag.png)
+
+```yaml
+{{include}{../examples/lib/flag.yaml}}
+```
+
+{{library-flags}}
+#### Library: `flags`
+
+{{include}{lib/flags/README.md}{doc}}
+
+![flags](examples/lib/flags.png)
+
+```yaml
+{{include}{../examples/lib/flags.yaml}}
+```
+
+The national flags of the library ([all names](lib/flags/README.md#national-flags)):
+
+![nationalflags](examples/lib/nationalflags.png)
+
+The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (`flags/icons`, converted into paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
+
+![flagicons](examples/lib/flagicons.png)
+
+{{styles}}
+### Styles
+
+Styles are named element settings, defined in `styles` and applied with
+`style` (a name or a list of names). They keep elements of the same kind
+formatted the same way:
+
+```yaml
+defaults:                                    # for all elements
+  stroke: {color: darkslategray, width: 1.5}
+  caption: {size: 9}
+styles:
+  line: {arrow: end}                         # applied to all lines (also arrow, connector, untyped)
+  node:
+    type: box                                # a style may also set the type
+    fill: {gradient: [lightsteelblue, white]}
+    shadow: true
+  important:
+    style: node                              # styles may be based on other styles
+    stroke: "2 red"
+    caption: {color: red}
+elements:
+  - {style: node, text: A}                   # a box with the node format
+  - {type: rect, style: [node, important], caption: critical}
+```
+
+Settings are merged in this order: `defaults`, the style named like the
+element type, the styles listed in `style` (in this order, each after the
+styles it is based on), the element itself. Nested settings (like `stroke`,
+`fill`, `text` or `caption`) are merged field by field, so an element can
+change single settings of its style, and a style based on another style
+extends it and overrides single settings. The paint of a fill or a stroke
+(color, pattern, bitmap or gradient, for fills also `none`) is replaced as
+a whole: `fill: black` replaces the gradient of a style, while other
+settings like `opacity` or `width` are kept. Text elements take only `text`
+and `caption` from `defaults`.
+
+The style named like the element type (a **type style**) gives defaults per
+element type. It is looked up for the effective type of the element: the
+`type` of the element, otherwise the type set by its styles, otherwise the
+type inferred from its fields (`from`/`to`: line, `elements`: group,
+else rect). Aliases of a type share their type styles: a style `rect`
+applies also to `box` and `rectangle`, `line` also to `arrow` and
+`connector`, `ellipse` to `oval`, `diamond` to `rhombus`, `polygon` to
+`ngon`, `point` to `coordinate`. In each scope a style with the name used
+for the type is preferred to the aliases; a type style of an inner scope
+wins over those of outer scopes. Instances of a component take the style
+named like the component.
+
+A style that sets a type defines a **type of its own**: an element with
+the name of the style as `type` gets the type of the style and its
+settings (after the type style of that type), the settings of the element
+override them. So a connector style is used like a line type, and a
+single setting like the color or the width is given at the element. The
+names of the built-in types (line, arrow, connector, box, ...) stay the
+built-in types; a style with such a name only sets the defaults of that
+type:
+
+```yaml
+styles:
+  equilibrium:
+    type: line
+    gap: 4
+    lanes: [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
+elements:
+  - {type: equilibrium, from: a.*, to: b.*, stroke: "2 crimson"}
+```
+
+Such types may be based on each other (a style with `type: equilibrium`);
+built-in types and components are not replaced by styles.
+In the [PIC like format]({{pic-like-format}}) such a type is used like a
+built-in one:
+
+```
+style equilibrium: line gap: 4 lanes: [{arrow: {end: "half-left"}}, {arrow: {end: "half-left"}, reverse}]
+equilibrium from a.* to b.* stroke: "2 crimson"
+```
+
+`style` also takes style specifications: element settings given in place,
+like the definition of a style (`style: [node, {fill: gold}]`). This is
+useful for parameters of type `style` of components: a component offers
+one parameter for its look instead of a parameter per setting, and the
+caller passes a style name or the settings. The `text` field of a style
+is its sub-style for texts: it formats the texts (labels) of the elements
+using the style, and may refer to a named style itself
+(`text: {style: em}`).
+
+```yaml
+components:
+  badge:
+    params:
+      label: ""
+      look: {type: style, default: []}
+    styles:
+      badgeLook: {fill: lightsteelblue, text: {bold: true}}
+    elements:
+      - {type: rect, style: [badgeLook, "${look}"], text: "${label}"}
+elements:
+  - {type: badge, params: {label: A}}
+  - {type: badge, params: {label: B, look: {fill: gold, text: {color: navy, italic: true}}}}
+```
+
+{{style-scopes}}
+#### Style scopes
+
+Not only the document, also every element (typically a group or a
+component instance) and every component can define `styles`. Style names
+are scoped: a name is searched from the inside out:
+
+1. the styles of the element itself,
+2. the styles of the component, for elements of a component,
+3. the styles of the enclosing elements (groups, instances), from the inner
+   to the outer ones (for elements of a component only with
+   [`styleScope: dynamic`]({{static-and-dynamic-scope-of-components}})),
+4. the styles of the document.
+
+An inner style hides an outer one with the same name. If it is based on a
+style with its own name (`node: {style: node, …}`), it extends the outer
+style: the base is searched further outside. The style named like the
+element type is searched the same way, so a group can, for example, give
+all its arrows another color with `styles: {arrow: {stroke: red}}`.
+
+```yaml
+styles:
+  node: {type: box, fill: lightsteelblue}
+elements:
+  - {style: node, text: outer}               # lightsteelblue
+  - name: g
+    styles:
+      node: {style: node, fill: palegreen}   # extends the outer node
+      box: {corners: 5}                      # all boxes of the group
+    elements:
+      - {style: node, text: inner}           # box, palegreen, corners 5
+```
+
+{{static-and-dynamic-scope-of-components}}
+##### Static and dynamic scope of components
+
+For groups, the place where they are written and the place where they are
+used are the same. Components are written in `components` but used by
+instances anywhere; `styleScope` selects where the styles are searched that
+the component does not define itself:
+
+| `styleScope` | styles searched after the component's own styles |
+|--------------|---------------------------------------------------|
+| `dynamic` | the instance and its enclosing elements, then the document: instances can be formatted differently (themes) |
+| `static` (default) | only the document: all instances look the same, wherever they are used |
+
+```yaml
+components:
+  server:                     # static (default): looks the same everywhere
+    elements:
+      - {name: box, style: node, text: server}
+  themed:
+    styleScope: dynamic       # can be styled by its instances
+    elements:
+      - {name: box, style: node, text: themed}
+elements:
+  - {type: server, styles: {node: {style: node, fill: palegreen}}}   # no effect
+  - {type: themed, styles: {node: {style: node, fill: palegreen}}}   # green
+```
+
+`styleScope: dynamic` in the document makes dynamic the default for all
+components; a component with `styleScope: static`
+always uses the styles where it is written.
+
+![styles](examples/styles.png)
+
+```yaml
+{{include}{../examples/styles.yaml}}
+```
+
+{{variables-and-expressions}}
+### Variables and expressions
+
+`${...}` evaluates an expression anywhere in the description: in numbers,
+texts, colors, points and names.
+
+```yaml
+vars:
+  w: 80
+  main: steelblue
+  gap: "${w / 4}"                     # variables may use the previous ones
+functions:
+  shade(i): mix(main, white, i * 20%)
+  fact(n): "n <= 1 ? 1 : n * fact(n - 1)"
+elements:
+  - {name: a, type: box, width: "${w}", fill: "${shade(1)}", text: "${format('%d px', w)}"}
+  - {name: "b${2 * 3}", type: box, anchor: w, at: "a.e + (${gap};0)"}
+```
+
+- A value that consists only of `${...}` gets the result with its type
+  (number, text, boolean, list or structure). Otherwise the results are
+  inserted as text: `"b${i}.e"`, `"${n} disks"`.
+- `$${` gives a literal `${`.
+- Expressions are evaluated before the layout: they know variables,
+  parameters and functions, but no element positions. Positions are computed
+  by [point expressions]({{points}}), which can contain `${...}` parts:
+  `"(${x0 + i * 50};0)"`.
+
+{{variables}}
+#### Variables
+
+`vars` defines variables in the document, in components (evaluated per
+instance, with access to the parameters), in elements (for the element and
+its nested elements, for example the elements of a group) and in `repeat`
+(per iteration). Inner variables hide outer ones. Values are YAML values,
+expressions or structures; structures can be accessed with `.field` or
+`["field"]`, lists with `[index]` (negative indices count from the end).
+
+{{expressions}}
+#### Expressions
+
+| syntax | meaning |
+|--------|---------|
+| `12`, `1.5e3` | numbers |
+| `30%`, `2cm`, `12pt`, `45deg`, `0.5rad` | ratios, lengths and angles, see [below]({{value-types}}) |
+| `'text'`, `"text"` | texts (`\'`, `\"`, `\n`, `\t`) |
+| `true`, `false`, `null`, `pi` | constants |
+| `[1, 2, 3]` | list |
+| `name`, `p.x`, `list[0]` | variables, fields, list elements |
+| `red`, `steelblue` | color names that are no variable are texts |
+| {{operators}}`+ - * /` | arithmetic; `+` also concatenates texts and lists, a text and another value cannot be added |
+| `== != < <= > >=` | comparison of numbers (of the same kind) and texts |
+| `&& \|\| !` | logical operators |
+| `c ? a : b` | condition |
+| `f(a, b)` | function call |
+
+For number fields a percentage is another notation of a fraction: `30%`
+and `0.3` are the same (`opacity: 50%`, text positions on lines `position:
+0.3`, line anchors `l.0.3`, gradient stops, `between(a, b, 0.3)`). So a
+number parameter can be used for these fields: `position: "${f}"` with `f:
+30%` or `f: 0.3`. For [lengths]({{lengths}}) and angles a percentage is
+relative to a base.
+
+{{value-types}}
+##### Numbers, ratios, lengths and angles
+
+Numeric values have a kind, numbers with a unit are typed:
+
+| kind | literals | stored as | a plain number with `+`, `-`, comparisons |
+|------|----------|-----------|-------------------------------------------|
+| number | `12`, `0.5` | | |
+| ratio | `30%` | the fraction (0.3) | percent points: `30% + 5` is `35%` |
+| length | `2px`, `12pt`, `1pc`, `5mm`, `2cm`, `1in` | px (the unit of the picture, 96 per inch) | px: `2cm + 3` is 2cm and 3px |
+| angle | `45deg`, `45°`, `0.5rad`, `0.25turn` | degrees | degrees: `0.5turn + 10` is 190 degrees |
+
+The operators keep or refine the kind; combinations without a meaning are
+errors:
+
+| operation | result |
+|-----------|--------|
+| `x + n`, `x - n` (n a number) | the kind of x |
+| `r * r` (ratios) | ratio: `30% * 50%` is `15%` |
+| `n * x`, `r * x`, `x / n`, `x / r` | the kind of x: `50% * 2cm` is `1cm`, `2cm / 50%` is `4cm` |
+| `l / l`, `a / a` (same kind) | number: `1turn / 90deg` is 4 |
+| `l + a`, `l * l`, `l * a`, `a * a`, `n / l`, ... | error |
+| `r + l`, `min(l, r)`, `l > r ? ...` (a ratio with a length or angle) | depends on the base: see below |
+
+The functions `abs`, `floor`, `ceil`, `round`, `min`, `max`, `clamp`,
+`mod` and `hypot` keep the kind (rounding in the unit of the value:
+`floor(2.5cm)` is `2cm`), `sin`, `cos` and `tan` take angles (a number:
+degrees), `asin`, `acos`, `atan` and `atan2` return angles, `sqrt`, `pow`,
+`exp` and `log` take numbers and ratios.
+
+A ratio refers to the *base* of the place the value is used: 30% of a
+length is a length, 30% of an angle an angle. A value combining a ratio
+with a length or angle beyond scaling (`2cm + 30%`, `min(2cm, 30%)`) has
+its kind (a length), but its value depends on the base: it stays an
+expression (of literals only) and is evaluated where it is used, for
+example as width relative to the enclosing element. So such values can be
+passed as parameters of components and are written unchanged by the
+conversions (PIC, JSON, Go).
+
+The result must fit the field: a plain number fits everywhere,
+
+| field | number | ratio | length | angle |
+|-------|--------|-------|--------|-------|
+| [lengths]({{lengths}}) | px | of the base of the field | ✓ | error |
+| angles (`rotate`, `startAngle`, the `angle` of gradients and their stops, `from` and `to` of a `sector`) | degrees | of the full circle (`25%` is 90 degrees) | error | ✓ |
+| other numbers (`opacity`, `scale`, `inner`, text positions on lines, ...) | ✓ | the fraction | error | error |
+
+Every value is an expression, a single literal too. A text with `${...}`
+is an expression: `"${w}"` alone is the value of `w` with its type, a text
+with more (`"w: ${w}"`) is a text (the texts of the values joined). A text
+without `${...}` at a place without a fixed type (a parameter, a variable,
+the values of a repetition) is read as expression of literals if that has a
+number, a ratio, a length or an angle as value: `w: 5mm` is a length,
+`w: 2cm + 10%` a length relative to the base of the place it is used. Other
+texts are texts (`w: Start`, `c: red`, `t: a - b`). Quotes do not matter in
+YAML and JSON (`"5mm"` is `5mm`); a leading backslash makes a text:
+`w: \5mm` is the text `5mm`, `\\x` the text `\x`. Fields take the text
+without the backslash (`text: \5mm` shows `5mm`). In PIC, a quoted string
+is always a text and a value is written without quotes (`width: 5mm`).
+
+A text value is a text: it is never read as value, not by an operator and
+not in a field of a number, length or angle (`width: "${w}"` with the text
+`w` is an error). `val(t)` reads a text as value (`${val(w) * 2}`),
+`str(x)` converts a value into a text. `+` joins texts and adds values, a
+text and another value cannot be added (`${'w: ' + str(w)}`, or
+`"w: ${w}"`). Texts compared with texts are compared as texts.
+
+Where a text is expected (the content of texts, labels and captions), the
+value of an expression must be a text: `text: "${n}"` with a number `n` is
+an error, `text: "${str(n)}"` or `text: "n = ${n}"` are texts.
+
+Fields of lengths and angles also take such expressions directly, without
+`${...}`: `width: 2cm + 10%`, `rotate: 0.25turn` (in a flow mapping
+`{...}` quote values with commas: `width: "min(30%, 1in)"`).
+
+![units](examples/units.png)
+
+```yaml
+{{include}{../examples/units.yaml}}
+```
+
+
+{{built-in-functions}}
+#### Built-in functions
+
+Angles are given in degrees, fractions also as percentages.
+
+{{color-functions}}
+##### Colors
+
+Colors are values of their own type: the color names (`steelblue`, `none`)
+and the results of the color functions (`rgb`, `hsl`, `mix`, `lighten`,
+`darken`, `alpha`). Color functions also accept texts of colors (`"#ffd700"`,
+variables like `primary: steelblue`). This allows color variables for
+particular purposes:
+
+```yaml
+vars:
+  primary: steelblue
+  accent: ${lighten(primary, 30%)}
+  inverse: ${rgb(255 - primary.r, 255 - primary.g, 255 - primary.b)}
+```
+
+| field | meaning |
+|---|---|
+| `c.r`, `c.g`, `c.b` | components 0..255 |
+| `c.alpha` | opacity 0..1 |
+| `c.hex` | `#rrggbb` (`#rrggbbaa` with alpha) |
+
+`==` compares the color values: `red == rgb(255, 0, 0)` is true. As text, a
+named color is its name and other colors are `#rrggbb` or `#rrggbbaa`.
+
+{{functions}}
+##### Functions
+
+
+{{execute}{go}{run}{../cmd/picture}{-functions}}
+
+{{user-defined-functions}}
+#### User defined functions
+
+`functions` defines functions by a declaration `name(param, ...)` and an
+expression. They can be given in the document, in components and in
+elements like `vars`, may use the variables and functions visible where
+they are defined, and may call themselves (recursion, with a condition to
+end it):
+
+```yaml
+functions:
+  area(w, h): w * h
+  col(i): hsl(i * 60, 70%, 50%)
+  fib(n): "n < 2 ? n : fib(n - 1) + fib(n - 2)"
+```
+
+Expressions containing `:` must be quoted in YAML.
+
+{{repeat-and-conditions}}
+#### Repeat and conditions
+
+Element lists (`elements` of the document, groups and components, also
+`nodes`, `edges` and `groups` of graphs, `children` of trees and `lanes`
+of lines) support three special entries:
+
+```yaml
+elements:
+  - repeat: {var: i, count: 5}                     # i = 0..4
+    elements:
+      - {name: "b${i}", type: box, at: "(${i * 90};0)"}
+  - repeat: {var: i, from: 1, to: 4}               # i = 1..4, also step
+    if: "${i != 2}"                                # skip an iteration
+    vars: {x: "${i * 90}"}                         # per iteration
+    elements:
+      - {type: arrow, from: "b${i - 1}.*", to: "b${i}.*"}
+  - repeat: {var: c, index: k, values: [red, green, blue]}   # or "${list}"
+    elements:
+      - {type: circle, fill: "${c}", at: "(${k * 30};-60)"}
+  - if: "${debug}"                                 # element only if true
+    type: text
+    text: debug
+```
+
+- `repeat` creates the elements for every value of the loop variable `var`
+  (default `i`): `count: n` (0..n-1), `from`/`to`/`step` (`to` included) or
+  `values` (a list, also a list of elements). `index` names a variable with
+  the number of the iteration. The shorthand `repeat: 3` repeats 3 times.
+- The created elements are part of the enclosing list; their names must be
+  unique, so they usually contain the loop variable.
+- `if` on an element or a repeat removes it if the condition is false.
+- `use` takes an element specification (for example an
+  [element parameter]({{typed-parameters}})) and adds or replaces fields.
+- An entry `- "${list}"` inserts a list of element specifications.
+
+![expressions](examples/expressions.png)
+
+```yaml
+{{include}{../examples/expressions.yaml}}
+```
 
 {{points}}
 ## Points
@@ -1980,7 +3003,7 @@ A point is an expression: a sum of terms combined with `+` and `-`.
 | `(100;50)` or `100;50` | vector: the components are separated by `;` |
 | `20@45` | polar vector: length 20 in direction 45° |
 | `a` | reference point of element `a`: its `centroid` (the center for symmetric shapes and instances) |
-| `a.<anchor>` | anchor of element `a` |
+| `a.<anchor>` | anchor of element `a`, see [Anchors]({{anchors}}) |
 | `s.box.<anchor>` | anchor of element `box` inside the component instance `s` (any depth) |
 | `a.*` or `a.clip` | clip mode, only as first term of a line's `from`/`to`: the line is computed from the centroid (the visual center: for triangles at a third of the height, for symmetric shapes the center), and the point is where the line crosses the border of `a` (also nested: `s.box.*`) |
 
@@ -1996,8 +3019,6 @@ ends at the centroid of `t2` (`to: t2.centroid`, not clipped):
 ```yaml
 {{include}{../examples/clip.yaml}}
 ```
-
-In the PIC like format: [clip.pic](examples/clip.pic)
 
 Points can also be computed:
 
@@ -2021,8 +3042,6 @@ connection leaves the outlines:
 {{include}{../examples/border.yaml}}
 ```
 
-In the PIC like format: [border.pic](examples/border.pic)
-
 The components of vectors are separated by `;`, which has no meaning in
 YAML, so vectors need no quotes in flow collections: `{at: a.e + (10;-5)}`.
 Parentheses without `;` group: `(a.e - b.w) / 2` is a difference. Spaces and
@@ -2041,56 +3060,8 @@ positions and sizes (`mid`, `between`, `polar`, `rotate`, `dist`, `angle`,
 > or `${...}` must be quoted there: `{at: "mid(a, b)"}`, `{at: "(${x};0)"}`.
 > Vectors need no quotes: `via: [a.s - (0;20), b.n]`.
 
-Anchors of shapes:
-
-{{shape-anchors}}
-
-| anchor | meaning |
-|--------|---------|
-| `center`, `c` | center of the bounding box (for triangles not the visual center, see `centroid`) |
-| `n`, `s`, `e`, `w`, `ne`, `nw`, `se`, `sw` (also `north`, …, `top`, `bottom`, `left`, `right`) | border point in direction of the corresponding point of the bounding box (rect: edge midpoints and corners; ellipse: points on the ellipse) |
-| `@<angle>` | border point in direction `<angle>` (relative to the element's rotation, see `compass`) |
-| `v<i>` | vertex `i` (1-based; rect: 1=nw, 2=ne, 3=se, 4=sw); for cut or rounded corners the middle of the corner |
-| `origin` | origin of the element's coordinate system (for component instances the origin of the component) |
-| `centroid` | area centroid of the outline: the default reference point (`at` without `anchor`, `a` without anchor, line end symbols) and the default position of labels; for instances the center |
-
-All border anchors respect cut and rounded corners.
-
-Anchors of lines:
-
-{{line-anchors}}
-
-| anchor | meaning |
-|--------|---------|
-| `start`, `end` | end points (the tips of the line end symbols) |
-| `mid`, `center` | middle of the line |
-| `<n>%`, `<f>` | point at `n` percent (or the fraction `f`) of the length from start to end (also along `via` points): `l.30%`, `l.0.3` |
-| `v<i>` | point `i` of the line (`from`, `via`..., `to`) |
-
-{{anchors-of-rotated-elements}}
-### Anchors of rotated elements
-
-The compass anchors (`n`, `ne`, …, `@<angle>`) of a rotated element rotate
-with it by default (`compass: rotated`): `b.n` is the middle of the edge
-that was the top edge before the rotation. With `compass: fixed` they refer
-to the directions of the enclosing coordinate system (the canvas, or the
-coordinate system of the enclosing group or instance, which may be rotated
-itself): `b.n` is the highest point of the outline, `b.e` the rightmost
-one; for an edge perpendicular to the direction it is the middle of the
-edge. Without rotation both are the same.
-
-`compass` also applies to the element's own `anchor`: with
-`{rotate: 30, compass: fixed, anchor: s, at: base.n}` the lowest point of
-the rotated element is put onto `base.n`. Other anchors (`v<i>`,
-`centroid`, named anchors of components) always rotate with the element.
-
-![compass](examples/compass.png)
-
-```yaml
-{{include}{../examples/compass.yaml}}
-```
-
-In the PIC like format: [compass.pic](examples/compass.pic)
+The anchors of elements (`a.<anchor>`) are described in
+[Anchors]({{anchors}}).
 
 {{corners}}
 ## Corners
@@ -2120,10 +3091,9 @@ corners:                                        # different specifications
 - Relative values (`25%`) refer to the length of the respective edge, so one
   specification can be applied to all selected corners. Distances are limited
   to half of the edge.
-- Lengths are the exception to the rule that a percentage is another notation
-  of a fraction (see [Expressions]({{expressions}})): here `30%` is relative,
-  `0.3` is an absolute length. To pass a relative length to a component, use
-  a parameter of type `string` (`size: "${s}"` with `s: 30%`) or append the
+- Corner sizes are [lengths]({{lengths}}): `30%` is relative, `0.3` is an
+  absolute length. To pass a relative length to a component, use a
+  parameter of type `string` (`size: "${s}"` with `s: 30%`) or append the
   percent sign (`size: "${f * 100}%"`).
 - Rounded corners with equal distances are circular arcs, otherwise curves
   tangent to both edges (elliptic arcs for right angles).
@@ -2139,14 +3109,14 @@ stroke: "2 dashed red"          # shorthand: width, dash style, color and align 
 stroke: none
 stroke:
   color: steelblue              # default black
-  width: 2                      # default 1
+  width: 2                      # default 1; a length: 50% of the width of the defaults and styles
   opacity: 0.5
   dash: dashdot                 # or an explicit list: [6, 2, 1, 2]
   cap: round                    # butt, round, square
   join: round                   # miter, round, bevel
   align: inner                  # center (default), inner, outer
   lines: [3, 1]                 # parallel lines: a number or their widths
-  spacing: 2                    # distance of the parallel lines
+  spacing: 2                    # distance of the parallel lines (a length, 100%: the width)
 ```
 
 Strokes can be painted like fills, with the fields `pattern`, `bitmap`,
@@ -2166,12 +3136,10 @@ stroke: {width: 4, gradient: [royalblue, seagreen, gold]}
 {{include}{../examples/strokepaint.yaml}}
 ```
 
-In the PIC like format: [strokepaint.pic](examples/strokepaint.pic)
-
 Parallel lines: `lines` draws a stroke as parallel lines, a number of
 lines of the stroke width (`2`: double, `3`: triple) or the list of their
 widths as factors of the stroke width (`[3, 1]`: a thick and a thin line).
-`spacing` is the distance of the edges of adjacent lines (default 2 times
+`spacing` is the distance of the edges of adjacent lines, a [length]({{lengths}}) (`%` of the width, default 2 times
 the width). The shorthand accepts `double`, `triple`, `thickthin`,
 `thinthick` and `thinthickthin`. Parallel lines work for lines and for the
 outlines of shapes (frames); for outlines `align` places them on, inside or
@@ -2183,8 +3151,6 @@ symbols cover all lines, open (V shaped) line ends cut them at their arms.
 ```yaml
 {{include}{../examples/multilines.yaml}}
 ```
-
-In the PIC like format: [multilines.pic](examples/multilines.pic)
 
 Dash styles (scaled with the width): `solid`, `dot`/`dotted`, `rounddot`,
 `dash`/`dashed`, `dashdot`, `longdash`, `longdashdot`, `longdashdotdot`,
@@ -2213,8 +3179,6 @@ example). `align` has no effect on lines.
 {{include}{../examples/strokealign.yaml}}
 ```
 
-In the PIC like format: [strokealign.pic](examples/strokealign.pic)
-
 `openEdges` leaves edges of a polygonal shape without stroke: compass
 directions of rectangles (`n`, `e`, `s`, `w`) or edge numbers (edge `i`
 starts at vertex `i`, see the vertex numbering of the shape types). The
@@ -2227,8 +3191,6 @@ only filled (color, pattern or gradient).
 {{include}{../examples/outlines.yaml}}
 ```
 
-In the PIC like format: [outlines.pic](examples/outlines.pic)
-
 {{fill}}
 ## Fill
 
@@ -2240,6 +3202,7 @@ fill: none
 fill: {color: gold, opacity: 0.5}
 fill: {pattern: dkupdiag, color: navy, background: white, scale: 2}
 fill: {bitmap: ["1100", "0110", "0011", "1001"], color: red}
+fill: {color: red, rule: evenodd}   # paths: rings inside rings alternate
 fill: {gradient: [red, "yellow 30%", blue]}                 # linear, left to right
 fill: {gradient: {angle: 90, stops: [white, steelblue]}}    # bottom to top
 fill:
@@ -2252,6 +3215,11 @@ fill:
       - {color: white, offset: 0}
       - {color: red, offset: 1, opacity: 0.8}
 ```
+
+`rule` decides which parts of a path with several or intersecting subpaths
+are filled: `nonzero` (default: the direction of the subpaths counts) or
+`evenodd` (inside every second boundary: a ring in a ring is a hole,
+whatever its direction).
 
 Gradients have the `type` `linear` (default), `radial` or `conic` (also
 `angular`, `circular`: the colors run around `center`, starting at
@@ -2273,8 +3241,6 @@ conic gradients, the pptx backend uses a linear gradient instead.
 ```yaml
 {{include}{../examples/gradients.yaml}}
 ```
-
-In the PIC like format: [gradients.pic](examples/gradients.pic)
 
 Patterns are 8×8 bitmaps modeled after the preset patterns of office
 applications (`picture -patterns` lists them, see [examples/patterns.svg](examples/patterns.svg)):
@@ -2298,7 +3264,7 @@ All CSS/SVG color names (`cornflowerblue`, `rebeccapurple`, …), `#rgb`,
 
 ```yaml
 shadow: true
-shadow: {dx: 4, dy: -4, blur: 3, color: black, opacity: 0.4}   # defaults: 3, -3, 2, black, 0.5
+shadow: {dx: 4, dy: -4, blur: 3, color: black, opacity: 0.4}   # defaults: 3, -3, 2, black, 0.5; lengths: 200% doubles
 shadow: {enabled: false}                                      # switches off a shadow of a style
 opacity: 0.7                                                  # whole element
 ```
@@ -2310,14 +3276,15 @@ Every element can carry a text (a label); `type: text` is an element
 consisting of a text box only. Text elements are positioned like every other
 element (`at`, `anchor`, `rotate`, `scale`); their size is the size of the
 text box (computed from the text and the font metrics, unless `width`/`height`
-are given), see [Text element]({{text-element}}).
+are given), see [Text element]({{text-element}}). The placement of the
+texts of lines is described in [Texts of lines]({{texts-of-lines}}).
 
 ```yaml
 text: "Hello\nWorld"
 text:
   value: Hello
   font: "Helvetica, sans-serif"   # default sans-serif
-  size: 14                        # default 12
+  size: 14                        # default 12; 80%: of the size given by the defaults and styles
   color: navy
   opacity: 0.8
   bold: true
@@ -2330,8 +3297,8 @@ text:
   wrap: true                      # wrap lines at the width of the element (or a width: wrap: 120)
   background: lightyellow         # fill of the text box
   border: "1 goldenrod"           # frame of the text box (stroke syntax)
-  radius: 4                       # rounded box corners
-  padding: 4                      # default: 0.3*size with background/border or for text elements, else 0
+  radius: 4                       # rounded box corners; 50%: of the smaller side (round ends)
+  padding: 4                      # default: 30% of the size with background/border or for text elements, else 0; 50%: of the size
   position: n                     # anchor of the element the text is attached to
   anchor: s                       # anchor of the text box put onto the position
   offset: [0, 5]
@@ -2339,13 +3306,16 @@ text:
   upright: true                   # do not rotate with the element
   side: below                     # lines: above (default), below, center
   along: true                     # lines: rotate in line direction
-  gap: 4                          # lines: distance from the line (default 2)
+  gap: 4                          # lines: distance from the line (default 2), shapes: from the position; 50%: of the font size
 ```
 
 `position` is an anchor of the element (lines: `start`, `mid`, `end`, `v<i>`,
 `30%`), default the centroid of the shape (lines: the middle). `anchor` is the point of the
 text box (`center` or a compass direction) put onto this position, for example
-`position: n, anchor: s` places the text above the element. Line texts use
+`position: n, anchor: s` places the text above the element; `gap` moves it
+away from the position (away from its anchor, at the sides by a quarter of
+the size more, matching the space above and below the glyphs; captions use
+the same). Line texts use
 `anchor: s` by default, so they are placed above the line. For text elements
 the position follows `align` (left: `w`, right: `e`).
 
@@ -2358,8 +3328,6 @@ Explicit line breaks (`\n`) are kept.
 ```yaml
 {{include}{../examples/wrap.yaml}}
 ```
-
-In the PIC like format: [wrap.pic](examples/wrap.pic)
 
 `labels` adds further texts to an element, with the same fields as `text`
 (they take the font settings of `defaults.text`, not its placement):
@@ -2389,7 +3357,7 @@ labels:
   - {element: {style: note, text: draft}, position: n, anchor: s}
 ```
 
-The `label` of the [cloud](lib/cloud.md) of the library is a text
+The `label` of the [cloud](lib/cloud/README.md) of the library is a text
 or an element; the built-in function `type` lets components distinguish
 such values (`${type(label) == 'mapping' ? label : null}`).
 
@@ -2398,8 +3366,6 @@ such values (`${type(label) == 'mapping' ? label : null}`).
 ```yaml
 {{include}{../examples/elementlabels.yaml}}
 ```
-
-In the PIC like format: [elementlabels.pic](examples/elementlabels.pic)
 
 {{formatted-texts}}
 ### Formatted texts
@@ -2430,8 +3396,6 @@ translates differently formatted runs into markup.
 ```yaml
 {{include}{../examples/richtext.yaml}}
 ```
-
-In the PIC like format: [richtext.pic](examples/richtext.pic)
 
 Instead of the markup, a text can be composed as list of parts: `text`
 or its `value` is a list whose entries are texts or text settings with
@@ -2464,42 +3428,6 @@ runs).
 ```yaml
 {{include}{../examples/textparts.yaml}}
 ```
-
-In the PIC like format: [textparts.pic](examples/textparts.pic)
-
-{{texts-of-lines}}
-### Texts of lines
-
-Texts of lines (`text` and `labels`) are placed at `position` (`start`,
-`mid`, `end`, `v<i>`, `30%` or `0.3`, default `mid`):
-
-| field | meaning |
-|-------|---------|
-| `side` | `above` (default), `below` or `center` (on the line, e.g. with a `background` covering the line) |
-| `gap` | distance from the line (default 2) |
-| `along` | `true`: the text is rotated in the direction of the line at its position; it is turned by 180° where needed so that it never stands on its head (lines from right to left, vertical lines read from bottom to top). `above` is the side above the readable text |
-
-Texts at `start` are left aligned, they begin a little inside the line
-(behind a line end symbol) and extend into the line; texts at `end` are
-right aligned accordingly, like multiplicities in UML diagrams. Other texts
-are centered at their position, but moved along the line where needed, so
-that they do not extend beyond the ends of the line and its line end
-symbols (if the line is long enough). The lines of a multi-line text are
-aligned the same way, unless `align` is given. Horizontal texts at the ends
-of nearly vertical lines are centered. With `along`, `offset` is given in
-the direction of the text; an explicit `anchor` replaces the automatic
-placement. Without `along` the text stays horizontal and is put above,
-below or centered on the position.
-
-![linelabels](examples/linelabels.png)
-
-```yaml
-{{include}{../examples/linelabels.yaml}}
-```
-
-In the PIC like format: [linelabels.pic](examples/linelabels.pic)
-
-Text sizes are computed from font metrics, see [Fonts]({{fonts}}).
 
 {{fonts}}
 ## Fonts
@@ -2574,370 +3502,40 @@ everywhere, also in the browser:
 {{include}{../examples/gofonts.yaml}}
 ```
 
-In the PIC like format: [gofonts.pic](examples/gofonts.pic)
-
-
-{{variables-and-expressions}}
-## Variables and expressions
-
-`${...}` evaluates an expression anywhere in the description: in numbers,
-texts, colors, points and names.
-
-```yaml
-vars:
-  w: 80
-  main: steelblue
-  gap: "${w / 4}"                     # variables may use the previous ones
-functions:
-  shade(i): mix(main, white, i * 20%)
-  fact(n): "n <= 1 ? 1 : n * fact(n - 1)"
-elements:
-  - {name: a, type: box, width: "${w}", fill: "${shade(1)}", text: "${format('%d px', w)}"}
-  - {name: "b${2 * 3}", type: box, anchor: w, at: "a.e + (${gap};0)"}
-```
-
-- A value that consists only of `${...}` gets the result with its type
-  (number, text, boolean, list or structure). Otherwise the results are
-  inserted as text: `"b${i}.e"`, `"${n} disks"`.
-- `$${` gives a literal `${`.
-- Expressions are evaluated before the layout: they know variables,
-  parameters and functions, but no element positions. Positions are computed
-  by [point expressions]({{points}}), which can contain `${...}` parts:
-  `"(${x0 + i * 50};0)"`.
-
-{{variables}}
-### Variables
-
-`vars` defines variables in the document, in components (evaluated per
-instance, with access to the parameters), in elements (for the element and
-its nested elements, for example the elements of a group) and in `repeat`
-(per iteration). Inner variables hide outer ones. Values are YAML values,
-expressions or structures; structures can be accessed with `.field` or
-`["field"]`, lists with `[index]` (negative indices count from the end).
-
-{{expressions}}
-### Expressions
-
-| syntax | meaning |
-|--------|---------|
-| `12`, `1.5e3`, `30%` | numbers (`30%` is 0.3, see below) |
-| `'text'`, `"text"` | texts (`\'`, `\"`, `\n`, `\t`) |
-| `true`, `false`, `null`, `pi` | constants |
-| `[1, 2, 3]` | list |
-| `name`, `p.x`, `list[0]` | variables, fields, list elements |
-| `red`, `steelblue` | color names that are no variable are texts |
-| {{operators}}`+ - * /` | arithmetic; `+` also concatenates texts and lists |
-| `== != < <= > >=` | comparison of numbers and texts |
-| `&& \|\| !` | logical operators |
-| `c ? a : b` | condition |
-| `f(a, b)` | function call |
-
-A percentage is another notation of a fraction, everywhere: `30%` and `0.3`
-are the same number, in expressions as well as in fields (`opacity: 50%`, text
-positions on lines `position: 0.3`, line anchors `l.0.3`, gradient stops,
-`between(a, b, 0.3)`). So a number parameter can be used for these fields:
-`position: "${f}"` with `f: 30%` or `f: 0.3`. The only exception are lengths
-(corner sizes), where a percentage is relative to the edge, see
-[Corners]({{corners}}).
-
-{{built-in-functions}}
-### Built-in functions
-
-Angles are given in degrees, fractions also as percentages.
-
-{{color-functions}}
-#### Colors
-
-Colors are values of their own type: the color names (`steelblue`, `none`)
-and the results of the color functions (`rgb`, `hsl`, `mix`, `lighten`,
-`darken`, `alpha`). Color functions also accept texts of colors (`"#ffd700"`,
-variables like `primary: steelblue`). This allows color variables for
-particular purposes:
-
-```yaml
-vars:
-  primary: steelblue
-  accent: ${lighten(primary, 30%)}
-  inverse: ${rgb(255 - primary.r, 255 - primary.g, 255 - primary.b)}
-```
-
-| field | meaning |
-|---|---|
-| `c.r`, `c.g`, `c.b` | components 0..255 |
-| `c.alpha` | opacity 0..1 |
-| `c.hex` | `#rrggbb` (`#rrggbbaa` with alpha) |
-
-`==` compares the color values: `red == rgb(255, 0, 0)` is true. As text, a
-named color is its name and other colors are `#rrggbb` or `#rrggbbaa`.
-
-{{functions}}
-#### Functions
-
-
-{{execute}{go}{run}{../cmd/picture}{-functions}}
-
-{{user-defined-functions}}
-### User defined functions
-
-`functions` defines functions by a declaration `name(param, ...)` and an
-expression. They can be given in the document, in components and in
-elements like `vars`, may use the variables and functions visible where
-they are defined, and may call themselves (recursion, with a condition to
-end it):
-
-```yaml
-functions:
-  area(w, h): w * h
-  col(i): hsl(i * 60, 70%, 50%)
-  fib(n): "n < 2 ? n : fib(n - 1) + fib(n - 2)"
-```
-
-Expressions containing `:` must be quoted in YAML.
-
-{{repeat-and-conditions}}
-### Repeat and conditions
-
-Element lists (`elements` of the document, groups and components) support
-three special entries:
-
-```yaml
-elements:
-  - repeat: {var: i, count: 5}                     # i = 0..4
-    elements:
-      - {name: "b${i}", type: box, at: "(${i * 90};0)"}
-  - repeat: {var: i, from: 1, to: 4}               # i = 1..4, also step
-    if: "${i != 2}"                                # skip an iteration
-    vars: {x: "${i * 90}"}                         # per iteration
-    elements:
-      - {type: arrow, from: "b${i - 1}.*", to: "b${i}.*"}
-  - repeat: {var: c, index: k, values: [red, green, blue]}   # or "${list}"
-    elements:
-      - {type: circle, fill: "${c}", at: "(${k * 30};-60)"}
-  - if: "${debug}"                                 # element only if true
-    type: text
-    text: debug
-```
-
-- `repeat` creates the elements for every value of the loop variable `var`
-  (default `i`): `count: n` (0..n-1), `from`/`to`/`step` (`to` included) or
-  `values` (a list, also a list of elements). `index` names a variable with
-  the number of the iteration. The shorthand `repeat: 3` repeats 3 times.
-- The created elements are part of the enclosing list; their names must be
-  unique, so they usually contain the loop variable.
-- `if` on an element or a repeat removes it if the condition is false.
-- `use` takes an element specification (for example an
-  [element parameter]({{typed-parameters}})) and adds or replaces fields.
-- An entry `- "${list}"` inserts a list of element specifications.
-
-![expressions](examples/expressions.png)
-
-```yaml
-{{include}{../examples/expressions.yaml}}
-```
-
-In the PIC like format: [expressions.pic](examples/expressions.pic)
-
-{{styles}}
-## Styles
-
-Styles are named element settings, defined in `styles` and applied with
-`style` (a name or a list of names). They keep elements of the same kind
-formatted the same way:
-
-```yaml
-defaults:                                    # for all elements
-  stroke: {color: darkslategray, width: 1.5}
-  caption: {size: 9}
-styles:
-  line: {arrow: end}                         # applied to all lines (also arrow, connector, untyped)
-  node:
-    type: box                                # a style may also set the type
-    fill: {gradient: [lightsteelblue, white]}
-    shadow: true
-  important:
-    style: node                              # styles may be based on other styles
-    stroke: "2 red"
-    caption: {color: red}
-elements:
-  - {style: node, text: A}                   # a box with the node format
-  - {type: rect, style: [node, important], caption: critical}
-```
-
-Settings are merged in this order: `defaults`, the style named like the
-element type, the styles listed in `style` (in this order, each after the
-styles it is based on), the element itself. Nested settings (like `stroke`,
-`fill`, `text` or `caption`) are merged field by field, so an element can
-change single settings of its style, and a style based on another style
-extends it and overrides single settings. The paint of a fill or a stroke
-(color, pattern, bitmap or gradient, for fills also `none`) is replaced as
-a whole: `fill: black` replaces the gradient of a style, while other
-settings like `opacity` or `width` are kept. Text elements take only `text`
-and `caption` from `defaults`.
-
-The style named like the element type (a **type style**) gives defaults per
-element type. It is looked up for the effective type of the element: the
-`type` of the element, otherwise the type set by its styles, otherwise the
-type inferred from its fields (`from`/`to`: line, `elements`: group,
-else rect). Aliases of a type share their type styles: a style `rect`
-applies also to `box` and `rectangle`, `line` also to `arrow` and
-`connector`, `ellipse` to `oval`, `diamond` to `rhombus`, `polygon` to
-`ngon`, `point` to `coordinate`. In each scope a style with the name used
-for the type is preferred to the aliases; a type style of an inner scope
-wins over those of outer scopes. Instances of a component take the style
-named like the component.
-
-A style that sets a type defines a **type of its own**: an element with
-the name of the style as `type` gets the type of the style and its
-settings (after the type style of that type), the settings of the element
-override them. So a connector style is used like a line type, and a
-single setting like the color or the width is given at the element. The
-names of the built-in types (line, arrow, connector, box, ...) stay the
-built-in types; a style with such a name only sets the defaults of that
-type:
-
-```yaml
-styles:
-  equilibrium:
-    type: line
-    gap: 4
-    lanes: [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
-elements:
-  - {type: equilibrium, from: a.*, to: b.*, stroke: "2 crimson"}
-```
-
-Such types may be based on each other (a style with `type: equilibrium`);
-built-in types and components are not replaced by styles.
-In the [PIC like format]({{pic-like-format}}) such a type is used like a
-built-in one:
-
-```
-style equilibrium: line gap 4 lanes [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
-equilibrium from a.* to b.* stroke 2 crimson
-```
-
-`style` also takes style specifications: element settings given in place,
-like the definition of a style (`style: [node, {fill: gold}]`). This is
-useful for parameters of type `style` of components: a component offers
-one parameter for its look instead of a parameter per setting, and the
-caller passes a style name or the settings. The `text` field of a style
-is its sub-style for texts: it formats the texts (labels) of the elements
-using the style, and may refer to a named style itself
-(`text: {style: em}`).
-
-```yaml
-components:
-  badge:
-    params:
-      label: ""
-      look: {type: style, default: []}
-    styles:
-      badgeLook: {fill: lightsteelblue, text: {bold: true}}
-    elements:
-      - {type: rect, style: [badgeLook, "${look}"], text: "${label}"}
-elements:
-  - {type: badge, params: {label: A}}
-  - {type: badge, params: {label: B, look: {fill: gold, text: {color: navy, italic: true}}}}
-```
-
-{{style-scopes}}
-### Style scopes
-
-Not only the document, also every element (typically a group or a
-component instance) and every component can define `styles`. Style names
-are scoped: a name is searched from the inside out:
-
-1. the styles of the element itself,
-2. the styles of the component, for elements of a component,
-3. the styles of the enclosing elements (groups, instances), from the inner
-   to the outer ones (for elements of a component only with
-   [`styleScope: dynamic`]({{static-and-dynamic-scope-of-components}})),
-4. the styles of the document.
-
-An inner style hides an outer one with the same name. If it is based on a
-style with its own name (`node: {style: node, …}`), it extends the outer
-style: the base is searched further outside. The style named like the
-element type is searched the same way, so a group can, for example, give
-all its arrows another color with `styles: {arrow: {stroke: red}}`.
-
-```yaml
-styles:
-  node: {type: box, fill: lightsteelblue}
-elements:
-  - {style: node, text: outer}               # lightsteelblue
-  - name: g
-    styles:
-      node: {style: node, fill: palegreen}   # extends the outer node
-      box: {corners: 5}                      # all boxes of the group
-    elements:
-      - {style: node, text: inner}           # box, palegreen, corners 5
-```
-
-{{static-and-dynamic-scope-of-components}}
-#### Static and dynamic scope of components
-
-For groups, the place where they are written and the place where they are
-used are the same. Components are written in `components` but used by
-instances anywhere; `styleScope` selects where the styles are searched that
-the component does not define itself:
-
-| `styleScope` | styles searched after the component's own styles |
-|--------------|---------------------------------------------------|
-| `dynamic` | the instance and its enclosing elements, then the document: instances can be formatted differently (themes) |
-| `static` (default) | only the document: all instances look the same, wherever they are used |
-
-```yaml
-components:
-  server:                     # static (default): looks the same everywhere
-    elements:
-      - {name: box, style: node, text: server}
-  themed:
-    styleScope: dynamic       # can be styled by its instances
-    elements:
-      - {name: box, style: node, text: themed}
-elements:
-  - {type: server, styles: {node: {style: node, fill: palegreen}}}   # no effect
-  - {type: themed, styles: {node: {style: node, fill: palegreen}}}   # green
-```
-
-`styleScope: dynamic` in the document makes dynamic the default for all
-components; a component with `styleScope: static`
-always uses the styles where it is written.
-
-![styles](examples/styles.png)
-
-```yaml
-{{include}{../examples/styles.yaml}}
-```
-
-In the PIC like format: [styles.pic](examples/styles.pic)
 
 {{pic-like-format}}
 ## PIC like format
 
 Besides YAML, descriptions can be written in a compact PIC like text
 format (files with the extension `.pic`, or `-input pic`). It is translated
-into the YAML representation and supports all features. Values are
-expressions without `${...}` (`fill lighten(c, 20%)`, `at (k * 50, 0)`), and
-vectors are written with a comma:
+into the YAML representation and supports all features. Attributes are
+`key: value` with expressions as values without `${...}` (`fill:
+lighten(c, 20%)`), quoted strings are texts (`stroke: "1 dashed gray"`),
+and points are written with a comma (`at (k * 50, 0)`):
 
 ```
-style node: fill {gradient: [lightsteelblue, white]} shadow
+style node: fill: {gradient: [lightsteelblue, white]} shadow
 
-a: rect "Start" 100x50 style node corners {size: 10, style: round}
-b: diamond "Check?" with .w at a.e + (60;0) fill {color: gold, opacity: 0.6}
+a: rect "Start" 100x50 style node corners: {size: 10, round}
+b: diamond "Check?" with .w at a.e + (60,0) fill: {color: gold, opacity: 0.6}
 arrow from a.* to b.*
 ```
 
 See [pkg/frontends/pic/README.md](pkg/frontends/pic/README.md) for the syntax. The showcase
-above and the components example are also given in this format
-([showcase.pic](examples/showcase.pic),
-[components.pic](examples/components.pic)); they render the same picture
+above and the components example are also written in this format by hand
+([showcase.pic](examples/pic/showcase.pic),
+[components.pic](examples/pic/components.pic)); they render the same picture
 as their YAML version (checked by `make check`). `-format pic` converts a
 YAML description into this format, `-format yaml` back (in Go
-`pic.FromYAML`, `pic.YAML`).
+`pic.FromYAML`, `pic.YAML`). All examples of this README are also given in
+this format: see the [list of the PIC examples]({{pic-example}}).
 
 {{go-api}}
 ## Go API
+
+How to use the generator as a Go library (rendering and converting
+descriptions in all formats, the backends and their options, composing
+descriptions in Go) is described in [pkg/README.md](pkg/README.md).
 
 Package [pkg/frontends/composer](pkg/frontends/composer/README.md) composes descriptions in Go,
 with a Go type for every element type and structured value, and typed
@@ -2953,8 +3551,9 @@ svg, err := d.Render()
 ```
 
 Package [pkg/library](pkg/library/library.go) offers the components of the
-built-in library as Go functions: per component a function adding an
-instance (and including the library entry), a constructor for instances in
+library as Go functions: per component a function adding an
+instance (and including the library entry by name: rendering needs the
+library, see `PICTURE_LIB` or `spec.LibraryDirs`), a constructor for instances in
 groups and components, and a setter per parameter. They are generated from
 [lib](lib) by [hack/lib2go](hack/lib2go/main.go) (`go generate`).
 
@@ -2966,7 +3565,7 @@ library.Cloud(d, "sat").Label("Backup").Look(look).At(d.Pt("net + (0;140)"))
 ```
 
 All examples are also given as Go programs next to their YAML description
-(for example [examples/table.go](examples/table.go)), generated by
+(see the [list of the Go examples]({{composer-examples}})), generated by
 [hack/yaml2go](hack/yaml2go/main.go); `make test` checks that they render
 the same SVG files, as do the descriptions after the conversion into the
 PIC like format and back (`d.PIC()` returns the PIC like format of a composed
@@ -3050,7 +3649,7 @@ The packages:
 | [pkg/frontends/pic](pkg/frontends/pic/README.md) | the PIC like format: translation to YAML and back |
 | [pkg/frontends/pptx](pkg/frontends/pptx/pptx.go) | the PowerPoint frontend: translation of slides into descriptions |
 | [pkg/frontends/composer](pkg/frontends/composer/README.md) | composing descriptions in Go |
-| [pkg/library](pkg/library/library.go) | the components of the built-in library as Go functions (generated by hack/lib2go) |
+| [pkg/library](pkg/library/library.go) | the components of the library as Go functions (generated by hack/lib2go) |
 | [pkg/backends](pkg/backends/backends.go) | the registry of the backends (output formats) and their options |
 | [pkg/backends/svg](pkg/backends/svg/svg.go) | the SVG backend (package renderer) |
 | [pkg/backends/raster](pkg/backends/raster) | the PNG and JPEG backends: the SVG converted by a headless browser |
@@ -3060,3 +3659,15 @@ The packages:
 | [internal/ooxml](internal/ooxml) | reading and writing Office Open XML packages: parts, relationships, slides, placeholders |
 | [pkg/renderer](pkg/renderer/scene.go) (Layout) | the laid out scene: shapes, lines and texts in canvas coordinates, used by the PowerPoint shapes |
 | [internal/descriptions](internal/descriptions) | registry of the generated Go programs of the examples and the test of all examples, their Go programs and the conversions |
+
+{{license}}
+## License
+
+picture is licensed under the [Apache License 2.0](LICENSE).
+
+Third party content: the flags of
+[flag-icons](https://github.com/lipis/flag-icons) (version 7.10.0, by
+Panayiotis Lipiridis, MIT license, see [lib/flags/svg/LICENSE](lib/flags/svg/LICENSE)):
+the SVG files in [lib/flags/svg](lib/flags/svg) and the flags of the
+library `flags/icons` converted from them; the component `icon` of
+[flags](lib/flags/README.md) loads them by URL.

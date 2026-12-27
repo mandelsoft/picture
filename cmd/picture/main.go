@@ -9,13 +9,11 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
+	"github.com/mandelsoft/picture/internal/urlload"
 	"github.com/mandelsoft/picture/pkg/backends"
 	"github.com/mandelsoft/picture/pkg/expr"
 	"github.com/mandelsoft/picture/pkg/frontends"
@@ -97,7 +95,7 @@ func main() {
 		printOptions()
 		fmt.Fprintf(os.Stderr, "\n%s\n", help.Topics)
 	}
-	spec.URLLoader = loadURL
+	spec.URLLoader = urlload.Load
 	if topic, ok := helpTopic(os.Args[1:]); ok {
 		text, err := help.Text(topic)
 		if err != nil {
@@ -327,28 +325,4 @@ func helpTopic(args []string) (string, bool) {
 		}
 	}
 	return "", false
-}
-
-// loadURL loads an included description given by a URL (spec.URLLoader).
-func loadURL(u string) ([]byte, error) {
-	if p, ok := strings.CutPrefix(u, "file://"); ok {
-		if pu, err := url.PathUnescape(p); err == nil {
-			p = pu
-		}
-		// file:///C:/dir on Windows
-		if len(p) > 2 && p[0] == '/' && p[2] == ':' {
-			p = p[1:]
-		}
-		return os.ReadFile(filepath.FromSlash(p))
-	}
-	client := http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Get(u)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s: %s", u, resp.Status)
-	}
-	return io.ReadAll(resp.Body)
 }

@@ -1,0 +1,26 @@
+# Labels following the outlines of shapes (follow: true): at the compass
+# position of the label (default n) the text follows the outline, outside
+# of it with the gap, with inside: true inside. At the tip of a diamond
+# (n) the text bends around the corner, in the middle of a side (sw) it
+# runs straight along it.
+background: white
+elements:
+  - name: c
+    type: circle
+    radius: 50
+    fill: aliceblue
+    text: circle
+    labels:
+      - {value: at the top, follow: true, gap: 4, color: steelblue}
+      - {value: at the side, follow: true, position: sw, gap: 4, color: crimson}
+      - {value: inside, follow: true, inside: true, position: s, gap: 4, size: 10, color: gray}
+  - name: d
+    type: diamond
+    size: [130, 110]
+    fill: mistyrose
+    text: diamond
+    at: c.c + (190;0)
+    labels:
+      - {value: at the tip, follow: true, gap: 4, color: steelblue}
+      - {value: at the side, follow: true, position: sw, gap: 4, color: crimson}
+      - {value: inside, follow: true, inside: true, position: ne, gap: 4, size: 10, color: gray}

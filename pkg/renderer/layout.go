@@ -34,7 +34,7 @@ type scope struct {
 	nodes  []*node
 	byName map[string]*node
 	flow   string
-	gap    float64
+	gap    *spec.Length
 	styles *spec.Styles // style scope of the elements
 	// refs are the elements of the drawing given by name for element
 	// parameters of the instance owning the scope (alias -> element)
@@ -133,8 +133,8 @@ func (l *layout) component(name string) *spec.Component {
 	return nil
 }
 
-func (l *layout) newScope(owner *node, elems []*spec.Element, flow string, gap *float64, styles *spec.Styles, refs map[string]*node) (*scope, error) {
-	s := &scope{l: l, owner: owner, byName: map[string]*node{}, flow: "right", gap: f(gap, 0), styles: styles, refs: refs}
+func (l *layout) newScope(owner *node, elems []*spec.Element, flow string, gap *spec.Length, styles *spec.Styles, refs map[string]*node) (*scope, error) {
+	s := &scope{l: l, owner: owner, byName: map[string]*node{}, flow: "right", gap: gap, styles: styles, refs: refs}
 	if flow != "" {
 		s.flow = strings.ToLower(flow)
 		if _, ok := flowDirs[s.flow]; !ok {
@@ -294,6 +294,9 @@ func (s *scope) target(t spec.Term, self *node) (*node, geom.Xform, string, erro
 }
 
 func (s *scope) eval(p *spec.Point, self *node) (geom.Vec, error) {
+	if len(p.List) > 0 {
+		return geom.Vec{}, errList(self, p)
+	}
 	cs, acc, caller, err := s.pointScope(p, self)
 	if err != nil {
 		return geom.Vec{}, err
@@ -380,6 +383,9 @@ func (s *scope) place(n *node) error {
 	if n.outward != "" {
 		return s.placeByContent(n)
 	}
+	if n.kind == shapeKind && (n.el.From != nil || n.el.To != nil) {
+		return s.placeBetween(n)
+	}
 	if len(n.el.Around) > 0 {
 		return n.withField("around", func() error { return s.placeAround(n) })
 	}
@@ -405,12 +411,20 @@ func (s *scope) place(n *node) error {
 		// centered on each other.
 		dir := flowDirs[s.flow]
 		d := compass[dir]
+		// a relative gap: of the larger of both elements in the direction
+		ext := func(r geom.Rect) float64 { return math.Abs(d.X)*r.Width() + math.Abs(d.Y)*r.Height() }
+		largest := 0.0
 		if prev.kind == lineKind {
 			target = prev.pts[len(prev.pts)-1]
 		} else {
-			target = edge(prev.flowBox(geom.Xform{T: prev.center, Rot: prev.rot, S: prev.scale}), d)
+			pb := prev.flowBox(geom.Xform{T: prev.center, Rot: prev.rot, S: prev.scale})
+			target = edge(pb, d)
+			largest = ext(pb)
 		}
-		target = target.Add(d.Mul(s.gap))
+		if s.gap != nil && s.gap.Relative && n.kind != lineKind && n.kind != pointKind {
+			largest = math.Max(largest, ext(n.flowBox(geom.Xform{Rot: n.rot, S: n.scale})))
+		}
+		target = target.Add(d.Mul(spec.LengthOf(s.gap, 0, largest)))
 		if anchor == "" {
 			own := n.flowBox(geom.Xform{Rot: n.rot, S: n.scale})
 			n.center = target.Sub(edge(own, d.Mul(-1)))
@@ -429,9 +443,17 @@ func (s *scope) place(n *node) error {
 type endpoint struct {
 	p    geom.Vec
 	clip func(toward geom.Vec) geom.Vec
+	// outline is the outline of the element for clip mode
+	outline []geom.Vec
+	// target is the element the end is attached to (an anchor of it or
+	// clip mode), nil for other points
+	target *node
 }
 
 func (s *scope) endpoint(e *spec.Point, n *node) (endpoint, error) {
+	if len(e.List) > 0 {
+		return endpoint{}, errList(n, e)
+	}
 	if e.Outer > 0 {
 		cs, acc, caller, err := s.pointScope(e, n)
 		if err != nil {
@@ -441,9 +463,13 @@ func (s *scope) endpoint(e *spec.Point, n *node) (endpoint, error) {
 		local.Outer = 0
 		ep, err := cs.endpoint(&local, caller)
 		if err != nil || ep.clip == nil {
-			return endpoint{p: acc.Apply(ep.p)}, err
+			return endpoint{p: acc.Apply(ep.p), target: ep.target}, err
 		}
-		return endpoint{p: acc.Apply(ep.p), clip: func(q geom.Vec) geom.Vec {
+		var outline []geom.Vec
+		for _, v := range ep.outline {
+			outline = append(outline, acc.Apply(v))
+		}
+		return endpoint{p: acc.Apply(ep.p), outline: outline, target: ep.target, clip: func(q geom.Vec) geom.Vec {
 			return acc.Apply(ep.clip(acc.Invert(q)))
 		}}, nil
 	}
@@ -464,17 +490,36 @@ func (s *scope) endpoint(e *spec.Point, n *node) (endpoint, error) {
 				return endpoint{}, err
 			}
 			c := acc.Apply(m.frame().Apply(m.centroid()))
-			return endpoint{p: c, clip: func(q geom.Vec) geom.Vec {
+			var outline []geom.Vec
+			if m.outline != nil {
+				for _, v := range m.outline.Flat {
+					outline = append(outline, acc.Apply(m.frame().Apply(v)))
+				}
+			}
+			return endpoint{p: c, outline: outline, target: m, clip: func(q geom.Vec) geom.Vec {
 				return acc.Apply(m.clipToward(acc.Invert(q))).Add(off)
 			}}, nil
 		}
 	}
 	p, err := s.eval(e, n)
-	return endpoint{p: p}, err
+	if err != nil {
+		return endpoint{}, err
+	}
+	ep := endpoint{p: p}
+	if len(e.Terms) == 1 && e.Terms[0].Kind == spec.TermRef && e.Terms[0].Sign >= 0 {
+		// an anchor of an element
+		if m, _, _, err := s.target(e.Terms[0], n); err == nil && m.kind != lineKind {
+			ep.target = m
+		}
+	}
+	return ep, nil
 }
 
 func (s *scope) resolveLine(n *node) error {
 	el := n.el
+	if branched(el) {
+		return s.resolveBranched(n)
+	}
 	var (
 		pts    []geom.Vec
 		route  string
@@ -493,17 +538,34 @@ func (s *scope) resolveLine(n *node) error {
 		if err != nil {
 			return err
 		}
+		if len(eps) > 1 {
+			n.attached = [2]*node{eps[0].target, eps[len(eps)-1].target}
+			// not for loops (both ends at the same element)
+			if el.Block != nil && (el.FitEnds == nil || *el.FitEnds) && len(pts) >= 2 && (eps[0].target == nil || eps[0].target != eps[len(eps)-1].target) {
+				gs, ge := lineGaps(el.Gap, pts[0].Dist(pts[len(pts)-1]))
+				n.blockEnds = [2]*blockEnd{newBlockEnd(eps[0].outline, gs), newBlockEnd(eps[len(eps)-1].outline, ge)}
+			}
+		}
 		if len(n.lanes) > 0 {
 			n.laneEnds = [2]endpoint{eps[0], eps[len(eps)-1]}
 			n.laneRoute, n.laneClosed, n.laneDirs = route, closed, [2]geom.Vec{d0, dn}
 		}
 	}
+	if b := el.Block; b != nil && b.Relative {
+		// relative: of the distance of the ends
+		w := spec.Absolute(blockWidth(b, pts))
+		c := *n.el
+		c.Block = &w
+		n.el = &c
+		el = n.el
+	}
 	if g := el.Gap; g != nil && !closed && len(pts) >= 2 {
 		// the distance of the ends from their points (the outlines)
 		pts = append([]geom.Vec(nil), pts...)
 		c := len(pts)
-		pts[0] = shorten(pts[0], pts[1], f(g.X, 0))
-		pts[c-1] = shorten(pts[c-1], pts[c-2], f(g.Y, f(g.X, 0)))
+		gs, ge := lineGaps(g, pts[0].Dist(pts[c-1]))
+		pts[0] = shorten(pts[0], pts[1], gs)
+		pts[c-1] = shorten(pts[c-1], pts[c-2], ge)
 	}
 	cnt := len(pts)
 	n.pts = pts
@@ -512,17 +574,28 @@ func (s *scope) resolveLine(n *node) error {
 		n.track = geom.Spline(pts, closed, d0, dn).Flat
 	}
 	n.center = geom.PolylineAt(n.track, 0.5)
+	if n.trackOnly {
+		return nil
+	}
 
 	draw := append([]geom.Vec(nil), pts...)
 	start, end := heads(n)
 	if closed && (start != nil || end != nil) {
 		return fmt.Errorf("%s: a closed line has no line ends", n)
 	}
+	taper := el.Taper != nil && *el.Taper
 	if el.Block != nil {
 		if closed {
 			return fmt.Errorf("%s: a closed line cannot be a block arrow", n)
 		}
-		return n.blockArrow(start, end)
+		if !taper {
+			return n.blockArrow(start, end)
+		}
+		if el.Block.Value <= 0 {
+			return n.withField("block", func() error {
+				return fmt.Errorf("%s: block: a positive width expected", n)
+			})
+		}
 	}
 	if route != "curved" && !closed && cnt >= 3 {
 		// heads on short segments (like the arc of a loop) follow the chord
@@ -548,6 +621,10 @@ func (s *scope) resolveLine(n *node) error {
 	if p := multiLines(el.Stroke, ""); p != nil {
 		// the heads of parallel lines cover all of them
 		sw = math.Max(sw, (1.6*p.total/0.7-6)/3)
+	}
+	if taper {
+		// the usual line ends at the pointed ends of a tapered line
+		sw = math.Max(sw, el.Block.Value/4)
 	}
 	if start != nil {
 		h, p, err := s.makeHead(n, start, pts[0], startFrom, sw)
@@ -578,14 +655,14 @@ func (s *scope) resolveLine(n *node) error {
 			dn = endFrom.Sub(pts[cnt-1]).Norm()
 		}
 		n.path = geom.Spline(draw, closed, d0, dn)
-		return nil
+		return n.taper()
 	}
 	corners, err := n.cornerList(draw, closed)
 	if err != nil {
 		return err
 	}
 	n.path = geom.Polygon(draw, closed, corners)
-	return nil
+	return n.taper()
 }
 
 // linePoints returns the points of a line (clipped and routed), its
@@ -683,9 +760,9 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 	}
 	switch route {
 	case "", "straight":
-		if el.Bend != "" {
+		if el.Bend != nil {
 			return fail(n.withField("bend", func() error {
-				return fmt.Errorf("%s: bend is only possible for manhattan routes", n)
+				return fmt.Errorf("%s: bend is only possible for manhattan, flash and curved routes", n)
 			}))
 		}
 	case "manhattan", "orthogonal":
@@ -693,10 +770,9 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 		// arrows (and the gap)
 		stub := 0.0
 		if el.Block != nil {
-			stub = 3**el.Block + 6
-			if el.Gap != nil {
-				stub += math.Max(f(el.Gap.X, 0), f(el.Gap.Y, 0))
-			}
+			stub = 3*blockWidth(el.Block, pts) + 6
+			gs, ge := lineGaps(el.Gap, pts[0].Dist(pts[len(pts)-1]))
+			stub += math.Max(gs, ge)
 		}
 		if el.Block == nil {
 			// the last straight segments hold the heads (and the gap)
@@ -706,14 +782,9 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 				if h == nil {
 					continue
 				}
-				L := 6 + 3*sw
-				if h.Size != nil {
-					L = *h.Size
-				}
-				g := 0.0
-				if el.Gap != nil {
-					g = math.Max(f(el.Gap.X, 0), f(el.Gap.Y, 0))
-				}
+				L := headLength(h, sw)
+				gs, ge := lineGaps(el.Gap, pts[0].Dist(pts[len(pts)-1]))
+				g := math.Max(gs, ge)
 				stub = math.Max(stub, math.Max(routeStub, L+g+6))
 			}
 		}
@@ -734,16 +805,26 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 				pts[cnt-1] = eps[len(eps)-1].clip(pts[cnt-2])
 			}
 		}
-		if el.Bend != "" {
+		if el.Bend != nil {
 			if len(el.Via) > 0 {
 				return fail(n.withField("bend", func() error {
 					return fmt.Errorf("%s: bend is not possible with via", n)
 				}))
 			}
 			var err error
-			if pts, err = bendRoute(pts, el.Bend); err != nil {
+			if pts, err = bendRoute(pts, *el.Bend); err != nil {
 				return fail(n.withField("bend", func() error { return fmt.Errorf("%s: %w", n, err) }))
 			}
+		}
+	case "flash", "lightning":
+		// a zigzag per segment, bend is the amplitude
+		route = "flash"
+		if closed {
+			return fail(fmt.Errorf("%s: a flash route cannot be closed", n))
+		}
+		var err error
+		if pts, err = flashRoute(pts, el.Bend); err != nil {
+			return fail(n.withField("bend", func() error { return fmt.Errorf("%s: %w", n, err) }))
 		}
 	case "curved", "curve", "smooth", "spline":
 		route = "curved"
@@ -751,28 +832,28 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 			// between anchors with directions: a smooth version of the
 			// manhattan route (through the middles of its inner segments)
 			m := manhattan(pts, d0, dn, false)
-			if el.Bend != "" {
+			if el.Bend != nil {
 				var err error
-				if m, err = bendRoute(m, el.Bend); err != nil {
+				if m, err = bendRoute(m, *el.Bend); err != nil {
 					return fail(n.withField("bend", func() error { return fmt.Errorf("%s: %w", n, err) }))
 				}
 			}
 			// (without bend the curve between the ends is kept)
-			if len(m) > 3 && el.Bend != "" {
+			if len(m) > 3 && el.Bend != nil {
 				c := []geom.Vec{m[0]}
 				for i := 1; i+2 < len(m); i++ {
 					c = append(c, m[i].Lerp(m[i+1], 0.5))
 				}
 				pts = append(c, m[len(m)-1])
 			}
-		} else if el.Bend != "" {
+		} else if el.Bend != nil {
 			return fail(n.withField("bend", func() error {
-				return fmt.Errorf("%s: bend is only possible for manhattan routes and curved routes between anchors", n)
+				return fmt.Errorf("%s: bend is only possible for manhattan and flash routes and curved routes between anchors", n)
 			}))
 		}
 	default:
 		return fail(n.withField("route", func() error {
-			return fmt.Errorf("%s: invalid route %q (use straight, manhattan or curved)", n, el.Route)
+			return fmt.Errorf("%s: invalid route %q (use straight, manhattan, curved or flash)", n, el.Route)
 		}))
 	}
 	return pts, eps, route, closed, d0, dn, nil
@@ -780,7 +861,7 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 
 // shorten moves p towards q by s (but not beyond 90% of the distance).
 func shorten(p, q geom.Vec, s float64) geom.Vec {
-	if s <= 0 {
+	if s == 0 {
 		return p
 	}
 	d := q.Sub(p)
@@ -788,6 +869,7 @@ func shorten(p, q geom.Vec, s float64) geom.Vec {
 	if l == 0 {
 		return p
 	}
+	// negative: the end is moved beyond its point (away from q)
 	if s > 0.9*l {
 		s = 0.9 * l
 	}
@@ -896,4 +978,36 @@ func (s *scope) refOrOuter(name string, self *node) (*node, geom.Xform, error) {
 	}
 	m, err := s.ref(name, self)
 	return m, geom.Identity(), err
+}
+
+// lineGaps returns the distances of the ends of a line from their points
+// (the end defaults to the start), relative ones of the distance L of the
+// ends.
+func lineGaps(g *spec.Gap, L float64) (float64, float64) {
+	if g == nil {
+		return 0, 0
+	}
+	gs := spec.LengthOf(g.X, 0, L)
+	return gs, spec.LengthOf(g.Y, gs, L)
+}
+
+// grown returns a closed outline offset outwards by d (nil for none).
+func grown(outline []geom.Vec, d float64) []geom.Vec {
+	if len(outline) < 3 || math.Abs(d) < 1e-9 {
+		return outline
+	}
+	// sharp corners stay sharp (miter): the ends of block arrows take them
+	return geom.Offset(outline, d, "miter", 4)
+}
+
+// blockWidth returns the width of a block arrow (relative: of the distance
+// of the ends).
+func blockWidth(b *spec.Length, pts []geom.Vec) float64 {
+	if !b.Relative {
+		return b.Value
+	}
+	if len(pts) < 2 {
+		return 0
+	}
+	return b.Apply(pts[0].Dist(pts[len(pts)-1]))
 }

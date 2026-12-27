@@ -2,6 +2,7 @@ package renderer
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/mandelsoft/picture/pkg/geom"
@@ -126,7 +127,7 @@ func (n *node) buildTree() error {
 		elems = append(elems, l)
 	}
 	n.arranged = &arrangement{tree: t}
-	gap := 0.0
+	gap := spec.Absolute(0)
 	return n.buildContent(n.typ, &spec.ComponentBody{Flow: "right", Gap: &gap, Anchors: el.Anchors, Elements: elems}, n.styles, nil)
 }
 
@@ -166,13 +167,14 @@ func (s *scope) arrangeTree() error {
 	if !vertical {
 		gx, gy = 40, 12
 	}
-	if o.el.Gap != nil {
-		if o.el.Gap.X != nil {
-			gx = *o.el.Gap.X
+	if g := o.el.Gap; g != nil {
+		// relative: of the largest node per axis
+		var lw, lh float64
+		for _, m := range s.nodes[:t.n] {
+			b := m.flowBox(geom.Xform{Rot: m.rot, S: m.scale})
+			lw, lh = math.Max(lw, b.Width()), math.Max(lh, b.Height())
 		}
-		if o.el.Gap.Y != nil {
-			gy = *o.el.Gap.Y
-		}
+		gx, gy = spec.LengthOf(g.X, gx, lw), spec.LengthOf(g.Y, gy, lh)
 	}
 	sibling, level := gx, gy
 	if !vertical {

@@ -128,10 +128,7 @@ func wrapWidth(t *spec.Text, fs fontStyle, avail ...float64) float64 {
 	width := t.Wrap.Width
 	if width == 0 && t.Wrap.Auto && len(avail) > 0 && avail[0] > 0 {
 		// inside the padding, at least a margin of the text
-		pad := 0.3 * fs.size
-		if t.Padding != nil {
-			pad = *t.Padding
-		}
+		pad := spec.LengthOf(t.Padding, 0.3*fs.size, fs.size)
 		width = avail[0] - 2*pad
 	}
 	return width
@@ -141,7 +138,7 @@ func wrapWidth(t *spec.Text, fs fontStyle, avail ...float64) float64 {
 func textPadding(t *spec.Text, fs fontStyle, textElement bool) float64 {
 	switch {
 	case t != nil && t.Padding != nil:
-		return *t.Padding
+		return t.Padding.Apply(fs.size)
 	case textElement || (t != nil && (t.Background != "" || t.Border != nil)):
 		return 0.3 * fs.size
 	}

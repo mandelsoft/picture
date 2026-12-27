@@ -25,10 +25,11 @@ var _ = Describe("Eval", func() {
 		Entry(nil, "1 + 2 * 3", 7.0),
 		Entry(nil, "(1 + 2) * 3", 9.0),
 		Entry(nil, "-w / 4", -20.0),
-		Entry(nil, "30%", 0.3),
+		Entry(nil, "30%", Ratio(0.3)),
 		Entry(nil, "w > 50 && !(w > 100)", true),
 		Entry(nil, "w == 80 ? 'big' : 'small'", "big"),
-		Entry(nil, "name + '-' + 1", "srv-1"),
+		Entry(nil, "name + '-' + str(1)", "srv-1"),
+		Entry(nil, "val('2cm') * 2", Quantity{KindLength, 4 * 96 / 2.54, "cm"}),
 		Entry(nil, "area(w, 2)", 160.0),
 		Entry(nil, "fact(5)", 120.0),
 		Entry(nil, "len(items)", 3.0),
@@ -44,7 +45,7 @@ var _ = Describe("Eval", func() {
 		Entry(nil, "upper(substr(name, 1))", "RV"),
 		Entry(nil, "join(split('a-b', '-'), '+')", "a+b"),
 		Entry(nil, "round(sin(30), 6)", 0.5),
-		Entry(nil, "round(atan2(1, 1))", 45.0),
+		Entry(nil, "round(atan2(1, 1))", Degrees(45)),
 		Entry(nil, "\"a\\\"b\"", "a\"b"),
 	)
 
@@ -58,6 +59,8 @@ var _ = Describe("Eval", func() {
 		Entry(nil, "nofunc(1)"),
 		Entry(nil, "1 / 0"),
 		Entry(nil, "'a' * 2"),
+		Entry(nil, "'2cm' * 2"),
+		Entry(nil, "'x' + red"),
 		Entry(nil, "loop(1)"),
 		Entry(nil, "sqrt()"),
 		Entry(nil, "[1][3]"),
@@ -73,32 +76,6 @@ var _ = Describe("Eval", func() {
 		Entry(nil, "f(a, a)"),
 		Entry(nil, "f(1)"),
 	)
-})
-
-var _ = Describe("Expand", func() {
-	var env *Env
-
-	BeforeEach(func() {
-		env = NewEnv(nil)
-		env.Set("n", 2.0)
-	})
-
-	DescribeTable("expands expressions in strings",
-		func(src string, exp Value) {
-			Expect(env.Expand(src)).To(Equal(exp))
-		},
-		Entry(nil, "${n * 2}", 4.0),
-		Entry(nil, " ${n} ", 2.0),
-		Entry(nil, "${n} disks", "2 disks"),
-		Entry(nil, "b${n + 1}.e", "b3.e"),
-		Entry(nil, "$${n}", "${n}"),
-		Entry(nil, "${format('{%d}', n)}", "{2}"),
-		Entry(nil, "(${n * 10} ${-n * 5})", "(20 -10)"),
-	)
-
-	It("detects unterminated expressions", func() {
-		ExpectError(env.Expand("${n")).To(MatchError(ContainSubstring("unterminated")))
-	})
 })
 
 var _ = Describe("colors", func() {
@@ -139,8 +116,8 @@ var _ = Describe("colors", func() {
 		Entry(nil, "red == rgb(255, 0, 0)", true),
 		Entry(nil, "'#f00' == red", true),
 		Entry(nil, "red == blue", false),
-		Entry(nil, "'x' + red", "xred"),
-		Entry(nil, "'c: ' + lighten(red, 50%)", "c: #ff8080"),
+		Entry(nil, "'x' + str(red)", "xred"),
+		Entry(nil, "'c: ' + str(lighten(red, 50%))", "c: #ff8080"),
 	)
 
 	It("reports invalid colors and fields", func() {

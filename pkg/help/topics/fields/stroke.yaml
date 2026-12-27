@@ -18,7 +18,7 @@ fields:
     - name: join
       doc: ""
     - name: lines
-      doc: 'draws the stroke as parallel lines: a number of lines of the stroke width (2: double, 3: triple) or the list of their widths as factors of the stroke width (for example [3, 1]: a thick and a thin line). Spacing is the distance of the edges of adjacent lines (default 2 times the width).'
+      doc: 'draws the stroke as parallel lines: a number of lines of the stroke width (2: double, 3: triple) or the list of their widths as factors of the stroke width (for example [3, 1]: a thick and a thin line). Spacing is the distance of the edges of adjacent lines (default 2 times the width), a length (relative: of the width).'
     - name: opacity
       doc: ""
     - name: pattern
@@ -26,6 +26,6 @@ fields:
     - name: scale
       doc: Pattern, Bitmap, Background, Scale and Gradient paint the stroke like a fill (see Fill), Color is the foreground of patterns.
     - name: spacing
-      doc: 'Lines draws the stroke as parallel lines: a number of lines of the stroke width (2: double, 3: triple) or the list of their widths as factors of the stroke width (for example [3, 1]: a thick and a thin line). Spacing is the distance of the edges of adjacent lines (default 2 times the width).'
+      doc: 'Lines draws the stroke as parallel lines: a number of lines of the stroke width (2: double, 3: triple) or the list of their widths as factors of the stroke width (for example [3, 1]: a thick and a thin line). Spacing is the distance of the edges of adjacent lines (default 2 times the width), a length (relative: of the width).'
     - name: width
-      doc: ""
+      doc: 'is a length: a relative width refers to the width that applies without it (of the defaults and styles, else 1).'

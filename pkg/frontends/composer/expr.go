@@ -134,7 +134,7 @@ func exprArgs(args []any) []any {
 
 func (e Expr) bin(op string, r any) Expr { return Expr{binNode{op, e, E(r)}} }
 
-// Add is e + r (also string concatenation).
+// Add is e + r (numbers, lengths, angles, lists).
 func (e Expr) Add(r any) Expr { return e.bin("+", r) }
 
 // Sub is e - r.

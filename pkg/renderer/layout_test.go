@@ -221,14 +221,15 @@ elements:
 		Expect(r.Max.Y).To(BeNumerically("~", -29, 1e-6))
 		Expect((r.Min.X + r.Max.X) / 2).To(BeNumerically("~", 0, 1e-6))
 		// rotated: the box of b is 50 wide, the caption starts 10 right of it
-		Expect(box("b").Min.X).To(BeNumerically("~", 225+10, 1e-6))
+		// (and the side leading)
+		Expect(box("b").Min.X).To(BeNumerically("~", 225+10+8*sideLeading, 1e-6))
 		Expect(box("l").Min.Y).To(BeNumerically("~", 104, 1e-6))
 	})
 
 	It("take styles", func() {
 		fs := l.root.byName["b"].el.Caption
 		Expect(fs.Color).To(Equal("navy"))
-		Expect(fs.Size).To(HaveValue(Equal(8.0)))
+		Expect(fs.Size).To(HaveValue(Equal(spec.Absolute(8))))
 	})
 
 	It("of groups are placed below the captions of their elements", func() {
@@ -362,7 +363,7 @@ elements:
 `)
 		check := func(tx *spec.Text, size float64, color string) {
 			ExpectWithOffset(1, tx).NotTo(BeNil())
-			ExpectWithOffset(1, tx.Size).To(HaveValue(Equal(size)))
+			ExpectWithOffset(1, tx.Size).To(HaveValue(Equal(spec.Absolute(size))))
 			ExpectWithOffset(1, tx.Color).To(Equal(color))
 			ExpectWithOffset(1, tx.Style).To(BeEmpty())
 		}
@@ -372,7 +373,7 @@ elements:
 		check(l.root.byName["d"].el.Text, 20, "")
 		Expect(l.root.byName["a"].el.Caption.Italic).To(HaveValue(BeTrue()))
 		// inner style scope
-		Expect(nodeAt(l, "g", "e").el.Caption.Size).To(HaveValue(Equal(30.0)))
+		Expect(nodeAt(l, "g", "e").el.Caption.Size).To(HaveValue(Equal(spec.Absolute(30))))
 		Expect(renderError(`elements: [{type: box, caption: {value: x, style: nosuch}}]`)).To(MatchError(ContainSubstring(`caption: unknown style "nosuch"`)))
 	})
 

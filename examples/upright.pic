@@ -2,28 +2,28 @@
 # Upright elements keep their orientation when the enclosing component
 # (or group) is rotated; only their position rotates with it. The rotate
 # of an upright element is its angle relative to the canvas.
-background white
-gap 40
+background: white
+gap: 40
 
 component sign(label: string) {
-  t: triangle 80x70 fill gold stroke 2 darkgoldenrod corners {size: 6, style: round}
-  l: text at t.centroid - (0,6) upright text {value: ${label}, bold: true}
-  m: box 12x6 at t.n - (0,22) fill crimson stroke none
+  t: triangle 80x70 fill: gold stroke: "2 darkgoldenrod" corners: {size: 6, round}
+  l: text at t.centroid - (0,6) upright text: {value: label, bold}
+  m: box 12x6 at t.n - (0,22) fill: crimson stroke: none
 }
 
 component dial {
-  d: circle radius 32 fill aliceblue stroke 1.5 steelblue
-  z: box 4x14 at d.n with n fill steelblue stroke none
+  d: circle radius: 32 fill: aliceblue stroke: "1.5 steelblue"
+  z: box 4x14 at d.n with n fill: steelblue stroke: none
   # the needle keeps its angle of 45° to the canvas, the gray one turns with the dial
-  diamond 8x52 at d.c rotate -45 fill lightgray stroke none
-  diamond 8x52 at d.c rotate -45 upright fill crimson stroke none
+  diamond 8x52 at d.c rotate: -45 fill: lightgray stroke: none
+  diamond 8x52 at d.c rotate: -45 upright fill: crimson stroke: none
 }
 
-s0: sign label 0° caption "rotate: 0"
-sign label 45° rotate 45 caption "rotate: 45"
-sign label 90° rotate 90 caption "rotate: 90"
-sign label 180° rotate 180 caption "rotate: 180"
-d0: dial at s0.s - (0,80) with n caption "rotate: 0"
-dial rotate 45 caption "upright needle, rotate: 45"
-dial rotate 90 caption "rotate: 90"
-dial rotate 180 caption "rotate: 180"
+s0: sign label: 0° caption: "rotate: 0"
+sign label: 45° rotate: 45 caption: "rotate: 45"
+sign label: 90° rotate: 90 caption: "rotate: 90"
+sign label: 180° rotate: 180 caption: "rotate: 180"
+d0: dial at s0.s - (0,80) with n caption: "rotate: 0"
+dial rotate: 45 caption: "upright needle, rotate: 45"
+dial rotate: 90 caption: "rotate: 90"
+dial rotate: 180 caption: "rotate: 180"

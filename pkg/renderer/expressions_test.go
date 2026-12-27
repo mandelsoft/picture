@@ -182,3 +182,24 @@ var _ = Describe("Templates", func() {
 		Expect(err).To(MatchError(ContainSubstring("line 4")))
 	})
 })
+
+var _ = Describe("Length parameters", func() {
+	const defs = `
+components:
+  bar:
+    params: {w: {type: length, default: 10}}
+    elements:
+      - {name: frame, type: box, size: ["${w}", "${w / 2}"]}
+`
+	It("take numbers and lengths as px", func() {
+		l := layoutOf(defs + "elements:\n  - {name: a, type: bar}\n  - {name: b, type: bar, params: {w: 1in}}\n")
+		Expect(l.root.byName["a"].inner.byName["frame"].w).To(Equal(10.0))
+		Expect(l.root.byName["b"].inner.byName["frame"].w).To(BeNumerically("~", 96, 1e-9))
+		Expect(l.root.byName["b"].inner.byName["frame"].h).To(BeNumerically("~", 48, 1e-9))
+	})
+
+	It("reject other values", func() {
+		Expect(renderError(defs + "elements: [{type: bar, params: {w: 30%}}]")).To(MatchError(ContainSubstring("length expected")))
+		Expect(renderError(defs + "elements: [{type: bar, params: {w: 90deg}}]")).To(MatchError(ContainSubstring("length expected")))
+	})
+})

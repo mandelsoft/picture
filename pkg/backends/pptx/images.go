@@ -104,7 +104,7 @@ func (w *shapeWriter) openShape(s *renderer.Shape, sh *renderer.Shadow, text *re
 	b := &w.b
 	fmt.Fprintf(b, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>`, w.nextID(), esc(name))
 	fmt.Fprintf(b, `<a:xfrm%s><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>`, rotAttr(s.Frame.Rot), bx.x, bx.y, bx.w, bx.h)
-	w.custGeomParts(bx, geomPart{s.Outline, ` stroke="0"`}, geomPart{s.StrokePath, ` fill="none"`})
+	w.custGeomParts(bx, "", geomPart{s.Outline, ` stroke="0"`}, geomPart{s.StrokePath, ` fill="none"`})
 	b.WriteString(w.paint(s.Fill, opacity))
 	b.WriteString(w.stroke(s.Stroke, opacity, "", ""))
 	b.WriteString(w.shadow(sh, opacity))

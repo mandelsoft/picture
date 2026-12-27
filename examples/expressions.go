@@ -29,12 +29,12 @@ func Expressions() *composer.Document {
 	// grid lines and axis labels every 20 units
 	r1 := d.Repeat(composer.Range(0, d.Ex("top"), 20).As("y"))
 	r1.Line().From(d.Pt("(-6;${height(y)})")).To(d.Pt("(${x(len(data)) - gap + 6};${height(y)})")).Stroke(d.Ex("y == 0 ? '1.2 black' : '0.6 dashed silver'"))
-	r1.TextBox().With("e").At(d.Pt("(-10;${height(y)})")).Text(composer.Text(d.Ex("y")).Size(9).Color("dimgray"))
+	r1.TextBox().With("e").At(d.Pt("(-10;${height(y)})")).Text(composer.Text(d.Ex("str(y)")).Size(9).Color("dimgray"))
 	// one bar per data entry
 	r2 := d.Repeat(composer.Each(d.Ex("data")).As("d", "i").Var("h", d.Ex("height(d.value)")))
 	r2.Rect("b${i}").Size(d.Ex("bar"), d.Ex("h")).With("sw").At(d.Pt("(${x(i)};0)")).Fill(composer.Fill().Gradient(composer.Gradient(d.Ex("color(d.value)"), d.Ex("lighten(color(d.value), 40%)")).Angle(90))).Stroke(d.Ex("darken(color(d.value), 30%)"))
 	r2.TextBox().With("n").At(d.Pt("b${i}.s - (0;4)")).Text(composer.Text(d.Ex("d.label")).Size(10))
-	r2.TextBox().With("s").At(d.Pt("b${i}.n + (0;2)")).Text(composer.Text(d.Ex("d.value")).Size(9).Bold(d.Ex("d.value == 88")))
+	r2.TextBox().With("s").At(d.Pt("b${i}.n + (0;2)")).Text(composer.Text(d.Ex("str(d.value)")).Size(9).Bold(d.Ex("d.value == 88")))
 	// mark increases against the previous month
 	r2.ArrowLine().If(d.Ex("i > 0 && d.value > data[i - 1].value")).From(d.Pt("b${i - 1}.n + (0;20)")).To(d.Pt("b${i}.n + (0;20)")).Stroke("0.8 seagreen").Arrow(map[string]any{"size": 5})
 	// point functions: middle of the chart, positions from other elements
@@ -43,6 +43,6 @@ func Expressions() *composer.Document {
 	// a legend of the color scale: count gives five iterations (k = 0..4)
 	r3 := d.Repeat(composer.Times(5).As("k").Var("v", d.Ex("30 + k * 15")))
 	r3.Rect().Size(14, 10).With("w").At(d.Pt("(${x(len(data)) + 4};${height(top) - k * 14})")).Fill(d.Ex("color(v)")).Stroke("none")
-	r3.TextBox().With("w").At(d.Pt("(${x(len(data)) + 22};${height(top) - k * 14})")).Text(composer.Text(d.Ex("v")).Size(9).Color("dimgray"))
+	r3.TextBox().With("w").At(d.Pt("(${x(len(data)) + 22};${height(top) - k * 14})")).Text(composer.Text(d.Ex("str(v)")).Size(9).Color("dimgray"))
 	return d
 }

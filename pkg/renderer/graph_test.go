@@ -90,7 +90,7 @@ elements:
 		g := l.root.byName["g"].inner
 		Expect(g.byName["e1"].el.Stroke.Color).To(Equal("red"))
 		Expect(g.byName["e2"].el.Stroke.Color).To(Equal("gray"))
-		Expect(*g.byName["e2"].el.Stroke.Width).To(Equal(2.0))
+		Expect(*g.byName["e2"].el.Stroke.Width).To(Equal(spec.Absolute(2)))
 	})
 	It("lays out groups closed", func() {
 		l := layoutOf(`
@@ -247,6 +247,32 @@ elements:
 })
 
 var _ = Describe("nested and closed groups", func() {
+	It("places nodes relative to the frames of groups after the layout", func() {
+		l := layoutOf(`
+elements:
+  - name: g
+    type: graph
+    groupLayout: nested
+    groups:
+      - {name: p, members: [a, b]}
+    nodes:
+      - {name: u, type: box, size: [40, 20], anchor: e, at: "(x(p.w) - 50; y(a))"}
+      - {name: a, type: box}
+      - {name: b, type: box}
+      - {name: v, type: box, anchor: w, at: u.e + (0;-40)}
+    edges:
+      - {from: u.*, to: a.*}
+      - {from: a.*, to: b.*}
+`)
+		g := l.root.byName["g"].inner
+		abs := func(name, anchor string) geom.Vec {
+			n := g.byName[name]
+			return Must(n.anchor(anchor))
+		}
+		Expect(abs("u", "e").X).To(BeNumerically("~", abs("p", "w").X-50, 1e-6))
+		Expect(abs("u", "c").Y).To(BeNumerically("~", abs("a", "c").Y, 1e-6))
+		Expect(abs("v", "w").X).To(BeNumerically("~", abs("u", "e").X, 1e-6))
+	})
 	It("merges opposite parts and counts the edges of pipes", func() {
 		l := layoutOf(`
 elements:
@@ -431,7 +457,7 @@ elements:
 		g := l.root.byName["g"].inner
 		Expect(g.byName["p"].el.Stroke.Color).To(Equal("red"))
 		Expect(g.byName["q"].el.Stroke.Color).To(Equal("red"))
-		Expect(*g.byName["q"].el.Stroke.Width).To(Equal(2.0))
+		Expect(*g.byName["q"].el.Stroke.Width).To(Equal(spec.Absolute(2)))
 		links := 0
 		for _, m := range g.nodes {
 			if m.kind == lineKind && m.el.Stroke != nil && m.el.Stroke.Lines != nil {
@@ -464,7 +490,7 @@ elements:
 
 var _ = Describe("parallel lines", func() {
 	It("computes the offsets", func() {
-		w := 1.0
+		w := spec.Absolute(1)
 		p := multiLines(&spec.Stroke{Width: &w, Lines: &spec.Lines{Widths: []float64{3, 1}}}, "")
 		Expect(p.total).To(Equal(6.0))
 		Expect(p.offsets).To(Equal([]float64{-1.5, 2.5}))
@@ -474,7 +500,7 @@ var _ = Describe("parallel lines", func() {
 	})
 	It("offsets outlines outwards", func() {
 		sq := []geom.Vec{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 10}, {X: 0, Y: 10}}
-		w := 1.0
+		w := spec.Absolute(1)
 		p := multiLines(&spec.Stroke{Width: &w, Lines: &spec.Lines{Widths: []float64{1, 1}}}, "outer")
 		ls := p.lines(sq, true)
 		Expect(math.Abs(signedArea(ls[0]))).To(BeNumerically(">", 100))

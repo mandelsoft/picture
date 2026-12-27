@@ -1,0 +1,46 @@
+# Curved texts (type curvedtext): a text set along a path given by points
+# (route straight, curved or arc). The outline is the band around the text
+# along the path: fill and stroke draw it, it gives the size for the
+# placement, the anchors and clipping (t.*), so a curved text can be placed
+# like any element, also as label of another element. side (default center:
+# the path through the middle), position and gap work as for texts of lines.
+background: white
+elements:
+  - name: t
+    type: curvedtext
+    points: [[0, 0], [130, 60], [260, 0]]
+    route: curved
+    text: {value: "a curved text\nwith a band", size: 22, color: darkslateblue}
+    fill: lightyellow
+    stroke: "1 orange"
+    # the corners of the band
+    corners: {size: 8, style: round}
+  # a curved text as label: an arch above a circle (route arc: a circular
+  # arc, here with radius 52 around the circle)
+  - name: c
+    type: circle
+    radius: 40
+    text: hub
+    fill: aliceblue
+    at: t.w + (-110;-40)
+    labels:
+      - {element: {type: curvedtext, points: [[-45, 0], [0, 26], [45, 0]], route: arc, text: {value: central service, color: steelblue}}, position: n, anchor: s}
+  # lines end at the band
+  - {type: arrow, from: c.*, to: t.*}
+  # a text above a wave
+  - name: z
+    type: curvedtext
+    points: [[0, 0], [70, 30], [140, 0], [210, 30]]
+    route: curved
+    text: {value: a text above a wave, side: above, gap: 4}
+    fill: honeydew
+    stroke: "1 seagreen"
+    at: t.s + (-60;-80)
+  # texts of lines with follow get a band as background (radius: round corners)
+  - type: line
+    from: c.s + (-40;-150)
+    to: c.s + (300;-150)
+    via: [c.s + (130;-110)]
+    route: curved
+    stroke: "1 gray"
+    labels: [{value: a label with a background band, follow: true, background: mistyrose, border: "1 crimson", radius: 5}]

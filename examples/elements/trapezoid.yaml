@@ -1,0 +1,10 @@
+# Trapezoids: the lengths of the top and the bottom edge (lengths, % of the width), corners
+background: white
+gap: 35
+
+elements:
+  - {name: t1, type: trapezoid, fill: khaki, caption: default}
+  - {name: t2, type: trapezoid, topWidth: 30%, fill: lightgreen, caption: "topWidth: 30%"}
+  - {name: t3, type: trapezoid, topWidth: 100%, bottomWidth: 50%, fill: lightpink, caption: "bottomWidth: 50%"}
+  - {name: t4, type: trapezoid, size: [90, 50], topWidth: 40, corners: {size: 8, style: round}, fill: lightblue, stroke: "2 steelblue", caption: "topWidth: 40, round corners"}
+  - {name: t5, type: trapezoid, topWidth: 0, fill: thistle, caption: "topWidth: 0 (a triangle)"}

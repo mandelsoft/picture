@@ -10,6 +10,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"github.com/mandelsoft/picture/pkg/spec"
 	"go/format"
 	"os"
 	"path"
@@ -29,6 +30,8 @@ import (
 var patterns = []string{"examples/*.yaml", "examples/*/*.yaml", "logo/*.yaml"}
 
 func main() {
+	// the library of the repository (run in its root)
+	spec.LibraryDirs = append(spec.LibraryDirs, "lib")
 	var files []string
 	for _, p := range patterns {
 		m, err := filepath.Glob(p)
@@ -389,6 +392,7 @@ const (
 	kindSquare
 	kindCircle
 	kindTriangle
+	kindTrapezoid
 	kindPolygon
 	kindStar
 	kindPoint
@@ -406,7 +410,7 @@ var constructors = map[string]struct {
 	kind   int
 }{
 	"rect": {"Rect", kindShape}, "box": {"Box", kindShape}, "square": {"Square", kindSquare},
-	"circle": {"Circle", kindCircle}, "ellipse": {"Ellipse", kindShape}, "triangle": {"Triangle", kindTriangle},
+	"circle": {"Circle", kindCircle}, "ellipse": {"Ellipse", kindShape}, "triangle": {"Triangle", kindTriangle}, "trapezoid": {"Trapezoid", kindTrapezoid},
 	"diamond": {"Diamond", kindShape}, "polygon": {"Polygon", kindPolygon}, "pentagon": {"Pentagon", kindPolygon},
 	"hexagon": {"Hexagon", kindPolygon}, "octagon": {"Octagon", kindPolygon}, "star": {"Star", kindStar},
 	"text": {"TextBox", kindShape}, "point": {"Point", kindPoint}, "line": {"Line", kindLine},
@@ -606,7 +610,7 @@ func init() {
 func structured(k string, v *yaml.Node) string {
 	s, ok := structures[k]
 	if !ok || v.Kind != yaml.MappingNode {
-		return val(v)
+		return valK(k, v)
 	}
 	var b strings.Builder
 	if strings.Contains(s.ctor, "%s") {
@@ -628,7 +632,7 @@ func structured(k string, v *yaml.Node) string {
 			if fv.ShortTag() == "!!bool" && fv.Value == "true" {
 				fmt.Fprintf(&b, ".%s()", m)
 			} else {
-				fmt.Fprintf(&b, ".%s(%s)", m, val(fv))
+				fmt.Fprintf(&b, ".%s(%s)", m, valK(fk, fv))
 			}
 			continue
 		case 'p':
@@ -637,7 +641,7 @@ func structured(k string, v *yaml.Node) string {
 				continue
 			}
 		case 'a':
-			fmt.Fprintf(&b, ".%s(%s)", m, val(fv))
+			fmt.Fprintf(&b, ".%s(%s)", m, valK(fk, fv))
 			continue
 		}
 		if fk == "gradient" {
@@ -646,7 +650,7 @@ func structured(k string, v *yaml.Node) string {
 				continue
 			}
 		}
-		fmt.Fprintf(&b, ".Set(%s, %s)", fieldName(fk), val(fv))
+		fmt.Fprintf(&b, ".Set(%s, %s)", fieldName(fk), valK(fk, fv))
 	}
 	return b.String()
 }
@@ -712,17 +716,17 @@ func cond(c *yaml.Node) string {
 
 // setters of the kinds of elements
 var (
-	shapes  = []int{kindAny, kindShape, kindSquare, kindCircle, kindTriangle, kindPolygon, kindStar}
+	shapes  = []int{kindAny, kindShape, kindSquare, kindCircle, kindTriangle, kindTrapezoid, kindPolygon, kindStar}
 	setters = map[string][]int{
 		"size": shapes, "width": shapes, "height": shapes, "fill": shapes, "corners": append(shapes, kindLine),
 		"around": append(shapes, kindGroup, kindInstance), "gap": append(shapes, kindGroup, kindInstance, kindAlign, kindTable, kindTree),
-		"minSize": shapes, "resizable": shapes,
+		"minSize": shapes, "resizable": shapes, "warpable": shapes, "fitEnds": {kindLine},
 		"shadow": append(shapes, kindGroup, kindAlign, kindTree, kindGraph, kindInstance),
 		"stroke": append(shapes, kindLine),
 		"radius": {kindAny, kindCircle, kindPolygon, kindStar},
 		"sides":  {kindAny, kindPolygon, kindStar}, "startAngle": {kindPolygon, kindStar}, "inner": {kindStar},
-		"apex": {kindTriangle}, "points": {kindPolygon},
-		"from": {kindAny, kindLine}, "to": {kindAny, kindLine}, "via": {kindAny, kindLine}, "arrow": {kindAny, kindLine},
+		"apex": {kindTriangle}, "topWidth": {kindTrapezoid}, "bottomWidth": {kindTrapezoid}, "points": {kindPolygon},
+		"from": {kindAny, kindLine}, "to": {kindAny, kindLine}, "junction": {kindAny, kindLine}, "via": {kindAny, kindLine}, "arrow": {kindAny, kindLine},
 		"params": {kindAny, kindInstance},
 		"flow":   {kindAny, kindGroup, kindTree}, "edges": {kindTree}, "edgeLength": {kindGraph}, "flowGap": {kindAny, kindGroup},
 		"anchors": {kindGroup, kindAlign, kindTable, kindTree, kindGraph},
@@ -747,7 +751,7 @@ func has(kind int, key string) bool {
 func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) string {
 	var b strings.Builder
 	call := func(m string, args ...string) { fmt.Fprintf(&b, ".%s(%s)", m, strings.Join(args, ", ")) }
-	set := func(k string, v *yaml.Node) { call("Set", fieldName(k), val(v)) }
+	set := func(k string, v *yaml.Node) { call("Set", fieldName(k), valK(k, v)) }
 	for i := 0; i+1 < len(e.Content); i += 2 {
 		k, v := e.Content[i].Value, e.Content[i+1]
 		if skip[k] {
@@ -763,9 +767,20 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			if style {
 				call("Type", lit(v))
 			}
-		case "at", "from", "to":
+		case "at", "from", "to", "junction":
 			if p := point(v); p != "" {
 				call(title(k), p)
+				break
+			}
+			// several starts or ends of a branched line
+			var args []string
+			for _, x := range v.Content {
+				if p := point(x); p != "" {
+					args = append(args, p)
+				}
+			}
+			if (k == "from" || k == "to") && v.Kind == yaml.SequenceNode && len(args) == len(v.Content) && len(args) > 1 {
+				call(title(k), args...)
 			} else {
 				set(k, v)
 			}
@@ -808,11 +823,11 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 		case "size", "minSize":
 			switch {
 			case v.Kind == yaml.SequenceNode && len(v.Content) == 2 && kind != kindSquare:
-				call(title(k), val(v.Content[0]), val(v.Content[1]))
+				call(title(k), valK(k, v.Content[0]), valK(k, v.Content[1]))
 			case kind == kindSquare && k == "size":
-				call("Side", val(v))
+				call("Side", valK(k, v))
 			case k == "size":
-				call("Size", val(v))
+				call("Size", valK(k, v))
 			default:
 				set(k, v)
 			}
@@ -829,7 +844,7 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			default:
 				set(k, v)
 			}
-		case "shadow", "upright", "resizable":
+		case "shadow", "upright", "resizable", "warpable", "fitEnds":
 			if v.ShortTag() == "!!bool" && v.Value == "true" {
 				call(title(k))
 			} else {
@@ -866,7 +881,8 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			}
 		case "params":
 			for j := 0; j+1 < len(v.Content); j += 2 {
-				call("Param", strconv.Quote(v.Content[j].Value), val(v.Content[j+1]))
+				// a percentage as length (the same YAML)
+				call("Param", strconv.Quote(v.Content[j].Value), valK("gap", v.Content[j+1]))
 			}
 		case "vars":
 			for j := 0; j+1 < len(v.Content); j += 2 {
@@ -878,7 +894,7 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			}
 		case "radius", "text", "caption", "fill", "stroke", "arrow", "gap", "cell", "corners",
 			"rotate", "scale", "opacity", "flowGap", "width", "height", "sides", "startAngle",
-			"inner", "apex", "layer":
+			"inner", "apex", "topWidth", "bottomWidth", "layer":
 			call(title(k), structured(k, v))
 		default:
 			set(k, v)
@@ -1019,11 +1035,30 @@ func val(n *yaml.Node) string {
 	if n != nil && n.Kind == yaml.MappingNode {
 		var parts []string
 		for i := 0; i+1 < len(n.Content); i += 2 {
-			parts = append(parts, strconv.Quote(n.Content[i].Value)+": "+val(n.Content[i+1]))
+			parts = append(parts, strconv.Quote(n.Content[i].Value)+": "+valK(n.Content[i].Value, n.Content[i+1]))
 		}
 		return "map[string]any{" + strings.Join(parts, ", ") + "}"
 	}
 	return lit(n)
+}
+
+// lengthKeys are the fields taking a length (spec.Length): a percentage is
+// written as composer.Percent.
+var lengthKeys = map[string]bool{"gap": true, "laneGap": true, "flowGap": true, "radius": true, "bend": true, "center": true,
+	"size": true, "width": true, "height": true, "minSize": true, "minWidth": true, "minHeight": true,
+	"padding": true, "margin": true, "spacing": true, "block": true, "thickness": true, "edgeLength": true,
+	"minLength": true, "dx": true, "dy": true, "blur": true}
+
+// valK returns the Go expression of the value of the field k.
+func valK(k string, n *yaml.Node) string {
+	if lengthKeys[k] && n != nil && isStr(n) {
+		if t := strings.TrimSpace(n.Value); strings.HasSuffix(t, "%") {
+			if v, err := strconv.ParseFloat(strings.TrimSpace(t[:len(t)-1]), 64); err == nil {
+				return "composer.Percent(" + strconv.FormatFloat(v, 'f', -1, 64) + ")"
+			}
+		}
+	}
+	return val(n)
 }
 
 // lit returns the Go literal of a scalar (keeping the YAML types).

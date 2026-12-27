@@ -277,6 +277,10 @@ func (s shape[T]) MinSize(w, h any) T { return s.set(FieldMinSize, []any{w, h}) 
 // Resizable sets whether the element is scaled with its context.
 func (s shape[T]) Resizable(v ...any) T { return s.set(FieldResizable, flag(v)) }
 
+// Warpable sets whether the element is warped and distorted with its
+// context (warp, skew, pull).
+func (s shape[T]) Warpable(v ...any) T { return s.set(FieldWarpable, flag(v)) }
+
 ////////////////////////////////////////////////////////////////////////////////
 // generic element
 
@@ -309,11 +313,14 @@ func (e generic[T]) Radius(r any) T { return e.set(FieldRadius, r) }
 // Sides sets the number of sides (polygons, stars).
 func (e generic[T]) Sides(n any) T { return e.set(FieldSides, n) }
 
-// From sets the start of a line.
-func (e generic[T]) From(p Point) T { return e.set(FieldFrom, p) }
+// From sets the start of a line, several starts for a branched line.
+func (e generic[T]) From(p ...Point) T { return e.set(FieldFrom, points(p)) }
 
-// To sets the end of a line.
-func (e generic[T]) To(p Point) T { return e.set(FieldTo, p) }
+// To sets the end of a line, several ends for a branched line.
+func (e generic[T]) To(p ...Point) T { return e.set(FieldTo, points(p)) }
+
+// Junction sets the point where a branched line branches.
+func (e generic[T]) Junction(p Point) T { return e.set(FieldJunction, p) }
 
 // Via sets the via points of a line.
 func (e generic[T]) Via(p ...Point) T { return e.set(FieldVia, p) }

@@ -1,0 +1,59 @@
+# Library: `cloud`
+
+<!-- --- begin doc --- -->
+Component `cloud`: a cloud with a flat bottom and a text, for example for
+networks or services. The top consists of puffs of different size following
+a height profile: the heights of the left side, the middle and the right side
+are given relative to each other (the highest point gets the height `h`),
+the middle lies at the fraction `peak` of the width. `shape` selects the
+variant: `puffs` (the default), `round` (the pictogram of a ring of lobes,
+also at the bottom) or `flat` (the pictogram of three lobes, small left,
+large in the middle and medium right, with a straight bottom edge).
+
+```yaml
+include: [cloud]
+elements:
+  - {name: c, type: cloud, params: {label: Internet}}
+  - {type: arrow, from: (0;0), to: c.*}     # ends at the outline of the cloud
+```
+
+| parameter | type | default | meaning |
+|-----------|------|---------|---------|
+| `label` | any | `""` | the label: a text or an element |
+| `w`, `h` | length | `140`, `80` | width and height |
+| `left` | number | `0.6` | height of the left side (relative; `flat`: size of the left lobe) |
+| `top` | number | `1` | height of the middle (relative) |
+| `right` | number | `0.85` | height of the right side (relative; `flat`: size of the right lobe) |
+| `peak` | number | `0.4` | position of the middle as fraction of the width from the left (`0.4` or `40%`; not for `round`) |
+| `shape` | string | `puffs` | the variant: `puffs`, `round` or `flat` |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+
+The outline of the instances is the outline of the cloud: clip mode and the
+compass anchors (`c.n`, `c.@30`, …) refer to it.
+<!-- --- end doc --- -->
+
+See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
+[include and library]({{include-and-library}}).
+
+![cloud](../../examples/lib/cloud.png)
+
+```yaml
+{{include}{../../../examples/lib/cloud.yaml}}
+```
+
+## Go
+
+Package [pkg/library](../../pkg/library/cloud.go) offers the component for
+the Go API ([composer](../../pkg/frontends/composer/README.md)), including
+`cloud` of the library into the document:
+
+- `library.Cloud(d, name...)` adds an instance to the document `d`, `library.NewCloud(d, name...)`
+  returns one for groups and components (`Append`); `*library.CloudInstance` has a
+  setter per parameter: `Label`, `W`, `H`, `Left`, `Top`, `Right`, `Peak`, `Shape`, `Look`.
+
+All setters accept values and expressions (`composer.MustEval("w * 2")`), see
+[Go API]({{go-api}}). The example above in Go:
+
+```go
+{{include}{../../../examples/lib/cloud.go}}
+```

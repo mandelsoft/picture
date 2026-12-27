@@ -19,10 +19,12 @@ fields:
       doc: 'is an element used as label instead of a text: it is placed like a text box of its size (position, anchor, offset, rotate, upright; at lines side, along and gap).'
     - name: fit
       doc: forces the rendered text lines to the computed width, even if the viewer uses another font (glyphs are stretched or compressed).
+    - name: follow
+      doc: sets a text of a line (or a label of a shape between two points) character by character along the line (the outline), also around curves; the lines of the text are stacked beside the line (centered on it with side center).
     - name: font
       doc: ""
     - name: gap
-      doc: is the distance of a caption from the element's bounding box (default 4) or of a line text from the line (default 2).
+      doc: is the distance of a caption from the element's bounding box (default 4), of a line text from the line (default 2) or of a label from its position, away from its anchor (default 0).
     - name: inside
       doc: places a caption inside the bounding box of its element at its position (elements with around make room for it).
     - name: italic
@@ -38,11 +40,11 @@ fields:
     - name: orient
       doc: 'is the orientation of a caption: horizontal (default), side (turned by 90 degrees at the left and right side) or tangent (along the tangent of the outline at its position).'
     - name: padding
-      doc: is the distance between text and box border.
+      doc: 'is the distance between text and box border, a length ( relative: of the font size).'
     - name: position
       doc: 'is the anchor of the element the text is attached to (shapes: center, n, ne, @30, ...; lines: start, mid, end, 30%).'
     - name: radius
-      doc: rounds the corners of the text box.
+      doc: 'rounds the corners of the text box, a length (relative: of the smaller side of the box, 50%: round ends).'
     - name: rotate
       doc: rotates the text relative to the element.
     - name: scale
@@ -52,7 +54,7 @@ fields:
     - name: side
       doc: places a text of a line above (default), below or centered on the line.
     - name: size
-      doc: ""
+      doc: 'is the font size, a length: a relative size refers to the size that applies without it (of the defaults and styles, else the default size 12, for captions 10).'
     - name: style
       doc: is a named style whose text settings are used as base of these settings (for captions and texts of elements).
     - name: underline

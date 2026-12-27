@@ -11,6 +11,8 @@ const (
 	FieldAnchors      = "anchors"
 	FieldAngle        = "angle"
 	FieldApex         = "apex"
+	FieldBottomWidth  = "bottomWidth"
+	FieldTopWidth     = "topWidth"
 	FieldAround       = "around"
 	FieldArrow        = "arrow"
 	FieldAt           = "at"
@@ -50,6 +52,7 @@ const (
 	FieldEdgeLength   = "edgeLength"
 	FieldEdges        = "edges"
 	FieldEdgeDefaults = "edgeDefaults"
+	FieldFitEnds      = "fitEnds"
 	FieldGroups       = "groups"
 	FieldFlow         = "flow"
 	FieldFlowGap      = "flowGap"
@@ -70,6 +73,7 @@ const (
 	FieldIndex        = "index"
 	FieldInner        = "inner"
 	FieldItalic       = "italic"
+	FieldJunction     = "junction"
 	FieldJoin         = "join"
 	FieldLabels       = "labels"
 	FieldLayer        = "layer"
@@ -120,13 +124,14 @@ const (
 	FieldVar          = "var"
 	FieldVars         = "vars"
 	FieldVia          = "via"
+	FieldWarpable     = "warpable"
 	FieldWhich        = "which"
 	FieldWidth        = "width"
 	FieldX            = "x"
 	FieldY            = "y"
 )
 
-var fieldNames = []string{"above", "after", "align", "along", "anchor", "anchors", "angle", "apex", "around", "arrow", "at", "background", "before", "below", "bitmap", "blur", "bold", "boldItalic", "border", "cap", "caption", "cell", "cellAnchor", "center", "clip", "color", "compass", "components", "corners", "count", "dash", "default", "defaults", "description", "dx", "dy", "element", "elements", "embed", "enabled", "end", "fill", "fit", "flow", "flowGap", "focus", "font", "fontCheck", "fontDirs", "fonts", "from", "functions", "gap", "gradient", "group", "height", "hotspot", "if", "index", "inner", "italic", "join", "labels", "layer", "lineHeight", "margin", "minHeight", "minSize", "minWidth", "name", "none", "offset", "opacity", "outline", "padding", "params", "parent", "pattern", "points", "position", "radius", "regular", "repeat", "resizable", "rotate", "rows", "scale", "shadow", "side", "sides", "size", "start", "startAngle", "step", "stops", "stroke", "style", "styleScope", "styles", "systemFonts", "text", "to", "type", "underline", "upright", "use", "value", "values", "var", "vars", "via", "which", "width", "x", "y"}
+var fieldNames = []string{"above", "after", "align", "along", "anchor", "anchors", "angle", "apex", "around", "arrow", "at", "background", "before", "below", "bitmap", "blur", "bold", "boldItalic", "border", "bottomWidth", "cap", "caption", "cell", "cellAnchor", "center", "clip", "color", "compass", "components", "corners", "count", "dash", "default", "defaults", "description", "dx", "dy", "element", "elements", "embed", "enabled", "end", "fill", "fit", "flow", "flowGap", "focus", "font", "fontCheck", "fontDirs", "fonts", "from", "functions", "gap", "gradient", "group", "height", "hotspot", "if", "index", "inner", "italic", "join", "junction", "labels", "layer", "lineHeight", "margin", "minHeight", "minSize", "minWidth", "name", "none", "offset", "opacity", "outline", "padding", "params", "parent", "pattern", "points", "position", "radius", "regular", "repeat", "resizable", "rotate", "rows", "scale", "shadow", "side", "sides", "size", "start", "startAngle", "step", "stops", "stroke", "style", "styleScope", "styles", "systemFonts", "text", "to", "topWidth", "type", "underline", "upright", "use", "value", "values", "var", "vars", "via", "which", "width", "x", "y"}
 
 // FieldNames returns the names of all fields with a constant.
 func FieldNames() []string { return append([]string(nil), fieldNames...) }

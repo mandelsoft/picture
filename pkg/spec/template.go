@@ -108,10 +108,10 @@ func without(n *yaml.Node, keys ...string) *yaml.Node {
 func process(n *yaml.Node, env *expr.Env) (*yaml.Node, error) {
 	switch n.Kind {
 	case yaml.ScalarNode:
-		if !expr.HasExpressions(n.Value) {
+		if !hasExpressions(n.Value) {
 			return n, nil
 		}
-		v, err := env.Expand(n.Value)
+		v, err := expand(env, n.Value)
 		if err != nil {
 			return nil, errorf(n, "%q: %s", n.Value, err)
 		}
@@ -126,6 +126,10 @@ func process(n *yaml.Node, env *expr.Env) (*yaml.Node, error) {
 		}
 		r := expr.ToNode(v)
 		r.Line, r.Column = n.Line, n.Column
+		if r.Kind == yaml.ScalarNode && (r.Tag == "!!int" || r.Tag == "!!float" || r.Tag == "!!bool") {
+			// the value of an expression keeps its type: no text
+			r.Style |= yaml.TaggedStyle
+		}
 		return r, nil
 	case yaml.MappingNode:
 		c := *n
@@ -134,7 +138,8 @@ func process(n *yaml.Node, env *expr.Env) (*yaml.Node, error) {
 			k, v := n.Content[i], n.Content[i+1]
 			var r *yaml.Node
 			var err error
-			if k.Value == "elements" && v.Kind == yaml.SequenceNode {
+			if k.Value == "elements" && v.Kind == yaml.SequenceNode || elementLists[k.Value] && allMappings(v) {
+				// lists of elements: with repetitions, conditions and use
 				r, err = processElements(v, env)
 			} else if k.Value == "rows" && v.Kind == yaml.SequenceNode {
 				r, err = processRows(v, env)
@@ -210,6 +215,23 @@ func wholeExpr(t string) bool {
 		}
 	}
 	return false
+}
+
+// elementLists are the other fields of elements taking a list of
+// elements (processed like elements, if all entries are mappings).
+var elementLists = map[string]bool{"nodes": true, "edges": true, "groups": true, "children": true, "lanes": true}
+
+// allMappings reports whether a node is a list of mappings.
+func allMappings(n *yaml.Node) bool {
+	if n.Kind != yaml.SequenceNode {
+		return false
+	}
+	for _, e := range n.Content {
+		if e.Kind != yaml.MappingNode {
+			return false
+		}
+	}
+	return true
 }
 
 // processElements processes an element list.

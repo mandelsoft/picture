@@ -39,7 +39,7 @@ type Param struct {
 }
 
 // ParamTypes are the possible parameter types.
-var ParamTypes = []string{"any", "number", "int", "string", "bool", "color", "point", "list", "element", "elements", "elementref", "elementrefs", "style"}
+var ParamTypes = []string{"any", "number", "length", "int", "string", "bool", "color", "point", "list", "element", "elements", "elementref", "elementrefs", "style"}
 
 func isParamType(t string) bool {
 	for _, p := range ParamTypes {
@@ -54,9 +54,9 @@ func isParamType(t string) bool {
 type ComponentBody struct {
 	// Flow is the direction used to place the elements of the component
 	// without an explicit position (right, left, up, down); default right.
-	Flow string `yaml:"flow"`
+	Flow string `yaml:"flow" values:"right,left,up,down"`
 	// Gap is the distance between elements placed by flow.
-	Gap *float64 `yaml:"gap"`
+	Gap *Length `yaml:"gap"`
 	// Anchors are additional named anchors of instances, given as
 	// points relative to the component's elements.
 	Anchors map[string]*Point `yaml:"anchors"`
@@ -70,7 +70,7 @@ type ComponentBody struct {
 	// StyleScope is the scope styles are searched in that are not defined
 	// by the component: dynamic (the instance and its enclosing elements)
 	// or static (the document). Default: the document's styleScope.
-	StyleScope string `yaml:"styleScope"`
+	StyleScope string `yaml:"styleScope" values:"static,dynamic"`
 	// Exports are named values of the instances (numbers or lists of
 	// numbers), evaluated with the parameters: name.export in point
 	// expressions, exports(e) in expressions of components.
@@ -220,6 +220,17 @@ func (p *Param) check(n *yaml.Node, name string, given bool, resolve ElementReso
 	switch p.Type {
 	case "number":
 		return expr.Number(v)
+	case "length":
+		// a number (px) or an absolute length, as number in px
+		switch q := v.(type) {
+		case float64:
+			return q, nil
+		case expr.Quantity:
+			if q.Kind == expr.KindLength {
+				return q.V, nil
+			}
+		}
+		return nil, fmt.Errorf("length expected (a number or a length like 2cm), found %s", expr.TypeName(v))
 	case "int":
 		f, err := expr.Number(v)
 		if err == nil && f != float64(int64(f)) {

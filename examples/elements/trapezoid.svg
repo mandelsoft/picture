@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="574.956" height="87" viewBox="-50.5 -38.083 574.956 87">
+<rect x="-50.5" y="-38.083" width="574.956" height="87" fill="#ffffff"/>
+<g id="t1">
+<path d="M -24 -25 L 24 -25 L 40 25 L -40 25 L -24 -25 Z" transform="translate(0 -2.083)" fill="#f0e68c" stroke="#000000" stroke-width="1"/>
+<g transform="translate(0 26.917)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">default</tspan></text></g>
+</g>
+<g id="t2">
+<path d="M -12 -25 L 12 -25 L 40 25 L -40 25 L -12 -25 Z" transform="translate(115 -2.083)" fill="#90ee90" stroke="#000000" stroke-width="1"/>
+<g transform="translate(115 26.917)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">topWidth: 30%</tspan></text></g>
+</g>
+<g id="t3">
+<path d="M -40 -25 L 40 -25 L 20 25 L -20 25 L -40 -25 Z" transform="translate(230 -2.083)" fill="#ffb6c1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(230 26.917)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">bottomWidth: 50%</tspan></text></g>
+</g>
+<g id="t4">
+<path d="M -12 -25 L 12 -25 A 12.944 12.944 0 0 1 23.578 -17.845 L 41.422 17.845 A 4.944 4.944 0 0 1 37 25 L -37 25 A 4.944 4.944 0 0 1 -41.422 17.845 L -23.578 -17.845 A 12.944 12.944 0 0 1 -12 -25 Z" transform="translate(346.94 -2.083)" fill="#add8e6" stroke="#4682b4" stroke-width="2"/>
+<g transform="translate(346.94 26.917)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">topWidth: 40, round corners</tspan></text></g>
+</g>
+<g id="t5">
+<path d="M 0 -25 L 40 25 L -40 25 L 0 -25 Z" transform="translate(463.881 -2.083)" fill="#d8bfd8" stroke="#000000" stroke-width="1"/>
+<g transform="translate(463.881 26.917)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">topWidth: 0 (a triangle)</tspan></text></g>
+</g>
+</svg>

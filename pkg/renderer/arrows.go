@@ -264,14 +264,8 @@ func (s *scope) makeHead(n *node, h *spec.Head, end, from geom.Vec, sw float64) 
 			res.fill = &c
 		}
 	}
-	L := 6 + 3*sw
-	if h.Size != nil {
-		L = *h.Size
-	}
-	W := 0.7 * L
-	if h.Width != nil {
-		W = *h.Width
-	}
+	L := headLength(h, sw)
+	W := spec.LengthOf(h.Width, 0.7*L, 0.7*L)
 	res.typ, res.length, res.width = strings.ToLower(h.Type), L, W
 	if strings.EqualFold(h.Type, "notch") {
 		return nil, end, fmt.Errorf("%s: the line end notch is only possible for block arrows (block)", n)
@@ -443,10 +437,10 @@ func (s *scope) symbolHead(n *node, h *spec.Head, end, from, d geom.Vec) (*head,
 	if err != nil {
 		return nil, end, fmt.Errorf("%s: line end: %w", n, err)
 	}
-	sym.rot = d.Angle() + f(h.Rotate, 0) + f(el.Rotate, 0)
+	sym.rot = d.Angle() + spec.AngleOf(h.Rotate, 0) + spec.AngleOf(el.Rotate, 0)
 	if sym.upright || (h.Upright != nil && *h.Upright) {
 		// symbols are placed by the line: the orientation is set here
-		sym.rot = f(h.Rotate, 0) + f(el.Rotate, 0) - s.drawXform().Rot
+		sym.rot = spec.AngleOf(h.Rotate, 0) + spec.AngleOf(el.Rotate, 0) - s.drawXform().Rot
 		sym.upright = false
 	}
 	sym.center = end.Sub(hot.Mul(sym.scale).Rotate(sym.rot))
@@ -470,12 +464,11 @@ func (s *scope) symbolHead(n *node, h *spec.Head, end, from, d geom.Vec) (*head,
 	return &head{symbol: sym}, p, nil
 }
 
-// headLength returns the length of a builtin line end symbol.
+// headLength returns the length of a builtin line end symbol (relative:
+// of the default 6 + 3 times the stroke width).
 func headLength(h *spec.Head, sw float64) float64 {
-	if h.Size != nil {
-		return *h.Size
-	}
-	return 6 + 3*sw
+	def := 6 + 3*sw
+	return spec.LengthOf(h.Size, def, def)
 }
 
 // chordEnd replaces the points of a polyline closer to its end (or start)

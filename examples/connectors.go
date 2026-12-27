@@ -42,7 +42,7 @@ func Connectors() *composer.Document {
 	// with rounded corners and curved
 	s1.In(d, "z1").Text("Z").At(d.Pt("d.c + (0;-120)"))
 	s1.In(d, "z2").Text("Z").At(d.Pt("z1.c + (130;-70)"))
-	d.Typed("wire").From(d.Pt("z1.e")).To(d.Pt("z2.w")).Set("route", "manhattan").Set("bend", "25%")
+	d.Typed("wire").From(d.Pt("z1.e")).To(d.Pt("z2.w")).Set("route", "manhattan").Set("bend", composer.Percent(25))
 	s1.In(d, "r1").Text("Z").At(d.Pt("z1.c + (260;0)"))
 	s1.In(d, "r2").Text("Z").At(d.Pt("r1.c + (130;-70)"))
 	d.Typed("wire").From(d.Pt("r1.e")).To(d.Pt("r2.w")).Set("route", "manhattan").Corners(map[string]any{"size": 12, "style": "round"}).Stroke("1.5 seagreen")

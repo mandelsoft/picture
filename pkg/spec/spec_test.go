@@ -71,7 +71,7 @@ elements:
 
 		Expect(e.Stroke.Color).To(Equal("red"))
 		Expect(e.Stroke.Dash.Name).To(Equal("dashed"))
-		Expect(*e.Stroke.Width).To(Equal(3.0))
+		Expect(*e.Stroke.Width).To(Equal(Absolute(3)))
 		Expect(e.Fill.None).To(HaveValue(BeTrue()))
 
 		// a paint replaces the paint of the style
@@ -142,6 +142,6 @@ elements:
 		Expect(e.Fill.Opacity).To(HaveValue(Equal(0.5)))
 		Expect(e.Stroke.Color).To(BeEmpty())
 		Expect(e.Stroke.Gradient).NotTo(BeNil())
-		Expect(*e.Stroke.Width).To(Equal(3.0))
+		Expect(*e.Stroke.Width).To(Equal(Absolute(3)))
 	})
 })

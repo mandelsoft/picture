@@ -9,7 +9,11 @@ entries:
     - text: label, see Text
       section: Text
       anchor: text
-      more: 'Every element can carry a text (a label); `type: text` is an element consisting of a text box only. Text elements are positioned like every other element (`at`, `anchor`, `rotate`, `scale`); their size is the size of the text box (computed from the text and the font metrics, unless `width`/`height` are given), see Text element.'
+      more: 'Every element can carry a text (a label); `type: text` is an element consisting of a text box only. Text elements are positioned like every other element (`at`, `anchor`, `rotate`, `scale`); their size is the size of the text box (computed from the text and the font metrics, unless `width`/`height` are given), see Text element. The placement of the texts of lines is described in Texts of lines.'
+      example: text
+    - text: 'the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
+      section: Curved text
+      anchor: curved-text
       example: text
     - text: 'defaults: element settings for all shapes and lines (text elements take only `text`)'
       section: Document

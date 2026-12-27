@@ -43,7 +43,7 @@ func gradientStops(g *spec.Gradient) ([]Stop, error) {
 		case s.Offset != nil:
 			off = *s.Offset
 		case s.Angle != nil:
-			off = *s.Angle / 360
+			off = s.Angle.Degrees() / 360
 		}
 		c, err := color.Parse(s.Color)
 		if err != nil {
@@ -180,7 +180,7 @@ func (r *renderer) conic(g *spec.Gradient, stops []Stop, box *geom.Rect) string 
 			crisp = ` shape-rendering="crispEdges"`
 		}
 		// slightly overlapping wedges: no gaps by antialiasing
-		a0, a1 := g.Angle+t0*360, g.Angle+t1*360+0.3
+		a0, a1 := g.Angle.Degrees()+t0*360, g.Angle.Degrees()+t1*360+0.3
 		p0, p1 := c.Add(geom.Dir(a0).Mul(rad)), c.Add(geom.Dir(a1).Mul(rad))
 		large := 0
 		if a1-a0 > 180 {

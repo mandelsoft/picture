@@ -3,6 +3,7 @@ package pptx
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/mandelsoft/picture/internal/ooxml"
@@ -13,6 +14,8 @@ import (
 
 	"github.com/mandelsoft/picture/pkg/backends"
 	"github.com/mandelsoft/picture/pkg/frontends/pic"
+	"github.com/mandelsoft/picture/pkg/geom"
+	"github.com/mandelsoft/picture/pkg/spec"
 )
 
 const (
@@ -132,14 +135,73 @@ var _ = Describe("PowerPoint backend", func() {
 })
 
 var _ = Describe("PowerPoint shapes", func() {
+	It("attaches connectors to the connection sites of the shapes", func() {
+		doc := Must(spec.Parse([]byte(`
+elements:
+  - {name: a, type: box}
+  - {name: b, type: ellipse, at: a.c + (160;0)}
+  - {name: d, type: diamond, at: a.c + (80;-110)}
+  - {name: f, type: box, at: a.c + (0;150)}
+  - {type: arrow, from: a.e, to: b.w}
+  - {type: arrow, from: b.*, to: d.*}
+  - {type: arrow, from: f.e, to: b.n, route: manhattan}
+  - {type: arrow, from: d.e, to: b.e, route: manhattan}
+  - {type: line, from: (300;0), to: a.ne}
+`)))
+		slide := part(Must(ooxml.Open(Must(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true"}})))), "ppt/slides/slide1.xml")
+		ids := map[string]string{}
+		for _, m := range regexp.MustCompile(`<p:cNvPr id="(\d+)" name="([abdf])"/>`).FindAllStringSubmatch(slide, -1) {
+			ids[m[2]] = m[1]
+		}
+		Expect(ids).To(HaveLen(4))
+		// preset sites: the right side of a, the left one of b
+		Expect(slide).To(ContainSubstring(`<a:stCxn id="` + ids["a"] + `" idx="3"/><a:endCxn id="` + ids["b"] + `" idx="2"/>`))
+		// the clipped end at the ellipse is no site, the one at the diamond a site of its own
+		Expect(slide).To(MatchRegexp(`<p:cNvCxnSpPr><a:endCxn id="` + ids["d"] + `" idx="0"/></p:cNvCxnSpPr>`))
+		Expect(slide).To(MatchRegexp(`name="d"/>.*?<a:cxnLst><a:cxn ang="\d+"><a:pos`))
+		// manhattan lines: bent connectors
+		Expect(slide).To(ContainSubstring(`prst="bentConnector2"`))
+		Expect(slide).To(ContainSubstring(`<a:endCxn id="` + ids["b"] + `" idx="0"/>`))
+		Expect(slide).To(MatchRegexp(`prst="bentConnector3"><a:avLst><a:gd name="adj1" fmla="val 1\d{5}"/>`))
+		// the corner of a rectangle is no site
+		Expect(strings.Count(slide, "<a:stCxn") + strings.Count(slide, "<a:endCxn")).To(Equal(7))
+	})
+
+	It("maps manhattan routes onto bent connectors", func() {
+		v := func(x, y float64) geom.Vec { return geom.Vec{X: x, Y: y} }
+		bc, ok := bentConnector([]geom.Vec{v(0, 0), v(100, 0), v(100, 50)})
+		Expect(ok).To(BeTrue())
+		Expect(bc).To(Equal(bent{prst: "bentConnector2", w: 100, h: 50}))
+		// vertical first: rotated
+		bc, ok = bentConnector([]geom.Vec{v(0, 0), v(0, 50), v(100, 50)})
+		Expect(ok).To(BeTrue())
+		Expect(bc.rot % 180).To(Equal(90))
+		// u form: the bend outside of the box
+		bc, ok = bentConnector([]geom.Vec{v(0, 0), v(150, 0), v(150, 80), v(100, 80)})
+		Expect(ok).To(BeTrue())
+		Expect(bc.av).To(Equal(`<a:gd name="adj1" fmla="val 150000"/>`))
+		_, ok = bentConnector([]geom.Vec{v(0, 0), v(50, 50), v(100, 50)})
+		Expect(ok).To(BeFalse())
+	})
+
+	It("groups the shapes of an element", func() {
+		doc := Must(pic.Parse([]byte(`
+c: circle "hub" labels: [{value: "around", follow}]
+box at c.e + (60, 0)
+`)))
+		slide := part(Must(ooxml.Open(Must(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true"}})))), "ppt/slides/slide1.xml")
+		Expect(slide).To(MatchRegexp(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="\d+" name="c"/>.*?name="c text".*?</p:grpSp>`))
+		Expect(strings.Count(slide, "<p:grpSp>")).To(Equal(2))
+	})
+
 	It("draws the picture with shapes", func() {
 		doc := Must(pic.Parse([]byte(`
-background white
-a: box "Start" 100x50 fill {gradient: {angle: 90, stops: [white, lightsteelblue]}} shadow
-b: ellipse "Done" with w at a.e + (60, 0) fill tomato stroke 2 darkred
-t: triangle at b.e + (60, 0) fill {pattern: ltHorz, color: navy}
-arrow from a.* to b.* caption go
-line from b.* to t.* via (x(b.c), -60) stroke {dash: [4, 2]}
+background: white
+a: box "Start" 100x50 fill: {gradient: {angle: 90, stops: [white, lightsteelblue]}} shadow
+b: ellipse "Done" with w at a.e + (60, 0) fill: tomato stroke: "2 darkred"
+t: triangle at b.e + (60, 0) fill: {pattern: "ltHorz", color: navy}
+arrow from a.* to b.* caption: "go"
+line from b.* to t.* via (x(b.c), -60) stroke: {dash: [4, 2]}
 `)))
 		data := Must(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true"}}))
 		p := Must(ooxml.Open(data))

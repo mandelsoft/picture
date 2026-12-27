@@ -20,6 +20,6 @@ func Square() *composer.Document {
 	d.Square("s1").Text("50").Caption("type: square")
 	d.Square("s2").Side(40).Fill("gold").Corners("25%").Caption("corners: 25%")
 	d.Square("s3").Side(45).Rotate(45).Fill(composer.Fill().Pattern("smcheck").Color("gray")).Caption("rotate: 45")
-	d.Square("s4").Side(60).Fill(composer.Fill().Color("seagreen").Opacity(0.4)).Corners(map[string]any{"which": []any{"nw", "se"}, "size": "50%", "style": "round"}).Caption("round nw, se 50%")
+	d.Square("s4").Side(60).Fill(composer.Fill().Color("seagreen").Opacity(0.4)).Corners(map[string]any{"which": []any{"nw", "se"}, "size": composer.Percent(50), "style": "round"}).Caption("round nw, se 50%")
 	return d
 }

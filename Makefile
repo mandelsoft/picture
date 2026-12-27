@@ -35,7 +35,7 @@ generate:
 	$(GO) generate ./...
 
 check:
-	$(GO) tool mdref docsrc
+	$(GO) tool mdref --keep-anchors docsrc
 	$(GO) test -count=1 ./pkg/frontends/pic -args -ginkgo.focus=examples
 
 web:

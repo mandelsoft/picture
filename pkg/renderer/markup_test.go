@@ -48,7 +48,7 @@ elements: []
 		spans, err := parseMarkup("[a]{size: 20, color: blue} [b]{style: em}", st)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(spanTexts(spans)).To(Equal([]string{"a", " ", "b"}))
-		Expect(*spans[0].set.Size).To(Equal(20.0))
+		Expect(*spans[0].set.Size).To(Equal(spec.Absolute(20)))
 		Expect(spans[0].set.Color).To(Equal("blue"))
 		Expect(spans[2].set.Color).To(Equal("red"))
 		Expect(*spans[2].set.Bold).To(BeTrue())

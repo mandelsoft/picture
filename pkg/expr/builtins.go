@@ -20,6 +20,19 @@ type builtin struct {
 
 var builtins map[string]builtin
 
+// typed is a numeric built-in function: it keeps the kind of its arguments
+// and may need the base (needsBase).
+type typed struct {
+	min, max int
+	cfn      func(c *ctx, args []Value) (Value, error)
+	doc      string
+}
+
+// acceptsRelative are the functions taking values depending on the base.
+var acceptsRelative = map[string]bool{"str": true, "type": true}
+
+var typedFns = map[string]func(c *ctx, args []Value) (Value, error){}
+
 // Builtins returns the names of the built-in functions.
 func Builtins() []string {
 	var names []string
@@ -185,94 +198,96 @@ func format(args []Value) (Value, error) {
 }
 
 func init() {
-	numeric := map[string]builtin{
-		"sin":   {1, 1, num1(func(x float64) float64 { return math.Sin(x * deg) }), "sine (degrees)"},
-		"cos":   {1, 1, num1(func(x float64) float64 { return math.Cos(x * deg) }), "cosine (degrees)"},
-		"tan":   {1, 1, num1(func(x float64) float64 { return math.Tan(x * deg) }), "tangent (degrees)"},
-		"asin":  {1, 1, num1(func(x float64) float64 { return math.Asin(x) / deg }), "arc sine in degrees"},
-		"acos":  {1, 1, num1(func(x float64) float64 { return math.Acos(x) / deg }), "arc cosine in degrees"},
-		"atan":  {1, 1, num1(func(x float64) float64 { return math.Atan(x) / deg }), "arc tangent in degrees"},
-		"sqrt":  {1, 1, num1(math.Sqrt), "square root"},
-		"exp":   {1, 1, num1(math.Exp), "e^x"},
-		"log":   {1, 1, num1(math.Log), "natural logarithm"},
-		"abs":   {1, 1, num1(math.Abs), "absolute value"},
-		"floor": {1, 1, num1(math.Floor), "round down"},
-		"ceil":  {1, 1, num1(math.Ceil), "round up"},
-		"atan2": {2, 2, func(a []Value) (Value, error) {
-			f, err := nums(a)
+	numeric := map[string]typed{
+		"sin":   {min: 1, max: 1, cfn: trig(math.Sin), doc: "sine of an angle (a number: degrees)"},
+		"cos":   {min: 1, max: 1, cfn: trig(math.Cos), doc: "cosine of an angle (a number: degrees)"},
+		"tan":   {min: 1, max: 1, cfn: trig(math.Tan), doc: "tangent of an angle (a number: degrees)"},
+		"asin":  {min: 1, max: 1, cfn: arc(math.Asin), doc: "arc sine: an angle"},
+		"acos":  {min: 1, max: 1, cfn: arc(math.Acos), doc: "arc cosine: an angle"},
+		"atan":  {min: 1, max: 1, cfn: arc(math.Atan), doc: "arc tangent: an angle"},
+		"sqrt":  {min: 1, max: 1, cfn: plain1(math.Sqrt), doc: "square root (of a number)"},
+		"exp":   {min: 1, max: 1, cfn: plain1(math.Exp), doc: "e^x (of a number)"},
+		"log":   {min: 1, max: 1, cfn: plain1(math.Log), doc: "natural logarithm (of a number)"},
+		"abs":   {min: 1, max: 1, cfn: same1(math.Abs), doc: "absolute value (keeps the kind: abs(-2cm) is 2cm)"},
+		"floor": {min: 1, max: 1, cfn: same1(math.Floor), doc: "round down (in the unit of the value: floor(2.5cm) is 2cm)"},
+		"ceil":  {min: 1, max: 1, cfn: same1(math.Ceil), doc: "round up (in the unit of the value)"},
+		"atan2": {min: 2, max: 2, cfn: func(c *ctx, a []Value) (Value, error) {
+			n, err := c.unified(a, "combined")
 			if err != nil {
 				return nil, err
 			}
-			return math.Atan2(f[0], f[1]) / deg, nil
-		}, "angle of (x, y) in degrees: atan2(y, x)"},
-		"pow": {2, 2, func(a []Value) (Value, error) {
-			f, err := nums(a)
+			return Degrees(math.Atan2(n[0].v, n[1].v) / deg), nil
+		}, doc: "angle of (x, y): atan2(y, x), also of lengths"},
+		"pow": {min: 2, max: 2, cfn: func(c *ctx, a []Value) (Value, error) {
+			f, err := plains(a)
 			if err != nil {
 				return nil, err
 			}
 			return math.Pow(f[0], f[1]), nil
-		}, "power"},
-		"hypot": {2, 2, func(a []Value) (Value, error) {
-			f, err := nums(a)
+		}, doc: "power (of numbers)"},
+		"hypot": {min: 2, max: 2, cfn: func(c *ctx, a []Value) (Value, error) {
+			n, err := c.unified(a, "combined")
 			if err != nil {
 				return nil, err
 			}
-			return math.Hypot(f[0], f[1]), nil
-		}, "sqrt(x*x + y*y)"},
-		"mod": {2, 2, func(a []Value) (Value, error) {
-			f, err := nums(a)
+			return num{n[0].k, math.Hypot(n[0].v, n[1].v), unitOf(n)}.value(), nil
+		}, doc: "sqrt(x*x + y*y), also of lengths"},
+		"mod": {min: 2, max: 2, cfn: func(c *ctx, a []Value) (Value, error) {
+			n, err := c.unified(a, "combined")
 			if err != nil {
 				return nil, err
 			}
-			if f[1] == 0 {
+			if n[1].v == 0 {
 				return nil, fmt.Errorf("division by zero")
 			}
-			r := math.Mod(f[0], f[1])
-			if r != 0 && (r < 0) != (f[1] < 0) {
-				r += f[1]
+			r := math.Mod(n[0].v, n[1].v)
+			if r != 0 && (r < 0) != (n[1].v < 0) {
+				r += n[1].v
 			}
-			return r, nil
-		}, "remainder (sign of the divisor)"},
-		"round": {1, 2, func(a []Value) (Value, error) {
-			f, err := nums(a)
+			return num{n[0].k, r, unitOf(n)}.value(), nil
+		}, doc: "remainder (sign of the divisor), also of lengths and angles"},
+		"round": {min: 1, max: 2, cfn: func(c *ctx, a []Value) (Value, error) {
+			x, err := numOf(a[0])
 			if err != nil {
 				return nil, err
 			}
-			if len(f) == 1 {
-				return math.Round(f[0]), nil
+			p := 1.0
+			if len(a) == 2 {
+				d, err := Number(a[1])
+				if err != nil {
+					return nil, err
+				}
+				p = math.Pow(10, math.Round(d))
 			}
-			p := math.Pow(10, math.Round(f[1]))
-			return math.Round(f[0]*p) / p, nil
-		}, "round(x) or round(x, digits)"},
-		"min": {1, -1, func(a []Value) (Value, error) {
-			f, err := nums(a)
-			if err != nil || len(f) == 0 {
-				return nil, fmt.Errorf("numbers expected")
+			return x.apply(func(v float64) float64 { return math.Round(v*p) / p }), nil
+		}, doc: "round(x) or round(x, digits), in the unit of the value"},
+		"min": {min: 1, max: -1, cfn: func(c *ctx, a []Value) (Value, error) {
+			return c.extreme(a, -1)
+		}, doc: "minimum of numbers, lengths, angles or lists"},
+		"max": {min: 1, max: -1, cfn: func(c *ctx, a []Value) (Value, error) {
+			return c.extreme(a, 1)
+		}, doc: "maximum of numbers, lengths, angles or lists"},
+		"val": {min: 1, max: 1, cfn: func(c *ctx, a []Value) (Value, error) {
+			if s, ok := a[0].(string); ok {
+				v, ok := numericLiteral(s)
+				if !ok {
+					return nil, fmt.Errorf("%q is no value", s)
+				}
+				if r, ok := v.(Relative); ok {
+					// evaluated with the base (if known)
+					return r.n.eval(c)
+				}
+				return v, nil
 			}
-			m := f[0]
-			for _, v := range f[1:] {
-				m = math.Min(m, v)
-			}
-			return m, nil
-		}, "minimum of numbers or lists"},
-		"max": {1, -1, func(a []Value) (Value, error) {
-			f, err := nums(a)
-			if err != nil || len(f) == 0 {
-				return nil, fmt.Errorf("numbers expected")
-			}
-			m := f[0]
-			for _, v := range f[1:] {
-				m = math.Max(m, v)
-			}
-			return m, nil
-		}, "maximum of numbers or lists"},
-		"clamp": {3, 3, func(a []Value) (Value, error) {
-			f, err := nums(a)
+			return a[0], nil
+		}, doc: "the value of a text (an expression of literals): val(w) + 1cm for w: 2cm"},
+		"clamp": {min: 3, max: 3, cfn: func(c *ctx, a []Value) (Value, error) {
+			n, err := c.unified(a, "combined")
 			if err != nil {
 				return nil, err
 			}
-			return math.Max(f[1], math.Min(f[2], f[0])), nil
-		}, "clamp(x, min, max)"},
+			return num{n[0].k, math.Max(n[1].v, math.Min(n[2].v, n[0].v)), unitOf(n)}.value(), nil
+		}, doc: "clamp(x, min, max)"},
 	}
 	builtins = map[string]builtin{
 		"str": {1, 1, func(a []Value) (Value, error) { return String(a[0]) }, "text representation"},
@@ -283,7 +298,7 @@ func init() {
 			}
 			return nil, errors.New(s)
 		}, "reports an error, for example for invalid parameters"},
-		"type": {1, 1, func(a []Value) (Value, error) { return TypeName(a[0]), nil }, "type of a value: null, number, string, bool, list, mapping, color"},
+		"type": {1, 1, func(a []Value) (Value, error) { return TypeName(a[0]), nil }, "type of a value: null, number, ratio, length, angle, string, bool, list, mapping, color"},
 		"num":  {1, 1, func(a []Value) (Value, error) { return Number(a[0]) }, "number from text"},
 		"has": {2, 2, func(a []Value) (Value, error) {
 			m, ok := a[0].(*yaml.Node)
@@ -512,7 +527,8 @@ func init() {
 		}, "hsl(hue in degrees, saturation, lightness[, alpha]): for example hsl(200, 60%, 50%)"},
 	}
 	for n, b := range numeric {
-		builtins[n] = b
+		builtins[n] = builtin{min: b.min, max: b.max, doc: b.doc, fn: func(a []Value) (Value, error) { return b.cfn(&ctx{}, a) }}
+		typedFns[n] = b.cfn
 		numericNames[n] = true
 	}
 }

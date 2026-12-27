@@ -87,7 +87,7 @@ var _ = Describe("Backend", func() {
 	})
 
 	It("renders a description via SVG", func() {
-		doc := Must(pic.Parse([]byte("rect 40x20 at (20, 10) fill red")))
+		doc := Must(pic.Parse([]byte("rect 40x20 at (20, 10) fill: red")))
 		data := Must(raster.PNGBackend.Render(doc, backends.Options{Scale: 2}))
 		img, k := Must2(image.Decode(bytes.NewReader(data)))
 		Expect(k).To(Equal("png"))

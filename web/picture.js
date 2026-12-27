@@ -108,7 +108,7 @@
     }
 
     // renderAsync renders a description like render, but loads the
-    // included descriptions given by URLs (include: [lib/cloud.yaml] is
+    // included descriptions and images given by URLs (include: [lib/cloud.yaml] is
     // relative to the page or options.base). It returns a Promise.
     async renderAsync(description, options) {
       for (let i = 0; ; i++) {
@@ -119,7 +119,18 @@
           await Promise.all(e.missing.map(async (url) => {
             const resp = await fetch(url);
             if (!resp.ok) throw new Error("include " + url + ": " + resp.status + " " + resp.statusText);
-            this.includes[url] = await resp.text();
+            const type = ((resp.headers && resp.headers.get("content-type")) || "").split(";")[0];
+            const ext = (/\.(png|jpe?g|gif)$/i.exec(url.split("?")[0]) || [])[1];
+            if (/^image\/(?!svg)/.test(type) || (!type && ext)) {
+              // binary images as data URI
+              const b = new Uint8Array(await resp.arrayBuffer());
+              let s = "";
+              for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+              const mime = type || "image/" + ext.toLowerCase().replace("jpg", "jpeg");
+              this.includes[url] = "data:" + mime + ";base64," + btoa(s);
+            } else {
+              this.includes[url] = await resp.text();
+            }
           }));
         }
       }

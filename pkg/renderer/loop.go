@@ -3,7 +3,6 @@ package renderer
 import (
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 
 	"github.com/mandelsoft/picture/pkg/geom"
@@ -16,6 +15,7 @@ import (
 // outline to the point where it enters it again (counterclockwise).
 func (n *node) selfLoop(e endpoint, defAt string) ([]geom.Vec, error) {
 	at, size := "n", 0.0
+	var sz spec.Length
 	if defAt != "" {
 		at = defAt
 	}
@@ -23,7 +23,10 @@ func (n *node) selfLoop(e endpoint, defAt string) ([]geom.Vec, error) {
 		if l.At != "" {
 			at = strings.ToLower(strings.TrimSpace(l.At))
 		}
-		size = f(l.Size, 0)
+		if l.Size != nil {
+			sz = *l.Size
+			size = sz.Value
+		}
 	}
 	d, ok := compass[at]
 	if !ok || d.IsZero() {
@@ -32,15 +35,15 @@ func (n *node) selfLoop(e endpoint, defAt string) ([]geom.Vec, error) {
 	d = d.Norm()
 	c := e.p
 	b := e.clip(c.Add(d.Mul(1e4)))
-	if size <= 0 {
+	if size <= 0 || sz.Relative {
 		// the ends of the loop close to the position: the radius after
 		// the extent of the side (half its length across d)
 		perp := geom.Vec{X: -d.Y, Y: d.X}
 		side := math.Min(e.clip(c.Add(perp.Mul(1e4))).Dist(c), e.clip(c.Sub(perp.Mul(1e4))).Dist(c))
 		size = math.Min(25, math.Max(6, 0.45*side))
-		if w := n.el.Block; w != nil {
+		if w := n.el.Block; w != nil && !w.Relative {
 			// room for the band and the head of a block arrow
-			size = math.Max(size, 1.5**w+4)
+			size = math.Max(size, 1.5*w.Value+4)
 		} else {
 			// room for the heads: the circle is clearly larger than them
 			sw := strokeWidth(n.el.Stroke, true)
@@ -49,27 +52,20 @@ func (n *node) selfLoop(e endpoint, defAt string) ([]geom.Vec, error) {
 				if h == nil {
 					continue
 				}
-				L := 6 + 3*sw
-				if h.Size != nil {
-					L = *h.Size
-				}
+				L := headLength(h, sw)
 				size = math.Max(size, 1.6*L)
 			}
 		}
 	}
+	if sz.Relative {
+		// relative: of the default radius
+		size = sz.Apply(size)
+	}
 	// the center outside of the outline: an arc of about 270 degrees with
 	// the ends close to the position
 	dist := 0.7 * size
-	if l := n.el.Loop; l != nil && strings.TrimSpace(l.Center) != "" {
-		c := strings.TrimSpace(l.Center)
-		rel := strings.HasSuffix(c, "%")
-		v, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(c, "%")), 64)
-		if err != nil {
-			return nil, fmt.Errorf("%s: loop: center: a number or a percentage expected, found %q", n, l.Center)
-		}
-		if rel {
-			v = v / 100 * size
-		}
+	if l := n.el.Loop; l != nil && l.Center != nil {
+		v := l.Center.Apply(size)
 		if v <= -size || v >= size {
 			return nil, fmt.Errorf("%s: loop: center: the distance of the center (%g) must be smaller than the radius (%g)", n, v, size)
 		}

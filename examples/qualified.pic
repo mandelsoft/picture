@@ -5,10 +5,10 @@
 # definitions keep using their local names; descriptions it includes with
 # names get nested prefixes (outer:inner:name). Unnamed includes keep the
 # names as they are.
-include [{name: net, ref: cloud}, {name: store, ref: database}]
-background white
-gap 30
+include: [{name: "net", ref: "cloud"}, {name: "store", ref: "database"}]
+background: white
+gap: 30
 
-c: net:cloud params {label: Internet}
-d: store:database params {label: Orders} at c.c + (200,0)
+c: net:cloud params: {label: "Internet"}
+d: store:database params: {label: "Orders"} at c.c + (200,0)
 arrow from c.* to d.* <->

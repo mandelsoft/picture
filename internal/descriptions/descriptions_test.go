@@ -12,6 +12,7 @@ import (
 	. "github.com/onsi/gomega"
 
 	"github.com/mandelsoft/picture/internal/descriptions"
+	"github.com/mandelsoft/picture/internal/urlload"
 	"github.com/mandelsoft/picture/pkg/frontends"
 	jsonfe "github.com/mandelsoft/picture/pkg/frontends/json"
 	"github.com/mandelsoft/picture/pkg/frontends/pic"
@@ -29,8 +30,11 @@ import (
 // root is the module root: the directories are relative to it.
 const root = "../.."
 
+// images given by URLs (library flags) without network
+var _ = BeforeSuite(func() { spec.URLLoader = urlload.Placeholder })
+
 // dirs are the directories with descriptions.
-var dirs = []string{"examples", "examples/elements", "logo"}
+var dirs = []string{"examples", "examples/elements", "examples/pic", "logo"}
 
 func TestSuite(t *testing.T) {
 	RegisterFailHandler(Fail)
@@ -53,7 +57,7 @@ var _ = Describe("descriptions", func() {
 func Check(dir string) {
 	files := Must(filepath.Glob(filepath.Join(root, dir, "*.yaml")))
 	It("has descriptions", func() {
-		Expect(files).NotTo(BeEmpty())
+		Expect(append(files, Must(filepath.Glob(filepath.Join(root, dir, "*.pic")))...)).NotTo(BeEmpty())
 	})
 	for _, f := range files {
 		file := path.Join(dir, filepath.Base(f))
@@ -102,6 +106,15 @@ func Check(dir string) {
 			src := Must(pic.FromYAML(n))
 			Expect(string(render(src, opts))).To(Equal(string(expected)), string(src))
 		})
+		// a PIC description written by hand for a YAML description of the
+		// examples renders the same picture
+		yml := filepath.Join(root, "examples", strings.TrimSuffix(filepath.Base(f), ".pic")+".yaml")
+		if _, err := os.Stat(yml); err == nil && dir == "examples/pic" {
+			It(file+" renders the picture of "+path.Join("examples", filepath.Base(yml)), func() {
+				expected := Must(os.ReadFile(strings.TrimSuffix(yml, ".yaml") + ".svg"))
+				Expect(string(render(Must(os.ReadFile(f)), opts))).To(Equal(string(expected)))
+			})
+		}
 	}
 }
 

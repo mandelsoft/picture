@@ -6,15 +6,18 @@
 //
 // It writes the PIC version of every example next to it (examples/x.pic,
 // converted from the YAML description), except for PIC files written by
-// hand (without the generated marker in the first line).
+// hand (without the generated marker in the first line). The examples
+// written by hand in the PIC like format (examples/pic/*.pic) are rendered
+// to SVG like the YAML descriptions.
 //
 // It writes the help topics of package help (pkg/help/topics: the comments
 // of the fields of pkg/spec by type and the terms of the tables of
 // docsrc/README.md, one file per topic; topics written by hand are kept).
 //
 // It also updates the table of the PIC examples in
-// pkg/frontends/pic/README.md and the tables of contents of docsrc/README.md and
-// pkg/frontends/pic/README.md.
+// docsrc/pkg/frontends/pic/README.md and docsrc/pkg/frontends/composer/README.md
+// and the tables of contents of docsrc/README.md and
+// docsrc/pkg/frontends/pic/README.md.
 //
 //	go run ./hack/generate [-scale f] [-force] [-nopng]
 //
@@ -32,15 +35,20 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mandelsoft/picture/internal/urlload"
 	"github.com/mandelsoft/picture/pkg/backends/raster"
 	"github.com/mandelsoft/picture/pkg/frontends/pic"
 	"github.com/mandelsoft/picture/pkg/renderer"
 	"github.com/mandelsoft/picture/pkg/spec"
 )
 
-var patterns = []string{"examples/*.yaml", "examples/*/*.yaml", "logo/*.yaml"}
+var patterns = []string{"examples/*.yaml", "examples/*/*.yaml", "examples/pic/*.pic", "logo/*.yaml"}
 
 func main() {
+	// the library of the repository (run in its root)
+	spec.LibraryDirs = append(spec.LibraryDirs, "lib")
+	// images given by URLs (detailed flags of the library flags)
+	spec.URLLoader = urlload.Load
 	scale := 1.0
 	if s := os.Getenv("PNG_SCALE"); s != "" {
 		v, err := strconv.ParseFloat(s, 64)
@@ -71,6 +79,10 @@ func main() {
 		if changed {
 			svgs++
 		}
+		if filepath.Ext(f) == ".pic" {
+			// written by hand: no PIC version, no PNG for the documentation
+			continue
+		}
 		if strings.HasPrefix(filepath.ToSlash(f), "examples/") {
 			changed, err := writePIC(f)
 			if err != nil {
@@ -98,12 +110,17 @@ func main() {
 	} else if written+removed > 0 {
 		fmt.Printf("help topics: %d written, %d removed\n", written, removed)
 	}
-	if changed, err := examplesTable("pkg/frontends/pic/README.md"); err != nil {
-		fail(err)
-	} else if changed {
-		fmt.Println("table of the PIC examples updated")
+	for _, t := range []struct{ file, ext string }{
+		{"docsrc/pkg/frontends/pic/README.md", ".pic"},
+		{"docsrc/pkg/frontends/composer/README.md", ".go"},
+	} {
+		if changed, err := examplesTable(t.file, t.ext); err != nil {
+			fail(err)
+		} else if changed {
+			fmt.Printf("table of the examples of %s updated\n", t.file)
+		}
 	}
-	for _, f := range []string{"docsrc/README.md", "pkg/frontends/pic/README.md"} {
+	for _, f := range []string{"docsrc/README.md", "docsrc/pkg/frontends/pic/README.md", "docsrc/pkg/README.md"} {
 		changed, err := toc(f)
 		if err != nil {
 			fail(err)
@@ -121,7 +138,16 @@ func render(file string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	svg, err := yamlfe.Render(data, renderer.Options{BaseDir: filepath.Dir(file)})
+	opts := renderer.Options{BaseDir: filepath.Dir(file)}
+	var svg []byte
+	if filepath.Ext(file) == ".pic" {
+		var doc *spec.Document
+		if doc, err = pic.Parse(data); err == nil {
+			svg, err = renderer.Render(doc, opts)
+		}
+	} else {
+		svg, err = yamlfe.Render(data, opts)
+	}
 	if err != nil {
 		spec.SetFile(err, file)
 		return false, err

@@ -5,6 +5,8 @@ fields:
       doc: ""
     - name: anchor
       doc: ""
+    - name: anchorBase
+      doc: 'selects the geometry the anchors (compass, angle and vertex anchors) of a warped or distorted element refer to: result (default, the warped outline) or original (the anchors of the original, moved with it).'
     - name: anchors
       doc: are additional named anchors of a group, given as points relative to its elements.
     - name: apex
@@ -20,9 +22,11 @@ fields:
     - name: below
       doc: ""
     - name: bend
-      doc: 'is the position of the cross bar of a manhattan route over two corners (z and u forms): the length of its first segment, a number or a percentage of the distance of the ends in the direction of the first segment (default 50%).'
+      doc: 'is the position of the cross bar of a manhattan route over two corners (z and u forms): the length of its first segment, a length (a number or a percentage of the distance of the ends in the direction of the first segment, default 50%); for flash routes the amplitude of the zigzag (a number or a percentage of the length of a segment, default 15%).'
     - name: block
-      doc: 'draws a line as a block arrow of this width: a filled outline around the line with wide heads (the arrow heads: size is the length, width the width; notch notches a line end, none ends it flat).'
+      doc: 'draws a line as a block arrow of this width: a filled outline around the line with wide heads (the arrow heads: size is the length, width the width; notch notches a line end, none ends it flat), a length (relative: of the distance of the ends, for branched lines of the longest arm).'
+    - name: bottomWidth
+      doc: TopWidth and BottomWidth are the edges of a trapezoid (lengths, % of the width).
     - name: caption
       doc: is a text outside of the element, by default below its bounding box.
     - name: cell
@@ -42,7 +46,7 @@ fields:
     - name: edgeDefaults
       doc: are the defaults of the edges of a graph.
     - name: edgeLength
-      doc: is the ideal length of the edges of a graph (type graph).
+      doc: 'is the ideal length of the edges of a graph (type graph), a length (relative: of the largest node).'
     - name: edges
       doc: are, for trees, the line specification (type, style, stroke, arrow, route, ...) of the edges from a node to its children (a mapping), for graphs the list of their edges (lines between nodes).
     - name: elements
@@ -51,12 +55,14 @@ fields:
       doc: ""
     - name: fit
       doc: 'is the placement of an image in its box: contain (default, keep the aspect ratio), cover (keep the aspect ratio, clipped) or fill (stretched).'
+    - name: fitEnds
+      doc: 'fits the ends of a block arrow at elements in clip mode to their outlines: flat ends follow the outline, heads only touch it (default true); false ends them straight at the clip points.'
     - name: flow
       doc: is the flow direction of the elements of a group.
     - name: flowGap
       doc: 'is the distance between the elements of a group placed by flow (default: the gap of the enclosing context).'
     - name: from
-      doc: lines
+      doc: 'lines From and To are the start and the end of a line, also lists of points: the line branches at the junction, from each start to the junction and from there to each end. A shape with from and to is a connector: it is stretched and turned so that its spots lie on them.'
     - name: gap
       doc: is the distance for around, and the distance of the elements of align and table.
     - name: group
@@ -72,9 +78,11 @@ fields:
     - name: groups
       doc: 'are groups of nodes of a graph, laid out close together: frame elements whose around lists the members (drawn behind the nodes).'
     - name: height
-      doc: ""
+      doc: 'geometry Width, Height, Size and Radius are lengths: relative ones refer to the size of the enclosing element (top level: the canvas), the radius to half of its smaller side.'
     - name: inner
       doc: ""
+    - name: junction
+      doc: 'is the point where a branched line (from or to a list) branches, default: the center of its ends.'
     - name: labels
       doc: are further texts placed like text (for lines e.g. at start and end).
     - name: laneGap
@@ -92,7 +100,7 @@ fields:
     - name: minHeight
       doc: MinSize, MinWidth and MinHeight are the minimal outer size of an element placed by around (MinWidth and MinHeight override MinSize).
     - name: minLength
-      doc: 'is the minimal length of an edge of a graph: the distance of the outlines of the nodes it connects.'
+      doc: 'is the minimal length of an edge of a graph: the distance of the outlines of the nodes it connects, a length (relative: of the edge length of the graph).'
     - name: minSize
       doc: MinSize, MinWidth and MinHeight are the minimal outer size of an element placed by around (MinWidth and MinHeight override MinSize).
     - name: minWidth
@@ -111,8 +119,10 @@ fields:
       doc: 'is the outline of a path element: SVG like path data (M, L, H, V, C, S, Q, T, A and Z, upper case absolute, lower case relative) in user coordinates (y up), centered like the points of a polygon. A list of segments is possible, too: each a string ("L 10 20") or a list ([L, 10, 20]).'
     - name: points
       doc: ""
+    - name: pull
+      doc: pulls points of the shape (anchors) in a direction, the surrounding outline follows smoothly.
     - name: radius
-      doc: ""
+      doc: 'geometry Width, Height, Size and Radius are lengths: relative ones refer to the size of the enclosing element (top level: the canvas), the radius to half of its smaller side.'
     - name: resizable
       doc: 'selects whether the element is scaled with enclosing groups and instances. Not resizable elements keep their size relative to the canvas, scalings only move their position (default: false for text elements, true for others).'
     - name: reverse
@@ -120,7 +130,7 @@ fields:
     - name: rotate
       doc: ""
     - name: route
-      doc: 'is the routing of a line through its points: straight (default), manhattan (horizontal and vertical segments, leaving and entering elements in the direction of their anchors) or curved (a smooth curve, also in the direction of the anchors).'
+      doc: 'is the routing of a line through its points: straight (default), manhattan (horizontal and vertical segments, leaving and entering elements in the direction of their anchors), curved (a smooth curve, also in the direction of the anchors) or flash (a zigzag per segment).'
     - name: rows
       doc: are the cells of a table (nil for empty cells).
     - name: scale
@@ -134,9 +144,13 @@ fields:
     - name: sides
       doc: ""
     - name: size
-      doc: ""
+      doc: 'geometry Width, Height, Size and Radius are lengths: relative ones refer to the size of the enclosing element (top level: the canvas), the radius to half of its smaller side.'
+    - name: skew
+      doc: 'shears the shape: the angles in degrees by which the vertical edges lean to the right (x) and the horizontal edges rise to the right (y).'
     - name: smooth
       doc: draws the outline of a polygonal shape (polygon, star, triangle, ...) as closed spline through its vertices.
+    - name: spots
+      doc: 'are the anchors of a shape with from and to that lie on from and to (default: w and e).'
     - name: src
       doc: 'is the image of an image element: a file (relative to the working directory) or a data URI. Without size it has its natural size (one unit per pixel), with width or height only it keeps the aspect ratio.'
     - name: startAngle
@@ -147,15 +161,27 @@ fields:
       doc: ""
     - name: styles
       doc: are named styles for this element and its nested elements (groups, component instances). They hide styles of the same name of enclosing scopes.
+    - name: taper
+      doc: draws a line with a block width as a shape thin at its ends and as wide as block in the middle (with route flash a lightning bolt), with the usual line ends.
     - name: text
       doc: ""
+    - name: thickness
+      doc: 'is the extent of a shape with from and to across the line between its spots (the length follows from and to), a length (relative: of the default thickness, the extent of the shape).'
     - name: to
-      doc: ""
+      doc: 'lines From and To are the start and the end of a line, also lists of points: the line branches at the junction, from each start to the junction and from there to each end. A shape with from and to is a connector: it is stretched and turned so that its spots lie on them.'
+    - name: topWidth
+      doc: and BottomWidth are the edges of a trapezoid (lengths, % of the width).
     - name: type
       doc: ""
     - name: upright
       doc: 'keeps the orientation of the element relative to the canvas: rotations of enclosing groups and instances only move its position.'
     - name: via
       doc: ""
+    - name: warp
+      doc: 'lays the shape over a path: its width along the path, its height across it.'
+    - name: warpTexts
+      doc: 'warps the text of a warped shape with it (default true): set character by character along the path, else it keeps its form and is only moved.'
+    - name: warpable
+      doc: selects whether the element is warped and distorted (warp, skew, pull) with enclosing groups and instances. A not warpable element keeps its form, it is only moved with its center (default true).
     - name: width
-      doc: geometry
+      doc: 'geometry Width, Height, Size and Radius are lengths: relative ones refer to the size of the enclosing element (top level: the canvas), the radius to half of its smaller side.'

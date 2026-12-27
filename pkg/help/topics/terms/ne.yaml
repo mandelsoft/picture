@@ -2,5 +2,8 @@
 term: ne
 entries:
     - text: 'border point in direction of the corresponding point of the bounding box (rect: edge midpoints and corners; ellipse: points on the ellipse)'
-      section: Points
+      section: Anchors of shapes
       anchor: shape-anchors
+    - text: 'pull: list of pulls: `at` (a point of the element: an anchor `ne`, `s`, `v2`, `@30`, …, a point expression `c + (30;0)` or an anchor of a part `d.c`), `by` (the vector `[x, y]`, y up) and `radius` (a length, `%` of the distance of the farthest point: the points within it follow, the less the farther they are; default the distance of the farthest point of the outline: the whole shape follows, only that point stays)'
+      section: Distorted shapes
+      anchor: distorted-shapes

@@ -16,7 +16,9 @@
 //
 // options are input (json, yaml, pic), format (svg, pptx), fontCheck,
 // base (the URL of the description: relative includes are
-// URLs relative to it), includes (the loaded included descriptions by URL;
+// URLs relative to it), library (the URL of the copy of the library
+// directory, default lib/ relative to base: library entries are loaded
+// from it like includes by URL), includes (the loaded included descriptions by URL;
 // missing ones are reported by the field missing of the result),
 // sourcePositions (data-src="line:column", data-stack and more at the elements of
 // the SVG, see renderer.Options.SourcePositions) and
@@ -80,6 +82,7 @@ func render(_ js.Value, args []js.Value) (res any) {
 		o.FontCheck = opts.Get("fontCheck").Truthy()
 		o.SourcePositions = opts.Get("sourcePositions").Truthy()
 		o.Base = str("base")
+		o.Library = str("library")
 		if inc := opts.Get("includes"); inc.Type() == js.TypeObject {
 			keys := js.Global().Get("Object").Call("keys", inc)
 			o.Includes = map[string]string{}

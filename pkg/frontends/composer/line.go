@@ -13,14 +13,29 @@ func newLine(typ, name string) *Line {
 	return l
 }
 
-// From sets the start of the line.
-func (l *Line) From(p Point) *Line { return l.set(FieldFrom, p) }
+// From sets the start of the line, several starts for a branched line.
+func (l *Line) From(p ...Point) *Line { return l.set(FieldFrom, points(p)) }
 
-// To sets the end of the line.
-func (l *Line) To(p Point) *Line { return l.set(FieldTo, p) }
+// To sets the end of the line, several ends for a branched line.
+func (l *Line) To(p ...Point) *Line { return l.set(FieldTo, points(p)) }
+
+// Junction sets the point where a branched line branches.
+func (l *Line) Junction(p Point) *Line { return l.set(FieldJunction, p) }
+
+// points is a point, or the list of points for several points.
+func points(p []Point) any {
+	if len(p) == 1 {
+		return p[0]
+	}
+	return p
+}
 
 // Via sets the via points of the line.
 func (l *Line) Via(p ...Point) *Line { return l.set(FieldVia, p) }
+
+// FitEnds sets whether the ends of a block arrow at elements in clip mode
+// are fitted to their outlines (default true).
+func (l *Line) FitEnds(v ...any) *Line { return l.set(FieldFitEnds, flag(v)) }
 
 // Arrow sets the line end symbols: "end", "start", "both", "none", a
 // shorthand like "hollow diamond" or an ArrowSpec.

@@ -49,20 +49,35 @@ const Picture = require(path.join(web, "picture.js"));
   // includes by URL (relative to the base), loaded by renderAsync
   const base = "https://example.org/pics/page.html";
   const body = "elements:\n  - {type: cloud, params: {label: URL}}\n";
-  const byURL = "include: [lib/cloud.yaml]\n" + body;
+  const byURL = "include: [lib/cloud/cloud.yaml]\n" + body;
   const byName = "include: [cloud]\n" + body;
-  try {
-    picture.render(byURL, { input: "yaml", base });
-    failed++; console.log("NO MISSING INCLUDE");
-  } catch (e) {
-    if (!e.missing || e.missing[0] !== "https://example.org/pics/lib/cloud.yaml") { failed++; console.log("WRONG MISSING " + e.message); }
+  for (const d of [byURL, byName]) {
+    // also the library: picture.wasm embeds none, it is loaded from lib/
+    // relative to the base
+    try {
+      picture.render(d, { input: "yaml", base });
+      failed++; console.log("NO MISSING INCLUDE");
+    } catch (e) {
+      if (!e.missing || e.missing[0] !== "https://example.org/pics/lib/cloud/cloud.yaml") { failed++; console.log("WRONG MISSING " + e.message); }
+    }
   }
-  globalThis.fetch = async (url) => ({ ok: true, text: async () => fs.readFileSync(path.join(web, "lib", url.split("/").pop()), "utf8") });
-  if (await picture.renderAsync(byURL, { input: "yaml", base }) !== picture.render(byName, { input: "yaml" })) { failed++; console.log("DIFFERENT include by URL"); }
+  // the pages of gen/web at https://example.org/pics/
+  globalThis.fetch = async (url) => ({ ok: true, text: async () => fs.readFileSync(path.join(web, url.replace("https://example.org/pics/", "")), "utf8") });
+  if (await picture.renderAsync(byURL, { input: "yaml", base }) !== await picture.renderAsync(byName, { input: "yaml", base })) { failed++; console.log("DIFFERENT include by URL"); }
   // the documentation page with the anchors of the help
   const doc = fs.readFileSync(path.join(web, "doc.html"), "utf8");
   for (const ts of Object.values(picture.help().terms)) for (const t of ts) {
     if (!doc.includes(`id="${t.anchor}"`)) { failed++; console.log("NO ANCHOR " + t.anchor); }
+  }
+  // the components for the completion (also of named includes) and the
+  // sections of the library the help links to
+  const listed = await picture.renderAsync("include: [{name: flags, ref: flags}]\nelements: [{type: box}]\n", { input: "yaml", sourcePositions: true, base });
+  if (!/<metadata id="picture-components">[^<]*flags:germany/.test(listed)) { failed++; console.log("NO COMPONENT LIST"); }
+  // the detailed flags of flags/icons (a further description of an entry)
+  const icons = await picture.renderAsync("include: [{name: fi, ref: flags/icons}]\nelements: [{type: fi:flag, params: {cloth: fi:mexico}}]\n", { input: "yaml", base });
+  if (!/<svg/.test(icons)) { failed++; console.log("NO flags/icons"); }
+  for (const l of fs.readdirSync(path.join(web, "lib"))) {
+    if (!doc.includes(`id="library-${l}"`)) { failed++; console.log("NO LIBRARY SECTION " + l); }
   }
   // the help
   const h = picture.help();

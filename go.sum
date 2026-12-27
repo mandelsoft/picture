@@ -40,8 +40,12 @@ github.com/mandelsoft/filepath v0.0.0-20240223090642-3e2777258aa3 h1:oo9nIgnyiBg
 github.com/mandelsoft/filepath v0.0.0-20240223090642-3e2777258aa3/go.mod h1:LxhqC7khDoRENwooP6f/vWvia9ivj6TqLYrR39zqkN0=
 github.com/mandelsoft/goutils v0.0.0-20251119213939-8b151b4e6ff4 h1:JNSGpbk+N898NBWlnCfgrccdnDWLSNm9X5CE3jyzFMc=
 github.com/mandelsoft/goutils v0.0.0-20251119213939-8b151b4e6ff4/go.mod h1:fTCyGFCMm+ugUn1FqcHeWelCjoSYtkJaqnJvSmgkx1M=
+github.com/mandelsoft/goutils v0.0.0-20260407151801-9d4576be49b3 h1:XVuJ6Y0WSBwhad0mjOhoFWRH9pKH0Iv5F8cwUz0EEgU=
+github.com/mandelsoft/goutils v0.0.0-20260407151801-9d4576be49b3/go.mod h1:fTCyGFCMm+ugUn1FqcHeWelCjoSYtkJaqnJvSmgkx1M=
 github.com/mandelsoft/mdref v0.5.1 h1:RcILs42wjkMlGni0ugqHbpCI+6uJjAWpUKd7QYC4Bys=
 github.com/mandelsoft/mdref v0.5.1/go.mod h1:SR3kh0z7LJVAd2JuccgV2W5v3CMmJUHvu49nCjcgKwc=
+github.com/mandelsoft/mdref v0.5.3-0.20261226125837-f10126b613ff h1:WC5P/YxLFP9YzyuIj7o0n65svHEqHZtLa7djfzHA0Vw=
+github.com/mandelsoft/mdref v0.5.3-0.20261226125837-f10126b613ff/go.mod h1:8GYkW7vmsq+d9cr5VomGsB/abifozS+vPYh0DTogBlQ=
 github.com/mandelsoft/vfs v0.4.5-0.20250514111339-d7b067920e91 h1:11lzvnGwbdzG9yURbVnBo6sLk1peCrZr4UlEQKYzb1g=
 github.com/mandelsoft/vfs v0.4.5-0.20250514111339-d7b067920e91/go.mod h1:3ODt1ze/dCdOJCbhHX8ARAw7l422fDZUhbt0wqplBRs=
 github.com/maruel/natural v1.1.1 h1:Hja7XhhmvEFhcByqDoHz9QZbkWey+COd9xWfCfn1ioo=

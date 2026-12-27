@@ -2,7 +2,6 @@
 package spec
 
 import (
-	"fmt"
 	"reflect"
 	"strconv"
 	"strings"
@@ -17,14 +16,16 @@ type Document struct {
 	// computed from the bounding box of all elements plus Margin.
 	Width  *float64 `yaml:"width"`
 	Height *float64 `yaml:"height"`
-	Margin *float64 `yaml:"margin"`
+	// Margin is a length: a relative margin refers to the larger side of
+	// the bounding box of all elements.
+	Margin *Length `yaml:"margin"`
 	// Background is a color for the whole canvas.
 	Background string `yaml:"background"`
 	// Flow is the direction used to place elements without an explicit
 	// position (right, left, up, down); default right.
-	Flow string `yaml:"flow"`
+	Flow string `yaml:"flow" values:"right,left,up,down"`
 	// Gap is the distance between elements placed by flow.
-	Gap *float64 `yaml:"gap"`
+	Gap *Length `yaml:"gap"`
 
 	// Defaults apply to all shapes and lines (text elements only take
 	// the text settings).
@@ -45,15 +46,16 @@ type Document struct {
 
 	// Include are descriptions whose definitions (variables, functions,
 	// styles, components and fonts) are used by this description: names of
-	// the library or files relative to the description. They are resolved
-	// when parsing.
+	// the library, files (relative to the description, else searched in the
+	// search path PICTURE_LIB; without extension .yaml, .pic, ... are tried)
+	// or URLs. They are resolved when parsing.
 	Include StringList `yaml:"include"`
 
 	// Components are parameterized graphics usable as element types.
 	Components map[string]*Component `yaml:"components"`
 	// StyleScope is the default style scope of components: static
 	// (default) or dynamic.
-	StyleScope string `yaml:"styleScope"`
+	StyleScope string `yaml:"styleScope" values:"static,dynamic"`
 
 	// env holds the variables and functions of the document.
 	env *expr.Env
@@ -68,15 +70,41 @@ type Element struct {
 	Style StyleRefs `yaml:"style"`
 
 	// geometry
-	Width      *float64 `yaml:"width"`
-	Height     *float64 `yaml:"height"`
-	Size       *Size    `yaml:"size"`
-	Radius     *float64 `yaml:"radius"`
+	// Width, Height, Size and Radius are lengths: relative ones refer to
+	// the size of the enclosing element (top level: the canvas), the
+	// radius to half of its smaller side.
+	Width      *Length  `yaml:"width"`
+	Height     *Length  `yaml:"height"`
+	Size       *Extent  `yaml:"size"`
+	Radius     *Length  `yaml:"radius"`
 	Sides      *int     `yaml:"sides"`
-	StartAngle *float64 `yaml:"startAngle"`
+	StartAngle *Angle   `yaml:"startAngle"`
 	Inner      *float64 `yaml:"inner"`
 	Apex       *float64 `yaml:"apex"`
-	Points     []Vec2   `yaml:"points"`
+	// TopWidth and BottomWidth are the edges of a trapezoid (lengths, % of
+	// the width).
+	TopWidth    *Length `yaml:"topWidth"`
+	BottomWidth *Length `yaml:"bottomWidth"`
+	Points      []Vec2  `yaml:"points"`
+	// Warp lays the shape over a path: its width along the path, its
+	// height across it.
+	Warp *Warp `yaml:"warp"`
+	// Pull pulls points of the shape (anchors) in a direction, the
+	// surrounding outline follows smoothly.
+	Pull []*Pull `yaml:"pull"`
+	// Skew shears the shape: the angles in degrees by which the vertical
+	// edges lean to the right (x) and the horizontal edges rise to the
+	// right (y).
+	Skew *Skew `yaml:"skew"`
+	// AnchorBase selects the geometry the anchors (compass, angle and
+	// vertex anchors) of a warped or distorted element refer to: result
+	// (default, the warped outline) or original (the anchors of the
+	// original, moved with it).
+	AnchorBase string `yaml:"anchorBase" values:"result,original"`
+	// WarpTexts warps the text of a warped shape with it (default true):
+	// set character by character along the path, else it keeps its form
+	// and is only moved.
+	WarpTexts *bool `yaml:"warpTexts"`
 	// Smooth draws the outline of a polygonal shape (polygon, star,
 	// triangle, ...) as closed spline through its vertices.
 	Smooth *bool `yaml:"smooth"`
@@ -100,12 +128,12 @@ type Element struct {
 	// Fit is the placement of an image in its box: contain (default, keep
 	// the aspect ratio), cover (keep the aspect ratio, clipped) or fill
 	// (stretched).
-	Fit string `yaml:"fit"`
+	Fit string `yaml:"fit" values:"contain,cover,fill"`
 
 	// placement
-	At     *Point   `yaml:"at"`
-	Anchor string   `yaml:"anchor"`
-	Rotate *float64 `yaml:"rotate"`
+	At     *Point `yaml:"at"`
+	Anchor string `yaml:"anchor" values:"c,center,n,ne,e,se,s,sw,w,nw"`
+	Rotate *Angle `yaml:"rotate"`
 	// Upright keeps the orientation of the element relative to the canvas:
 	// rotations of enclosing groups and instances only move its position.
 	Upright *bool `yaml:"upright"`
@@ -114,13 +142,17 @@ type Element struct {
 	// canvas, scalings only move their position (default: false for text
 	// elements, true for others).
 	Resizable *bool `yaml:"resizable"`
+	// Warpable selects whether the element is warped and distorted (warp,
+	// skew, pull) with enclosing groups and instances. A not warpable element
+	// keeps its form, it is only moved with its center (default true).
+	Warpable *bool `yaml:"warpable"`
 	// ScaleTexts makes the text elements of a group or component instance
 	// resizable (default for texts without resizable: false).
 	ScaleTexts *bool `yaml:"scaleTexts"`
 	// Compass selects the orientation of the compass anchors (n, ne, …,
 	// also @angle) of a rotated element: rotated (default, they rotate with
 	// the element) or fixed (directions of the enclosing coordinate system).
-	Compass string `yaml:"compass"`
+	Compass string `yaml:"compass" values:"rotated,fixed"`
 	// Scale scales shapes and instances of components (including strokes).
 	Scale *float64 `yaml:"scale"`
 
@@ -141,21 +173,34 @@ type Element struct {
 	// EdgeDefaults are the defaults of the edges of a graph.
 	EdgeDefaults *Element `yaml:"edgeDefaults"`
 	// Bend is the position of the cross bar of a manhattan route over two
-	// corners (z and u forms): the length of its first segment, a number or
-	// a percentage of the distance of the ends in the direction of the
-	// first segment (default 50%).
-	Bend string `yaml:"bend"`
+	// corners (z and u forms): the length of its first segment, a length (a
+	// number or a percentage of the distance of the ends in the direction of the
+	// first segment, default 50%); for flash routes the amplitude of the
+	// zigzag (a number or a percentage of the length of a segment, default
+	// 15%).
+	Bend *Length `yaml:"bend"`
 	// Loop is the loop of a line from an element to itself (from: a.*, to:
 	// a.*): its position at the element (a compass direction, default n)
 	// and its radius.
 	Loop *Loop `yaml:"loop"`
 	// MinLength is the minimal length of an edge of a graph: the distance of
-	// the outlines of the nodes it connects.
-	MinLength *float64 `yaml:"minLength"`
+	// the outlines of the nodes it connects, a length (relative: of the edge
+	// length of the graph).
+	MinLength *Length `yaml:"minLength"`
 	// Block draws a line as a block arrow of this width: a filled outline
 	// around the line with wide heads (the arrow heads: size is the length,
-	// width the width; notch notches a line end, none ends it flat).
-	Block *float64 `yaml:"block"`
+	// width the width; notch notches a line end, none ends it flat), a length
+	// (relative: of the distance of the ends, for branched lines of the
+	// longest arm).
+	Block *Length `yaml:"block"`
+	// FitEnds fits the ends of a block arrow at elements in clip mode to their
+	// outlines: flat ends follow the outline, heads only touch it (default
+	// true); false ends them straight at the clip points.
+	FitEnds *bool `yaml:"fitEnds"`
+	// Taper draws a line with a block width as a shape thin at its ends and
+	// as wide as block in the middle (with route flash a lightning bolt),
+	// with the usual line ends.
+	Taper *bool `yaml:"taper"`
 	// Lanes are the lanes of a line: lines (stroke, arrow, style, ...)
 	// drawn in parallel to the line, listed from its left to its right (in
 	// the direction of the line; for a line to the east from top to bottom).
@@ -163,14 +208,15 @@ type Element struct {
 	Lanes []*Element `yaml:"lanes"`
 	// LaneGap is the distance of lanes (default 6), at a lane the distance
 	// to the previous lane.
-	LaneGap *float64 `yaml:"laneGap"`
+	LaneGap *Length `yaml:"laneGap"`
 	// Reverse reverses the direction of a lane.
 	Reverse *bool `yaml:"reverse"`
 	// Members are the members of a group of a graph: names of nodes and
 	// groups.
 	Members []string `yaml:"members"`
-	// EdgeLength is the ideal length of the edges of a graph (type graph).
-	EdgeLength *float64 `yaml:"edgeLength"`
+	// EdgeLength is the ideal length of the edges of a graph (type graph), a
+	// length (relative: of the largest node).
+	EdgeLength *Length `yaml:"edgeLength"`
 	// Avoid are elements (outside of a graph) whose areas the free nodes of
 	// a graph do not overlap.
 	Avoid []*Point `yaml:"avoid"`
@@ -180,11 +226,11 @@ type Element struct {
 	// GroupEdges is the mode of edges between nodes of different groups of a
 	// graph: direct (default) or split (an edge to the frame of the group and
 	// edges from there to the nodes).
-	GroupEdges string `yaml:"groupEdges"`
+	GroupEdges string `yaml:"groupEdges" values:"direct,split"`
 	// GroupLayout is the layout of the groups of a graph: joint (default, all
 	// nodes are laid out together) or nested (the groups are laid out
 	// recursively as nodes of the enclosing groups).
-	GroupLayout string `yaml:"groupLayout"`
+	GroupLayout string `yaml:"groupLayout" values:"joint,nested"`
 	// Collapsed closes groups of a graph (on a graph: true for all groups or
 	// the list of the names of the closed groups; on a group: true). A
 	// closed group is shown as a node instead of its members.
@@ -201,24 +247,24 @@ type Element struct {
 	// relative to its elements.
 	Anchors map[string]*Point `yaml:"anchors"`
 	// Flow is the flow direction of the elements of a group.
-	Flow string `yaml:"flow"`
+	Flow string `yaml:"flow" values:"right,left,up,down"`
 	// FlowGap is the distance between the elements of a group placed by
 	// flow (default: the gap of the enclosing context).
-	FlowGap *float64 `yaml:"flowGap"`
+	FlowGap *Length `yaml:"flowGap"`
 	// Rows are the cells of a table (nil for empty cells).
 	Rows [][]*Element `yaml:"rows"`
 	// Cell is the size of the cells of align and table: pack (default),
 	// max, min, avg or a function on the list of the sizes.
-	Cell *Cell `yaml:"cell"`
+	Cell *Cell `yaml:"cell" values:"pack,max,min,avg"`
 	// CellAnchor is the default anchor of the elements of a table: their
 	// position in the cell (default c).
-	CellAnchor string `yaml:"cellAnchor"`
+	CellAnchor string `yaml:"cellAnchor" values:"c,center,n,ne,e,se,s,sw,w,nw"`
 
 	// appearance
 	Corners Corners  `yaml:"corners"`
 	Stroke  *Stroke  `yaml:"stroke"`
 	Fill    *Fill    `yaml:"fill"`
-	Shadow  *Shadow  `yaml:"shadow"`
+	Shadow  *Shadow  `yaml:"shadow" flag:"true"`
 	Opacity *float64 `yaml:"opacity"`
 	Text    *Text    `yaml:"text"`
 	// Caption is a text outside of the element, by default below its
@@ -237,15 +283,29 @@ type Element struct {
 	Origin *Origin `yaml:"-"`
 
 	// lines
-	From  *Point   `yaml:"from"`
-	To    *Point   `yaml:"to"`
-	Via   []*Point `yaml:"via"`
-	Arrow *Arrows  `yaml:"arrow"`
+	// From and To are the start and the end of a line, also lists of
+	// points: the line branches at the junction, from each start to the
+	// junction and from there to each end. A shape with from and to is a
+	// connector: it is stretched and turned so that its spots lie on them.
+	From *Point `yaml:"from"`
+	To   *Point `yaml:"to"`
+	// Spots are the anchors of a shape with from and to that lie on from
+	// and to (default: w and e).
+	Spots []string `yaml:"spots"`
+	// Thickness is the extent of a shape with from and to across the line
+	// between its spots (the length follows from and to), a length
+	// (relative: of the default thickness, the extent of the shape).
+	Thickness *Length  `yaml:"thickness"`
+	Via       []*Point `yaml:"via"`
+	// Junction is the point where a branched line (from or to a list)
+	// branches, default: the center of its ends.
+	Junction *Point  `yaml:"junction"`
+	Arrow    *Arrows `yaml:"arrow"`
 	// Route is the routing of a line through its points: straight (default),
 	// manhattan (horizontal and vertical segments, leaving and entering
-	// elements in the direction of their anchors) or curved (a smooth curve,
-	// also in the direction of the anchors).
-	Route string `yaml:"route"`
+	// elements in the direction of their anchors), curved (a smooth curve,
+	// also in the direction of the anchors) or flash (a zigzag per segment).
+	Route string `yaml:"route" values:"straight,manhattan,curved,flash"`
 	// Closed closes a line: the line chain (or the curve) returns to its
 	// start and can be filled.
 	Closed *bool `yaml:"closed"`
@@ -258,9 +318,9 @@ type Element struct {
 	Gap *Gap `yaml:"gap"`
 	// MinSize, MinWidth and MinHeight are the minimal outer size of an
 	// element placed by around (MinWidth and MinHeight override MinSize).
-	MinSize   *Size    `yaml:"minSize"`
-	MinWidth  *float64 `yaml:"minWidth"`
-	MinHeight *float64 `yaml:"minHeight"`
+	MinSize   *Extent `yaml:"minSize"`
+	MinWidth  *Length `yaml:"minWidth"`
+	MinHeight *Length `yaml:"minHeight"`
 
 	// drawing order
 	Layer *Layer `yaml:"layer"`
@@ -268,7 +328,7 @@ type Element struct {
 	Below string `yaml:"below"`
 	// Group is open or closed: the elements of an open component instance
 	// are ordered together with the elements around it.
-	Group string `yaml:"group"`
+	Group string `yaml:"group" values:"open,closed"`
 }
 
 // Layer is the drawing layer of an element in its ordering context
@@ -319,6 +379,7 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 	if m == nil || (m.Kind == yaml.ScalarNode && m.ShortTag() == "!!null") {
 		return doc, nil
 	}
+	markTexts(m)
 	if m.Kind != yaml.MappingNode {
 		return nil, errorf(m, "the picture description must be a mapping")
 	}
@@ -384,34 +445,171 @@ func (l *StringList) UnmarshalYAML(n *yaml.Node) error {
 }
 
 // Vec2 is a pair of numbers given as [x, y] or {x: .., y: ..}.
+// Warp is the path a shape is laid over: points (relative to the shape)
+// and the route through them (straight, curved or arc).
+type Warp struct {
+	Points []Vec2 `yaml:"points"`
+	Route  string `yaml:"route" values:"straight,curved,arc"`
+	// Side is the position of the element at the path: center (default,
+	// the path is its horizontal center line), above (standing on it) or
+	// below (hanging below it), Gap the distance from the path.
+	Side string  `yaml:"side" values:"center,above,below"`
+	Gap  *Length `yaml:"gap"`
+	// Mirror lays the element over the path from its end: mirrored, like
+	// the back side of it.
+	Mirror bool `yaml:"mirror"`
+	// Stroke draws the path (for example dashed, as guide).
+	Stroke *Stroke `yaml:"stroke"`
+}
+
+// Pull pulls the anchor At of a shape by the vector By (y up): the points
+// within Radius around it follow, the less the farther they are (default:
+// the distance of the farthest point of the outline, the whole shape
+// follows).
+type Pull struct {
+	At     string  `yaml:"at"`
+	By     Vec2    `yaml:"by"`
+	Radius *Length `yaml:"radius"`
+}
+
 type Vec2 struct {
 	X float64 `yaml:"x"`
 	Y float64 `yaml:"y"`
 }
 
+// UnmarshalYAML reads coordinates: numbers (px), lengths with unit (2cm)
+// or fractions (30%).
 func (v *Vec2) UnmarshalYAML(n *yaml.Node) error {
+	x, y, err := decodePair(n, coordinate)
+	v.X, v.Y = x, y
+	return err
+}
+
+// Skew are the angles of a shear: of the vertical (x) and horizontal (y)
+// edges, numbers (degrees) or angles with unit (5deg, 0.1rad).
+type Skew struct {
+	X, Y float64
+}
+
+// UnmarshalYAML reads the angles [x, y] or {x: .., y: ..}.
+func (s *Skew) UnmarshalYAML(n *yaml.Node) error {
+	x, y, err := decodePair(n, angleValue)
+	s.X, s.Y = x, y
+	return err
+}
+
+// dimension returns the pair of a scalar whose text is a dimension
+// (100x50, 5cmx2cm, (10%, 20mm)), otherwise the node.
+func dimension(n *yaml.Node) *yaml.Node {
+	if n.Kind != yaml.ScalarNode || n.ShortTag() != "!!str" || isTextValue(n) || !strings.ContainsAny(n.Value, "x,") {
+		return n
+	}
+	v, err := expr.Constant(n.Value)
+	if _, ok := v.(expr.Dim); err != nil || !ok {
+		return n
+	}
+	p := expr.ToNode(v)
+	p.Line, p.Column = n.Line, n.Column
+	for _, c := range p.Content {
+		c.Line, c.Column = n.Line, n.Column
+	}
+	return p
+}
+
+// widthHeight returns the pair [width, height] of a mapping {width: ..,
+// height: ..}, otherwise the node.
+func widthHeight(n *yaml.Node) (*yaml.Node, error) {
+	if n.Kind != yaml.MappingNode {
+		return n, nil
+	}
+	var w, h *yaml.Node
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		switch k := n.Content[i].Value; k {
+		case "width":
+			w = n.Content[i+1]
+		case "height":
+			h = n.Content[i+1]
+		default:
+			return nil, Errorf(PosOf(n.Content[i]), "unknown field %q (width or height expected)", k)
+		}
+	}
+	if w == nil || h == nil {
+		return nil, Errorf(PosOf(n), "width and height required")
+	}
+	return &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq", Content: []*yaml.Node{w, h}, Line: n.Line, Column: n.Column}, nil
+}
+
+// decodePair decodes a pair [x, y] or {x: .., y: ..} of scalars.
+func decodePair(n *yaml.Node, value func(*yaml.Node) (float64, error)) (float64, float64, error) {
+	n = dimension(n)
+	var comps []*yaml.Node
 	switch n.Kind {
 	case yaml.SequenceNode:
-		var l []float64
-		for _, e := range n.Content {
-			if err := scalarError(e, reflect.TypeOf(0.0), ""); err != nil {
-				return err
+		if len(n.Content) != 2 {
+			return 0, 0, Errorf(PosOf(n), "exactly two values required")
+		}
+		comps = n.Content
+	case yaml.MappingNode:
+		comps = make([]*yaml.Node, 2)
+		for i := 0; i+1 < len(n.Content); i += 2 {
+			switch k := n.Content[i].Value; k {
+			case "x":
+				comps[0] = n.Content[i+1]
+			case "y":
+				comps[1] = n.Content[i+1]
+			default:
+				return 0, 0, Errorf(PosOf(n.Content[i]), "unknown field %q (x or y expected)", k)
 			}
 		}
-		if err := n.Decode(&l); err != nil {
-			return err
-		}
-		if len(l) != 2 {
-			return Errorf(PosOf(n), "exactly two values required")
-		}
-		v.X, v.Y = l[0], l[1]
-		return nil
-	case yaml.MappingNode:
-		type plain Vec2
-		return decodeStrict(n, (*plain)(v))
 	default:
-		return Errorf(PosOf(n), "pair [x, y] expected")
+		return 0, 0, Errorf(PosOf(n), "pair [x, y] expected")
 	}
+	var res [2]float64
+	for i, c := range comps {
+		if c == nil {
+			continue
+		}
+		v, err := value(c)
+		if err != nil {
+			return 0, 0, err
+		}
+		res[i] = v
+	}
+	return res[0], res[1], nil
+}
+
+// coordinate reads a coordinate: a number (px), a length with unit (2cm)
+// or a fraction (30%).
+func coordinate(n *yaml.Node) (float64, error) {
+	if n.Kind != yaml.ScalarNode {
+		return 0, Errorf(PosOf(n), "a number expected")
+	}
+	l, err := ParseLength(n.Value)
+	if err != nil {
+		return 0, Errorf(PosOf(n), "%s", strings.Replace(err.Error(), "invalid length", "invalid coordinate", 1))
+	}
+	if l.Relative && l.x != nil {
+		return 0, Errorf(PosOf(n), "invalid coordinate %q: a value depending on a base is not possible here", n.Value)
+	}
+	// a percentage is a fraction
+	return l.Value, nil
+}
+
+// angleValue reads an angle: a number (degrees), an angle with unit or a
+// percentage of the full circle.
+func angleValue(n *yaml.Node) (float64, error) {
+	var a Angle
+	if err := a.UnmarshalYAML(n); err != nil {
+		return 0, err
+	}
+	return a.Degrees(), nil
+}
+
+// number reads a number (also a percentage: the fraction).
+func number(n *yaml.Node) (float64, error) {
+	var f float64
+	err := decodeScalar(n, &f)
+	return f, err
 }
 
 // Size is a width/height pair; a single number sets both.
@@ -420,6 +618,10 @@ type Size struct {
 }
 
 func (s *Size) UnmarshalYAML(n *yaml.Node) error {
+	n, err := widthHeight(dimension(n))
+	if err != nil {
+		return err
+	}
 	if n.Kind == yaml.ScalarNode {
 		var f float64
 		if err := decodeScalar(n, &f); err != nil {
@@ -428,12 +630,50 @@ func (s *Size) UnmarshalYAML(n *yaml.Node) error {
 		s.W, s.H = f, f
 		return nil
 	}
-	var v Vec2
-	if err := v.UnmarshalYAML(n); err != nil {
+	w, h, err := decodePair(n, number)
+	s.W, s.H = w, h
+	return err
+}
+
+// Extent is a width/height pair of lengths; a single length sets both.
+type Extent struct {
+	W, H Length
+}
+
+// Both returns an extent with the same length for width and height.
+func Both(l Length) Extent { return Extent{W: l, H: l} }
+
+func (e *Extent) UnmarshalYAML(n *yaml.Node) error {
+	n, err := widthHeight(dimension(n))
+	if err != nil {
 		return err
 	}
-	s.W, s.H = v.X, v.Y
-	return nil
+	switch n.Kind {
+	case yaml.ScalarNode:
+		var l Length
+		if err := l.UnmarshalYAML(n); err != nil {
+			return err
+		}
+		e.W, e.H = l, l
+		return nil
+	case yaml.SequenceNode:
+		if len(n.Content) != 2 {
+			return Errorf(PosOf(n), "exactly two values required")
+		}
+		if err := e.W.UnmarshalYAML(n.Content[0]); err != nil {
+			return err
+		}
+		return e.H.UnmarshalYAML(n.Content[1])
+	}
+	return Errorf(PosOf(n), "a length, a pair [width, height] or {width: .., height: ..} expected")
+}
+
+// MarshalYAML writes a single length for equal lengths, else the pair.
+func (e Extent) MarshalYAML() (any, error) {
+	if e.W == e.H {
+		return e.W.MarshalYAML()
+	}
+	return []Length{e.W, e.H}, nil
 }
 
 // CornerSpec selects vertices and how they are modified.
@@ -445,50 +685,7 @@ type CornerSpec struct {
 	// Size is the distance from the vertex along the edges.
 	Size CornerSize `yaml:"size"`
 	// Style is cut (default) or round.
-	Style string `yaml:"style"`
-}
-
-// Length is an absolute length or a fraction of a reference length.
-type Length struct {
-	Value    float64
-	Relative bool
-}
-
-// Abs returns the absolute length for the given reference length.
-func (l Length) Abs(ref float64) float64 {
-	if l.Relative {
-		return l.Value * ref
-	}
-	return l.Value
-}
-
-// ParseLength parses an absolute (10) or relative (25%) length.
-func ParseLength(s string) (Length, error) {
-	s = strings.TrimSpace(s)
-	if strings.HasSuffix(s, "%") {
-		v, err := strconv.ParseFloat(strings.TrimSpace(s[:len(s)-1]), 64)
-		if err != nil {
-			return Length{}, fmt.Errorf("invalid length %q", s)
-		}
-		return Length{Value: v / 100, Relative: true}, nil
-	}
-	v, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		return Length{}, fmt.Errorf("invalid length %q", s)
-	}
-	return Length{Value: v}, nil
-}
-
-func (l *Length) UnmarshalYAML(n *yaml.Node) error {
-	if n.Kind != yaml.ScalarNode {
-		return Errorf(PosOf(n), "length expected")
-	}
-	v, err := ParseLength(n.Value)
-	if err != nil {
-		return Errorf(PosOf(n), "%w", err)
-	}
-	*l = v
-	return nil
+	Style string `yaml:"style" values:"cut,round"`
 }
 
 // CornerSize gives the distances from a vertex along the edge before and
@@ -574,16 +771,18 @@ func (d *Dash) UnmarshalYAML(n *yaml.Node) error {
 // Stroke describes outlines and lines. The shorthand string form
 // lists a width, a dash style and a color in any order: "2 dashed red".
 type Stroke struct {
-	Color   string   `yaml:"color"`
-	Width   *float64 `yaml:"width"`
+	Color string `yaml:"color"`
+	// Width is a length: a relative width refers to the width that applies
+	// without it (of the defaults and styles, else 1).
+	Width   *Length  `yaml:"width"`
 	Opacity *float64 `yaml:"opacity"`
 	Dash    *Dash    `yaml:"dash"`
-	Cap     string   `yaml:"cap"`
-	Join    string   `yaml:"join"`
+	Cap     string   `yaml:"cap" values:"butt,round,square"`
+	Join    string   `yaml:"join" values:"miter,round,bevel"`
 	// Align places the stroke of closed shapes: center (default, centered on
 	// the outline), inner (inside of the outline, the outer size of the
 	// shape is not changed) or outer (around the outline).
-	Align string `yaml:"align"`
+	Align string `yaml:"align" values:"center,inner,outer"`
 	// Pattern, Bitmap, Background, Scale and Gradient paint the stroke like a
 	// fill (see Fill), Color is the foreground of patterns.
 	Pattern    string    `yaml:"pattern"`
@@ -595,9 +794,9 @@ type Stroke struct {
 	// stroke width (2: double, 3: triple) or the list of their widths as
 	// factors of the stroke width (for example [3, 1]: a thick and a thin
 	// line). Spacing is the distance of the edges of adjacent lines
-	// (default 2 times the width).
-	Lines   *Lines   `yaml:"lines"`
-	Spacing *float64 `yaml:"spacing"`
+	// (default 2 times the width), a length (relative: of the width).
+	Lines   *Lines  `yaml:"lines"`
+	Spacing *Length `yaml:"spacing"`
 }
 
 // multiLines are the names of multiple lines in stroke shorthands.
@@ -607,8 +806,8 @@ var multiLines = map[string][]float64{"single": {1}, "double": {1, 1}, "triple":
 func (s *Stroke) UnmarshalYAML(n *yaml.Node) error {
 	if n.Kind == yaml.ScalarNode {
 		for _, tok := range splitTokens(n.Value) {
-			if f, err := strconv.ParseFloat(tok, 64); err == nil {
-				s.Width = &f
+			if l, err := ParseLength(tok); err == nil {
+				s.Width = &l
 			} else if IsStrokeAlign(tok) {
 				s.Align = strings.ToLower(tok)
 			} else if k, ok := multiLines[strings.ToLower(tok)]; ok {
@@ -638,6 +837,10 @@ type Fill struct {
 	Background string    `yaml:"background"`
 	Scale      *float64  `yaml:"scale"`
 	Gradient   *Gradient `yaml:"gradient"`
+	// Rule decides which parts of a path with several or intersecting
+	// subpaths are inside: nonzero (default) or evenodd (rings inside rings
+	// alternate, holes without reversed direction).
+	Rule string `yaml:"rule" values:"nonzero,evenodd"`
 }
 
 func (f *Fill) UnmarshalYAML(n *yaml.Node) error {
@@ -659,9 +862,9 @@ func (f *Fill) UnmarshalYAML(n *yaml.Node) error {
 type Gradient struct {
 	// Type is linear, radial or conic (a circular gradient around the center,
 	// starting in direction angle, counterclockwise).
-	Type  string  `yaml:"type"`
-	Angle float64 `yaml:"angle"`
-	Stops []Stop  `yaml:"stops"`
+	Type  string `yaml:"type" values:"linear,radial,conic"`
+	Angle Angle  `yaml:"angle"`
+	Stops []Stop `yaml:"stops"`
 	// Steps divides the gradient into bands of plain colors: a number (at
 	// least 2) or true for one band per stop.
 	Steps *Steps `yaml:"steps"`
@@ -689,7 +892,7 @@ type Stop struct {
 	Offset *float64 `yaml:"offset"`
 	// Angle is the position of a stop of a conic gradient in degrees
 	// (relative to the start angle), instead of offset.
-	Angle   *float64 `yaml:"angle"`
+	Angle   *Angle   `yaml:"angle"`
 	Color   string   `yaml:"color"`
 	Opacity *float64 `yaml:"opacity"`
 }
@@ -722,10 +925,11 @@ func ParseOffset(s string) (float64, error) {
 
 // Shadow is a drop shadow; true enables the default shadow.
 type Shadow struct {
-	Enabled *bool    `yaml:"enabled"`
-	DX      *float64 `yaml:"dx"`
-	DY      *float64 `yaml:"dy"`
-	Blur    *float64 `yaml:"blur"`
+	Enabled *bool `yaml:"enabled"`
+	// DX, DY and Blur are lengths (relative: of their defaults 3, -3, 2).
+	DX      *Length  `yaml:"dx"`
+	DY      *Length  `yaml:"dy"`
+	Blur    *Length  `yaml:"blur"`
 	Color   string   `yaml:"color"`
 	Opacity *float64 `yaml:"opacity"`
 }
@@ -754,77 +958,88 @@ type Text struct {
 	Value string `yaml:"value"`
 	// Style is a named style whose text settings are used as base of these
 	// settings (for captions and texts of elements).
-	Style     string   `yaml:"style"`
-	Font      string   `yaml:"font"`
-	Size      *float64 `yaml:"size"`
-	Color     string   `yaml:"color"`
-	Bold      *bool    `yaml:"bold"`
-	Italic    *bool    `yaml:"italic"`
-	Underline *bool    `yaml:"underline"`
+	Style string `yaml:"style"`
+	Font  string `yaml:"font"`
+	// Size is the font size, a length: a relative size refers to the size
+	// that applies without it (of the defaults and styles, else the default
+	// size 12, for captions 10).
+	Size      *Length `yaml:"size"`
+	Color     string  `yaml:"color"`
+	Bold      *bool   `yaml:"bold"`
+	Italic    *bool   `yaml:"italic"`
+	Underline *bool   `yaml:"underline"`
 	// LineHeight is the line distance as factor of the font size (default 1.2).
 	LineHeight *float64 `yaml:"lineHeight"`
 	// Scale stretches the text: a single factor or [sx, sy].
 	Scale *Size `yaml:"scale"`
 	// Align aligns the lines of the text block: left, center or right.
-	Align string `yaml:"align"`
+	Align string `yaml:"align" values:"left,center,right"`
 	// Markup enables the inline formatting of the value: **bold**, *italic*,
 	// __underline__, ^{superscript}, _{subscript} and [text]{settings} with
 	// text settings or a named style; a backslash escapes the next character.
 	Markup *bool `yaml:"markup"`
 	// Script makes a part of a text given as list a superscript (super) or
 	// subscript (sub).
-	Script string `yaml:"script"`
+	Script string `yaml:"script" values:"super,sub"`
 	// Element is an element used as label instead of a text: it is placed
 	// like a text box of its size (position, anchor, offset, rotate,
 	// upright; at lines side, along and gap).
 	Element *Element `yaml:"element"`
 	// VAlign aligns the parts of a line with markup vertically: baseline
 	// (default), top, middle or bottom of the line.
-	VAlign string `yaml:"valign"`
+	VAlign string `yaml:"valign" values:"baseline,top,middle,bottom"`
 
 	// Position is the anchor of the element the text is attached to
 	// (shapes: center, n, ne, @30, ...; lines: start, mid, end, 30%).
 	Position string `yaml:"position"`
 	// Anchor is the point of the text box put onto the position
 	// (center, n, ne, ...).
-	Anchor string `yaml:"anchor"`
+	Anchor string `yaml:"anchor" values:"c,center,n,ne,e,se,s,sw,w,nw"`
 	// Inside places a caption inside the bounding box of its element at
 	// its position (elements with around make room for it).
 	Inside *bool `yaml:"inside"`
 	// Orient is the orientation of a caption: horizontal (default), side
 	// (turned by 90 degrees at the left and right side) or tangent (along
 	// the tangent of the outline at its position).
-	Orient string `yaml:"orient"`
+	Orient string `yaml:"orient" values:"horizontal,side,tangent"`
 	Offset *Vec2  `yaml:"offset"`
 	// Rotate rotates the text relative to the element.
-	Rotate *float64 `yaml:"rotate"`
+	Rotate *Angle `yaml:"rotate"`
 	// Upright keeps the text horizontal for rotated elements.
 	Upright *bool `yaml:"upright"`
 	// Gap is the distance of a caption from the element's bounding box
-	// (default 4) or of a line text from the line (default 2).
-	Gap *float64 `yaml:"gap"`
+	// (default 4), of a line text from the line (default 2) or of a label
+	// from its position, away from its anchor (default 0).
+	Gap *Length `yaml:"gap"`
 	// Side places a text of a line above (default), below or centered on
 	// the line.
-	Side string `yaml:"side"`
+	Side string `yaml:"side" values:"above,below,center"`
 	// Along rotates a text of a line in the direction of the line (turned
 	// to stay readable).
 	Along *bool `yaml:"along"`
+	// Follow sets a text of a line (or a label of a shape between two
+	// points) character by character along the line (the outline), also
+	// around curves; the lines of the text are stacked beside the line
+	// (centered on it with side center).
+	Follow *bool `yaml:"follow"`
 	// Fit forces the rendered text lines to the computed width, even if
 	// the viewer uses another font (glyphs are stretched or compressed).
 	Fit *bool `yaml:"fit"`
 	// Wrap wraps the lines of the text at spaces: a number is the maximal
 	// width of the lines, true the width of the element (inside its
 	// padding).
-	Wrap *Wrap `yaml:"wrap"`
+	Wrap *Wrap `yaml:"wrap" flag:"true"`
 
 	// Background fills the text box.
 	Background string `yaml:"background"`
 	// Border draws a frame around the text box.
 	Border *Stroke `yaml:"border"`
-	// Padding is the distance between text and box border.
-	Padding *float64 `yaml:"padding"`
-	// Radius rounds the corners of the text box.
-	Radius  *float64 `yaml:"radius"`
+	// Padding is the distance between text and box border, a length (
+	// relative: of the font size).
+	Padding *Length `yaml:"padding"`
+	// Radius rounds the corners of the text box, a length (relative: of the
+	// smaller side of the box, 50%: round ends).
+	Radius  *Length  `yaml:"radius"`
 	Opacity *float64 `yaml:"opacity"`
 }
 
@@ -833,8 +1048,8 @@ type Text struct {
 // center of its box). Inner cuts out the inner part (a ring segment):
 // the fraction of the distance from the center to the outline.
 type Sector struct {
-	From   float64  `yaml:"from"`
-	To     float64  `yaml:"to"`
+	From   Angle    `yaml:"from"`
+	To     Angle    `yaml:"to"`
 	Center string   `yaml:"center"`
 	Inner  *float64 `yaml:"inner"`
 }
@@ -873,7 +1088,10 @@ func (w Wrap) MarshalYAML() (any, error) {
 func (t *Text) UnmarshalYAML(n *yaml.Node) error {
 	switch n.Kind {
 	case yaml.ScalarNode:
-		t.Value = n.Value
+		if err := textError(n, ""); err != nil {
+			return err
+		}
+		t.Value = textLiteral(n)
 		return nil
 	case yaml.SequenceNode:
 		// a list of parts
@@ -905,7 +1123,22 @@ func (t *Text) UnmarshalYAML(n *yaml.Node) error {
 		}
 		return nil
 	}
-	return decodeStrict(n, (*plain)(t))
+	if err := decodeStrict(n, (*plain)(t)); err != nil {
+		return err
+	}
+	if v := mapValue(n, "value"); v != nil && v.Kind == yaml.ScalarNode {
+		t.Value = textLiteral(v)
+	}
+	return nil
+}
+
+// textLiteral returns the text of a scalar given for a text: a literal
+// without its leading backslash (\5mm is 5mm), a text value as it is.
+func textLiteral(n *yaml.Node) string {
+	if n.Style&yaml.TaggedStyle != 0 {
+		return n.Value
+	}
+	return Unescape(n.Value)
 }
 
 // HeadTypes are the built-in line end symbols.
@@ -933,15 +1166,18 @@ type Head struct {
 	// Fill is empty (filled with the line color), none/hollow or a color.
 	Fill string `yaml:"fill"`
 	// Color replaces the line color for the symbol.
-	Color string   `yaml:"color"`
-	Size  *float64 `yaml:"size"`
-	Width *float64 `yaml:"width"`
+	Color string `yaml:"color"`
+	// Size (length) and Width of the symbol, lengths: relative ones refer
+	// to the default (size: 6 + 3 times the stroke width, width: 70% of the
+	// size).
+	Size  *Length `yaml:"size"`
+	Width *Length `yaml:"width"`
 
 	// Hotspot is the point of the symbol put onto the line end: an anchor
 	// of the symbol, optionally with vectors added, given for a horizontal
 	// line ending on the right (n: the symbol is below the line). Default:
 	// the tip of arrow heads, the center of other symbols.
-	Hotspot string `yaml:"hotspot"`
+	Hotspot string `yaml:"hotspot" values:"c,center,n,ne,e,se,s,sw,w,nw"`
 	// Clip ends the line at the border of the symbol instead of the
 	// hotspot (default: true for closed symbols and elements).
 	Clip *bool `yaml:"clip"`
@@ -953,8 +1189,8 @@ type Head struct {
 	// Element is a custom symbol. It is rotated in line direction.
 	Element *Element `yaml:"element"`
 	// Anchor is the former name of Hotspot.
-	Anchor string   `yaml:"anchor"`
-	Rotate *float64 `yaml:"rotate"`
+	Anchor string `yaml:"anchor" values:"c,center,n,ne,e,se,s,sw,w,nw"`
+	Rotate *Angle `yaml:"rotate"`
 }
 
 func (h *Head) UnmarshalYAML(n *yaml.Node) error {
@@ -989,8 +1225,8 @@ type Arrows struct {
 	Start *Head `yaml:"start"`
 	End   *Head `yaml:"end"`
 	// Size and Width are defaults for both heads.
-	Size  *float64 `yaml:"size"`
-	Width *float64 `yaml:"width"`
+	Size  *Length `yaml:"size"`
+	Width *Length `yaml:"width"`
 }
 
 func (a *Arrows) UnmarshalYAML(n *yaml.Node) error {
@@ -1098,6 +1334,12 @@ func decodeStrict(n *yaml.Node, out any) error {
 		if err := scalarError(n.Content[i+1], ft, k.Value+": "); err != nil {
 			return err
 		}
+		if t.ConvertibleTo(textType) && k.Value == "value" {
+			// the content of a text: the value of an expression must be a text
+			if err := textError(n.Content[i+1], k.Value+": "); err != nil {
+				return err
+			}
+		}
 		if err := checkDecoder(k.Value, n.Content[i+1], ft); err != nil {
 			return err
 		}
@@ -1142,8 +1384,8 @@ func (d *Document) Env() *expr.Env {
 // cannot be used as names of components.
 var ElementTypes = []string{
 	"line", "arrow", "connector", "point", "coordinate",
-	"rect", "rectangle", "box", "square", "text", "circle", "ellipse", "oval",
-	"triangle", "diamond", "rhombus", "polygon", "ngon", "pentagon", "hexagon",
+	"rect", "rectangle", "box", "square", "text", "curvedtext", "circle", "ellipse", "oval",
+	"triangle", "trapezoid", "diamond", "rhombus", "polygon", "ngon", "pentagon", "hexagon",
 	"octagon", "star", "path", "image", "picture", "group", "align", "table", "tree", "graph",
 }
 
@@ -1224,29 +1466,45 @@ func InferType(e *Element) string {
 // Gap is a distance per axis: one number for both axes, [x, y] or
 // {x: .., y: ..}, where an axis may be omitted.
 type Gap struct {
-	X, Y *float64
+	X, Y *Length
+}
+
+// Apply returns the distances for the base lengths per axis (the values
+// for 100%), def for an axis without distance.
+func (g *Gap) Apply(def, bx, by float64) (float64, float64) {
+	if g == nil {
+		return def, def
+	}
+	return LengthOf(g.X, def, bx), LengthOf(g.Y, def, by)
 }
 
 func (g *Gap) UnmarshalYAML(n *yaml.Node) error {
 	switch n.Kind {
 	case yaml.ScalarNode:
-		var f float64
-		if err := decodeScalar(n, &f); err != nil {
+		var l Length
+		if err := l.UnmarshalYAML(n); err != nil {
 			return err
 		}
-		g.X, g.Y = &f, &f
+		x, y := l, l
+		g.X, g.Y = &x, &y
 		return nil
 	case yaml.SequenceNode:
-		var v Vec2
-		if err := v.UnmarshalYAML(n); err != nil {
+		if len(n.Content) != 2 {
+			return Errorf(PosOf(n), "gap: exactly two values [x, y] expected")
+		}
+		var x, y Length
+		if err := x.UnmarshalYAML(n.Content[0]); err != nil {
 			return err
 		}
-		g.X, g.Y = &v.X, &v.Y
+		if err := y.UnmarshalYAML(n.Content[1]); err != nil {
+			return err
+		}
+		g.X, g.Y = &x, &y
 		return nil
 	case yaml.MappingNode:
 		var p struct {
-			X *float64 `yaml:"x"`
-			Y *float64 `yaml:"y"`
+			X *Length `yaml:"x"`
+			Y *Length `yaml:"y"`
 		}
 		if err := decodeStrict(n, &p); err != nil {
 			return err
@@ -1254,13 +1512,14 @@ func (g *Gap) UnmarshalYAML(n *yaml.Node) error {
 		g.X, g.Y = p.X, p.Y
 		return nil
 	}
-	return Errorf(PosOf(n), "gap: number, [x, y] or {x: .., y: ..} expected")
+	return Errorf(PosOf(n), "gap: a length, [x, y] or {x: .., y: ..} expected")
 }
 
 // Cell is the cell size function per axis: one name for both axes or
 // {x: .., y: ..}.
 type Cell struct {
-	X, Y string
+	X string `yaml:"x" values:"pack,max,min,avg"`
+	Y string `yaml:"y" values:"pack,max,min,avg"`
 }
 
 func (c *Cell) UnmarshalYAML(n *yaml.Node) error {

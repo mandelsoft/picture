@@ -3,8 +3,6 @@ package renderer
 import (
 	"fmt"
 	"math"
-	"strconv"
-	"strings"
 
 	"github.com/mandelsoft/picture/pkg/geom"
 	"github.com/mandelsoft/picture/pkg/spec"
@@ -73,7 +71,13 @@ func manhattan(pts []geom.Vec, start, end geom.Vec, closed bool, stub ...float64
 		if i+2 == len(pts) {
 			qd = end
 		}
-		seg := routeSegment(p, q, prev, qd, st)
+		// stubs only at the ends of the line, at via points the direction
+		// only rates the routes
+		ps := st
+		if i > 0 {
+			ps = 0
+		}
+		seg := routeSegment(p, q, prev, qd, ps, st)
 		res = append(res, seg[1:]...)
 		if len(seg) >= 2 {
 			prev = axis(seg[len(seg)-1].Sub(seg[len(seg)-2]))
@@ -88,20 +92,22 @@ func manhattan(pts []geom.Vec, start, end geom.Vec, closed bool, stub ...float64
 
 // routeSegment routes from p (arriving or leaving in direction pd, zero
 // for none) to q (entered against direction qd, zero for none): the best
-// of the routes with up to three segments between the stubs.
-func routeSegment(p, q, pd, qd geom.Vec, stub float64) []geom.Vec {
+// of the routes with up to three segments between the stubs (pstub and
+// qstub: their lengths at p and q).
+func routeSegment(p, q, pd, qd geom.Vec, pstub, qstub float64) []geom.Vec {
 	// stubs facing each other are shortened if they would cross
 	if !pd.IsZero() && !qd.IsZero() && pd.Dot(qd) < -0.5 {
-		if d := q.Sub(p).Dot(pd); d > 0 && d < 2*stub {
-			stub = d / 2
+		if d := q.Sub(p).Dot(pd); d > 0 && d < pstub+qstub {
+			k := d / (pstub + qstub)
+			pstub, qstub = pstub*k, qstub*k
 		}
 	}
 	p1, q1 := p, q
 	if !pd.IsZero() {
-		p1 = p.Add(pd.Mul(stub))
+		p1 = p.Add(pd.Mul(pstub))
 	}
 	if !qd.IsZero() {
-		q1 = q.Add(qd.Mul(stub))
+		q1 = q.Add(qd.Mul(qstub))
 	}
 	mx, my := (p1.X+q1.X)/2, (p1.Y+q1.Y)/2
 	cands := [][]geom.Vec{
@@ -178,13 +184,7 @@ func simplifyRoute(r []geom.Vec) []geom.Vec {
 // and u forms): the first segment gets the length given by bend (a number
 // or a percentage of the distance of the ends along the first segment).
 // Other routes are kept.
-func bendRoute(pts []geom.Vec, bend string) ([]geom.Vec, error) {
-	b := strings.TrimSpace(bend)
-	frac := strings.HasSuffix(b, "%")
-	v, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(b, "%")), 64)
-	if err != nil {
-		return nil, fmt.Errorf("bend: a number or a percentage expected, found %q", bend)
-	}
+func bendRoute(pts []geom.Vec, bend spec.Length) ([]geom.Vec, error) {
 	if len(pts) != 4 {
 		return pts, nil
 	}
@@ -192,10 +192,7 @@ func bendRoute(pts []geom.Vec, bend string) ([]geom.Vec, error) {
 	if u.IsZero() || axis(pts[3].Sub(pts[2])).IsZero() || !axis(pts[2].Sub(pts[1])).IsZero() && math.Abs(axis(pts[2].Sub(pts[1])).Dot(u)) > 0.5 {
 		return pts, nil
 	}
-	l := v
-	if frac {
-		l = v / 100 * pts[3].Sub(pts[0]).Dot(u)
-	}
+	l := bend.Apply(pts[3].Sub(pts[0]).Dot(u))
 	if l < 0 {
 		return nil, fmt.Errorf("bend: the first segment would turn back (%g)", l)
 	}
@@ -219,4 +216,28 @@ func maxCornerSize(c spec.Corners) float64 {
 		}
 	}
 	return m
+}
+
+// flashRoute returns the route of a flash (lightning) line: each segment
+// as a zigzag, forward beyond its middle on one side, back across the
+// segment and to its end. The amplitude is given by bend (a number or a
+// percentage of the length of the segment, default 15%).
+func flashRoute(pts []geom.Vec, bend *spec.Length) ([]geom.Vec, error) {
+	amp := spec.Percent(15)
+	if bend != nil {
+		amp = *bend
+	}
+	res := []geom.Vec{pts[0]}
+	for i := 1; i < len(pts); i++ {
+		p, q := pts[i-1], pts[i]
+		d := q.Sub(p)
+		l := d.Len()
+		if l < 1e-9 {
+			continue
+		}
+		a := amp.Apply(l)
+		nv := geom.Vec{X: -d.Y / l, Y: d.X / l}
+		res = append(res, p.Add(d.Mul(0.58)).Add(nv.Mul(a)), p.Add(d.Mul(0.42)).Sub(nv.Mul(a)), q)
+	}
+	return res, nil
 }

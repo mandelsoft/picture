@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="340.07" height="155.259" viewBox="-74.57 -80.689 340.07 155.259">
+<rect x="-74.57" y="-80.689" width="340.07" height="155.259" fill="#ffffff"/>
+<g id="c">
+<path d="M 50 0 A 50 50 0 1 1 -50 0 A 50 50 0 1 1 50 0 Z" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">circle</tspan></text></g>
+<g transform="translate(-21.231 -57.374) rotate(-20.114)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a</tspan></text></g>
+<g transform="translate(-16.473 -58.919) rotate(-15.114)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(-9.963 -60.362) rotate(-9.886)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(-4.998 -60.972) rotate(-4.886)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">h</tspan></text></g>
+<g transform="translate(1.668 -61.16) rotate(2.386)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+<g transform="translate(9.963 -60.362) rotate(9.886)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(14.862 -59.35) rotate(14.886)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">o</tspan></text></g>
+<g transform="translate(21.231 -57.374) rotate(20.114)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">p</tspan></text></g>
+<g transform="translate(-56.642 23.114) rotate(67.614)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a</tspan></text></g>
+<g transform="translate(-54.566 27.665) rotate(62.614)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(-51.231 33.439) rotate(57.386)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(-48.326 37.512) rotate(52.386)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">h</tspan></text></g>
+<g transform="translate(-43.961 42.552) rotate(45.114)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+<g transform="translate(-36.712 48.939) rotate(37.386)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+<g transform="translate(-33.156 51.412) rotate(32.614)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(-29.144 53.795) rotate(27.614)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">d</tspan></text></g>
+<g transform="translate(-23.114 56.642) rotate(22.386)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+<g transform="translate(-11.771 38.206) rotate(17.656)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(-8.005 39.174) rotate(12.656)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">n</tspan></text></g>
+<g transform="translate(-2.778 39.888) rotate(5.156)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+<g transform="translate(0.83 39.978) rotate(0.156)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(4.708 39.703) rotate(-7.656)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">d</tspan></text></g>
+<g transform="translate(10.165 38.663) rotate(-15.156)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+<g id="d">
+<path d="M 0 -55 L 65 0 L 0 55 L -65 0 L 0 -55 Z" transform="translate(190 0)" fill="#ffe4e1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(190 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">diamond</tspan></text></g>
+<g transform="translate(172.705 -55.037) rotate(-40.236)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a</tspan></text></g>
+<g transform="translate(176.526 -58.268) rotate(-40.174)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(182.197 -61.727) rotate(-23.668)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(187.012 -63.039) rotate(-9.467)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">h</tspan></text></g>
+<g transform="translate(193.651 -62.928) rotate(9.467)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+<g transform="translate(201.339 -59.857) rotate(33.136)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(203.731 -58.051) rotate(40.174)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(207.295 -55.037) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#4682b4" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">p</tspan></text></g>
+<g transform="translate(134.387 22.614) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a</tspan></text></g>
+<g transform="translate(138.207 25.846) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(143.3 30.156) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">t</tspan></text></g>
+<g transform="translate(147.12 33.389) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">h</tspan></text></g>
+<g transform="translate(152.213 37.698) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+<g transform="translate(159.597 43.946) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+<g transform="translate(162.904 46.744) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(166.467 49.759) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">d</tspan></text></g>
+<g transform="translate(171.561 54.069) rotate(40.236)"><text font-family="sans-serif" font-size="12" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+<g transform="translate(204.21 -29.877) rotate(40.236)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(207.179 -27.364) rotate(40.236)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">n</tspan></text></g>
+<g transform="translate(211.21 -23.954) rotate(40.236)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+<g transform="translate(213.966 -21.622) rotate(40.236)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">i</tspan></text></g>
+<g transform="translate(216.935 -19.109) rotate(40.236)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">d</tspan></text></g>
+<g transform="translate(221.18 -15.518) rotate(40.236)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+</svg>

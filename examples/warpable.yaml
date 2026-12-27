@@ -1,0 +1,40 @@
+# Not warpable elements: a group or component instance distorted by skew,
+# pull or warp distorts its parts with it; with warpable: false a part
+# keeps its form, it is only moved with its center (here the red symbols,
+# the gold ones are distorted). Text elements of warped shapes keep their
+# form with warpTexts: false.
+background: white
+gap: 40
+components:
+  badge:
+    params: {color: crimson}
+    elements:
+      - {name: r, type: box, size: [56, 30], fill: "${color}", corners: {size: 4, style: round}}
+      - {type: star, radius: 9, fill: white, at: r.c}
+styles:
+  frame: {type: box, size: [140, 70], corners: {size: 8, style: round}, stroke: "1 slategray"}
+elements:
+  # sheared: skew
+  - name: sheared
+    skew: [25, 0]
+    caption: skew
+    elements:
+      - {name: f, style: frame, fill: aliceblue}
+      - {type: star, radius: 14, fill: gold, at: f.c + (-35;0)}
+      - {type: star, radius: 14, fill: crimson, at: f.c + (35;0), warpable: false}
+  # pulled at a corner: pull
+  - name: pulled
+    pull: [{at: ne, by: [25, 25]}]
+    caption: pull
+    elements:
+      - {name: f, style: frame, fill: honeydew}
+      - {type: square, size: 26, fill: gold, at: f.c + (-35;0)}
+      - {type: square, size: 26, fill: crimson, at: f.c + (35;10), warpable: false}
+  # laid over an arc: warp, a component instance kept
+  - name: bent
+    warp: {points: [[-100, 0], [0, 60], [100, 0]], route: arc}
+    caption: warp
+    elements:
+      - {name: f, style: frame, size: [220, 50], fill: lavenderblush}
+      - {type: badge, params: {color: goldenrod}, at: f.c + (-60;0)}
+      - {type: badge, at: f.c + (60;0), warpable: false}

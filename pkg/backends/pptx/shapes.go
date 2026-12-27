@@ -5,6 +5,8 @@ import (
 	"encoding/xml"
 	"fmt"
 	"math"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/mandelsoft/picture/internal/ooxml"
@@ -37,6 +39,7 @@ func (d drawing) shapes(p *ooxml.Package, part string, rels *ooxml.Relationships
 		off:    geom.Vec{X: float64(area.X), Y: float64(area.Y)},
 		id:     id + 1,
 	}
+	w.conn = newConnection(d.scene.Items)
 	if bg := d.scene.Background; bg != nil {
 		c := d.scene.Canvas
 		w.shape("background", rectPath(c.Min, c.Max), "rect", geom.Identity(), 0, c,
@@ -53,7 +56,7 @@ func (d drawing) shapes(p *ooxml.Package, part string, rels *ooxml.Relationships
 	fmt.Fprintf(&b, `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="%d" name="%s"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`, id, esc(d.name))
 	fmt.Fprintf(&b, `<p:grpSpPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/><a:chOff x="%[1]d" y="%[2]d"/><a:chExt cx="%[3]d" cy="%[4]d"/></a:xfrm></p:grpSpPr>`,
 		area.X, area.Y, area.W, area.H)
-	b.WriteString(w.b.String())
+	b.WriteString(w.conn.resolve(w.b.String()))
 	b.WriteString(`</p:grpSp>`)
 	return []byte(b.String()), nil
 }
@@ -68,6 +71,7 @@ type shapeWriter struct {
 	origin geom.Vec
 	off    geom.Vec
 	id     int
+	conn   *connection
 }
 
 func esc(s string) string {
@@ -101,7 +105,64 @@ func (w *shapeWriter) items(items []renderer.Item, opacity float64, shadow *rend
 	return nil
 }
 
+// item writes the shapes of an item; the shapes of an element with more
+// than one shape (components, groups, shapes and lines with separate
+// texts, texts following lines or outlines) are grouped.
 func (w *shapeWriter) item(it renderer.Item, opacity float64, shadow *renderer.Shadow) error {
+	start, id := w.b.Len(), w.id
+	if err := w.element(it, opacity, shadow); err != nil {
+		return err
+	}
+	if w.id-id > 1 {
+		w.group(start, itemName(it))
+	}
+	return nil
+}
+
+func itemName(it renderer.Item) string {
+	switch v := it.(type) {
+	case *renderer.Group:
+		return v.Name
+	case *renderer.Shape:
+		return v.Name
+	case *renderer.Line:
+		return v.Name
+	}
+	return ""
+}
+
+var xfrmRE = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"/><a:ext cx="(\d+)" cy="(\d+)"/>`)
+
+// group wraps the shapes written since start into a group shape (with the
+// bounds of the shapes, without scaling).
+func (w *shapeWriter) group(start int, name string) {
+	all := w.b.String()
+	seg := all[start:]
+	x0, y0, x1, y1 := int64(math.MaxInt64), int64(math.MaxInt64), int64(math.MinInt64), int64(math.MinInt64)
+	for _, m := range xfrmRE.FindAllStringSubmatch(seg, -1) {
+		x, _ := strconv.ParseInt(m[1], 10, 64)
+		y, _ := strconv.ParseInt(m[2], 10, 64)
+		cx, _ := strconv.ParseInt(m[3], 10, 64)
+		cy, _ := strconv.ParseInt(m[4], 10, 64)
+		x0, y0 = min(x0, x), min(y0, y)
+		x1, y1 = max(x1, x+cx), max(y1, y+cy)
+	}
+	if x0 > x1 {
+		return
+	}
+	if name == "" {
+		name = "group"
+	}
+	w.b.Reset()
+	w.b.WriteString(all[:start])
+	fmt.Fprintf(&w.b, `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="%d" name="%s"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`, w.nextID(), esc(name))
+	fmt.Fprintf(&w.b, `<p:grpSpPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/><a:chOff x="%[1]d" y="%[2]d"/><a:chExt cx="%[3]d" cy="%[4]d"/></a:xfrm></p:grpSpPr>`,
+		x0, y0, x1-x0, y1-y0)
+	w.b.WriteString(seg)
+	w.b.WriteString(`</p:grpSp>`)
+}
+
+func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow *renderer.Shadow) error {
 	switch v := it.(type) {
 	case *renderer.Group:
 		sh := shadow
@@ -230,13 +291,15 @@ func (w *shapeWriter) shape(name string, outline renderer.Path, geometry string,
 		name = "shape"
 	}
 	b := &w.b
-	fmt.Fprintf(b, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>`, w.nextID(), esc(name))
+	id := w.nextID()
+	fmt.Fprintf(b, `<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>`, id, esc(name))
 	fmt.Fprintf(b, `<a:xfrm%s><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>`, rotAttr(rot), bx.x, bx.y, bx.w, bx.h)
 	switch geometry {
 	case "rect", "ellipse":
+		w.sites(name, geometry, id, bx)
 		fmt.Fprintf(b, `<a:prstGeom prst="%s"><a:avLst/></a:prstGeom>`, geometry)
 	default:
-		w.custGeom(outline, bx, true)
+		w.custGeomParts(bx, w.sites(name, "", id, bx), geomPart{outline, ""})
 	}
 	b.WriteString(w.paint(fill, opacity))
 	b.WriteString(w.stroke(st, opacity, "", ""))
@@ -253,7 +316,7 @@ func (w *shapeWriter) custGeom(path renderer.Path, bx box, closed bool) {
 	if !closed {
 		attrs = ` fill="none"`
 	}
-	w.custGeomParts(bx, geomPart{path, attrs})
+	w.custGeomParts(bx, "", geomPart{path, attrs})
 }
 
 // geomPart is a path of a custom geometry with its attributes (fill,
@@ -263,9 +326,17 @@ type geomPart struct {
 	attrs string
 }
 
-func (w *shapeWriter) custGeomParts(bx box, parts ...geomPart) {
+// custGeomParts writes a free form with its connection sites (cxn: the
+// children of cxnLst).
+func (w *shapeWriter) custGeomParts(bx box, cxn string, parts ...geomPart) {
 	b := &w.b
-	b.WriteString(`<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst>`)
+	b.WriteString(`<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/>`)
+	if cxn == "" {
+		b.WriteString(`<a:cxnLst/>`)
+	} else {
+		b.WriteString(`<a:cxnLst>` + cxn + `</a:cxnLst>`)
+	}
+	b.WriteString(`<a:rect l="0" t="0" r="r" b="b"/><a:pathLst>`)
 	for _, part := range parts {
 		w.pathPart(part, bx)
 	}
@@ -300,6 +371,17 @@ func (w *shapeWriter) pathPart(part geomPart, bx box) {
 
 // textBox writes a text as text box.
 func (w *shapeWriter) textBox(owner string, t *renderer.Text, opacity float64, sh *renderer.Shadow) {
+	if len(t.Band) > 0 {
+		// the background of a text set along a curve: a shape of its own
+		name := "text band"
+		if owner != "" {
+			name = owner + " text band"
+		}
+		w.shape(name, t.Band, "", geom.Identity(), 0, geom.Rect{}, t.Background, t.Border, sh, nil, opacity)
+		c := *t
+		c.Band, c.Background, c.Border = nil, renderer.Paint{None: true}, renderer.Stroke{None: true}
+		t = &c
+	}
 	// the box in canvas coordinates: TL..TL+W,H in text coordinates
 	sx, sy := t.ScaleX, t.ScaleY
 	corners := []geom.Vec{t.TL, t.TL.Add(geom.Vec{X: t.W}), t.TL.Add(geom.Vec{X: t.W, Y: t.H}), t.TL.Add(geom.Vec{Y: t.H})}
@@ -464,7 +546,8 @@ func (w *shapeWriter) line(l *renderer.Line, opacity float64, sh *renderer.Shado
 	var drawn []*renderer.Head
 	for _, h := range l.Heads {
 		typ, ok := lineEnds[h.Type]
-		ok = ok && h.Native && h.Color == l.Stroke.Color && h.Opacity == l.Stroke.Opacity &&
+		// closed lines (tapered lines) have no native line ends
+		ok = ok && !l.Closed && h.Native && h.Color == l.Stroke.Color && h.Opacity == l.Stroke.Opacity &&
 			(h.Mode == "solid" || (h.Mode == "open" && typ == "arrow"))
 		if !ok {
 			drawn = append(drawn, h)
@@ -494,6 +577,33 @@ func (w *shapeWriter) line(l *renderer.Line, opacity float64, sh *renderer.Shado
 	}
 	b := &w.b
 	ln := w.stroke(l.Stroke, opacity, head, tail)
+	if pts, ok := polyline(path); ok && len(pts) > 2 && !l.Closed {
+		var emu []geom.Vec
+		for _, p := range pts {
+			x, y := w.emu(p)
+			emu = append(emu, geom.Vec{X: float64(x), Y: float64(y)})
+		}
+		if bc, ok := bentConnector(emu); ok {
+			// manhattan line: a bent connector
+			cnv := `<p:cNvCxnSpPr/>`
+			if ends := w.connectorEnds(l, pts[0], pts[len(pts)-1]); ends != "" {
+				cnv = `<p:cNvCxnSpPr>` + ends + `</p:cNvCxnSpPr>`
+			}
+			attrs := rotAttr(-float64(bc.rot))
+			if bc.flipH {
+				attrs += ` flipH="1"`
+			}
+			if bc.flipV {
+				attrs += ` flipV="1"`
+			}
+			fmt.Fprintf(b, `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="%d" name="%s"/>%s<p:nvPr/></p:nvCxnSpPr><p:spPr>`, w.nextID(), esc(name), cnv)
+			fmt.Fprintf(b, `<a:xfrm%s><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm><a:prstGeom prst="%s"><a:avLst>%s</a:avLst></a:prstGeom>`,
+				attrs, bc.x, bc.y, bc.w, bc.h, bc.prst, bc.av)
+			b.WriteString(ln + w.shadow(sh, opacity) + `</p:spPr></p:cxnSp>`)
+			w.heads(l, drawn, opacity)
+			return
+		}
+	}
 	if len(path) == 2 && path[0].Op == 'M' && path[1].Op == 'L' {
 		// straight line: a connector
 		x1, y1 := w.emu(path[0].Points[0])
@@ -505,7 +615,11 @@ func (w *shapeWriter) line(l *renderer.Line, opacity float64, sh *renderer.Shado
 		if y2 < y1 {
 			flip += ` flipV="1"`
 		}
-		fmt.Fprintf(b, `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="%d" name="%s"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr>`, w.nextID(), esc(name))
+		cnv := `<p:cNvCxnSpPr/>`
+		if ends := w.connectorEnds(l, path[0].Points[0], path[1].Points[0]); ends != "" {
+			cnv = `<p:cNvCxnSpPr>` + ends + `</p:cNvCxnSpPr>`
+		}
+		fmt.Fprintf(b, `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="%d" name="%s"/>%s<p:nvPr/></p:nvCxnSpPr><p:spPr>`, w.nextID(), esc(name), cnv)
 		fmt.Fprintf(b, `<a:xfrm%s><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom>`,
 			flip, min(x1, x2), min(y1, y2), abs(x2-x1), abs(y2-y1))
 		b.WriteString(ln + w.shadow(sh, opacity) + `</p:spPr></p:cxnSp>`)

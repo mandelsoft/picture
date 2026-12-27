@@ -1,12 +1,14 @@
 package pic
 
 import (
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/mandelsoft/picture/pkg/expr"
 	"github.com/mandelsoft/picture/pkg/spec"
 )
 
@@ -77,7 +79,9 @@ func (w *writer) line(s string) {
 		w.b.WriteString("\n")
 		return
 	}
-	w.b.WriteString(strings.Repeat("  ", w.indent) + s + "\n")
+	for _, l := range wrap(strings.Repeat("  ", w.indent), s, maxLine, "    ") {
+		w.b.WriteString(l + "\n")
+	}
 }
 
 // comments writes the lines of a YAML comment.
@@ -104,12 +108,39 @@ func lineComment(c string) string {
 
 // capture returns the text written by f (at indentation 0).
 func (w *writer) capture(f func() error) (string, error) {
-	b, indent := w.b, w.indent
-	w.b, w.indent = strings.Builder{}, 0
+	return w.captureAt(0, f)
+}
+
+// captureAt returns the text written by f at an indentation.
+func (w *writer) captureAt(indent int, f func() error) (string, error) {
+	b, old := w.b, w.indent
+	w.b, w.indent = strings.Builder{}, indent
 	err := f()
 	s := w.b.String()
-	w.b, w.indent = b, indent
+	w.b, w.indent = b, old
 	return strings.TrimRight(s, "\n"), err
+}
+
+// raw writes lines written before (by captureAt).
+func (w *writer) raw(s string) {
+	if s != "" {
+		w.b.WriteString(s + "\n")
+	}
+}
+
+// listBlock returns the statements of a list of elements (key [ ... ]) at
+// an indentation, ok is false if the list cannot be written as statements.
+func (w *writer) listBlock(v *yaml.Node, indent int) (string, bool) {
+	if v == nil || v.Kind != yaml.SequenceNode || len(v.Content) == 0 {
+		return "", false
+	}
+	for _, e := range v.Content {
+		if resolve(e).Kind != yaml.MappingNode {
+			return "", false
+		}
+	}
+	s, err := w.captureAt(indent, func() error { return w.elements(v, ctxList, "]") })
+	return s, err == nil
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -132,13 +163,19 @@ func (w *writer) body(m *yaml.Node, ctx context, closer string) error {
 			return errorf(k, "unknown field %q", k.Value)
 		}
 		w.comments(k.HeadComment)
-		t, err := w.valueText(v, k.Value, false, func(sp *parser) (*yaml.Node, error) {
-			return sp.value(k.Value, closer, nil, modeOf(k.Value, modeValue))
+		st := map[context]reflect.Type{ctxDocument: documentType, ctxComponent: componentType}[ctx]
+		if isTrue(v) && isFlag(st, k.Value) {
+			w.line(k.Value + lineComment(k.LineComment))
+			continue
+		}
+		f := fieldOf(st, k.Value)
+		t, err := w.valueText(v, k.Value, f, false, func(sp *parser) (*yaml.Node, error) {
+			return sp.fieldValue(f, func(t token) bool { return sp.endOfStatement(t, closer) })
 		})
 		if err != nil {
 			return err
 		}
-		w.line(attribute(k.Value, t) + lineComment(k.LineComment))
+		w.line(k.Value + ": " + t + lineComment(k.LineComment))
 	}
 	for _, key := range []string{"vars", "functions", "styles", "components", "elements"} {
 		k, v := mapEntry(m, key)
@@ -204,7 +241,7 @@ func (w *writer) vars(m *yaml.Node, closer string) error {
 		if !identExp.MatchString(k.Value) {
 			return errorf(k, "invalid variable name %q", k.Value)
 		}
-		t, err := w.valueText(v, "", false, func(sp *parser) (*yaml.Node, error) { return sp.settingValue(closer, modeValue) })
+		t, err := w.valueText(v, k.Value, field{}, false, func(sp *parser) (*yaml.Node, error) { return sp.settingValue(closer) })
 		if err != nil {
 			return err
 		}
@@ -224,15 +261,9 @@ func (w *writer) functions(m *yaml.Node, closer string) error {
 			return errorf(v, "function %s: expression expected", k.Value)
 		}
 		want := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: v.Value}
-		t, err := w.valueText(want, "", false, func(sp *parser) (*yaml.Node, error) {
-			n, err := sp.settingValue(closer, modeNone)
-			if n != nil {
-				n.Tag = "!!str"
-			}
-			return n, err
-		})
-		if err != nil {
-			return err
+		t := strings.TrimSpace(v.Value)
+		if !w.check(t, want, func(sp *parser) (*yaml.Node, error) { return sp.rawValue(closer) }) {
+			return errorf(v, "function %s cannot be expressed in the PIC format", k.Value)
 		}
 		w.comments(k.HeadComment)
 		w.line("func " + k.Value + " = " + t + lineComment(k.LineComment))
@@ -241,7 +272,7 @@ func (w *writer) functions(m *yaml.Node, closer string) error {
 }
 
 func (w *writer) styles(m *yaml.Node, ctx context, closer string) error {
-	if ctx != ctxDocument && ctx != ctxComponent && ctx != ctxGroup {
+	if ctx != ctxDocument && ctx != ctxComponent && ctx != ctxGroup && ctx != ctxGraph {
 		return errorf(m, "styles cannot be defined here")
 	}
 	for i := 0; i+1 < len(m.Content); i += 2 {
@@ -325,22 +356,23 @@ func (w *writer) param(name string, v *yaml.Node) (string, error) {
 			if def == nil {
 				return name + ": " + typ.Value, nil
 			}
-			t, err := w.defaultText(def)
+			t, err := w.defaultText(def, typ.Value)
 			if err != nil {
 				return "", err
 			}
 			return name + ": " + typ.Value + " = " + t, nil
 		}
 	}
-	t, err := w.defaultText(v)
+	t, err := w.defaultText(v, "")
 	if err != nil {
 		return "", err
 	}
 	return name + " = " + t, nil
 }
 
-func (w *writer) defaultText(v *yaml.Node) (string, error) {
-	t, err := w.valueText(v, "", false, func(sp *parser) (*yaml.Node, error) { return sp.paramDefault() })
+func (w *writer) defaultText(v *yaml.Node, typ string) (string, error) {
+	f := paramField(typ)
+	t, err := w.valueText(v, "default", f, false, func(sp *parser) (*yaml.Node, error) { return sp.paramDefault(typ) })
 	if err == nil && strings.Contains(t, "\n") {
 		return "", errorf(v, "parameter default %q cannot be expressed in the PIC format", t)
 	}
@@ -398,6 +430,11 @@ type attr struct {
 
 // element writes an element statement. prefix is "style name: " for
 // styles.
+// word returns the first word of an attribute.
+func (a attr) word() string {
+	return strings.TrimSuffix(strings.Fields(a.text)[0], ":")
+}
+
 func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell bool) error {
 	if e.Kind == yaml.ScalarNode {
 		return errorf(e, "elements given by an expression (%s) cannot be expressed in the PIC format", e.Value)
@@ -431,6 +468,35 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		head += "table ["
 		done["type"], done["rows"] = true, true
 		block = func() error { return w.rows(resolve(rows), "]") }
+	case typ == "graph" && elems == nil && rows == nil && w.graphBlock(e):
+		// the nodes as statements, edges [...] and groups [...] in the block
+		head += typ + " ["
+		blockFields()
+		done["nodes"] = true
+		lists := map[string]string{}
+		for _, k := range []string{"edges", "groups"} {
+			if s, ok := w.listBlock(resolve(mapValue(e, k)), w.indent+2); ok {
+				lists[k] = s
+				done[k] = true
+			}
+		}
+		block = func() error {
+			m := groupBody(e)
+			if n := mapValue(e, "nodes"); n != nil {
+				m.Content = append(m.Content, scalar("elements", n.Line, n.Column), n)
+			}
+			if err := w.body(m, ctxGraph, "]"); err != nil {
+				return err
+			}
+			for _, k := range []string{"edges", "groups"} {
+				if s, ok := lists[k]; ok {
+					w.line(k + " [")
+					w.raw(s)
+					w.line("]")
+				}
+			}
+			return nil
+		}
 	case elems != nil && rows == nil && (typ == "align" || typ == "tree" || typ == "graph"):
 		head += typ + " ["
 		blockFields()
@@ -451,7 +517,7 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 
 	// texts and size following the type
 	var pos []string
-	if t := resolve(mapValue(e, "text")); t != nil && t.Kind == yaml.ScalarNode && t.ShortTag() == "!!str" {
+	if t := resolve(mapValue(e, "text")); t != nil && t.Kind == yaml.ScalarNode && t.ShortTag() == "!!str" && !isTemplate(t.Value) {
 		pos = append(pos, quote(t.Value))
 		done["text"] = true
 	}
@@ -466,6 +532,19 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 	// attributes
 	params := w.p.params[typ]
 	var attrs []attr
+	// lists of elements as blocks: key [ statements ]
+	type list struct{ key, text string }
+	var lists []list
+	for i := 0; i+1 < len(e.Content); i += 2 {
+		k, v := e.Content[i].Value, resolve(e.Content[i+1])
+		if done[k] || !listFields[k] || params[k] || k == "elements" {
+			continue
+		}
+		if s, ok := w.listBlock(v, w.indent+1); ok {
+			lists = append(lists, list{k, s})
+			done[k] = true
+		}
+	}
 	for i := 0; i+1 < len(e.Content); i += 2 {
 		k, v := e.Content[i].Value, resolve(e.Content[i+1])
 		if done[k] {
@@ -494,13 +573,11 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		if params[k] {
 			return errorf(e.Content[i], "field %q has the name of a parameter of component %q: it cannot be expressed in the PIC format", k, typ)
 		}
-		t, err := w.valueText(v, k, listKeys[k], func(sp *parser) (*yaml.Node, error) {
-			return sp.value(k, closer, params, modeOf(k, modeValue))
-		})
+		a, err := w.attribute(typ, k, v, closer)
 		if err != nil {
 			return err
 		}
-		attrs = append(attrs, attr{k, attribute(k, t)})
+		attrs = append(attrs, a)
 	}
 
 	// the first word of an element without type must not be read as type,
@@ -509,7 +586,8 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		settings := map[context]map[string]bool{ctxDocument: documentKeys, ctxComponent: componentKeys}[ctx]
 		first := -1
 		for i, a := range attrs {
-			if spec.IsElementType(a.key) || w.p.params[a.key] != nil {
+			// a keyed attribute (text: ...) is never read as type
+			if word := a.word(); (spec.IsElementType(word) || w.p.params[word] != nil) && !strings.HasPrefix(a.text, word+":") {
 				continue
 			}
 			if !named && (settings[a.key] || keywords[a.key] && a.key != "style") {
@@ -521,12 +599,17 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		switch {
 		case len(attrs) == 0 && cell:
 			return errorf(e, "empty table cells are written as ~")
+		case len(attrs) == 0 && len(lists) > 0 && !cell:
+			// key [ ... ] as first word is a list block
+			first = -2
 		case len(attrs) == 0:
 			return errorf(e, "elements without fields cannot be expressed in the PIC format")
 		case first < 0:
 			return errorf(e, "element cannot be expressed in the PIC format (its first field %q would be read as type, keyword or setting)", attrs[0].key)
 		}
-		attrs = append(append([]attr{attrs[first]}, attrs[:first]...), attrs[first+1:]...)
+		if first >= 0 {
+			attrs = append(append([]attr{attrs[first]}, attrs[:first]...), attrs[first+1:]...)
+		}
 	}
 	if cell && typ == "" && block == nil && len(attrs) == 0 && len(pos) == 1 && done["text"] {
 		return errorf(e, "a table cell with only a text is a text element: the element cannot be expressed in the PIC format")
@@ -538,19 +621,43 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		tail = append(tail, a.text)
 	}
 	rest := strings.Join(tail, " ")
-	if block == nil {
+	if block == nil && len(lists) == 0 {
 		w.line(strings.TrimRight(head+rest, " ") + lineComment(e.LineComment))
 		return nil
 	}
-	w.line(head)
-	w.indent++
-	err := block()
-	w.indent--
-	if err != nil {
-		return err
+	open := head + rest
+	if block != nil {
+		w.line(head)
+		w.indent++
+		err := block()
+		w.indent--
+		if err != nil {
+			return err
+		}
+		open = "] " + rest
 	}
-	w.line(strings.TrimRight("] "+rest, " ") + lineComment(e.LineComment))
+	for _, l := range lists {
+		w.line(strings.TrimRight(open, " ") + " " + l.key + " [")
+		w.raw(l.text)
+		open = "]"
+	}
+	w.line(strings.TrimRight(open, " ") + lineComment(e.LineComment))
 	return nil
+}
+
+// graphBlock reports whether the nodes of a graph are written as the
+// statements of its block: all nodes are mappings.
+func (w *writer) graphBlock(e *yaml.Node) bool {
+	n := resolve(mapValue(e, "nodes"))
+	if n == nil || n.Kind != yaml.SequenceNode {
+		return false
+	}
+	for _, c := range n.Content {
+		if resolve(c).Kind != yaml.MappingNode {
+			return false
+		}
+	}
+	return true
 }
 
 // groupBody returns the fields of a group written as statements.
@@ -577,17 +684,24 @@ func (w *writer) params(v *yaml.Node, params map[string]bool, closer string) ([]
 		if !params[k] {
 			return nil, false
 		}
-		m := modeValue
+		f := field{}
 		for typ, ps := range w.p.params {
-			if ps[k] && w.p.ptypes[typ][k] == "point" && sameSet(ps, params) {
-				m = modePoint
+			if ps[k] && sameSet(ps, params) {
+				f = paramField(w.p.ptypes[typ][k])
 			}
 		}
-		t, err := w.valueText(pv, k, false, func(sp *parser) (*yaml.Node, error) { return sp.value(k, closer, params, m) })
+		if isTrue(pv) {
+			res = append(res, attr{k, k})
+			continue
+		}
+		parse := func(sp *parser) (*yaml.Node, error) {
+			return sp.fieldValue(f, sp.attrStop(closer, params))
+		}
+		t, err := w.valueText(pv, k, f, false, parse)
 		if err != nil {
 			return nil, false
 		}
-		res = append(res, attr{k, attribute(k, t)})
+		res = append(res, attr{k, k + ": " + t})
 	}
 	return res, true
 }
@@ -627,7 +741,8 @@ func sizeWord(s *yaml.Node) string {
 	}
 	word := a.Value + "x" + b.Value
 	m := sizeExp.FindStringSubmatch(word)
-	if m == nil || m[1] != a.Value || !wordSafe(word) {
+	if m == nil || m[1] != a.Value || !wordSafe(word) || strings.Contains(word, "${") {
+		// with expressions: size: (a, b)
 		return ""
 	}
 	p := &parser{lexer: newLexer("")}
@@ -661,7 +776,7 @@ func (w *writer) repeat(e *yaml.Node, kind, closer string) error {
 	head := []string{"repeat"}
 	var vars []string
 	specText := func(v *yaml.Node) (string, error) {
-		return w.valueText(resolve(v), "", false, func(sp *parser) (*yaml.Node, error) { return sp.specValue() })
+		return w.valueText(resolve(v), "repeat", field{}, false, func(sp *parser) (*yaml.Node, error) { return sp.specValue() })
 	}
 	var parts []string
 	add := func(word string, v *yaml.Node) error {
@@ -839,18 +954,48 @@ func (w *writer) cells(seq *yaml.Node, closer string) error {
 ////////////////////////////////////////////////////////////////////////////////
 // values
 
-// attribute returns an attribute with its value (a true flag without
-// value).
-func attribute(key, value string) string {
-	if value == "" {
-		return key
+// attribute returns an attribute of an element: a flag, a word implying
+// its field, a part of a sentence (word value) or key: value.
+func (w *writer) attribute(typ, k string, v *yaml.Node, closer string) (attr, error) {
+	parse := func(keyed bool) func(sp *parser) (*yaml.Node, error) {
+		return func(sp *parser) (*yaml.Node, error) {
+			n, _, err := sp.attribute(typ, k, keyed, closer)
+			if n == nil && err == nil {
+				err = errorf(v, "unknown attribute")
+			}
+			return n, err
+		}
 	}
-	return key + " " + value
+	f := elementField(k)
+	switch {
+	case isTrue(v) && isFlag(elementType, k):
+		return attr{k, k}, nil
+	case v.Kind == yaml.ScalarNode && v.ShortTag() == "!!str" && implied[v.Value] == k:
+		return attr{k, v.Value}, nil
+	case sentence[k]:
+		if t, err := w.valueText(v, k, f, listKeys[k], parse(false)); err == nil {
+			return attr{k, k + " " + t}, nil
+		}
+	}
+	t, err := w.valueText(v, k, f, listKeys[k], parse(true))
+	if err != nil {
+		return attr{}, err
+	}
+	return attr{k, k + ": " + t}, nil
+}
+
+func isTrue(v *yaml.Node) bool {
+	return v.Kind == yaml.ScalarNode && v.ShortTag() == "!!bool" && v.Value == "true"
+}
+
+func isTemplate(s string) bool {
+	_, ok := wholeTemplate(s)
+	return ok
 }
 
 // nameText returns a name: a word or a quoted string.
 func (w *writer) nameText(name string) string {
-	if wordSafe(name) {
+	if wordSafe(name) && !elementKeys[name] && !documentKeys[name] && !componentKeys[name] {
 		return name
 	}
 	return quote(name)
@@ -858,40 +1003,153 @@ func (w *writer) nameText(name string) string {
 
 // valueText returns the most readable text of a value that is parsed back
 // into the same YAML value by parse.
-func (w *writer) valueText(v *yaml.Node, key string, list bool, parse func(*parser) (*yaml.Node, error)) (string, error) {
-	for _, c := range w.candidates(v, key, list) {
-		if w.check(c, v, parse) {
+func (w *writer) valueText(v *yaml.Node, key string, f field, list bool, parse func(*parser) (*yaml.Node, error)) (string, error) {
+	// a length or angle given as text is an expression of the field
+	var alt *yaml.Node
+	if t := base(f.t); (t == lengthType || t == angleType) && v.Kind == yaml.ScalarNode && v.ShortTag() == "!!str" &&
+		!isTemplate(v.Value) && !strings.HasPrefix(v.Value, "\\") {
+		alt = &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "${" + v.Value + "}"}
+	}
+	// points: the templates of declared names and of expressions of them
+	// are not needed
+	if f.point() || list {
+		if t, ok := w.pointText(v); ok && w.checkWith(t, v, parse, pointEqual) {
+			return t, nil
+		}
+	}
+	for _, c := range w.candidates(v, f, list) {
+		if w.check(c, v, parse) || alt != nil && w.check(c, alt, parse) {
 			return c, nil
 		}
 	}
 	return "", errorf(v, "value of %q cannot be expressed in the PIC format", key)
 }
 
-func (w *writer) candidates(v *yaml.Node, key string, list bool) []string {
-	m := modeOf(key, modeValue)
+// pointText returns a point (or a list of points) with the templates
+// removed that the parser inserts again: declared names (and their
+// fields), and expressions of declared names that are a whole component
+// of a vector or the whole point.
+func (w *writer) pointText(v *yaml.Node) (string, bool) {
 	switch v.Kind {
 	case yaml.ScalarNode:
-		var res []string
-		s := v.Value
-		if v.ShortTag() == "!!bool" && s == "true" {
-			res = append(res, "")
+		if v.ShortTag() != "!!str" || !strings.Contains(v.Value, "${") || strings.HasPrefix(v.Value, "\\") {
+			return "", false
 		}
-		if v.ShortTag() == "!!null" {
-			return append(res, "~")
+		t, ok := w.untemplatePoint(v.Value)
+		return unvectors(t), ok
+	case yaml.SequenceNode:
+		var parts []string
+		changed := false
+		for _, c := range v.Content {
+			c = resolve(c)
+			if c.Kind != yaml.ScalarNode || c.ShortTag() != "!!str" {
+				return "", false
+			}
+			t, ok := w.untemplatePoint(c.Value)
+			changed = changed || ok
+			parts = append(parts, unvectors(t))
 		}
-		if e, ok := wholeTemplate(s); ok {
-			res = append(res, unvectors(e), e)
+		return strings.Join(parts, ", "), changed
+	}
+	return "", false
+}
+
+// untemplatePoint removes the templates of a point that are inserted
+// again by the parser (see pointText).
+func (w *writer) untemplatePoint(s string) (string, bool) {
+	var b strings.Builder
+	changed := false
+	for i := 0; i < len(s); {
+		if !strings.HasPrefix(s[i:], "${") {
+			b.WriteByte(s[i])
+			i++
+			continue
 		}
-		if t := untemplate(s); t != s {
-			res = append(res, unvectors(t))
+		end := skipTemplate(s, i)
+		e := s[i+2 : end-1]
+		var prev, next byte
+		if i > 0 {
+			prev = s[i-1]
 		}
-		res = append(res, unvectors(s), s)
-		if v.ShortTag() == "!!str" {
-			res = append(res, quote(s))
+		if end < len(s) {
+			next = s[end]
 		}
-		return res
+		// an angle anchor (a.@${x}) or a percentage (${x}%) keeps the template
+		separated := !isNameChar(prev) && !strings.ContainsRune(".}$@", rune(prev)) && !isNameChar(next) && !strings.ContainsRune(".$%", rune(next))
+		component := strings.ContainsRune("(;", rune(prev)) && strings.ContainsRune(";)", rune(next)) || i == 0 && end == len(s)
+		if separated && w.declaredOnly(e) && (pathExp.MatchString(e) || component) {
+			b.WriteString(e)
+			changed = true
+		} else {
+			b.WriteString(s[i:end])
+		}
+		i = end
+	}
+	return b.String(), changed
+}
+
+var (
+	pathExp     = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$`)
+	pointExpExp = regexp.MustCompile(`^[A-Za-z0-9_ .+\-*/()]*$`)
+	nameExp     = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)
+)
+
+// declaredOnly reports whether an expression is arithmetic of declared
+// names (with fields) and numbers, without function calls.
+func (w *writer) declaredOnly(e string) bool {
+	if !pointExpExp.MatchString(e) {
+		return false
+	}
+	for _, m := range nameExp.FindAllStringIndex(e, -1) {
+		if m[0] > 0 && (e[m[0]-1] == '.' || e[m[0]-1] >= '0' && e[m[0]-1] <= '9') {
+			// a field or a unit
+			continue
+		}
+		rest := strings.TrimLeft(e[m[1]:], " ")
+		if !w.p.declared(e[m[0]:m[1]]) || strings.HasPrefix(rest, "(") {
+			return false
+		}
+	}
+	return true
+}
+
+// pointEqual compares points: the templates do not matter (the parser
+// inserts the declared names only).
+func pointEqual(a, b *yaml.Node) bool {
+	a, b = resolve(a), resolve(b)
+	if a == nil || b == nil || a.Kind != b.Kind {
+		return false
+	}
+	switch a.Kind {
+	case yaml.ScalarNode:
+		return a.ShortTag() == b.ShortTag() && untemplate(a.Value) == untemplate(b.Value)
+	case yaml.SequenceNode:
+		if len(a.Content) != len(b.Content) {
+			return false
+		}
+		for i := range a.Content {
+			if !pointEqual(a.Content[i], b.Content[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+func (w *writer) candidates(v *yaml.Node, f field, list bool) []string {
+	switch v.Kind {
+	case yaml.ScalarNode:
+		return scalarCandidates(v, f)
 	case yaml.SequenceNode, yaml.MappingNode:
 		var res []string
+		if f.pair() && v.Kind == yaml.SequenceNode && len(v.Content) == 2 {
+			// a dimension: (a, b)
+			a, b := scalarCandidates(resolve(v.Content[0]), field{}), scalarCandidates(resolve(v.Content[1]), field{})
+			if len(a) > 0 && len(b) > 0 && resolve(v.Content[0]).Kind == yaml.ScalarNode && resolve(v.Content[1]).Kind == yaml.ScalarNode {
+				res = append(res, "("+a[0]+", "+b[0]+")")
+			}
+		}
 		if list && v.Kind == yaml.SequenceNode {
 			var parts []string
 			for _, c := range v.Content {
@@ -906,88 +1164,127 @@ func (w *writer) candidates(v *yaml.Node, key string, list bool) []string {
 				res = append(res, strings.Join(parts, ", "))
 			}
 		}
-		return append(res, w.flow(v, m, false), w.flow(v, m, true))
+		return append(res, w.flow(v, f, false), w.flow(v, f, true))
 	}
 	return nil
 }
 
+// scalarCandidates are the texts of a scalar: the expression of a
+// template, a literal, a point, a quoted string.
+func scalarCandidates(v *yaml.Node, f field) []string {
+	s := v.Value
+	if t := base(f.t); (t == lengthType || t == angleType) && v.ShortTag() == "!!str" && !isTemplate(s) && !strings.HasPrefix(s, "\\") {
+		return []string{s, quote(s)}
+	}
+	if v.ShortTag() == "!!null" {
+		return []string{"null"}
+	}
+	if v.ShortTag() == "!!str" && strings.HasPrefix(s, "\\") {
+		// a text marked as text: a quoted string
+		return []string{quote(s)}
+	}
+	var res []string
+	if e, ok := wholeTemplate(s); ok {
+		res = append(res, e, unvectors(e))
+	}
+	if f.point() || len(f.values) > 0 || v.ShortTag() != "!!str" {
+		res = append(res, unvectors(s), s)
+	} else if _, ok := expr.LiteralValue(s); ok || strings.TrimSpace(s) == s && s != "" && wordSafe(s) {
+		res = append(res, s)
+	}
+	if v.ShortTag() == "!!str" {
+		res = append(res, quote(s))
+	}
+	return res
+}
+
 // check reports whether a text is parsed back into the value.
 func (w *writer) check(text string, want *yaml.Node, parse func(*parser) (*yaml.Node, error)) bool {
+	return w.checkWith(text, want, parse, equal)
+}
+
+// checkWith reports whether a text is parsed back into the value with an
+// equality of the values.
+func (w *writer) checkWith(text string, want *yaml.Node, parse func(*parser) (*yaml.Node, error), eq func(a, b *yaml.Node) bool) bool {
 	sp, ok := w.sub(text)
 	if !ok {
 		return false
 	}
 	n, err := parse(sp)
-	return err == nil && sp.peek().kind == tEOF && equal(n, want)
+	return err == nil && sp.peek().kind == tEOF && eq(n, want)
 }
 
 // sub returns a parser for a text, sharing the scope and the components.
 func (w *writer) sub(text string) (*parser, bool) {
-	l := newLexer(text)
-	toks, err := l.tokens()
+	p, err := newParser(text)
 	if err != nil {
 		return nil, false
 	}
-	return &parser{lexer: l, toks: toks, params: w.p.params, ptypes: w.p.ptypes, scope: w.p.scope}, true
+	p.params, p.ptypes, p.scope = w.p.params, w.p.ptypes, w.p.scope
+	return p, true
 }
 
 var flowKeyExp = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
-// flow returns a value as YAML flow collection: scalars plain if they are
-// read back unchanged, otherwise quoted (all quoted with quoteAll).
-func (w *writer) flow(n *yaml.Node, m mode, quoteAll bool) string {
+// flow returns a value as flow collection: scalars as their first
+// candidate read back as the value (strings quoted with quoteAll).
+func (w *writer) flow(n *yaml.Node, f field, quoteAll bool) string {
 	n = resolve(n)
 	switch n.Kind {
 	case yaml.MappingNode:
+		st := f.structType()
+		isStruct := st != nil
 		var parts []string
 		for i := 0; i+1 < len(n.Content); i += 2 {
 			k := n.Content[i].Value
 			kt := k
-			if !flowKeyExp.MatchString(k) || plainTag(k) != "!!str" {
+			if !flowKeyExp.MatchString(k) {
 				kt = strconv.Quote(k)
 			}
-			parts = append(parts, kt+": "+w.flow(n.Content[i+1], modeOf(k, m), quoteAll))
+			v := resolve(n.Content[i+1])
+			if kt == k && isTrue(v) && (!isStruct || isFlag(st, k)) && !(isStruct && impliedFields(st)[k] != "") {
+				// a flag: true without value
+				parts = append(parts, k)
+				continue
+			}
+			if isStruct && v.Kind == yaml.ScalarNode && v.ShortTag() == "!!str" && impliedFields(st)[v.Value] == k && !quoteAll {
+				parts = append(parts, v.Value)
+				continue
+			}
+			parts = append(parts, kt+": "+w.flow(v, f.member(k), quoteAll))
 		}
 		return "{" + strings.Join(parts, ", ") + "}"
 	case yaml.SequenceNode:
 		var parts []string
 		for _, c := range n.Content {
-			parts = append(parts, w.flow(c, m, quoteAll))
+			parts = append(parts, w.flow(c, f.member(""), quoteAll))
 		}
 		return "[" + strings.Join(parts, ", ") + "]"
 	}
-	switch n.ShortTag() {
-	case "!!null":
-		return "~"
-	case "!!str":
-		if !quoteAll {
-			for _, c := range []string{unvectors(n.Value), n.Value} {
-				if w.flowScalar(c, n, m) {
-					return c
-				}
-			}
-		}
-		return strconv.Quote(n.Value)
+	if quoteAll && n.ShortTag() == "!!str" && !isTemplate(n.Value) {
+		return quote(n.Value)
 	}
-	return n.Value
+	cs := scalarCandidates(n, f)
+	for _, c := range cs {
+		if w.flowScalar(c, n, f) {
+			return c
+		}
+	}
+	return cs[len(cs)-1]
 }
 
-// flowScalar reports whether a plain scalar in a flow collection is read
-// back as the value.
-func (w *writer) flowScalar(text string, want *yaml.Node, m mode) bool {
-	if text == "" || strings.ContainsAny(text, "\n\"'") {
+// flowScalar reports whether a scalar in a flow collection is read back as
+// the value.
+func (w *writer) flowScalar(text string, want *yaml.Node, f field) bool {
+	if text == "" || strings.Contains(text, "\n") {
 		return false
 	}
-	sp, ok := w.sub("[" + text + "]")
+	sp, ok := w.sub(text)
 	if !ok {
 		return false
 	}
-	n, err := sp.flow()
-	if err != nil || sp.peek().kind != tEOF || n.Kind != yaml.SequenceNode || len(n.Content) != 1 {
-		return false
-	}
-	sp.exprNode(n, m)
-	return equal(n.Content[0], want)
+	n, err := sp.valueIn(f, sp.flowStop, 1)
+	return err == nil && sp.peek().kind == tEOF && equal(n, want)
 }
 
 // plainTag returns the tag of a plain YAML scalar.
@@ -999,6 +1296,40 @@ func plainTag(s string) string {
 	return n.Content[0].ShortTag()
 }
 
+// meaning returns the meaning of a scalar: quotes do not matter, a text
+// that is an expression of literals is a value, a leading backslash marks a
+// text (\5mm).
+func meaning(n *yaml.Node) string {
+	switch t := n.ShortTag(); t {
+	case "!!null":
+		return t
+	case "!!int", "!!float":
+		return literalMeaning(n.Value)
+	case "!!str":
+		if strings.HasPrefix(n.Value, "\\") {
+			return "text " + n.Value[1:]
+		}
+		if e, ok := wholeTemplate(n.Value); ok {
+			if _, ok := expr.LiteralValue(e); ok {
+				return literalMeaning(e)
+			}
+		}
+		if _, ok := expr.LiteralValue(n.Value); ok {
+			return literalMeaning(n.Value)
+		}
+		return "text " + n.Value
+	default:
+		return t + " " + n.Value
+	}
+}
+
+// literalMeaning returns the meaning of an expression of literals.
+func literalMeaning(s string) string {
+	v, _ := expr.LiteralValue(s)
+	t, _ := expr.String(v)
+	return "value " + expr.TypeName(v) + " " + t
+}
+
 func equal(a, b *yaml.Node) bool {
 	a, b = resolve(a), resolve(b)
 	if a == nil || b == nil || a.Kind != b.Kind {
@@ -1006,10 +1337,7 @@ func equal(a, b *yaml.Node) bool {
 	}
 	switch a.Kind {
 	case yaml.ScalarNode:
-		if a.ShortTag() != b.ShortTag() {
-			return false
-		}
-		return a.ShortTag() == "!!null" || a.Value == b.Value
+		return meaning(a) == meaning(b)
 	case yaml.MappingNode, yaml.SequenceNode:
 		if len(a.Content) != len(b.Content) {
 			return false
@@ -1032,6 +1360,7 @@ func equal(a, b *yaml.Node) bool {
 
 // quote returns a quoted string of the format.
 func quote(s string) string {
+	s = spec.Unescape(s)
 	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\t", `\t`).Replace(s) + `"`
 }
 

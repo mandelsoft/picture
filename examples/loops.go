@@ -29,7 +29,7 @@ func Loops() *composer.Document {
 	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("a.*"))
 	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("a.*")).Set("loop", "e").Stroke("crimson")
 	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("a.*")).Set("loop", map[string]any{"at": "s", "size": 14, "center": 0}).Stroke("seagreen")
-	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("a.*")).Set("loop", map[string]any{"at": "w", "size": 14, "center": "90%"}).Stroke("slateblue")
+	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("a.*")).Set("loop", map[string]any{"at": "w", "size": 14, "center": composer.Percent(90)}).Stroke("slateblue")
 	d.ArrowLine().From(d.Pt("a.e")).To(d.Pt("b.w"))
 	d.ArrowLine().From(d.Pt("b.*")).To(d.Pt("b.*")).Set("loop", map[string]any{"at": "ne", "size": 14})
 	d.ArrowLine().From(d.Pt("c.*")).To(d.Pt("c.*")).Set("loop", "s").Set("block", 6).Set(composer.FieldFill, "gold").Stroke("1 darkgoldenrod")

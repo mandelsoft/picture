@@ -22,7 +22,7 @@ var _ = Describe("render", func() {
 	})
 
 	It("renders included descriptions given by URLs like library includes", func() {
-		lib := Must(os.ReadFile("../../lib/cloud.yaml"))
+		lib := Must(os.ReadFile("../../lib/cloud/cloud.yaml"))
 		svg := Must(web.Render([]byte("include: [lib/cloud.yaml]\n"+body), web.Options{Input: "yaml",
 			Base:     "https://example.org/pics/page.html",
 			Includes: map[string]string{"https://example.org/pics/lib/cloud.yaml": string(lib)},

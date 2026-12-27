@@ -37,7 +37,7 @@ func strokeOf(s *spec.Stroke, def bool) (strokeStyle, error) {
 		}
 		st.color = c
 	}
-	st.width = f(s.Width, 1)
+	st.width = spec.LengthOf(s.Width, 1, 1)
 	st.opacity = st.color.A * f(s.Opacity, 1)
 	st.paint = s.Paint()
 	if st.paint != nil {
@@ -139,7 +139,7 @@ type shadowStyle struct {
 }
 
 func shadowOf(s *spec.Shadow) (shadowStyle, error) {
-	sh := shadowStyle{dx: f(s.DX, 3), dy: -f(s.DY, -3), blur: f(s.Blur, 2), color: color.Black}
+	sh := shadowStyle{dx: spec.LengthOf(s.DX, 3, 3), dy: -spec.LengthOf(s.DY, -3, -3), blur: spec.LengthOf(s.Blur, 2, 2), color: color.Black}
 	if s.Color != "" {
 		c, err := color.Parse(s.Color)
 		if err != nil {

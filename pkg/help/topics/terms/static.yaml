@@ -2,8 +2,8 @@
 term: static
 entries:
     - text: 'only the document: all instances look the same, wherever they are used'
-      section: Static and dynamic scope of components
+      section: Style scopes
       anchor: static-and-dynamic-scope-of-components
     - text: 'styleScope: default style scope of components: `static` (default) or `dynamic`, see Style scopes'
-      section: Static and dynamic scope of components
+      section: Style scopes
       anchor: static-and-dynamic-scope-of-components

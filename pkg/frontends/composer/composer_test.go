@@ -70,12 +70,22 @@ elements:
 		Expect(Must(d.Render())).To(ContainSubstring("<svg"))
 	})
 
+	It("writes lengths", func() {
+		d := New()
+		d.Box("a").Text(Text("x").Gap(Percent(50))).Set("pull", []any{map[string]any{"at": "ne", "by": []any{1, 1}, "radius": Absolute(20)}})
+		Expect(d.YAML()).To(YAMLEqual(`
+elements:
+  - {name: a, type: box, text: {value: x, gap: 50%}, pull: [{at: ne, by: [1, 1], radius: 20}]}
+`))
+		Expect(Must(d.Render())).To(ContainSubstring("<svg"))
+	})
+
 	It("composes groups, styles, variables and repetitions", func() {
 		d := New().Var("n", 3).Func("w", []string{"i"}, Num(20).Add(Var("i").Mul(10)))
 		d.Style("node").Fill("lightsteelblue").Stroke("1 steelblue")
 		g := d.Group("g")
 		g.Flow("down").FlowGap(5)
-		g.Repeat(Times(3).As("k")).Box("${'b' + k}").Style("node").Size(Call("w", Var("k")), 20)
+		g.Repeat(Times(3).As("k")).Box("b${k}").Style("node").Size(Call("w", Var("k")), 20)
 		d.Repeat(Each([]string{"red", "blue"}).As("c", "i").If(Var("i").Lt(Var("n")))).
 			Circle("").Radius(5).Fill(Var("c"))
 
@@ -92,7 +102,7 @@ elements:
     elements:
       - repeat: {var: k, count: 3}
         elements:
-          - {name: "${'b' + k}", type: box, style: node, size: ["${w(k)}", 20]}
+          - {name: "b${k}", type: box, style: node, size: ["${w(k)}", 20]}
   - repeat: {var: c, values: [red, blue], index: i}
     if: ${i < n}
     elements:

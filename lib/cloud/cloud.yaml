@@ -1,0 +1,103 @@
+# cloud: a cloud with a text, for example for networks or services.
+#
+#   include: [cloud]
+#   elements:
+#     - {name: c, type: cloud, params: {label: Internet}}
+#     - {type: arrow, from: (0;0), to: c.*}     # ends at the outline of the cloud
+#     - {type: cloud, params: {left: 0.5, right: 0.9, peak: 70%}}
+#
+#     - {type: cloud, params: {label: Cloud, shape: round}}
+#
+# shape selects the variant: puffs (default) has a flat bottom and a top
+# of puffs of different size following a height profile; round is the
+# pictogram of a ring of lobes, also at the bottom; flat is the pictogram
+# of three lobes (small left, large in the middle, medium right) with a
+# straight bottom edge.
+#
+# The puffs follow a height profile: the heights at the left side, the middle and the right
+# side (fractions, relative to each other: the highest point gets the
+# height h), the middle at the fraction peak of the width.
+#
+# The outline of the instances is the outline of the cloud: clip mode and
+# the compass anchors (c.n, c.@30, ...) refer to it.
+components:
+  cloud:
+    description: a cloud with a text
+    params:
+      label: {type: any, default: "", description: "the label of the cloud: a text or an element"}
+      w: {type: length, default: 140, description: width}
+      h: {type: length, default: 80, description: height}
+      left: {type: number, default: 0.6, description: height of the left side (relative)}
+      top: {type: number, default: 1, description: height of the middle (relative)}
+      right: {type: number, default: 0.85, description: height of the right side (relative)}
+      peak: {type: number, default: 0.4, description: position of the middle as fraction of the width from the left (0.4 or 40%)}
+      shape: {type: string, default: puffs, description: "the variant: puffs (puffs of different size, flat bottom), round (pictogram of three lobes with a rounded bottom) or flat (pictogram with a straight bottom edge)"}
+      look: {type: style, default: [], description: "style of the cloud (fill, stroke, text, ...), overriding the default look"}
+    functions:
+      # the height profile over x (-100..100): linear from the left side to
+      # the middle and to the right side
+      xm(): "-100 + 200 * clamp(peak, 0.01, 0.99)"
+      prof(x): "x <= xm() ? left + (top - left) * (x + 100) / (xm() + 100) : top + (right - top) * (x - xm()) / (100 - xm())"
+      # the points between the bumps of the top
+      y(x): 12 + 55 * prof(x)
+      # a bump: an arc from the point at x0 to the point at x1 with a radius of k times the chord
+      # a puff: an arc (larger than a half circle with large = 1) from the
+      # point (x0, y0) to (x1, y1) with a radius of k times the chord
+      bump(k, large, x0, y0, x1, y1): "format('A %g %g 0 %d 0 %g %g', k * hypot(x1 - x0, y1 - y0), k * hypot(x1 - x0, y1 - y0), large, x1, y1)"
+      crest(k, x0, x1): bump(k, 0, x0, y(x0), x1, y(x1))
+      # the pictograms (round, flat): a small lobe left (left), a large one in
+      # the middle (top, at peak) and a medium one right (right), radii
+      # relative to the middle
+      rm(): 58
+      rl(): 58 * clamp(left / max(top, 0.01), 0.2, 1.5) * 0.7
+      rr(): 58 * clamp(right / max(top, 0.01), 0.2, 1.5) * 0.7
+      xl(): -100 + rl()
+      xr(): 100 - rr()
+      xc(): clamp(-100 + 200 * peak, xl(), xr())
+      yc(): max(rl(), rr()) * 0.8 + rm() * 0.3
+      # the intersection of the circles a and b (s = 1: left of the direction
+      # from a to b, -1: right of it)
+      dd(ax, ay, bx, by): hypot(bx - ax, by - ay)
+      aa(ax, ay, ar, bx, by, br): (ar * ar - br * br + pow(dd(ax, ay, bx, by), 2)) / (2 * dd(ax, ay, bx, by))
+      hh(ax, ay, ar, bx, by, br): sqrt(max(0, ar * ar - pow(aa(ax, ay, ar, bx, by, br), 2)))
+      px(ax, ay, ar, bx, by, br, s): ax + (aa(ax, ay, ar, bx, by, br) * (bx - ax) - s * hh(ax, ay, ar, bx, by, br) * (by - ay)) / dd(ax, ay, bx, by)
+      py(ax, ay, ar, bx, by, br, s): ay + (aa(ax, ay, ar, bx, by, br) * (by - ay) + s * hh(ax, ay, ar, bx, by, br) * (bx - ax)) / dd(ax, ay, bx, by)
+      # a clockwise arc on the circle (cx, cy, r) from (x0, y0) to (x1, y1)
+      arc(cx, cy, r, x0, y0, x1, y1): "format('A %g %g 0 %d 1 %g %g', r, r, mod(atan2(y0 - cy, x0 - cx) - atan2(y1 - cy, x1 - cx) + 720, 360) > 180 ? 1 : 0, x1, y1)"
+      # the tops between the lobes
+      lmx(): px(xl(), rl(), rl(), xc(), yc(), rm(), 1)
+      lmy(): py(xl(), rl(), rl(), xc(), yc(), rm(), 1)
+      mrx(): px(xc(), yc(), rm(), xr(), rr(), rr(), 1)
+      mry(): py(xc(), yc(), rm(), xr(), rr(), rr(), 1)
+      flatShape(): >-
+        format('M %g 0 %s %s %s Z', xl(), arc(xl(), rl(), rl(), xl(), 0, lmx(), lmy()),
+        arc(xc(), yc(), rm(), lmx(), lmy(), mrx(), mry()), arc(xr(), rr(), rr(), mrx(), mry(), xr(), 0))
+      # round: a ring of lobes (x, y, radius) clockwise from the left, the
+      # outline runs over the outer intersections of neighboring lobes
+      lobes(): "[[-211, -42, 80], [-126, 48, 70], [-33, 83, 95], [79, 23, 90], [194, -47, 100], [42, -77, 100], [-106, -97, 60]]"
+      lo(i): lobes()[mod(i, len(lobes()))]
+      ox(i): px(lo(i)[0], lo(i)[1], lo(i)[2], lo(i + 1)[0], lo(i + 1)[1], lo(i + 1)[2], 1)
+      oy(i): py(lo(i)[0], lo(i)[1], lo(i)[2], lo(i + 1)[0], lo(i + 1)[1], lo(i + 1)[2], 1)
+      ring(i): "i >= len(lobes()) ? '' : arc(lo(i + 1)[0], lo(i + 1)[1], lo(i + 1)[2], ox(i), oy(i), ox(i + 1), oy(i + 1)) + ' ' + ring(i + 1)"
+      roundShape(): "format('M %g %g ', ox(0), oy(0)) + ring(0) + 'Z'"
+      puffShape(): >-
+        format('M 74 4 %s %s %s %s %s A 80 80 0 0 0 -10 0 A 70 70 0 0 0 74 4 Z',
+        bump(0.52, 1, 74, 4, 64, y(64)), crest(0.54, 64, 24), crest(0.53, 24, -38), crest(0.56, -38, -68),
+        bump(0.52, 1, -68, y(-68), -76, 4))
+    styles:
+      # the default look of clouds
+      cloudLook:
+        fill: {gradient: {angle: 90, stops: [aliceblue, white]}}
+        stroke: {width: 1.5, color: steelblue, join: round}
+    outline: shape
+    elements:
+      - name: shape
+        type: path
+        size: ["${w}", "${h}"]
+        path: "${shape == 'flat' ? flatShape() : shape == 'round' ? roundShape() : shape == 'puffs' ? puffShape() : error(format('cloud: unknown shape %q (use puffs, round or flat)', shape))}"
+        style: [cloudLook, "${look}"]
+        # the label: a text or an element
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+          wrap: true

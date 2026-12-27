@@ -1,7 +1,8 @@
 // Command web builds picture for the browser into gen/web (see
 // web/README.md): it is run by make web in the root of the module. It copies
-// the pages and picture.js of web, the library (lib/*.yaml into lib, to be
-// included by URLs like include: [lib/cloud.yaml]) and writes into dist
+// the pages and picture.js of web, the library (lib/*/*.yaml into lib, as in
+// the repository: lib/cloud/cloud.yaml, lib/flags/icons.yaml; picture.wasm
+// embeds no library, it loads the entries from there by URL) and writes into dist
 // (the generated files are not checked in):
 //
 //   - picture.wasm: the renderer (cmd/picture-wasm) as WebAssembly,
@@ -25,6 +26,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/mandelsoft/picture/pkg/spec"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -56,6 +58,8 @@ var groups = []struct{ pattern, group string }{
 }
 
 func main() {
+	// the library of the repository (run in its root)
+	spec.LibraryDirs = append(spec.LibraryDirs, "lib")
 	dir := flag.String("o", "gen/web", "output directory")
 	maxSize := flag.Int("max", 2<<20, "maximal size of a resolved example (bytes): larger ones (with system fonts) are skipped")
 	flag.Parse()
@@ -71,7 +75,7 @@ func main() {
 		fail(err)
 	}
 	// the pages, picture.js and the library
-	for _, c := range []struct{ pattern, to string }{{"web/*.html", *dir}, {"web/*.js", *dir}, {"lib/*.yaml", filepath.Join(*dir, "lib")}, {"lib/*.pic", filepath.Join(*dir, "lib")}} {
+	for _, c := range []struct{ pattern, to string }{{"web/*.html", *dir}, {"web/*.js", *dir}, {"lib/*/*.yaml", filepath.Join(*dir, "lib")}, {"lib/*/*.pic", filepath.Join(*dir, "lib")}} {
 		files, err := filepath.Glob(c.pattern)
 		if err != nil {
 			fail(err)
@@ -81,7 +85,12 @@ func main() {
 			if err != nil {
 				fail(err)
 			}
-			write(filepath.Join(c.to, filepath.Base(f)), data)
+			to := filepath.Join(c.to, filepath.Base(f))
+			if strings.HasPrefix(c.pattern, "lib/") {
+				// the library as in the repository: lib/<name>/<name>.yaml
+				to = filepath.Join(c.to, filepath.Base(filepath.Dir(f)), filepath.Base(f))
+			}
+			write(to, data)
 		}
 	}
 
@@ -181,6 +190,9 @@ func title(src []byte) string {
 }
 
 func write(file string, data []byte) {
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		fail(err)
+	}
 	if err := os.WriteFile(file, data, 0o644); err != nil {
 		fail(err)
 	}

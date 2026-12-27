@@ -2,5 +2,5 @@
 term: end
 entries:
     - text: end points (the tips of the line end symbols)
-      section: Points
+      section: Anchors of lines
       anchor: line-anchors

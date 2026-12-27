@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="439.28" height="499" viewBox="-219.64 -249.5 439.28 499">
+<rect x="-219.64" y="-249.5" width="439.28" height="499" fill="#ffffff"/>
+<g>
+<g transform="translate(-124.326 -204)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">anchor s, gap {x: 10}, cell pack</tspan></text></g>
+</g>
+<g>
+<path d="M -15 -15 L 15 -15 L 15 15 L -15 15 L -15 -15 Z" transform="translate(31.64 -184)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(81.64 -194)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M -10 -35 L 10 -35 L 10 35 L -10 35 L -10 -35 Z" transform="translate(126.64 -204)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 0 -20 L 20 20 L -20 20 L 0 -20 Z" transform="translate(166.64 -189)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(-123 -113)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">anchor n, gap {x: 10} (cell max)</tspan></text></g>
+</g>
+<g>
+<path d="M -15 -15 L 15 -15 L 15 15 L -15 15 L -15 -15 Z" transform="translate(9.14 -133)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(69.14 -123)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M -10 -35 L 10 -35 L 10 35 L -10 35 L -10 -35 Z" transform="translate(129.14 -113)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 0 -20 L 20 20 L -20 20 L 0 -20 Z" transform="translate(189.14 -128)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(-126.33 45.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">anchor w, gap {y: 5}, cell pack</tspan></text></g>
+</g>
+<g>
+<path d="M -15 -15 L 15 -15 L 15 15 L -15 15 L -15 -15 Z" transform="translate(96.64 -42)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(106.64 3)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M -10 -35 L 10 -35 L 10 35 L -10 35 L -10 -35 Z" transform="translate(91.64 68)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 0 -20 L 20 20 L -20 20 L 0 -20 Z" transform="translate(91.64 128)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<g transform="translate(-161.346 204)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">anchor c, no gap</tspan></text></g>
+</g>
+<g>
+<path d="M -15 -15 L 15 -15 L 15 15 L -15 15 L -15 -15 Z" transform="translate(101.64 204)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(101.64 204)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M -10 -35 L 10 -35 L 10 35 L -10 35 L -10 -35 Z" transform="translate(101.64 204)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+<g>
+<path d="M 0 -20 L 20 20 L -20 20 L 0 -20 Z" transform="translate(101.64 204)" fill="#b0c4de" stroke="#4682b4" stroke-width="1"/>
+</g>
+</svg>

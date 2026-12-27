@@ -51,6 +51,9 @@ func (c *Container) Ellipse(name ...string) *Ellipse { return addElem(c, NewElli
 // Triangle adds a triangle.
 func (c *Container) Triangle(name ...string) *Triangle { return addElem(c, NewTriangle(name...)) }
 
+// Trapezoid adds a trapezoid.
+func (c *Container) Trapezoid(name ...string) *Trapezoid { return addElem(c, NewTrapezoid(name...)) }
+
 // Diamond adds a diamond.
 func (c *Container) Diamond(name ...string) *Diamond { return addElem(c, NewDiamond(name...)) }
 

@@ -1,0 +1,78 @@
+# Shapes laid over a path (warp): the width of the shape runs along the
+# path (stretched to its length), the height across it. The points of the
+# path are relative to the shape, route is straight, curved or arc, side
+# center (default), above or below with a gap, stroke draws the path (here
+# dashed). The text is warped with the shape (set character by character),
+# with warpTexts: false it keeps its form and is only moved. Groups and
+# component instances are warped with all their parts. On the left the
+# originals with the straight line that becomes the path, on the right the
+# results.
+background: white
+styles:
+  path: {stroke: {width: 1, color: gray, dash: [4, 3]}}
+  bandshape: {type: box, size: [200, 40], fill: lightblue, text: a warped box}
+  bentarrow:
+    type: polygon
+    points: [[0, 15], [160, 15], [160, 30], [220, 0], [160, -30], [160, -15], [0, -15]]
+    size: [220, 50]
+    fill: gold
+    text: a bent arrow
+  moonshape: {type: ellipse, size: [160, 50], fill: mistyrose, text: "two\nlines"}
+  starshape: {type: star, size: [120, 50], fill: plum, text: {value: kept, color: navy}}
+components:
+  card:
+    params: {label: ""}
+    elements:
+      - {name: r, type: box, size: [140, 50], fill: lightyellow, text: "${label}"}
+      - {name: d, type: circle, radius: 10, fill: tomato, at: r.e + (-18;0)}
+      - {type: arrow, from: r.w + (10;-14), to: r.e + (-40;-14)}
+  steps:
+    elements:
+      - {name: a, type: box, size: [60, 30], fill: lightblue, text: a}
+      - {name: b, type: box, size: [60, 30], fill: lightblue, text: b, at: a.e + (60;0), anchor: w}
+      - {type: arrow, from: a.*, to: b.*}
+elements:
+  # a box over a curve
+  - {name: band0, style: bandshape}
+  - {type: line, style: path, from: band0.w, to: band0.e}
+  - name: band
+    style: bandshape
+    warp: {points: [[0, 0], [100, 60], [200, 0]], route: curved, stroke: {color: gray, dash: [4, 3]}}
+    at: band0.c + (250;0)
+  # an ellipse over an arc
+  - {name: moon0, style: moonshape, at: band0.c + (530;0)}
+  - {type: line, style: path, from: moon0.w, to: moon0.e}
+  - name: moon
+    style: moonshape
+    warp: {points: [[-80, 0], [0, 60], [80, 0]], route: arc, stroke: {color: gray, dash: [4, 3]}}
+    at: moon0.c + (220;0)
+  # a polygon over a wave
+  - {name: arrow0, style: bentarrow, at: band0.c + (0;-140)}
+  - {type: line, style: path, from: arrow0.w, to: arrow0.e}
+  - name: arrow
+    style: bentarrow
+    warp: {points: [[0, 0], [70, -40], [150, 30], [220, 0]], route: curved, stroke: {color: gray, dash: [4, 3]}}
+    at: arrow0.c + (250;0)
+  # a straight, rising path, the text kept
+  - {name: star0, style: starshape, at: moon0.c + (0;-140)}
+  - {type: line, style: path, from: star0.w, to: star0.e}
+  - name: star
+    style: starshape
+    warpTexts: false
+    warp: {points: [[0, 0], [120, -40]], stroke: {color: gray, dash: [4, 3]}}
+    at: star0.c + (220;0)
+  # a component instance hanging below an arc
+  - {name: card0, type: card, params: {label: a warped card}, at: arrow0.c + (0;-150)}
+  - {type: line, style: path, from: card0.nw + (0;4), to: card0.ne + (0;4)}
+  - name: card
+    type: card
+    params: {label: a warped card}
+    warp: {points: [[0, 0], [70, -45], [140, 0]], route: arc, side: below, gap: 4, stroke: {color: gray, dash: [4, 3]}}
+    at: card0.c + (250;0)
+  # a group (component instance) standing on a wave
+  - {name: steps0, type: steps, at: star0.c + (0;-150)}
+  - {type: line, style: path, from: steps0.sw + (0;-4), to: steps0.se + (0;-4)}
+  - name: steps
+    type: steps
+    warp: {points: [[0, 0], [60, 30], [120, -10], [180, 10]], route: curved, side: above, gap: 4, stroke: {color: gray, dash: [4, 3]}}
+    at: steps0.c + (220;0)

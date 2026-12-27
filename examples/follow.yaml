@@ -1,0 +1,57 @@
+# Texts following lines and outlines (follow: true): the text is set
+# character by character along the line, also around curves, turned to stay
+# readable. The lines of a text are stacked beside the line: above it the
+# last line is next to it, below it the first one; with side: center the
+# line runs through the middle of the text.
+background: white
+elements:
+  # labels of a shape between two points follow its outline
+  - {name: a, type: circle, radius: 25, text: a, fill: aliceblue}
+  - {name: b, type: circle, radius: 25, text: b, fill: aliceblue, at: a.c + (220;0)}
+  - type: oval
+    from: a.*
+    to: b.*
+    thickness: 70
+    fill: lightblue
+    stroke: steelblue
+    text: link
+    labels:
+      - {value: "a text around\nthe rounding", follow: true, position: 25%}
+      - {value: and below it, follow: true, side: below, position: 70%, color: steelblue}
+  # labels of shapes follow the outline at their position (a compass
+  # direction, default n): outside with the gap, with inside: true inside
+  - type: circle
+    radius: 40
+    text: hub
+    fill: aliceblue
+    at: b.e + (90;0)
+    labels:
+      - {value: central service, follow: true, gap: 4, color: steelblue}
+      - {value: port 8080, follow: true, position: s, color: crimson}
+      - {value: inside, follow: true, inside: true, size: 9, color: gray}
+  # a text along a path: an invisible line, the path in the middle of the text
+  - type: line
+    from: -40;-190
+    to: 300;-190
+    via: [130;-130]
+    route: curved
+    stroke: "1 lightgray dashed"
+    text: {value: "a text along a curved path,\nset line by line around it,\nwith the path in the middle", follow: true, side: center, color: darkslateblue}
+  # above and below a path, with a gap
+  - type: line
+    from: -40;-250
+    to: 300;-250
+    via: [60;-225, 200;-275]
+    route: curved
+    stroke: "1 lightgray dashed"
+    labels:
+      - {value: "above the path, gap 8", follow: true, gap: 8, position: 30%, color: darkslateblue}
+      - {value: below it, follow: true, side: below, position: 75%, color: darkslateblue}
+  # texts of a curved arrow, from right to left
+  - type: arrow
+    from: 260;-330
+    to: -20;-330
+    via: [120;-380]
+    route: curved
+    stroke: "1.5 seagreen"
+    labels: [{value: above the arrow, follow: true, color: seagreen}, {value: and below it, follow: true, side: below, color: seagreen}]

@@ -4,12 +4,12 @@ entries:
     - text: '`right` (default), `left`, `up`, `down`: placement of elements without `at`'
       section: Document
       anchor: document
-    - text: 'the direction of growth: `down` (default), `up`, `right` or `left`'
-      section: Tree
-      anchor: tree
     - text: flow direction of the elements without `at`  ·  enclosing flow
       section: Group
       anchor: group
+    - text: 'the direction of growth: `down` (default), `up`, `right` or `left`'
+      section: Tree
+      anchor: tree
     - text: direction and distance for elements without `at` (like the document)
       section: Components
       anchor: components

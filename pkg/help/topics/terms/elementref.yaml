@@ -5,6 +5,6 @@ entries:
       section: Element references
       anchor: element-references
       more: A parameter of type `elementref` refers to an element of the drawing, given by a path of element names like a reference in a point without anchor (`a`, `g.b`, `c1.icon` for an element of an instance). Names are searched at the instance, also in enclosing groups; a reference can be passed on to nested instances. `elementrefs` takes a list of such names.
-    - text: 'params: the parameters: name and default value, or `{type: .., default: .., description: ..}` (types `any`, `number`, `int`, `string`, `bool`, `color`, `point`, `list`, `element`, `elements`, `elementref`, `elementrefs`, `style`); a parameter without default (`~`) is required'
+    - text: 'params: the parameters: name and default value, or `{type: .., default: .., description: ..}` (types `any`, `number`, `length`, `int`, `string`, `bool`, `color`, `point`, `list`, `element`, `elements`, `elementref`, `elementrefs`, `style`); a parameter without default (`~`) is required'
       section: Components
       anchor: components
