@@ -4,6 +4,7 @@ package font
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -11,6 +12,8 @@ import (
 	"strings"
 
 	xfont "golang.org/x/image/font"
+	"golang.org/x/image/font/gofont/gobold"
+	"golang.org/x/image/font/gofont/goregular"
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
 
@@ -63,6 +66,7 @@ type File struct {
 	Style  Style
 
 	data   []byte
+	src    []byte // the content, if not read from Path
 	f      *sfnt.Font
 	upem   float64
 	asc    float64
@@ -87,10 +91,12 @@ func (f *File) load() error {
 		return f.err
 	}
 	f.loaded = true
-	data, err := readFile(f.Path)
-	if err != nil {
-		f.err = err
-		return err
+	data, err := f.src, error(nil)
+	if data == nil {
+		if data, err = readFile(f.Path); err != nil {
+			f.err = err
+			return err
+		}
 	}
 	var font *sfnt.Font
 	if isCollection(f.Path) {
@@ -202,6 +208,86 @@ func (f *File) Outline(s string, size, x, y float64) (string, error) {
 		b.WriteString("Z")
 	}
 	return b.String(), nil
+}
+
+// Fallback returns a font with outlines for texts whose font has none (the
+// built-in metrics): Go Regular or Go Bold (italic must be synthesized).
+func Fallback(bold bool) *File {
+	if bold {
+		return &File{Path: "Go-Bold.ttf", Family: "Go", Style: Bold, src: gobold.TTF}
+	}
+	return &File{Path: "Go-Regular.ttf", Family: "Go", src: goregular.TTF}
+}
+
+// Contours returns the outlines of s like Outline as closed polygons (y
+// axis down): the curves flattened, all edges at most maxSeg long, so that
+// they can be mapped point by point.
+func (f *File) Contours(s string, size, x, y, maxSeg float64) ([][][2]float64, error) {
+	if err := f.load(); err != nil {
+		return nil, err
+	}
+	idx, pos, _ := f.glyphs(s)
+	scale := size / f.upem
+	pt := func(p fixed.Point26_6, gx float64) [2]float64 {
+		return [2]float64{x + (gx+float64(p.X)/64)*scale, y + float64(p.Y)/64*scale}
+	}
+	dist := func(a, b [2]float64) float64 { return math.Hypot(b[0]-a[0], b[1]-a[1]) }
+	steps := func(l float64) int { return int(math.Max(1, math.Min(64, math.Ceil(l/maxSeg)))) }
+	var res [][][2]float64
+	var cur [][2]float64
+	line := func(b [2]float64) {
+		a := cur[len(cur)-1]
+		n := steps(dist(a, b))
+		for k := 1; k <= n; k++ {
+			t := float64(k) / float64(n)
+			cur = append(cur, [2]float64{a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t})
+		}
+	}
+	flush := func() {
+		if len(cur) > 2 {
+			line(cur[0])
+			res = append(res, cur[:len(cur)-1])
+		}
+		cur = nil
+	}
+	for i, g := range idx {
+		segs, err := f.f.LoadGlyph(&f.buf, g, f.ppem(), nil)
+		if err != nil {
+			continue
+		}
+		for _, sg := range segs {
+			if sg.Op != sfnt.SegmentOpMoveTo && len(cur) == 0 {
+				continue
+			}
+			switch sg.Op {
+			case sfnt.SegmentOpMoveTo:
+				flush()
+				cur = append(cur, pt(sg.Args[0], pos[i]))
+			case sfnt.SegmentOpLineTo:
+				line(pt(sg.Args[0], pos[i]))
+			case sfnt.SegmentOpQuadTo:
+				a, c, b := cur[len(cur)-1], pt(sg.Args[0], pos[i]), pt(sg.Args[1], pos[i])
+				n := steps(dist(a, c) + dist(c, b))
+				for k := 1; k <= n; k++ {
+					t := float64(k) / float64(n)
+					u := 1 - t
+					cur = append(cur, [2]float64{u*u*a[0] + 2*u*t*c[0] + t*t*b[0], u*u*a[1] + 2*u*t*c[1] + t*t*b[1]})
+				}
+			case sfnt.SegmentOpCubeTo:
+				a, c, d, b := cur[len(cur)-1], pt(sg.Args[0], pos[i]), pt(sg.Args[1], pos[i]), pt(sg.Args[2], pos[i])
+				n := steps(dist(a, c) + dist(c, d) + dist(d, b))
+				for k := 1; k <= n; k++ {
+					t := float64(k) / float64(n)
+					u := 1 - t
+					cur = append(cur, [2]float64{
+						u*u*u*a[0] + 3*u*u*t*c[0] + 3*u*t*t*d[0] + t*t*t*b[0],
+						u*u*u*a[1] + 3*u*u*t*c[1] + 3*u*t*t*d[1] + t*t*t*b[1]})
+				}
+			}
+		}
+		flush()
+	}
+	return res, nil
 }
 
 // Data returns the font file content and its CSS format name for embedding.

@@ -16,6 +16,9 @@ type ctx struct {
 	// base is the base of the place the value is used (nil: unknown, values
 	// depending on it are kept as Relative)
 	base *Quantity
+	// factor: the value is a factor of a product, the base is 1 (a ratio
+	// with a length or an angle keeps depending on the base of the place)
+	factor bool
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -93,6 +96,9 @@ type binary struct {
 }
 
 func (b binary) eval(c *ctx) (Value, error) {
+	if b.op == "*" || b.op == "/" {
+		return b.product(c)
+	}
 	l, err := b.l.eval(c)
 	if err != nil {
 		return nil, err
@@ -132,9 +138,105 @@ func (b binary) eval(c *ctx) (Value, error) {
 	l, r = operands(b.op, l, r)
 	v, err := c.binaryOp(b.op, l, r)
 	if _, ok := err.(needsBase); ok {
-		return keep(l, r), nil
+		return checked(keep(l, r))
 	}
 	return v, err
+}
+
+// product evaluates * and /. A factor depending on the base only by ratios
+// and numbers (10% + 1) is closed with the base 1 if the other operand has
+// a unit (a length or an angle, also one depending on the base): 2cm * (10%
+// + 1) is 2.2cm, (2cm + 10%) * (1 + 10%) is (2cm + 10%) * 1.1; the same
+// for / (2cm / (1 + 25%) is 1.6cm, (1 + 10%) / 2cm is 1.1 / 2cm: an error).
+// For that the operands are evaluated without the base, operands still
+// depending on it are then evaluated with the base (if known).
+func (b binary) product(c *ctx) (Value, error) {
+	oc := *c
+	oc.base, oc.factor = nil, false
+	l, err := b.l.eval(&oc)
+	if err != nil {
+		return nil, err
+	}
+	r, err := b.r.eval(&oc)
+	if err != nil {
+		return nil, err
+	}
+	if hasUnit(r) {
+		l = c.closeFactor(l)
+	}
+	if hasUnit(l) {
+		r = c.closeFactor(r)
+	}
+	if c.base != nil {
+		if l, err = c.withBase(l); err != nil {
+			return nil, err
+		}
+		if r, err = c.withBase(r); err != nil {
+			return nil, err
+		}
+	}
+	v, err := c.binaryOp(b.op, l, r)
+	if _, ok := err.(needsBase); ok {
+		return checked(relative(func(n []node) node { return binary{b.op, n[0], n[1]} }, l, r))
+	}
+	return v, err
+}
+
+// hasUnit reports whether a value is a length or an angle (or a
+// dimension), also one depending on the base (2cm + 10%): a ratio as its
+// factor is a fraction. A number is a scale, it keeps a ratio (2 * (1 +
+// 10%) depends on the base).
+func hasUnit(v Value) bool {
+	switch v := v.(type) {
+	case Quantity:
+		return v.Kind == KindLength || v.Kind == KindAngle
+	case Dim:
+		return closed(v.X) && closed(v.Y)
+	case Relative:
+		// the kind: evaluated with a number as base, a ratio is a number
+		k, err := v.n.eval(&ctx{env: NewEnv(nil), base: &Quantity{Kind: KindNumber, V: 1}})
+		if q, ok := k.(Quantity); ok && err == nil {
+			return q.Kind == KindLength || q.Kind == KindAngle
+		}
+	}
+	return false
+}
+
+// closed reports whether a value is a number, length or angle (or a
+// dimension of them): it does not depend on the base.
+func closed(v Value) bool {
+	switch v := v.(type) {
+	case float64:
+		return true
+	case Quantity:
+		return v.Kind != KindRatio
+	case Dim:
+		return closed(v.X) && closed(v.Y)
+	}
+	return false
+}
+
+// closeFactor returns a value depending on the base only by ratios (10% +
+// 1) as factor: evaluated with the base 1. Other values are returned
+// unchanged.
+func (c *ctx) closeFactor(v Value) Value {
+	r, ok := v.(Relative)
+	if !ok {
+		return v
+	}
+	f, err := r.n.eval(&ctx{env: NewEnv(nil), depth: c.depth + 1, base: &Quantity{Kind: KindNumber, V: 1}, factor: true})
+	if n, ok := f.(float64); ok && err == nil {
+		return n
+	}
+	return v
+}
+
+// withBase evaluates a value depending on the base with the base.
+func (c *ctx) withBase(v Value) (Value, error) {
+	if r, ok := v.(Relative); ok {
+		return r.n.eval(c)
+	}
+	return v, nil
 }
 
 // binaryOp applies an operator; needsBase: the result depends on the base.
@@ -441,7 +543,7 @@ func (n call) eval(c *ctx) (Value, error) {
 			v, err = cfn(c, args)
 		}
 		if _, ok := err.(needsBase); ok {
-			return relative(func(a []node) node { return call{n.name, a} }, args...), nil
+			return checked(relative(func(a []node) node { return call{n.name, a} }, args...))
 		}
 	} else {
 		v, err = b.fn(args)

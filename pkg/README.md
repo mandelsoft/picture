@@ -25,6 +25,7 @@ packages work together; the description itself is documented in the
 | package | purpose |
 |---------|---------|
 | [pkg/spec](spec) | the model of a description (`spec.Document`), parsing of the YAML representation |
+| [pkg/svgpath](svgpath) | the conversion of SVG images into paths (images with `vector: true`, which can be warped) |
 | [pkg/renderer](renderer) | the layout and the SVG output (`renderer.Render`), the layout as a scene of shapes (`renderer.Layout`) for other backends |
 | [pkg/frontends](frontends) | the registry of the description formats: [yaml](frontends/yaml), [pic](frontends/pic/README.md), [json](frontends/json), [pptx](frontends/pptx) (import of PowerPoint slides) |
 | [pkg/frontends/composer](frontends/composer/README.md) | the Go frontend: composing descriptions in Go |

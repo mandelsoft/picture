@@ -7,7 +7,6 @@
 background: white
 defaults: {fill: lightsteelblue, stroke: "1 steelblue"}
 
-style label: text with w
 style shapes: [
   square size: 30
   circle radius: 25
@@ -15,10 +14,11 @@ style shapes: [
   triangle size: 40
 ]
 
+type label: text with w
+
 table [
-  ["anchor s, gap {x: 10}, cell pack" style label; align style shapes gap: {x: 10} pack \
-      cellAnchor: s]
-  ["anchor n, gap {x: 10} (cell max)" style label; align style shapes gap: {x: 10} cellAnchor: n]
-  ["anchor w, gap {y: 5}, cell pack" style label; align style shapes gap: {y: 5} pack cellAnchor: w]
-  ["anchor c, no gap" style label; align style shapes cellAnchor: c]
+  [label "anchor s, gap {x: 10}, cell pack"; align style shapes gap: {x: 10} pack cellAnchor: s]
+  [label "anchor n, gap {x: 10} (cell max)"; align style shapes gap: {x: 10} cellAnchor: n]
+  [label "anchor w, gap {y: 5}, cell pack"; align style shapes gap: {y: 5} pack cellAnchor: w]
+  [label "anchor c, no gap"; align style shapes cellAnchor: c]
 ] gap: {x: 30, y: 20}

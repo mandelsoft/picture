@@ -219,6 +219,24 @@ func (c common[T]) AddStyles(styles ...StyleDef) T {
 	return c.set(FieldStyles, f)
 }
 
+// AddTypes adds local types to the element (typically a group or an
+// instance): they are used by the element and its content.
+func (c common[T]) AddTypes(types ...TypeSpec) T {
+	f, _ := c.n.fields.get(FieldTypes).(fields)
+	addTypes(&f, types)
+	return c.set(FieldTypes, f)
+}
+
+// Restyle changes the look of a style or a type (key: its name) or of a
+// nested element given by its path (key: .name.name...) for the nested
+// elements of the element, also inside of instances. The settings are
+// those of a style (NewStyle), without type.
+func (c common[T]) Restyle(key string, settings *Style) T {
+	f, _ := c.n.fields.get(FieldRestyle).(fields)
+	f.set(key, settings)
+	return c.set(FieldRestyle, f)
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 // shapes
 
@@ -304,7 +322,7 @@ func newGeneric(typ, name string) *Generic {
 	return e
 }
 
-// Type sets the type (for styles).
+// Type sets the type.
 func (e generic[T]) Type(typ string) T { return e.set(FieldType, typ) }
 
 // Radius sets the radius.

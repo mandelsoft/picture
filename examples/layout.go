@@ -9,22 +9,13 @@ import (
 
 func init() { descriptions.Register("examples", "Layout", Layout) }
 
-// Corner sizes (also before and after a vertex), enclosing elements
-// (around, with minimal sizes) and drawing order (layer, above, below).
+// Corner sizes (also before and after a vertex) and enclosing elements
+// (around, with minimal sizes). The drawing order is shown in order.yaml.
 //
 // Layout composes layout.yaml.
 func Layout() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	s1 := composer.StyleOf[*composer.Circle](d, "badge")
-	s1.Spec().Radius(9).Fill("gold").Stroke("1 darkgoldenrod").Shadow().Text(composer.Text(nil).Size(10))
-
-	// component card
-	c1 := d.Component("card")
-	c1.Param("label", "", "Card")
-	c1.Param("color", "", "lightsteelblue")
-	c1.Rect("back").Size(90, 56).At(d.Pt("6;-6")).Fill("gray").Stroke("none").Layer(map[string]any{"parent": -1})
-	c1.Rect("front").At(d.Pt("0;0")).Size(90, 56).Fill(d.Ex("color")).Text(d.Ex("label"))
 
 	// corner sizes: absolute, relative and different per edge
 	d.Rect("c1").Size(100, 60).At(d.Pt("0;0")).Fill("lightyellow").Corners(map[string]any{"which": []any{"ne"}, "size": []any{10, "50%"}, "style": "round"}).Text("ne: [10, 50%]")
@@ -35,15 +26,5 @@ func Layout() *composer.Document {
 	d.Rect("f1").Around(d.Pt("c1"), d.Pt("c2")).Gap(8).Set(composer.FieldMinWidth, 280).Corners(map[string]any{"size": 10, "style": "round"}).Stroke("1 dashed gray")
 	d.Ellipse("f2").Around(d.Pt("c3")).Gap(4).Set(composer.FieldMinHeight, 130).Stroke("1 steelblue")
 	d.Diamond("f3").Around(d.Pt("tri")).Set(composer.FieldMinSize, 130).Rotate(20).Stroke("1 crimson")
-	// drawing order
-	// badges: drawn above the closed card k2 (declared before it), the style
-	// gives a shadow, the second badge switches it off
-	s1.In(d, "badge1").Text("1").At(d.Pt("k2.ne")).Above("k2")
-	s1.In(d, "badge2").Text("2").At(d.Pt("k2.ne - (24;0)")).Above("k2").Shadow(composer.Shadow().Set(composer.FieldEnabled, false))
-	d.Instance("card", "k1").Param("label", "open card").At(d.Pt("c1.s - (0;120)")).With("n")
-	d.Instance("card", "k2").Param("label", "closed card").Param("color", "khaki").Closed().At(d.Pt("k1.e + (60;0)")).With("w")
-	d.Rect("bar").Size(320, 14).At(d.Pt("k1.w + (20;0)")).With("w").Fill(composer.Fill().Color("tomato").Opacity(0.9)).Stroke("none").Below("k1.front")
-	d.TextBox().At(d.Pt("bar.s - (0;4)")).With("n").Text(composer.Text("bar: below k1.front (open), but under the closed k2 as a whole").Size(10))
-	d.Instance("card", "logo").Param("label", "scaled").Around(d.Pt("k2")).Gap(6).Layer(-1).Opacity(0.4)
 	return d
 }

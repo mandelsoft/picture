@@ -17,10 +17,10 @@ func Sector() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 
-	d.Circle().Radius(40).Set("sector", map[string]any{"from": 30, "to": 330}).Fill("gold").Caption("from: 30, to: 330")
-	d.Circle().Radius(40).Set("sector", map[string]any{"from": 90, "to": 210, "inner": 0.5}).Fill("teal").Caption("inner: 0.5")
-	d.Ellipse().Size(100, 60).Set("sector", map[string]any{"from": 0, "to": 360, "inner": 0.6}).Fill("tomato").Caption("ring")
-	d.Rect().Size(90, 60).Set("sector", map[string]any{"from": 15, "to": 60, "center": "sw"}).Fill("orchid").Caption("center: sw, 15..60")
-	d.Hexagon().Size(80, 80).Set("sector", map[string]any{"from": -60, "to": 60}).Fill("steelblue").Caption("hexagon")
+	d.Circle().Radius(40).Set(composer.FieldSector, map[string]any{"from": 30, "to": 330}).Fill("gold").Caption("from: 30, to: 330")
+	d.Circle().Radius(40).Set(composer.FieldSector, map[string]any{"from": 90, "to": 210, "inner": 0.5}).Fill("teal").Caption("inner: 0.5")
+	d.Ellipse().Size(100, 60).Set(composer.FieldSector, map[string]any{"from": 0, "to": 360, "inner": 0.6}).Fill("tomato").Caption("ring")
+	d.Rect().Size(90, 60).Set(composer.FieldSector, map[string]any{"from": 15, "to": 60, "center": "sw"}).Fill("orchid").Caption("center: sw, 15..60")
+	d.Hexagon().Size(80, 80).Set(composer.FieldSector, map[string]any{"from": -60, "to": 60}).Fill("steelblue").Caption("hexagon")
 	return d
 }

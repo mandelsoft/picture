@@ -2,7 +2,9 @@ package spec
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"strings"
 )
 
@@ -85,31 +87,123 @@ func IsTextType(t string) bool {
 	return strings.EqualFold(t, "text")
 }
 
-// Styles is a scope of named styles. Styles are searched from the inner
-// scope (a group, a component or an instance) to the outer ones (the
-// document).
+// Styles is a scope of named styles and types. Names are searched along
+// the static chain: from the place an element is written (the element,
+// the enclosing groups, the component) to the document. A scope also
+// holds the restyles in effect for the elements expanded in it (the
+// dynamic chain: the restyles of the enclosing elements, also outside of
+// instances).
 type Styles struct {
 	parent *Styles
 	styles map[string]*Element
+	types  map[string]*Element
+	// components are the components of the document: types are not
+	// looked up for them
+	components map[string]*Component
+	// mods are the restyles in effect
+	mods *Restyles
+	// paths collects the restyles of element paths, to report those not
+	// used
+	paths *[]*restyle
+	// pending are the restyles given for an instance by a path, resolved
+	// in the scope of the component (see Pending)
+	pending []map[string]*Element
 }
 
-// RootStyles returns the style scope of the document.
+// RootStyles returns the style scope of the document, without its
+// restyles (see Scope).
 func (d *Document) RootStyles() *Styles {
-	return &Styles{styles: d.Styles}
+	return &Styles{styles: d.Styles, types: d.Types, components: d.Components, paths: &[]*restyle{}}
 }
 
-// With returns a nested scope with the given styles (or s itself if there
-// are none).
-func (s *Styles) With(styles map[string]*Element) *Styles {
-	if len(styles) == 0 {
-		return s
+// Scope returns the style scope of the elements of the document: the
+// styles and types of the document and its restyles.
+func (d *Document) Scope() (*Styles, error) {
+	return d.RootStyles().Restyled(d.Restyle)
+}
+
+// With returns a nested scope with the given styles and types (or s itself
+// if there are none). They hide the styles and types of the same names of
+// the enclosing scopes, which are still used outside; restyle changes the
+// look of styles and types.
+func (s *Styles) With(styles, types map[string]*Element) (*Styles, error) {
+	if len(styles) == 0 && len(types) == 0 {
+		return s, nil
 	}
-	return &Styles{parent: s, styles: styles}
+	return &Styles{parent: s, styles: styles, types: types, components: s.root().components, mods: s.mods, paths: s.paths}, nil
+}
+
+// WithRestylesOf returns the scope s with the restyles of the scope o (for
+// the elements of a component: the static chain of the component, the
+// restyles of the instance).
+func (s *Styles) WithRestylesOf(o *Styles) *Styles {
+	c := *s
+	c.mods, c.paths = o.mods, o.paths
+	return &c
+}
+
+// Pending resolves the restyles given for an instance by a path (o: the
+// scope of the content of the instance) in the scope of the component s.
+func (s *Styles) Pending(o *Styles) (*Styles, error) {
+	var err error
+	for _, m := range o.pending {
+		if s, err = s.Restyled(m); err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
+}
+
+// Restyled returns the scope with further restyles, their names resolved
+// in s.
+func (s *Styles) Restyled(mods map[string]*Element) (*Styles, error) {
+	if len(mods) == 0 {
+		return s, nil
+	}
+	r, err := s.mods.with(mods, s)
+	if err != nil {
+		return nil, err
+	}
+	c := *s
+	c.mods = r
+	return &c, nil
+}
+
+// UnusedRestyles returns the paths of restyles not matching an element.
+func (s *Styles) UnusedRestyles() []string {
+	var res []string
+	if s.paths == nil {
+		return nil
+	}
+	for _, p := range *s.paths {
+		if !p.used {
+			res = append(res, p.key)
+		}
+	}
+	return res
+}
+
+func (s *Styles) root() *Styles {
+	for s.parent != nil {
+		s = s.parent
+	}
+	return s
+}
+
+// findDef searches the definition of a type (types) from this scope
+// outwards.
+func (s *Styles) findDef(name string) (*Element, *Styles) {
+	for sc := s; sc != nil; sc = sc.parent {
+		if t, ok := sc.types[name]; ok && t != nil {
+			return t, sc
+		}
+	}
+	return nil, nil
 }
 
 // find searches a style from this scope outwards. A style named like the
 // style skip (the style referring to it) is searched further outside, so a
-// style can extend a style of the same name of an enclosing scope.
+// style can be based on a style of the same name of an enclosing scope.
 func (s *Styles) find(name string, skip *Element) (*Element, *Styles) {
 	for sc := s; sc != nil; sc = sc.parent {
 		if st, ok := sc.styles[name]; ok && st != nil && st != skip {
@@ -119,53 +213,279 @@ func (s *Styles) find(name string, skip *Element) (*Element, *Styles) {
 	return nil, nil
 }
 
-// Expand returns the effective element after applying defaults and styles:
-// defaults, the style named like the element type, the styles listed by the
-// element (in order) and finally the element's own settings. Styles are
-// searched in the styles of the element itself and then in the scope s.
-// It returns the style scope of the element.
+////////////////////////////////////////////////////////////////////////////////
+// restyles
+
+// restyle kinds
+const (
+	modStyle   = iota // a named style
+	modDef            // a type defined in types
+	modBuiltin        // a built-in type (all its aliases)
+	modComp           // a component
+	modPath           // an element given by its path
+)
+
+// restyle is an entry of restyle: what it changes and the settings.
+type restyle struct {
+	key  string
+	kind int
+	// ident is the definition of a style or a type
+	ident *Element
+	// typ is the canonical name of a built-in type or the name of a
+	// component
+	typ string
+	// path is the remaining path of an element
+	path []string
+	set  *Element
+	// sc is the scope the restyle is written in (for the styles of set)
+	sc *Styles
+	// orig is the restyle as written (for paths: the used flag)
+	orig *restyle
+	used bool
+}
+
+// Restyles is the dynamic chain of restyles: the restyles of an element and
+// those of the enclosing elements (parent).
+type Restyles struct {
+	parent *Restyles
+	mods   []*restyle
+	// paths are the restyles of element paths relative to the elements
+	// of this level (not inherited)
+	paths []*restyle
+}
+
+// with returns a nested level with the restyles mods, their names
+// resolved in s.
+func (r *Restyles) with(mods map[string]*Element, s *Styles) (*Restyles, error) {
+	if len(mods) == 0 {
+		return r, nil
+	}
+	res := &Restyles{parent: r}
+	if r != nil {
+		res.paths = append(res.paths, r.paths...)
+	}
+	for _, key := range sortedKeys(mods) {
+		set := mods[key]
+		if set == nil {
+			set = &Element{}
+		}
+		if set.Type != "" {
+			return nil, fmt.Errorf("restyle %q: the settings set the type %q: types cannot be changed, restyle only changes the look", key, set.Type)
+		}
+		m := &restyle{key: key, set: set, sc: s}
+		m.orig = m
+		switch {
+		case strings.HasPrefix(key, "."):
+			m.kind = modPath
+			m.path = strings.Split(key[1:], ".")
+			for _, c := range m.path {
+				if c == "" || strings.ContainsAny(c, "+-*@(),% ") {
+					return nil, fmt.Errorf("restyle %q: invalid path of an element (.name.name...)", key)
+				}
+			}
+			if s.paths != nil {
+				*s.paths = append(*s.paths, m)
+			}
+			res.paths = append(res.paths, m)
+			continue
+		case !IsElementType(key) && s.root().components[key] == nil:
+			if def, _ := s.findDef(key); def != nil {
+				m.kind, m.ident = modDef, def
+			} else if st, _ := s.find(key, nil); st != nil {
+				m.kind, m.ident = modStyle, st
+			} else {
+				return nil, fmt.Errorf("restyle %q: unknown style or type (a style, a type or a path .name of an element expected)", key)
+			}
+		case IsElementType(key):
+			m.kind, m.typ = modBuiltin, canonicalType(key)
+		default:
+			m.kind, m.typ = modComp, key
+		}
+		res.mods = append(res.mods, m)
+	}
+	return res, nil
+}
+
+// child returns the level for the elements of the element name: the
+// restyles of the paths starting with the name, without it.
+func (r *Restyles) child(name string) *Restyles {
+	if r == nil || len(r.paths) == 0 {
+		return r
+	}
+	res := &Restyles{parent: r.parent, mods: r.mods}
+	for _, p := range r.paths {
+		if name != "" && len(p.path) > 1 && p.path[0] == name {
+			c := *p
+			c.path = p.path[1:]
+			res.paths = append(res.paths, &c)
+		}
+	}
+	return res
+}
+
+// levels returns the levels of the chain from the outermost one inwards.
+func (r *Restyles) levels() []*Restyles {
+	var res []*Restyles
+	for l := r; l != nil; l = l.parent {
+		res = append([]*Restyles{l}, res...)
+	}
+	return res
+}
+
+// apply applies the restyles matching m, from the outer ones inwards.
+func (r *Restyles) apply(res *Element, m func(*restyle) bool) error {
+	for _, l := range r.levels() {
+		for _, mod := range l.mods {
+			if m(mod) {
+				if err := mod.apply(res); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// forPath returns the restyles of the element name.
+func (r *Restyles) forPath(name string) []*restyle {
+	if r == nil || name == "" {
+		return nil
+	}
+	var res []*restyle
+	for _, p := range r.paths {
+		if len(p.path) == 1 && p.path[0] == name {
+			p.orig.used = true
+			res = append(res, p)
+		}
+	}
+	return res
+}
+
+// apply applies the settings of a restyle: the styles it uses (searched
+// in the scope of the restyle), then the settings.
+func (m *restyle) apply(res *Element) error {
+	c := *m.set
+	refs := c.Style
+	c.Style, c.Restyle, c.Name = nil, nil, ""
+	if err := applyRefs(res, refs, m.sc, nil); err != nil {
+		return fmt.Errorf("restyle %q: %w", m.key, err)
+	}
+	Merge(res, &c)
+	return nil
+}
+
+// canonicalType returns the first name of the aliases of a built-in type.
+func canonicalType(t string) string {
+	return TypeNames(t)[0]
+}
+
+////////////////////////////////////////////////////////////////////////////////
+
+// Expand returns the effective element after applying defaults, types and
+// styles: defaults, the type style of the built-in type, the definitions of
+// the types (each with its type style), the styles listed by the element
+// (in order) and finally the element's own settings; after each of them
+// the restyles changing it, and at last the restyles of the element given
+// by its path. Styles are searched in the styles of the element itself and
+// then in the scope s. It returns the style scope of the content of the
+// element (with its restyles).
 func (d *Document) Expand(e *Element, s *Styles) (*Element, *Styles, error) {
 	if s == nil {
-		s = d.RootStyles()
+		var err error
+		if s, err = d.Scope(); err != nil {
+			return nil, nil, err
+		}
 	}
-	s = s.With(e.Styles)
+	mods := s.mods
+	s, err := s.With(e.Styles, e.Types)
+	if err != nil {
+		return nil, nil, err
+	}
 	typ, err := elementType(e, s)
+	if err != nil {
+		return nil, nil, err
+	}
+	// types: the definitions from the base type outwards, each followed
+	// by the style named like the type
+	chain, base, err := s.definedTypes(typ)
 	if err != nil {
 		return nil, nil, err
 	}
 	res := &Element{}
 	if d.Defaults != nil {
-		if IsTextType(typ) {
+		if IsTextType(base) {
 			Merge(res, &Element{Text: d.Defaults.Text, Caption: d.Defaults.Caption})
 		} else {
 			Merge(res, d.Defaults)
 		}
 	}
-	// types defined by styles: a style setting another type, used as type
-	chain, base, err := styleTypes(typ, s)
-	if err != nil {
+	if name, st, sc := s.findType(base); st != nil {
+		if err := applyStyle(res, name, st, sc, nil, mods); err != nil {
+			return nil, nil, err
+		}
+	}
+	builtin := IsElementType(base)
+	if err := mods.apply(res, func(m *restyle) bool {
+		return builtin && m.kind == modBuiltin && m.typ == canonicalType(base) || !builtin && m.kind == modComp && m.typ == base
+	}); err != nil {
 		return nil, nil, err
 	}
-	for _, t := range append([]string{base}, chain...) {
-		if name, st, sc := s.findType(t); st != nil {
-			if err := applyStyle(res, name, st, sc, nil); err != nil {
+	for _, t := range chain {
+		if err := t.apply(res, mods); err != nil {
+			return nil, nil, err
+		}
+		if name, st, sc := s.findType(t.name); st != nil {
+			if err := applyStyle(res, name, st, sc, nil, mods); err != nil {
 				return nil, nil, err
 			}
 		}
+		if err := mods.apply(res, func(m *restyle) bool { return m.kind == modDef && m.ident == t.def }); err != nil {
+			return nil, nil, err
+		}
 	}
-	if err := applyRefs(res, e.Style, s); err != nil {
+	if err := applyRefs(res, e.Style, s, mods); err != nil {
 		return nil, nil, err
 	}
 	Merge(res, e)
+	// restyles of the element given by its path
+	paths := mods.forPath(e.Name)
+	for _, p := range paths {
+		if err := p.apply(res); err != nil {
+			return nil, nil, err
+		}
+	}
 	if len(chain) > 0 && strings.EqualFold(res.Type, typ) {
 		res.Type = base
 	}
 	res.Style = nil
 	res.Styles = nil
-	if res.Text, err = textStyle(res.Text, s, "text", nil); err != nil {
+	res.Types = nil
+	// the scope of the content: the restyles of the element and those
+	// given for it by a path; the names of the latter are those of the
+	// content (for instances: of the component)
+	content := *s
+	content.pending = nil
+	content.mods = mods.child(e.Name)
+	if content.mods, err = content.mods.with(e.Restyle, s); err != nil {
 		return nil, nil, err
 	}
-	if res.Caption, err = textStyle(res.Caption, s, "caption", nil); err != nil {
+	instance := !IsElementType(base) && s.root().components[base] != nil
+	for _, p := range paths {
+		switch {
+		case len(p.set.Restyle) == 0:
+		case instance:
+			content.pending = append(content.pending, p.set.Restyle)
+		default:
+			if content.mods, err = content.mods.with(p.set.Restyle, s); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+	res.Restyle = nil
+	if res.Text, err = textStyle(res.Text, &content, "text", nil); err != nil {
+		return nil, nil, err
+	}
+	if res.Caption, err = textStyle(res.Caption, &content, "caption", nil); err != nil {
 		return nil, nil, err
 	}
 	if len(res.Labels) > 0 {
@@ -182,13 +502,13 @@ func (d *Document) Expand(e *Element, s *Styles) (*Element, *Styles, error) {
 				base.Offset, base.Rotate, base.Along = nil, nil, nil
 			}
 			Merge(base, lb)
-			if labels[i], err = textStyle(base, s, fmt.Sprintf("labels[%d]", i+1), nil); err != nil {
+			if labels[i], err = textStyle(base, &content, fmt.Sprintf("labels[%d]", i+1), nil); err != nil {
 				return nil, nil, err
 			}
 		}
 		res.Labels = labels
 	}
-	return res, s, nil
+	return res, &content, nil
 }
 
 // textStyle applies the named style of text settings: the text settings of
@@ -208,10 +528,10 @@ func textStyle(t *Text, s *Styles, what string, stack []string) (*Text, error) {
 		return nil, fmt.Errorf("%s: unknown style %q", what, name)
 	}
 	tmp := &Element{}
-	if err := applyStyle(tmp, name, st, sc, nil); err != nil {
+	if err := applyStyle(tmp, name, st, sc, nil, s.mods); err != nil {
 		return nil, fmt.Errorf("%s: %w", what, err)
 	}
-	base, err := textStyle(tmp.Text, sc, what, append(stack, name))
+	base, err := textStyle(tmp.Text, sc.WithRestylesOf(s), what, append(stack, name))
 	if err != nil {
 		return nil, err
 	}
@@ -225,17 +545,21 @@ func textStyle(t *Text, s *Styles, what string, stack []string) (*Text, error) {
 }
 
 // applyStyle applies a style including the styles it is based on, which
-// are searched from the scope of the style outwards.
-func applyStyle(res *Element, name string, s *Element, sc *Styles, stack []string) error {
+// are searched from the scope of the style outwards, each followed by the
+// restyles changing it.
+func applyStyle(res *Element, name string, s *Element, sc *Styles, stack []string, mods *Restyles) error {
 	for _, st := range stack {
 		if st == name {
 			return fmt.Errorf("style cycle: %s", strings.Join(append(stack, name), " -> "))
 		}
 	}
 	stack = append(stack, name)
+	if s.Type != "" {
+		return fmt.Errorf("style %q sets the type %q: a style only sets the look, types are defined in types (%s: {type: %s, ...}, used as type: %s)", name, s.Type, name, s.Type, name)
+	}
 	for _, ref := range s.Style {
 		if ref.Spec != nil {
-			if err := applySpec(res, ref.Spec, sc, stack); err != nil {
+			if err := applySpec(res, ref.Spec, sc, stack, mods); err != nil {
 				return fmt.Errorf("style %q: %w", name, err)
 			}
 			continue
@@ -250,23 +574,23 @@ func applyStyle(res *Element, name string, s *Element, sc *Styles, stack []strin
 		if base == name {
 			next = nil
 		}
-		if err := applyStyle(res, base, b, bs, next); err != nil {
+		if err := applyStyle(res, base, b, bs, next, mods); err != nil {
 			return err
 		}
 	}
 	Merge(res, s)
-	return nil
+	return mods.apply(res, func(m *restyle) bool { return m.kind == modStyle && m.ident == s })
 }
 
 // elementType determines the type of an element for the lookup of its type
-// style: the element's type, the type set by its styles or the type
-// inferred from its fields.
+// style: the element's type or the type inferred from its fields (also
+// those of its styles).
 func elementType(e *Element, s *Styles) (string, error) {
 	if e.Type != "" || len(e.Style) == 0 {
 		return InferType(e), nil
 	}
 	tmp := &Element{}
-	if err := applyRefs(tmp, e.Style, s); err != nil {
+	if err := applyRefs(tmp, e.Style, s, nil); err != nil {
 		return "", err
 	}
 	Merge(tmp, e)
@@ -301,10 +625,10 @@ func (s *Styles) TextStyle(t *Text, what string) (*Text, error) {
 
 // applyRefs applies the styles of an element: named styles found in the
 // scope s and style specifications.
-func applyRefs(res *Element, refs StyleRefs, s *Styles) error {
+func applyRefs(res *Element, refs StyleRefs, s *Styles, mods *Restyles) error {
 	for _, ref := range refs {
 		if ref.Spec != nil {
-			if err := applySpec(res, ref.Spec, s, nil); err != nil {
+			if err := applySpec(res, ref.Spec, s, nil, mods); err != nil {
 				return err
 			}
 			continue
@@ -313,7 +637,7 @@ func applyRefs(res *Element, refs StyleRefs, s *Styles) error {
 		if st == nil {
 			return fmt.Errorf("unknown style %q", ref.Name)
 		}
-		if err := applyStyle(res, ref.Name, st, sc, nil); err != nil {
+		if err := applyStyle(res, ref.Name, st, sc, nil, mods); err != nil {
 			return err
 		}
 	}
@@ -322,10 +646,10 @@ func applyRefs(res *Element, refs StyleRefs, s *Styles) error {
 
 // applySpec applies a style specification: the styles it uses, then its
 // settings.
-func applySpec(res *Element, spec *Element, s *Styles, stack []string) error {
+func applySpec(res *Element, spec *Element, s *Styles, stack []string, mods *Restyles) error {
 	for _, ref := range spec.Style {
 		if ref.Spec != nil {
-			if err := applySpec(res, ref.Spec, s, stack); err != nil {
+			if err := applySpec(res, ref.Spec, s, stack, mods); err != nil {
 				return err
 			}
 			continue
@@ -334,9 +658,12 @@ func applySpec(res *Element, spec *Element, s *Styles, stack []string) error {
 		if st == nil {
 			return fmt.Errorf("unknown style %q", ref.Name)
 		}
-		if err := applyStyle(res, ref.Name, st, sc, stack); err != nil {
+		if err := applyStyle(res, ref.Name, st, sc, stack, mods); err != nil {
 			return err
 		}
+	}
+	if spec.Type != "" {
+		return fmt.Errorf("a style specification sets the type %q: a style only sets the look, types are defined in types", spec.Type)
 	}
 	c := *spec
 	c.Style = nil
@@ -344,31 +671,62 @@ func applySpec(res *Element, spec *Element, s *Styles, stack []string) error {
 	return nil
 }
 
-// styleTypes resolves types defined by styles: a type that is no built-in
-// type, but the name of a style setting another type. It returns the chain
-// of these types (the outermost last) and the type they are based on (the
-// type itself for other types).
-func styleTypes(typ string, s *Styles) ([]string, string, error) {
-	var chain []string
-	for !IsElementType(typ) {
-		name, st, sc := s.findType(typ)
-		if st == nil {
+// typeDef is the definition of a type (types) and its scope.
+type typeDef struct {
+	name string
+	def  *Element
+	sc   *Styles
+}
+
+// apply applies the definition of a type: the styles it uses (searched in
+// its scope), then its settings.
+func (t typeDef) apply(res *Element, mods *Restyles) error {
+	c := *t.def
+	refs := c.Style
+	c.Style, c.Types, c.Restyle = nil, nil, nil
+	if err := applyRefs(res, refs, t.sc, mods); err != nil {
+		return fmt.Errorf("type %q: %w", t.name, err)
+	}
+	Merge(res, &c)
+	return nil
+}
+
+// definedTypes resolves a type defined in types: it returns the chain of
+// the definitions (from the type the others are based on outwards) and
+// the type they are based on (a built-in type or a component; the type
+// itself for other types). The base of a definition is searched from the
+// scope of the definition outwards; a definition based on a type of its
+// own name is based on the type of an enclosing scope.
+func (s *Styles) definedTypes(typ string) ([]typeDef, string, error) {
+	var chain []typeDef
+	seen := map[*Element]bool{}
+	from := s
+	for !IsElementType(typ) && from != nil && s.root().components[typ] == nil {
+		def, sc := from.findDef(typ)
+		if def == nil {
 			break
 		}
-		tmp := &Element{}
-		if err := applyStyle(tmp, name, st, sc, nil); err != nil {
-			return nil, "", err
+		if seen[def] {
+			return nil, "", fmt.Errorf("type %q: the types refer to each other", typ)
 		}
-		if tmp.Type == "" || strings.EqualFold(tmp.Type, typ) {
-			break
+		seen[def] = true
+		if def.Type == "" {
+			return nil, "", fmt.Errorf("type %q: the type it is based on is missing (type: box, a component or another type)", typ)
 		}
-		for _, c := range chain {
-			if strings.EqualFold(c, tmp.Type) {
-				return nil, "", fmt.Errorf("type %q: the styles of the types refer to each other", typ)
+		chain = append([]typeDef{{typ, def, sc}}, chain...)
+		from = sc
+		if strings.EqualFold(def.Type, typ) {
+			from = sc.parent
+			if d, _ := from.findDef(typ); d == nil && !IsElementType(typ) && sc.root().components[typ] == nil {
+				return nil, "", fmt.Errorf("type %q is based on a type of its own name, but no enclosing scope defines %q", typ, typ)
 			}
 		}
-		chain = append([]string{typ}, chain...)
-		typ = tmp.Type
+		typ = def.Type
 	}
 	return chain, typ, nil
+}
+
+// sortedKeys returns the keys of a map in sorted order.
+func sortedKeys[V any](m map[string]V) []string {
+	return slices.Sorted(maps.Keys(m))
 }

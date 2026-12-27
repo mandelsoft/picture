@@ -25,11 +25,13 @@ fields:
       doc: 'are descriptions whose definitions (variables, functions, styles, components and fonts) are used by this description: names of the library, files (relative to the description, else searched in the search path PICTURE_LIB; without extension .yaml, .pic, ... are tried) or URLs. They are resolved when parsing.'
     - name: margin
       doc: 'is a length: a relative margin refers to the larger side of the bounding box of all elements.'
-    - name: styleScope
-      doc: 'is the default style scope of components: static (default) or dynamic.'
+    - name: restyle
+      doc: 'changes the look of styles and types for all elements of the document, also inside of instances: keys are names of styles or types (also of included descriptions), or paths of elements (.a.b), values are element settings without type.'
     - name: styles
-      doc: are named sets of element settings. A style named like an element type is applied to all elements of this type.
+      doc: are named sets of element settings (no type, see Types). A style named like an element type is applied to all elements of this type.
     - name: systemFonts
       doc: enables the lookup of fonts in the font directories of the operating system.
+    - name: types
+      doc: 'are named element types: an existing type (a built-in type, a component or another type, field type) with settings and styles, used as type of elements (type: name).'
     - name: width
       doc: and Height fix the canvas size. If omitted, the canvas is computed from the bounding box of all elements plus Margin.

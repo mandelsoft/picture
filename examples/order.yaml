@@ -1,0 +1,84 @@
+# Drawing order: later elements cover earlier ones; layer, above and below
+# change the order in an ordering context (the picture, closed groups and
+# component instances). The parts of an open instance are ordered with the
+# elements around it, a closed instance is drawn as one unit.
+background: white
+
+types:
+  title: {type: text, anchor: w, text: {size: 12, bold: true}}
+  note: {type: text, anchor: n, text: {size: 10}}
+  sq: {type: rect, size: [50, 50], stroke: "1 black", text: {position: sw, anchor: sw, offset: [4, 3], size: 10, bold: true}}
+  red: {type: sq, fill: tomato}
+  yellow: {type: sq, fill: gold}
+  blue: {type: sq, fill: steelblue}
+  badge: {type: circle, radius: 9, fill: gold, stroke: "1 darkgoldenrod", text: {size: 10}}
+
+components:
+  card:
+    params: {label: Card, color: lightsteelblue}
+    elements:
+      - name: back
+        type: rect
+        size: [90, 56]
+        at: 6;-6
+        fill: gray
+        stroke: none
+        layer: {parent: -1}      # behind everything outside the (open) instance
+      - name: front
+        type: rect
+        at: 0;0
+        size: [90, 56]
+        fill: "${color}"
+        text: "${label}"
+
+elements:
+  # document order: 1, 2, 3
+  - {type: title, at: 0;0, text: "document order"}
+  - {name: a1, type: red, text: "1", at: 25;-45}
+  - {name: a2, type: yellow, text: "2", at: a1.c + (25;-20)}
+  - {name: a3, type: blue, text: "3", at: a2.c + (25;-20)}
+  - {type: note, at: a2.c - (0;55), text: "1, 2, 3"}
+
+  # layer: 1 on top, 3 at the bottom
+  - {type: title, at: 160;0, text: "layer"}
+  - {name: b1, type: red, text: "1", at: 185;-45, layer: 1}
+  - {name: b2, type: yellow, text: "2", at: b1.c + (25;-20)}
+  - {name: b3, type: blue, text: "3", at: b2.c + (25;-20), layer: -1}
+  - {type: note, at: b2.c - (0;55), text: "1: layer 1, 3: layer -1"}
+
+  # above: directly above an element, not on top of all
+  - {type: title, at: 320;0, text: "above"}
+  - {name: c1, type: red, text: "1", at: 345;-45, above: c2}
+  - {name: c2, type: yellow, text: "2", at: c1.c + (25;-20)}
+  - {name: c3, type: blue, text: "3", at: c2.c + (25;-20)}
+  - {type: note, at: c2.c - (0;55), text: "1: above: 2 (below 3)"}
+
+  # ordering contexts: the bar is put between the parts of the open card,
+  # the closed card is one unit drawn above it; the badges are declared
+  # before the closed card and drawn above it
+  - {type: title, at: 0;-180, text: "open and closed instances"}
+  - {name: badge1, type: badge, text: "1", at: k2.ne, above: k2}
+  - {name: badge2, type: badge, text: "2", at: k2.ne - (24;0), above: k2}
+  - name: k1
+    type: card
+    params: {label: "open card"}
+    at: 70;-240
+  - name: k2
+    type: card
+    params: {label: "closed card", color: khaki}
+    group: closed
+    at: k1.c + (170;0)
+  - name: bar
+    type: rect
+    size: [330, 14]
+    at: k1.w + (-20;0)
+    anchor: w
+    fill: tomato
+    stroke: none
+    below: k1.front          # between back and front of the open card
+  - type: note
+    at: k1.s - (0;20)
+    text: "bar: below: k1.front\nback: layer: {parent: -1}"
+  - type: note
+    at: k2.s - (0;20)
+    text: "group: closed: one unit,\nthe badges: above: k2"

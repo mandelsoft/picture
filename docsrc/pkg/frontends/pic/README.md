@@ -13,7 +13,7 @@
   - [Graphs, trees and lists of elements]({{pic-lists}})
 - [Document settings]({{pic-document-settings}})
 - [Variables and functions]({{pic-variables-and-functions}})
-- [Styles]({{pic-styles}})
+- [Styles and types]({{pic-styles}})
 - [Components]({{pic-components}})
 - [Expressions]({{pic-expressions}})
 - [Repetitions]({{pic-repetitions}})
@@ -136,6 +136,7 @@ example with the same name.
 | linelabels | [linelabels.pic](../../../examples/linelabels.pic) | [linelabels.yaml](../../../examples/linelabels.yaml) | [linelabels.png](../../../examples/linelabels.png) | [Texts of lines]({{texts-of-lines}}) |
 | loops | [loops.pic](../../../examples/loops.pic) | [loops.yaml](../../../examples/loops.yaml) | [loops.png](../../../examples/loops.png) | [Loops]({{loops}}) |
 | multilines | [multilines.pic](../../../examples/multilines.pic) | [multilines.yaml](../../../examples/multilines.yaml) | [multilines.png](../../../examples/multilines.png) | [Stroke]({{stroke}}) |
+| order | [order.pic](../../../examples/order.pic) | [order.yaml](../../../examples/order.yaml) | [order.png](../../../examples/order.png) | [Drawing order]({{drawing-order}}) |
 | outlines | [outlines.pic](../../../examples/outlines.pic) | [outlines.yaml](../../../examples/outlines.yaml) | [outlines.png](../../../examples/outlines.png) | [Stroke]({{stroke}}) |
 | params | [params.pic](../../../examples/params.pic) | [params.yaml](../../../examples/params.yaml) | [params.png](../../../examples/params.png) | [Typed parameters]({{typed-parameters}}) |
 | patterns | [patterns.pic](../../../examples/patterns.pic) | [patterns.yaml](../../../examples/patterns.yaml) | [patterns.png](../../../examples/patterns.png) |  |
@@ -149,7 +150,7 @@ example with the same name.
 | squareends | [squareends.pic](../../../examples/squareends.pic) | [squareends.yaml](../../../examples/squareends.yaml) | [squareends.png](../../../examples/squareends.png) | [Hotspot and clipping]({{hotspot-and-clipping}}) |
 | strokealign | [strokealign.pic](../../../examples/strokealign.pic) | [strokealign.yaml](../../../examples/strokealign.yaml) | [strokealign.png](../../../examples/strokealign.png) | [Stroke]({{stroke}}) |
 | strokepaint | [strokepaint.pic](../../../examples/strokepaint.pic) | [strokepaint.yaml](../../../examples/strokepaint.yaml) | [strokepaint.png](../../../examples/strokepaint.png) | [Stroke]({{stroke}}) |
-| styles | [styles.pic](../../../examples/styles.pic) | [styles.yaml](../../../examples/styles.yaml) | [styles.png](../../../examples/styles.png) | [Static and dynamic scope of components]({{static-and-dynamic-scope-of-components}}) |
+| styles | [styles.pic](../../../examples/styles.pic) | [styles.yaml](../../../examples/styles.yaml) | [styles.png](../../../examples/styles.png) | [Types]({{types}}) |
 | table | [table.pic](../../../examples/table.pic) | [table.yaml](../../../examples/table.yaml) | [table.png](../../../examples/table.png) | [Table]({{table}}) |
 | taper | [taper.pic](../../../examples/taper.pic) | [taper.yaml](../../../examples/taper.yaml) | [taper.png](../../../examples/taper.png) | [Tapered lines]({{tapered-lines}}) |
 | text | [text.pic](../../../examples/text.pic) | [text.yaml](../../../examples/text.yaml) | [text.png](../../../examples/text.png) |  |
@@ -161,6 +162,7 @@ example with the same name.
 | warp | [warp.pic](../../../examples/warp.pic) | [warp.yaml](../../../examples/warp.yaml) | [warp.png](../../../examples/warp.png) | [Warped shapes]({{warped-shapes}}) |
 | warpable | [warpable.pic](../../../examples/warpable.pic) | [warpable.yaml](../../../examples/warpable.yaml) | [warpable.png](../../../examples/warpable.png) | [Not warpable elements]({{warpable-elements}}) |
 | warpdiamond | [warpdiamond.pic](../../../examples/warpdiamond.pic) | [warpdiamond.yaml](../../../examples/warpdiamond.yaml) | [warpdiamond.png](../../../examples/warpdiamond.png) | [Warped shapes]({{warped-shapes}}) |
+| warptexts | [warptexts.pic](../../../examples/warptexts.pic) | [warptexts.yaml](../../../examples/warptexts.yaml) | [warptexts.png](../../../examples/warptexts.png) | [Texts of warped and distorted shapes]({{texts-of-warped-shapes}}) |
 | wrap | [wrap.pic](../../../examples/wrap.pic) | [wrap.yaml](../../../examples/wrap.yaml) | [wrap.png](../../../examples/wrap.png) | [Text]({{text}}) |
 <!-- /examples -->
 
@@ -210,6 +212,7 @@ See [Syntax]({{pic-syntax}}) for the complete grammar.
 | `let name = value` | a variable |
 | `func name(args) = expression` | a user defined function |
 | `style name: attributes` | a named style (top level, components, groups) |
+| `type name: type attributes` | a named type (top level, components, groups) |
 | `component name(params) { statements }` | a component (top level only) |
 | `repeat ... { statements }` | a repetition |
 
@@ -357,7 +360,7 @@ A field taking a list of elements (`nodes`, `edges`, `groups`, `children`,
 `lanes`, ...) is given as a block `key [ statements ]` without colon: each
 statement is an entry of the list, one per line or separated by `;`. The
 statements are those of a group (names, types, texts, attributes and
-`repeat`), declarations (`let`, `func`, `style name:`) are not possible.
+`repeat`), declarations (`let`, `func`, `style name:`, `type name:`) are not possible.
 The flow form `key: [{...}, ...]` of the YAML format is possible as well.
 
 The statements of the block of a graph, `graph [ statements ]`, are its
@@ -416,13 +419,25 @@ Variables and functions in components, groups and repetitions are local to
 them.
 
 {{pic-styles}}
-## Styles
+## Styles and types
 
 ```
-style node: fill: gold stroke: "1 black" shadow
+style look: fill: gold stroke: "1 black" shadow
+type node: box 80x30 style look
+type warn: node stroke: "2 red"
+
+a: node "A"
+warn "B" at a.e + (60,0)
 ```
 
-The attributes are those of elements, including a `type`.
+The attributes of a style are those of elements, without a type: a style
+only sets the look. A type starts with the type it is based on (a
+built-in type, a component or another type), followed by the attributes
+like an element; it is used like a built-in type. `restyle` is an
+attribute (of the document a setting, of components a statement of the
+body), element paths are quoted: `c: card restyle: {look: {corners: 4}, ".box": {fill: gold}}`. See
+[Styles]({{styles}}), [Types]({{types}}) and [Restyle]({{restyle}}) of the
+YAML format.
 
 {{pic-components}}
 ## Components
@@ -441,7 +456,7 @@ c1: card title: "Services" icon: {type: star, radius: 8} at (0, 0)
 A parameter is `name`, `name = default`, `name: type` or `name: type =
 default` (types as for YAML components, e.g. `string`, `color`, `point`,
 `element`, `elementref`). Component settings like `gap`, `flow`, `anchors`
-or `styleScope` are statements of the body; styles, variables and
+or `restyle` are statements of the body; styles, types, variables and
 functions are local to the component. Components can only be declared at
 the top level, before or after their use. Parameters take precedence over element
 fields of the same name: `card size: 30` sets the parameter `size` of a
@@ -603,7 +618,7 @@ Rules beyond the grammar:
   count is missing).
 - **setting**: document settings at the top level (`background`, `margin`,
   `gap`, `defaults`, ...), component settings (`gap`, `flow`, `anchors`,
-  `styleScope`, `description`) in component bodies.
+  `restyle`, `description`) in component bodies.
 - Where statements may appear: `component` only at the top level; `style`
   at the top level and in components and groups; `let`, `func` and
   elements everywhere (also in repetitions, `align` and table cells:

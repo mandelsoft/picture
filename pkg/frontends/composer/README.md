@@ -80,7 +80,7 @@ a `*Table`.
 | `Table`, `Rows`, `Row`           | [table.go](table.go)                       | `table`, `rows`                              |
 | `Instance`                       | [instance.go](instance.go)                 | an instance of a component                   |
 | `Generic`                        | [element.go](element.go)                   | any type, defaults, element symbols          |
-| `Style`, `Elements` (interface)  | [style.go](style.go)                       | a named style (`TypedStyle`: of a type)    |
+| `Style`, `TypeDef`, `Elements` (interface) | [style.go](style.go)            | `styles`, `types` (`TypeOf`, `NewTypeOf`)    |
 | `Component`                      | [component.go](component.go)               | `components`                                 |
 | `Spec`                           | [repeat.go](repeat.go)                     | `repeat`                                     |
 | `StrokeSpec`                     | [stroke.go](stroke.go)                     | `stroke`                                     |
@@ -141,9 +141,8 @@ d.Line().From(box.Anchor("e")).To(XY(100, 0)).Arrow(Arrows().End(ElementHead(mar
 | `Align`                   | `NewAlign`                   | `*Align`       |
 | `Table`                   | `NewTable`                   | `*Table`       |
 | `Instance(component, name)` | `NewInstance`              | `*Instance`    |
-| `Element(name...)`        | `NewElement`                 | `*Generic` (type from style or fields) |
+| `Element(name...)`        | `NewElement`                 | `*Generic` (type from the fields) |
 | `Typed(type, name...)`    | `NewTyped`                   | `*Generic` (any type) |
-| `Styled(style, name...)`  | `NewStyled`                  | `Element` of the Go type of the style's type (registry) |
 | `Repeat(spec)`            |                              | `*Container` (the repeated elements) |
 | `Insert(expr)`            |                              | an expression, e.g. a parameter of type `elements` |
 | `Append(elements...)`     |                              | the container  |
@@ -261,8 +260,7 @@ func init() {
 | `Create(type, name...)`, `c.Create(...)` | an element of the Go type of the type (`*TextBox` for `text`), a `*Generic` for other types (components, expressions) |
 | `LookupElementType(type)`         | the registered type: name, Go type, constructor   |
 | `Constructor[T](type)`            | the typed constructor (empty type: the default type of `T`) |
-| `StyleOf[T](d, name, type...)`    | a typed style                                     |
-| `style.Create(name...)`           | an element of the type of an untyped style        |
+| `TypeOf[T](d, name, type...)`     | a type (`types`) with the Go type `T` of its elements |
 
 The registry is an instance of the generic `Registry[K, V]` of package
 [registry](../../registry) (registration in `init` functions, lookup, keys in
@@ -343,12 +341,14 @@ r.Circle().Radius(10).Fill(Var("c")).At(XY(Var("i").Mul(30), 0))
 | `Var(name, value)`                   | `vars`                        |
 | `Func(name, params, body)`           | `functions`                   |
 | `Style(name)` (returns a `*Style`), `AddStyles(styles...)` | `styles` |
+| `TypeOf[T](d, name, type...)`, `AddTypes(types...)` | `types` |
+| `Restyle(key, settings)`             | `restyle`                     |
 | `Component(name)` (returns a `*Component`) | `components`            |
 
 ```go
 d.Func("shade", []string{"i"}, Call("mix", Var("main"), Str("white"), Var("i").Mul(Pct(20))))
-label := d.Style("label").Type("text").With("w").Text(Text(nil).Bold())
-label.In(d).Text("a label")             // an element using the style
+look := d.Style("look").Fill("gold").Text(Text(nil).Bold())
+d.Rect().Style("look").Text("a label")  // an element using the style
 
 c := d.Component("node")
 c.Param("label", "string", nil).Param("color", "color", "gold")
@@ -356,34 +356,53 @@ c.Rect("box").Size(80, 30).Fill(Var("color")).Text(Var("label"))
 d.Instance("node", "n1").Param("label", "first")
 ```
 
-A style (type `*Style`) has the setters of `Generic`. Elements using it are
-added to a container with `In(container, name...)` or created with
-`Element(name...)` (to be added with `Append`); their type is given by the
-style.
+A style (type `*Style`) has the setters of `Generic`; it sets the look
+only, not the type (a style with a type is an error when rendering). Elements
+using it set it with `Style(name)`, or are added to a container with
+`In(container, name...)` or created with `Element(name...)` (to be added
+with `Append`), as `*Generic` without type.
 
 Styles based on a style are created with `Sub(name)`; styles are added
 with `AddStyles` to the document, a component or an element (a group, an
 instance, ...), whose content then uses them (style scopes). `NewStyle(name)`
-and `NewStyleOf[T](name)` create styles to be added with `AddStyles`:
+creates a style to be added with `AddStyles`:
 
 ```go
-node := d.Style("node").Type("box").Fill("lightsteelblue")
-d.AddStyles(node.Sub("important").Stroke("2 red"))   // important: {style: node, ...}
+look := d.Style("look").Fill("lightsteelblue")
+d.AddStyles(look.Sub("important").Stroke("2 red"))   // important: {style: look, ...}
 g := d.Group("g").AddStyles(
-	node.Sub("node").Fill("palegreen"),                // extends node in the group
+	look.Sub("look").Fill("palegreen"),                // extends look in the group
 	NewStyle("box").Corners(5))                        // all boxes of the group
-node.In(g).Text("inner")
+g.Rect().Style("look").Text("inner")
 ```
 
-A style for an element type is defined with `StyleOf` and the Go type of
-its elements (the element type is the default type of the Go type in the
-registry of element types, or given explicitly: `StyleOf[*Rect](d, "node", "box")`). Its fields are set on `Spec()` with the setters of the type,
-and `In` and `Element` return elements of the type:
+A [type](../../../README.md#types) is defined with `TypeOf` and the Go
+type of its elements: the type it is based on is the default type of the
+Go type in the registry of element types, or given explicitly
+(`TypeOf[*Rect](d, "node", "box")`, `TypeOf[*Generic](d, "big", "card")`
+for a component). Its fields are set on `Spec()` with the setters of the
+Go type, and `In` and `Element` return elements of the type.
+`Sub(name)` creates a type based on it; `NewTypeOf[T](name, type...)`
+creates a type to be added with `AddTypes` to the document, a component
+or an element:
 
 ```go
-label := StyleOf[*TextBox](d, "label")            // *TypedStyle[*TextBox]
-label.Spec().With("w").Text(Text(nil).Bold())     // style: {type: text, anchor: w, ...}
-label.In(row).Text("shape")                       // *TextBox: {type: text, style: label, ...}
+label := TypeOf[*TextBox](d, "label")             // *TypeDef[*TextBox]
+label.Spec().With("w").Text(Text(nil).Bold())     // types: {label: {type: text, anchor: w, ...}}
+label.In(row).Text("shape")                       // *TextBox: {type: label, text: shape}
+warn := label.Sub("warn")                         // {type: label}
+warn.Spec().Text(Text(nil).Color("red"))
+d.AddTypes(warn)
+```
+
+[Restyles](../../../README.md#restyle) are added with `Restyle(key, settings)` to the
+document, a component or an element: the key is the name of a style or a
+type or the path of a nested element (`.c1.box`), the settings are a
+style without name:
+
+```go
+g := d.Group("g").Restyle("node", NewStyle("").Fill("palegreen"))
+d.Instance("card", "c1").Restyle(".box", NewStyle("").Fill("gold"))
 ```
 
 Component parameters are declared with `Param(name, type, default)`
@@ -482,6 +501,7 @@ The Go versions of the examples, with the sections of the
 | linelabels | [linelabels.go](../../../examples/linelabels.go) | [linelabels.yaml](../../../examples/linelabels.yaml) | [linelabels.png](../../../examples/linelabels.png) | [Texts of lines](../../../README.md#texts-of-lines) |
 | loops | [loops.go](../../../examples/loops.go) | [loops.yaml](../../../examples/loops.yaml) | [loops.png](../../../examples/loops.png) | [Loops](../../../README.md#loops) |
 | multilines | [multilines.go](../../../examples/multilines.go) | [multilines.yaml](../../../examples/multilines.yaml) | [multilines.png](../../../examples/multilines.png) | [Stroke](../../../README.md#stroke) |
+| order | [order.go](../../../examples/order.go) | [order.yaml](../../../examples/order.yaml) | [order.png](../../../examples/order.png) | [Drawing order](../../../README.md#drawing-order) |
 | outlines | [outlines.go](../../../examples/outlines.go) | [outlines.yaml](../../../examples/outlines.yaml) | [outlines.png](../../../examples/outlines.png) | [Stroke](../../../README.md#stroke) |
 | params | [params.go](../../../examples/params.go) | [params.yaml](../../../examples/params.yaml) | [params.png](../../../examples/params.png) | [Typed parameters](../../../README.md#typed-parameters) |
 | patterns | [patterns.go](../../../examples/patterns.go) | [patterns.yaml](../../../examples/patterns.yaml) | [patterns.png](../../../examples/patterns.png) |  |
@@ -495,7 +515,7 @@ The Go versions of the examples, with the sections of the
 | squareends | [squareends.go](../../../examples/squareends.go) | [squareends.yaml](../../../examples/squareends.yaml) | [squareends.png](../../../examples/squareends.png) | [Hotspot and clipping](../../../README.md#hotspot-and-clipping) |
 | strokealign | [strokealign.go](../../../examples/strokealign.go) | [strokealign.yaml](../../../examples/strokealign.yaml) | [strokealign.png](../../../examples/strokealign.png) | [Stroke](../../../README.md#stroke) |
 | strokepaint | [strokepaint.go](../../../examples/strokepaint.go) | [strokepaint.yaml](../../../examples/strokepaint.yaml) | [strokepaint.png](../../../examples/strokepaint.png) | [Stroke](../../../README.md#stroke) |
-| styles | [styles.go](../../../examples/styles.go) | [styles.yaml](../../../examples/styles.yaml) | [styles.png](../../../examples/styles.png) | [Static and dynamic scope of components](../../../README.md#static-and-dynamic-scope-of-components) |
+| styles | [styles.go](../../../examples/styles.go) | [styles.yaml](../../../examples/styles.yaml) | [styles.png](../../../examples/styles.png) | [Types](../../../README.md#types) |
 | table | [table.go](../../../examples/table.go) | [table.yaml](../../../examples/table.yaml) | [table.png](../../../examples/table.png) | [Table](../../../README.md#table) |
 | taper | [taper.go](../../../examples/taper.go) | [taper.yaml](../../../examples/taper.yaml) | [taper.png](../../../examples/taper.png) | [Tapered lines](../../../README.md#tapered-lines) |
 | text | [text.go](../../../examples/text.go) | [text.yaml](../../../examples/text.yaml) | [text.png](../../../examples/text.png) |  |
@@ -507,5 +527,6 @@ The Go versions of the examples, with the sections of the
 | warp | [warp.go](../../../examples/warp.go) | [warp.yaml](../../../examples/warp.yaml) | [warp.png](../../../examples/warp.png) | [Warped shapes](../../../README.md#warped-shapes) |
 | warpable | [warpable.go](../../../examples/warpable.go) | [warpable.yaml](../../../examples/warpable.yaml) | [warpable.png](../../../examples/warpable.png) | [Not warpable elements](../../../README.md#warpable-elements) |
 | warpdiamond | [warpdiamond.go](../../../examples/warpdiamond.go) | [warpdiamond.yaml](../../../examples/warpdiamond.yaml) | [warpdiamond.png](../../../examples/warpdiamond.png) | [Warped shapes](../../../README.md#warped-shapes) |
+| warptexts | [warptexts.go](../../../examples/warptexts.go) | [warptexts.yaml](../../../examples/warptexts.yaml) | [warptexts.png](../../../examples/warptexts.png) | [Texts of warped and distorted shapes](../../../README.md#texts-of-warped-shapes) |
 | wrap | [wrap.go](../../../examples/wrap.go) | [wrap.yaml](../../../examples/wrap.yaml) | [wrap.png](../../../examples/wrap.png) | [Text](../../../README.md#text) |
 <!-- /examples -->

@@ -17,9 +17,9 @@ func Outlines() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 
-	d.Rect().Size(90, 60).Set("openEdges", []any{"s"}).Fill("lavender").Stroke("2 navy").Caption("openEdges: [s]")
-	d.Rect().Size(90, 60).Set("openEdges", []any{"n", "s"}).Corners(map[string]any{"size": 10, "style": "round"}).Fill("honeydew").Stroke("2 seagreen").Caption("[n, s], round")
-	d.Hexagon().Size(70, 70).Set("openEdges", []any{1, 4}).Fill("mistyrose").Stroke("2 crimson").Caption("edges 1 and 4")
+	d.Rect().Size(90, 60).Set(composer.FieldOpenEdges, []any{"s"}).Fill("lavender").Stroke("2 navy").Caption("openEdges: [s]")
+	d.Rect().Size(90, 60).Set(composer.FieldOpenEdges, []any{"n", "s"}).Corners(map[string]any{"size": 10, "style": "round"}).Fill("honeydew").Stroke("2 seagreen").Caption("[n, s], round")
+	d.Hexagon().Size(70, 70).Set(composer.FieldOpenEdges, []any{1, 4}).Fill("mistyrose").Stroke("2 crimson").Caption("edges 1 and 4")
 	d.Rect().Size(90, 60).Fill(composer.Fill().Pattern("dots").Color("steelblue")).Stroke("none").Caption("stroke: none")
 	d.Circle().Radius(30).Fill(composer.Fill().Gradient(composer.Gradient("gold", "orange"))).Stroke("none").Caption("only fill")
 	return d

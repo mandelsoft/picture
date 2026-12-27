@@ -1,10 +1,10 @@
-# Library flags/icons: the detailed flags of flag-icons (MIT license),
-# converted into paths: with coats of arms and emblems, in the ratio 4:3,
-# they can wave (the cloth of flag). Below them the simplified flags of the
-# library flags in their official ratios.
+# Component icon of the library flags: the detailed flags of flag-icons
+# (MIT license, the SVG files lib/flags/svg/<code>.svg), drawn as paths:
+# with coats of arms and emblems, in the ratio 4:3, they can wave (the cloth
+# of flag). Below them the simplified flags of flags in their official
+# ratios.
 background: white
 include:
-  - {name: fi, ref: flags/icons}
   - {name: flags, ref: flags}
 styles:
   label: {caption: {size: 8, gap: 3}}
@@ -17,11 +17,11 @@ elements:
         flow: right
         flowGap: 12
         elements:
-          - {type: fi:spain, params: {h: 45}, style: label, caption: {value: "fi:spain"}}
-          - {type: fi:mexico, params: {h: 45}, style: label, caption: {value: "fi:mexico"}}
-          - {type: fi:portugal, params: {h: 45}, style: label, caption: {value: "fi:portugal"}}
-          - {type: fi:brazil, params: {h: 45}, style: label, caption: {value: "fi:brazil"}}
-          - {type: fi:serbia, params: {h: 45}, style: label, caption: {value: "fi:serbia"}}
+          - {type: flags:icon, params: {code: ES, h: 45}, style: label, caption: {value: "icon ES"}}
+          - {type: flags:icon, params: {code: MX, h: 45}, style: label, caption: {value: "icon MX"}}
+          - {type: flags:icon, params: {code: portugal, h: 45}, style: label, caption: {value: "icon portugal"}}
+          - {type: flags:icon, params: {code: BR, h: 45}, style: label, caption: {value: "icon BR"}}
+          - {type: flags:icon, params: {code: RS, h: 45, square: true}, style: label, caption: {value: "icon RS, square"}}
       - type: group
         flow: right
         flowGap: 12
@@ -35,6 +35,6 @@ elements:
         flow: right
         flowGap: 40
         elements:
-          - {type: fi:flag, params: {cloth: fi:spain, w: 110, pole: 140}}
-          - {type: fi:flag, params: {cloth: fi:mexico, w: 110, pole: 140, side: left}}
-          - {type: fi:flag, params: {cloth: {type: fi:brazil, params: {h: 60}}, w: 110, pole: 0, waves: 2}}
+          - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: ES}}, w: 110, pole: 140}}
+          - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: MX}}, w: 110, pole: 140, side: left}}
+          - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: BR, h: 60}}, w: 110, pole: 0, waves: 2}}

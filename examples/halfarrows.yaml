@@ -8,8 +8,9 @@
 background: white
 gap: 70
 styles:
-  node: {type: box, size: [50, 34], fill: aliceblue, stroke: "1.2 steelblue"}
   line: {stroke: "1.3 darkslategray", arrow: {size: 10}}
+types:
+  node: {type: box, size: [50, 34], fill: aliceblue, stroke: "1.2 steelblue"}
   equilibrium:
     type: line
     stroke: "1.3 darkslategray"
@@ -22,32 +23,32 @@ elements:
   - name: left
     caption: "half-left"
     elements:
-      - {name: a, style: node, text: A}
-      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {name: a, type: node, text: A}
+      - {name: b, type: node, anchor: w, at: a.e + (70;0), text: B}
       - {type: line, from: a.e + (4;3), to: b.w + (-4;3), arrow: half-left}
       - {type: line, from: b.w + (-4;-3), to: a.e + (4;-3), arrow: half-left}
   - name: right
     caption: "half-right"
     elements:
-      - {name: a, style: node, text: A}
-      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {name: a, type: node, text: A}
+      - {name: b, type: node, anchor: w, at: a.e + (70;0), text: B}
       - {type: line, from: a.e + (4;3), to: b.w + (-4;3), arrow: half-right}
       - {type: line, from: b.w + (-4;-3), to: a.e + (4;-3), arrow: half-right}
   - name: conn
     caption: "start: half-left, end: half-right"
     elements:
-      - {name: a, style: node, text: A}
-      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {name: a, type: node, text: A}
+      - {name: b, type: node, anchor: w, at: a.e + (70;0), text: B}
       - {type: line, from: a.*, to: b.*, arrow: {start: half-left, end: half-right}}
   - name: lanes
     caption: "type: equilibrium (lanes)"
     at: left.sw - (0;50)
     anchor: nw
     elements:
-      - {name: a, style: node, text: A}
+      - {name: a, type: node, text: A}
       - {name: b, type: ellipse, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue", at: a.c + (120;45), text: B}
-      - {name: c, style: node, text: C, at: a.c + (130;-20)}
-      - {name: d, style: node, text: D, at: a.c + (40;-85)}
+      - {name: c, type: node, text: C, at: a.c + (130;-20)}
+      - {name: d, type: node, text: D, at: a.c + (40;-85)}
       - {name: e, type: circle, radius: 18, fill: aliceblue, stroke: "1.2 steelblue", at: a.c + (-30;-90), text: E}
       - {type: equilibrium, from: a.*, to: b.*}
       - {type: equilibrium, from: a.*, to: c.*, stroke: "2 crimson"}

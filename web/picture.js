@@ -89,6 +89,8 @@
       this.api = api;
       // the loaded included descriptions by URL
       this.includes = {};
+      // the URLs of the includes used by the last description rendered
+      this.loaded = [];
     }
 
     // render renders a description (a text or a JSON object). options:
@@ -99,6 +101,7 @@
     render(description, options) {
       const o = Object.assign({ base: baseURL() }, options, { includes: this.includes });
       const res = this.api.render(text(description), o);
+      this.loaded = res.loaded ? Array.from(res.loaded) : [];
       if (res.error) {
         const e = new Error(res.error);
         if (res.missing) e.missing = Array.from(res.missing);

@@ -10,6 +10,7 @@
 background: white
 styles:
   path: {stroke: {width: 1, color: gray, dash: [4, 3]}}
+types:
   bandshape: {type: box, size: [200, 40], fill: lightblue, text: a warped box}
   bentarrow:
     type: polygon
@@ -33,31 +34,31 @@ components:
       - {type: arrow, from: a.*, to: b.*}
 elements:
   # a box over a curve
-  - {name: band0, style: bandshape}
+  - {name: band0, type: bandshape}
   - {type: line, style: path, from: band0.w, to: band0.e}
   - name: band
-    style: bandshape
+    type: bandshape
     warp: {points: [[0, 0], [100, 60], [200, 0]], route: curved, stroke: {color: gray, dash: [4, 3]}}
     at: band0.c + (250;0)
   # an ellipse over an arc
-  - {name: moon0, style: moonshape, at: band0.c + (530;0)}
+  - {name: moon0, type: moonshape, at: band0.c + (530;0)}
   - {type: line, style: path, from: moon0.w, to: moon0.e}
   - name: moon
-    style: moonshape
+    type: moonshape
     warp: {points: [[-80, 0], [0, 60], [80, 0]], route: arc, stroke: {color: gray, dash: [4, 3]}}
     at: moon0.c + (220;0)
   # a polygon over a wave
-  - {name: arrow0, style: bentarrow, at: band0.c + (0;-140)}
+  - {name: arrow0, type: bentarrow, at: band0.c + (0;-140)}
   - {type: line, style: path, from: arrow0.w, to: arrow0.e}
   - name: arrow
-    style: bentarrow
+    type: bentarrow
     warp: {points: [[0, 0], [70, -40], [150, 30], [220, 0]], route: curved, stroke: {color: gray, dash: [4, 3]}}
     at: arrow0.c + (250;0)
   # a straight, rising path, the text kept
-  - {name: star0, style: starshape, at: moon0.c + (0;-140)}
+  - {name: star0, type: starshape, at: moon0.c + (0;-140)}
   - {type: line, style: path, from: star0.w, to: star0.e}
   - name: star
-    style: starshape
+    type: starshape
     warpTexts: false
     warp: {points: [[0, 0], [120, -40]], stroke: {color: gray, dash: [4, 3]}}
     at: star0.c + (220;0)

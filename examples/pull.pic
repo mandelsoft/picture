@@ -7,12 +7,14 @@
 # farther it is. On the left
 # the originals with the pulls (dashed), on the right the results. Groups
 # and component instances are distorted with all their parts, the texts
-# with them (warpTexts: false keeps them). A pull can be applied at any
+# with them (the characters set along the mapped center line; sheared
+# and deformed with warpTexts: outline, see warptexts). A pull can be
+# applied at any
 # point: an anchor, a point expression of anchors and vectors (c + (30;0),
 # inside the shape) or an anchor of a part of a group or instance (d.c).
 background: white
 
-style guide: arrow stroke: {width: 1, color: gray, dash: [4, 3]}
+type guide: arrow stroke: {width: 1, color: gray, dash: [4, 3]}
 
 component card(label = "") {
   r: box 140x50 fill: lightyellow text: label
@@ -22,33 +24,34 @@ component card(label = "") {
 # skew
 box: box "skew 20" 120x50 fill: lightblue
 skewed: box "skew 20" 120x50 fill: lightblue skew: (20, 0) at box.c + (180,0)
+rising: box "skew [0, 15]" 120x50 fill: lightblue skew: (0, 15) at skewed.c + (160,0)
 # a pull at an anchor
 circle: circle "pull ne" radius: 40 fill: aliceblue at box.c + (0,-130)
-style guide from circle.ne to circle.ne + (30,30) text: {value: "pull", size: 10, color: gray, \
+guide from circle.ne to circle.ne + (30,30) text: {value: "pull", size: 10, color: gray, \
     position: "end", sw, gap: 3}
 pulled: circle "pull ne" radius: 40 fill: aliceblue pull: [{at: "ne", by: [30, 30]}] at circle.c + \
     (180,0)
 # a small radius: only the tip is pulled, a drop
-diamond: diamond "pull s" 100x80 fill: mistyrose at box.c + (420,0)
+diamond: diamond "pull s" 100x80 fill: mistyrose at box.c + (420,-240)
 # the radius (in the units of the description) around the anchor
 circle radius: 50 fill: none stroke: {width: 1, color: gray, dash: [2, 3]} at diamond.s \
     labels: [{value: "radius 50", position: "e", w, gap: 3, size: 10, color: gray}]
-style guide from diamond.s to diamond.s + (0,-40) text: {value: "pull", size: 10, color: gray, \
+guide from diamond.s to diamond.s + (0,-40) text: {value: "pull", size: 10, color: gray, \
     position: "end", w, gap: 3}
 drop: diamond "pull s" 100x80 fill: mistyrose pull: [{at: "s", by: [0, -40], radius: 50}] at \
     diamond.c + (160,0)
 # a component instance pulled at two anchors
-card: card label: "two pulls" at diamond.c + (0,-140)
-style guide from card.ne to card.ne + (20,25) text: {value: "pull", size: 10, color: gray, \
+card: card label: "two pulls" at box.c + (420,-125)
+guide from card.ne to card.ne + (20,25) text: {value: "pull", size: 10, color: gray, \
     position: "end", sw, gap: 3}
-style guide from card.sw to card.sw + (-20,-15) text: {value: "pull", size: 10, color: gray, \
+guide from card.sw to card.sw + (-20,-15) text: {value: "pull", size: 10, color: gray, \
     position: "end", ne, gap: 3}
 pulledcard: card label: "two pulls" pull: [{at: "ne", by: [20, 25]}, {at: "sw", by: [-20, -15]}] \
     at card.c + (190,0)
 # a pull at an angle anchor (the border point in the direction 135°)
 ellipse: ellipse "pull @135" 120x60 fill: honeydew at circle.c + (0,-130)
-style guide from ellipse.@135 to ellipse.@135 + (-25,25) text: {value: "pull", size: 10, \
-    color: gray, position: "end", se, gap: 3}
+guide from ellipse.@135 to ellipse.@135 + (-25,25) text: {value: "pull", size: 10, color: gray, \
+    position: "end", se, gap: 3}
 pulledellipse: ellipse "pull @135" 120x60 fill: honeydew pull: [{at: "@135", by: [-25, 25]}] at \
     ellipse.c + (180,0)
 # a pull at a point inside the shape (a point expression of its anchors):
@@ -56,11 +59,11 @@ pulledellipse: ellipse "pull @135" 120x60 fill: honeydew pull: [{at: "@135", by:
 # bottom dents
 "inner": box "pull c + (30;0)" 140x50 fill: lavender at ellipse.c + (0,-120)
 circle radius: 45 fill: none stroke: {width: 1, color: gray, dash: [2, 3]} at inner.c + (30,0)
-style guide from inner.c + (30,0) to inner.c + (30,20)
+guide from inner.c + (30,0) to inner.c + (30,20)
 pulledinner: box "pull c + (30;0)" 140x50 fill: lavender pull: [{at: "c + (30;0)", by: [0, 20], \
     radius: 45}] at inner.c + (180,0)
 # a pull at an anchor of a part of a component instance (d.c: the dot)
 dotcard: card label: "pull d.c" at inner.c + (420,0)
-style guide from dotcard.d.c to dotcard.d.c + (-25,0)
+guide from dotcard.d.c to dotcard.d.c + (-25,0)
 pulleddot: card label: "pull d.c" pull: [{at: "d.c", by: [-25, 0], radius: 45}] at dotcard.c + \
     (190,0)

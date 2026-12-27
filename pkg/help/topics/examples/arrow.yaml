@@ -1,40 +1,40 @@
 # Arrows: line end symbols. The red dots mark the end points of the lines:
 # the default hotspots of the symbols are put onto them.
 background: white
-styles:
+types:
   a: {type: arrow, stroke: 1.2}
   name: {type: text, anchor: e, text: {size: 10, color: dimgray}}
   end: {type: circle, radius: 1.6, fill: crimson, stroke: none}
 
 elements:
   - {name: p, type: point, at: 0;0}
-  - {style: name, at: p - (10;0), text: "default / stealth, vee"}
-  - {style: a, from: p, to: p + (120;0)}
-  - {style: a, from: p + (160;0), to: p + (280;0), arrow: {start: stealth, end: vee}}
+  - {type: name, at: p - (10;0), text: "default / stealth, vee"}
+  - {type: a, from: p, to: p + (120;0)}
+  - {type: a, from: p + (160;0), to: p + (280;0), arrow: {start: stealth, end: vee}}
 
   - {name: q, type: point, at: p - (0;30)}
-  - {style: name, at: q - (10;0), text: "open, half / diamond"}
-  - {style: a, from: q, to: q + (120;0), arrow: {start: open, end: half}}
-  - {style: a, from: q + (160;0), to: q + (280;0), arrow: {start: hollow diamond, end: diamond}}
+  - {type: name, at: q - (10;0), text: "open, half / diamond"}
+  - {type: a, from: q, to: q + (120;0), arrow: {start: open, end: half}}
+  - {type: a, from: q + (160;0), to: q + (280;0), arrow: {start: hollow diamond, end: diamond}}
 
   - {name: r, type: point, at: q - (0;30)}
-  - {style: name, at: r - (10;0), text: "circle, dot / square"}
-  - {style: a, from: r, to: r + (120;0), arrow: {start: hollow circle, end: dot}}
-  - {style: a, from: r + (160;0), to: r + (280;0), arrow: {start: "gold square", end: "hollow square"}}
+  - {type: name, at: r - (10;0), text: "circle, dot / square"}
+  - {type: a, from: r, to: r + (120;0), arrow: {start: hollow circle, end: dot}}
+  - {type: a, from: r + (160;0), to: r + (280;0), arrow: {start: "gold square", end: "hollow square"}}
 
   - {name: s, type: point, at: r - (0;30)}
-  - {style: name, at: s - (10;0), text: "bar, tee / cross, crow"}
-  - {style: a, from: s, to: s + (120;0), arrow: {start: bar, end: tee}}
-  - {style: a, from: s + (160;0), to: s + (280;0), arrow: {start: cross, end: crow}}
+  - {type: name, at: s - (10;0), text: "bar, tee / cross, crow"}
+  - {type: a, from: s, to: s + (120;0), arrow: {start: bar, end: tee}}
+  - {type: a, from: s + (160;0), to: s + (280;0), arrow: {start: cross, end: crow}}
 
   - {name: t, type: point, at: s - (0;30)}
-  - {style: name, at: t - (10;0), text: "size, element as symbol"}
-  - {style: a, from: t, to: t + (120;0), arrow: {end: {type: triangle, size: 16, width: 12, fill: orange}}}
-  - {style: a, from: t + (160;0), to: t + (280;0), arrow: {end: {element: {type: star, radius: 9, fill: gold}}}}
+  - {type: name, at: t - (10;0), text: "size, element as symbol"}
+  - {type: a, from: t, to: t + (120;0), arrow: {end: {type: triangle, size: 16, width: 12, fill: orange}}}
+  - {type: a, from: t + (160;0), to: t + (280;0), arrow: {end: {element: {type: star, radius: 9, fill: gold}}}}
 
   # the end points of the lines
   - repeat: {values: [p, q, r, s, t], var: row}
     elements:
       - repeat: {values: [0, 120, 160, 280], var: x}
         elements:
-          - {style: end, at: "${row} + (${x};0)"}
+          - {type: end, at: "${row} + (${x};0)"}

@@ -24,8 +24,8 @@ func Flag() *composer.Document {
 	d.Include("flag")
 	s1 := d.Style("shape")
 	s1.Stroke("none")
-	s2 := composer.StyleOf[*composer.Line](d, "link")
-	s2.Spec().Stroke("2.4 #9fb0c4")
+	t1 := composer.TypeOf[*composer.Line](d, "link")
+	t1.Spec().Stroke("2.4 #9fb0c4")
 
 	// component hello
 	c1 := d.Component("hello")
@@ -34,9 +34,9 @@ func Flag() *composer.Document {
 	c1.Triangle("tr").Style("shape").Size(20, 18).At(d.Pt("tile.c + (0;13)")).With("c").Fill("gold")
 	c1.Circle("ci").Style("shape").Radius(9).At(d.Pt("tile.c + (-14;-12)")).Fill("tomato")
 	c1.Square("sq").Style("shape").Side(17).Corners(map[string]any{"size": 4, "style": "round"}).At(d.Pt("tile.c + (14;-12)")).Fill("#4f9be0")
-	s2.In(c1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
-	s2.In(c1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
-	s2.In(c1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
+	t1.In(c1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
+	t1.In(c1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
+	t1.In(c1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
 	c1.Box().Size(140, 26).At(d.Pt("cloth.s + (0;20)")).Fill("none").Stroke("none").Text(composer.Text("Hello Picture").Size(18).Bold().Color("#1b2533"))
 
 	library.Flag(d, "hello").Cloth("hello").W(150).Pole(200).Waves(2)

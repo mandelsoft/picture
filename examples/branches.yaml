@@ -5,29 +5,29 @@
 # arrows get one outline around all arms: T and cross arrows like in
 # presentation programs.
 background: white
-styles:
+types:
   node: {type: box, size: [60, 30], fill: aliceblue, stroke: "1 steelblue"}
 elements:
   # fan out, straight and manhattan
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (-90;-90)}
-  - {name: c, style: node, text: C, at: a.c + (0;-90)}
-  - {name: d, style: node, text: D, at: a.c + (90;-90)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (-90;-90)}
+  - {name: c, type: node, text: C, at: a.c + (0;-90)}
+  - {name: d, type: node, text: D, at: a.c + (90;-90)}
   - {type: arrow, from: a.*, to: [b.*, c.*, d.*], junction: a.c + (0;-45)}
-  - {name: e, style: node, text: E, at: a.c + (290;0)}
-  - {name: f, style: node, text: F, at: e.c + (-90;-90)}
-  - {name: g, style: node, text: G, at: e.c + (90;-90)}
+  - {name: e, type: node, text: E, at: a.c + (290;0)}
+  - {name: f, type: node, text: F, at: e.c + (-90;-90)}
+  - {name: g, type: node, text: G, at: e.c + (90;-90)}
   - {name: l1, type: arrow, from: e.s, to: [f.n, g.n], route: manhattan, junction: e.c + (0;-45), arrow: both}
   - {type: circle, radius: 3, fill: crimson, stroke: none, at: l1.junction}
   # merging lines: several starts, one end
-  - {name: m, style: node, text: M, at: a.c + (-90;-200)}
-  - {name: n, style: node, text: N, at: a.c + (90;-200)}
-  - {name: o, style: node, text: O, at: a.c + (0;-290)}
+  - {name: m, type: node, text: M, at: a.c + (-90;-200)}
+  - {name: n, type: node, text: N, at: a.c + (90;-200)}
+  - {name: o, type: node, text: O, at: a.c + (0;-290)}
   - {type: line, from: [m.s, n.s], to: o.n, route: manhattan, junction: o.c + (0;45), arrow: end, stroke: "1.5 seagreen"}
   # block arrows: a T arrow between elements and a cross arrow
-  - {name: h, style: node, text: H, at: e.c + (0;-200)}
-  - {name: i, style: node, text: I, at: h.c + (-110;-70)}
-  - {name: k, style: node, text: K, at: h.c + (110;-70)}
+  - {name: h, type: node, text: H, at: e.c + (0;-200)}
+  - {name: i, type: node, text: I, at: h.c + (-110;-70)}
+  - {name: k, type: node, text: K, at: h.c + (110;-70)}
   - {type: arrow, block: 14, fill: lightsteelblue, stroke: "1 steelblue", from: h.*, to: [i.*, k.*], junction: h.c + (0;-70), gap: 4}
   - {name: p, type: point, at: a.c + (0;-400)}
   - {type: arrow, block: 16, fill: mistyrose, stroke: "1 crimson", from: p + (0;-45), to: [p + (-80;0), p + (80;0)], junction: p, arrow: both}

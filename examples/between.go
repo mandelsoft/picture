@@ -25,10 +25,10 @@ func Between() *composer.Document {
 	d.Box("c").Text("store").Fill("lightyellow").At(d.Pt("a.c + (0;-220)"))
 	// labels are placed like the texts of lines (left and right in the direction
 	// of from to to), by default along the line
-	d.Typed("oval").From(d.Pt("a.*")).To(d.Pt("b.*")).Set("thickness", 22).Text("request").Fill("lightblue").Stroke("steelblue").Labels(composer.Text("1").Position("start").Side("left"), composer.Text("n").Position("end").Side("left"), composer.Text("async").Side("right").Size(9).Color("dimgray"))
-	d.Diamond().Set(composer.FieldFrom, "a.s").Set(composer.FieldTo, "c.n").Set("thickness", 34).Gap(6).Fill("mistyrose").Stroke("crimson").Labels(composer.Text("reads").Position("start").Side("left"))
+	d.Typed("oval").From(d.Pt("a.*")).To(d.Pt("b.*")).Set(composer.FieldThickness, 22).Text("request").Fill("lightblue").Stroke("steelblue").Labels(composer.Text("1").Position("start").Side("left"), composer.Text("n").Position("end").Side("left"), composer.Text("async").Side("right").Size(9).Color("dimgray"))
+	d.Diamond().Set(composer.FieldFrom, "a.s").Set(composer.FieldTo, "c.n").Set(composer.FieldThickness, 34).Gap(6).Fill("mistyrose").Stroke("crimson").Labels(composer.Text("reads").Position("start").Side("left"))
 	// spots: the anchors on from and to; the wide base is moved back until
 	// it only touches the element
-	d.Triangle().Set(composer.FieldFrom, "c.*").Set(composer.FieldTo, "b.*").Set("spots", []any{"s", "n"}).Set("thickness", 40).Fill("plum").Stroke("purple")
+	d.Triangle().Set(composer.FieldFrom, "c.*").Set(composer.FieldTo, "b.*").Set(composer.FieldSpots, []any{"s", "n"}).Set(composer.FieldThickness, 40).Fill("plum").Stroke("purple")
 	return d
 }

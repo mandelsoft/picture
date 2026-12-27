@@ -12,47 +12,48 @@ components:
 
 styles:
   line: {stroke: {width: 1.5, color: darkslategray}}
+types:
   name: {type: text, anchor: e, text: {font: monospace, size: 11}}
 
 elements:
   - {name: p0, type: point, at: 0;0}
-  - {style: name, at: p0 - (10;0), text: arrow}
+  - {type: name, at: p0 - (10;0), text: arrow}
   - {type: line, from: p0, to: p0 + (180;0), arrow: {start: hollow arrow, end: arrow}}
 
   - {name: p1, type: point, at: p0 - (0;30)}
-  - {style: name, at: p1 - (10;0), text: stealth/vee}
+  - {type: name, at: p1 - (10;0), text: stealth/vee}
   - {type: line, from: p1, to: p1 + (180;0), arrow: {start: vee, end: stealth}}
 
   - {name: p2, type: point, at: p1 - (0;30)}
-  - {style: name, at: p2 - (10;0), text: circle}
+  - {type: name, at: p2 - (10;0), text: circle}
   - {type: line, from: p2, to: p2 + (180;0), arrow: {start: hollow circle, end: gold circle}}
 
   - {name: p3, type: point, at: p2 - (0;30)}
-  - {style: name, at: p3 - (10;0), text: diamond}
+  - {type: name, at: p3 - (10;0), text: diamond}
   - {type: line, from: p3, to: p3 + (180;0), arrow: {start: white diamond, end: diamond}}
 
   - {name: p4, type: point, at: p3 - (0;30)}
-  - {style: name, at: p4 - (10;0), text: square}
+  - {type: name, at: p4 - (10;0), text: square}
   - {type: line, from: p4, to: p4 + (180;0), arrow: {start: {type: square, fill: none, color: red}, end: {type: square, fill: lightblue, size: 10}}}
 
   - {name: p5, type: point, at: p4 - (0;30)}
-  - {style: name, at: p5 - (10;0), text: dot/bar}
+  - {type: name, at: p5 - (10;0), text: dot/bar}
   - {type: line, from: p5, to: p5 + (180;0), arrow: {start: dot, end: bar}}
 
   - {name: p6, type: point, at: p5 - (0;30)}
-  - {style: name, at: p6 - (10;0), text: crow/cross}
+  - {type: name, at: p6 - (10;0), text: crow/cross}
   - {type: line, from: p6, to: p6 + (180;0), arrow: {start: crow, end: cross}}
 
   - {name: p6f, type: point, at: p6 - (0;30)}
-  - {style: name, at: p6f - (10;0), text: fork/crow}
+  - {type: name, at: p6f - (10;0), text: fork/crow}
   - {type: line, from: p6f, to: p6f + (180;0), arrow: {start: fork, end: crow}}
 
   - {name: p7, type: point, at: p6f - (0;30)}
-  - {style: name, at: p7 - (10;0), text: half-left/right}
+  - {type: name, at: p7 - (10;0), text: half-left/right}
   - {type: line, from: p7, to: p7 + (180;0), arrow: {start: half-left, end: half-right}}
 
   - {name: p8, type: point, at: p7 - (0;30)}
-  - {style: name, at: p8 - (10;0), text: elements}
+  - {type: name, at: p8 - (10;0), text: elements}
   - type: line
     from: p8
     to: p8 + (180;0)
@@ -61,7 +62,7 @@ elements:
       end: {element: {type: plug, params: {color: lightgreen}}, hotspot: e}
 
   - {name: p9, type: point, at: p8 - (0;30)}
-  - {style: name, at: p9 - (10;0), text: hotspot}
+  - {type: name, at: p9 - (10;0), text: hotspot}
   - {type: line, from: p9, to: p9 + (180;0), arrow: {start: {type: circle, fill: white, hotspot: n}, end: {type: arrow, hotspot: w, clip: false}}}
 
   # anchors on lines: 30% of the length

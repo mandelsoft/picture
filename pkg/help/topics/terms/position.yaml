@@ -4,3 +4,6 @@ entries:
     - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
       section: Curved text
       anchor: curved-text
+    - text: 'keep: unchanged, only the point it is placed at is mapped like the shape (with a `position` it is placed at the anchor of the result)'
+      section: Texts of warped and distorted shapes
+      anchor: texts-of-warped-shapes

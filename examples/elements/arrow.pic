@@ -3,33 +3,33 @@
 # the default hotspots of the symbols are put onto them.
 background: white
 
-style a: arrow stroke: 1.2
-style name: text with e text: {size: 10, color: dimgray}
-style end: circle radius: 1.6 fill: crimson stroke: none
+type a: arrow stroke: 1.2
+type name: text with e text: {size: 10, color: dimgray}
+type end: circle radius: 1.6 fill: crimson stroke: none
 
 p: point at "0;0"
-"default / stealth, vee" style name at p - (10,0)
-style a from p to p + (120,0)
-style a from p + (160,0) to p + (280,0) arrow: {start: "stealth", end: "vee"}
+name "default / stealth, vee" at p - (10,0)
+a from p to p + (120,0)
+a from p + (160,0) to p + (280,0) arrow: {start: "stealth", end: "vee"}
 q: point at p - (0,30)
-"open, half / diamond" style name at q - (10,0)
-style a from q to q + (120,0) arrow: {start: "open", end: "half"}
-style a from q + (160,0) to q + (280,0) arrow: {start: "hollow diamond", end: "diamond"}
+name "open, half / diamond" at q - (10,0)
+a from q to q + (120,0) arrow: {start: "open", end: "half"}
+a from q + (160,0) to q + (280,0) arrow: {start: "hollow diamond", end: "diamond"}
 r: point at q - (0,30)
-"circle, dot / square" style name at r - (10,0)
-style a from r to r + (120,0) arrow: {start: "hollow circle", end: "dot"}
-style a from r + (160,0) to r + (280,0) arrow: {start: "gold square", end: "hollow square"}
+name "circle, dot / square" at r - (10,0)
+a from r to r + (120,0) arrow: {start: "hollow circle", end: "dot"}
+a from r + (160,0) to r + (280,0) arrow: {start: "gold square", end: "hollow square"}
 s: point at r - (0,30)
-"bar, tee / cross, crow" style name at s - (10,0)
-style a from s to s + (120,0) arrow: {start: "bar", end: "tee"}
-style a from s + (160,0) to s + (280,0) arrow: {start: "cross", end: "crow"}
+name "bar, tee / cross, crow" at s - (10,0)
+a from s to s + (120,0) arrow: {start: "bar", end: "tee"}
+a from s + (160,0) to s + (280,0) arrow: {start: "cross", end: "crow"}
 t: point at s - (0,30)
-"size, element as symbol" style name at t - (10,0)
-style a from t to t + (120,0) arrow: {end: {type: "triangle", size: 16, width: 12, fill: orange}}
-style a from t + (160,0) to t + (280,0) arrow: {end: {element: {type: star, radius: 9, fill: gold}}}
+name "size, element as symbol" at t - (10,0)
+a from t to t + (120,0) arrow: {end: {type: "triangle", size: 16, width: 12, fill: orange}}
+a from t + (160,0) to t + (280,0) arrow: {end: {element: {type: star, radius: 9, fill: gold}}}
 # the end points of the lines
 repeat row in ["p", "q", "r", "s", "t"] {
   repeat x in [0, 120, 160, 280] {
-    style end at row + (x,0)
+    end at row + (x,0)
   }
 }

@@ -10,33 +10,34 @@
 # than the radius of the bend, else it folds.
 background: white
 
-style labelled: diamond 130x110 fill: mistyrose labels: [{value: "at the tip", follow, gap: 4, \
-    color: steelblue}, {value: "at the side", follow, position: "sw", gap: 4, color: crimson}, \
-    {value: "inside", follow, inside, position: "ne", gap: 4, size: 10, color: gray}]
 style "path": stroke: {width: 1, color: gray, dash: [4, 3]}
 
+type labelled: diamond 130x110 fill: mistyrose labels: [{value: "at the tip", follow, gap: 4, \
+    color: steelblue}, {value: "at the side", follow, position: "sw", gap: 4, color: crimson}, \
+    {value: "inside", follow, inside, position: "ne", gap: 4, size: 10, color: gray}]
+
 # side center
-original: "center" style labelled
+original: labelled "center"
 line style path from original.w to original.e
-center: "center" style labelled warp: {points: [[0, 0], [65, 45], [130, 0]], arc, \
-    stroke: {width: 1, color: gray, dash: [4, 3]}} at original.c + (220,0)
+center: labelled "center" warp: {points: [[0, 0], [65, 45], [130, 0]], arc, stroke: {width: 1, \
+    color: gray, dash: [4, 3]}} at original.c + (220,0)
 # side above
-original2: "above" style labelled at original.c + (0,-230)
+original2: labelled "above" at original.c + (0,-230)
 line style path from original2.s + (-65,0) to original2.s + (65,0)
-"above": "above" style labelled warp: {points: [[0, 0], [65, 45], [130, 0]], arc, above, \
+"above": labelled "above" warp: {points: [[0, 0], [65, 45], [130, 0]], arc, above, \
     stroke: {width: 1, color: gray, dash: [4, 3]}} at original2.c + (220,0)
 # side below
-original3: "below" style labelled at original2.c + (0,-270)
+original3: labelled "below" at original2.c + (0,-270)
 line style path from original3.n + (-65,0) to original3.n + (65,0)
-"below": "below" style labelled warp: {points: [[0, 0], [65, -45], [130, 0]], arc, below, \
+"below": labelled "below" warp: {points: [[0, 0], [65, -45], [130, 0]], arc, below, \
     stroke: {width: 1, color: gray, dash: [4, 3]}} at original3.c + (220,0)
 # side above with a gap: the diamond 30 above the path
-original4: "gap 30" style labelled at original.c + (540,0)
+original4: labelled "gap 30" at original.c + (540,0)
 line style path from original4.s + (-65,-30) to original4.s + (65,-30)
-"gap": "gap 30" style labelled warp: {points: [[0, 0], [65, 45], [130, 0]], arc, above, gap: 30, \
+"gap": labelled "gap 30" warp: {points: [[0, 0], [65, 45], [130, 0]], arc, above, gap: 30, \
     stroke: {width: 1, color: gray, dash: [4, 3]}} at original4.c + (220,0)
 # a negative gap: the path runs 30 inside of the diamond
-original5: "gap -30" style labelled at original4.c + (0,-260)
+original5: labelled "gap -30" at original4.c + (0,-260)
 line style path from original5.s + (-65,30) to original5.s + (65,30)
-negative: "gap -30" style labelled warp: {points: [[0, 0], [65, 45], [130, 0]], arc, above, \
-    gap: -30, stroke: {width: 1, color: gray, dash: [4, 3]}} at original5.c + (220,0)
+negative: labelled "gap -30" warp: {points: [[0, 0], [65, 45], [130, 0]], arc, above, gap: -30, \
+    stroke: {width: 1, color: gray, dash: [4, 3]}} at original5.c + (220,0)

@@ -7,7 +7,7 @@
 # without ${...} is read as value if it is an expression of literals
 # (1in * 2), else it is a text; a leading backslash makes it a text (\5mm).
 background: white
-styles:
+types:
   hint: {type: text, text: {size: 10, color: gray}}
   title: {type: text, text: {size: 12, bold: true}}
 components:
@@ -27,14 +27,14 @@ components:
       - {type: text, text: {value: "${v}: ${type(v)}", size: 10}, anchor: w}
 elements:
   # lengths with units
-  - {style: title, text: "lengths", anchor: w, at: 0;0}
+  - {type: title, text: "lengths", anchor: w, at: 0;0}
   - {name: l1, type: bar, params: {w: 1cm}, anchor: w, at: 0;-8mm}
   - {name: l2, type: bar, params: {w: 1in}, anchor: w, at: 0;-16mm}
   - {name: l3, type: bar, params: {w: 72pt}, anchor: w, at: 0;-24mm}
   - {name: l4, type: bar, params: {w: "${2cm + 5mm}"}, anchor: w, at: 0;-32mm}
 
   # angles with units and percentages of the full circle
-  - {style: title, text: "angles", anchor: w, at: 8cm;0}
+  - {type: title, text: "angles", anchor: w, at: 8cm;0}
   - {type: turned, params: {a: 30deg}, at: 9cm;-15mm}
   - {type: turned, params: {a: 0.25rad}, at: 11.5cm;-15mm}
   - {type: turned, params: {a: 0.1turn}, at: 14cm;-15mm}
@@ -43,10 +43,10 @@ elements:
   - {type: arrow, from: o, to: "o + 2cm@0", stroke: steelblue}
   - {type: arrow, from: o, to: "o + 2cm@30deg", stroke: steelblue}
   - {type: arrow, from: o, to: "o + 2cm@0.125turn", stroke: steelblue}
-  - {style: hint, text: "o + 2cm@0, @30deg, @0.125turn", anchor: w, at: o + (2.6cm;0)}
+  - {type: hint, text: "o + 2cm@0, @30deg, @0.125turn", anchor: w, at: o + (2.6cm;0)}
 
   # lengths relative to the base: the width of the frame
-  - {style: title, text: "relative to the frame (10cm)", anchor: w, at: 0;-45mm}
+  - {type: title, text: "relative to the frame (10cm)", anchor: w, at: 0;-45mm}
   - {name: fr, type: box, size: [10cm, 26mm], fill: none, stroke: {color: gray, dash: [4, 3]}, anchor: nw, at: 0;-50mm}
   - name: f
     type: group
@@ -60,7 +60,7 @@ elements:
       - {type: box, width: 2cm + 10%, height: 6mm, fill: palegreen, text: {value: "2cm + 10%", size: 10}}
 
   # parameters: literals are values, a backslash makes a text
-  - {style: title, text: "parameters", anchor: w, at: 13cm;-45mm}
+  - {type: title, text: "parameters", anchor: w, at: 13cm;-45mm}
   - {type: label, params: {v: 1in}, anchor: w, at: 13cm;-53mm}
   - {type: label, params: {v: 1in * 2}, anchor: w, at: 13cm;-59mm}
   - {type: label, params: {v: 1in / 1cm}, anchor: w, at: 13cm;-65mm}

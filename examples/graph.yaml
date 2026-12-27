@@ -2,7 +2,7 @@
 # free node (moved with it as a rigid cluster), a node fixed relative to an
 # element outside of the graph, and an element the free nodes avoid
 background: white
-styles:
+types:
   n: {type: circle, radius: 18, fill: aliceblue, stroke: "1 steelblue"}
 elements:
   - {name: ext, type: box, size: [150, 90], text: "outside (avoided)", fill: lightyellow, stroke: "1 goldenrod", at: (0;0)}
@@ -13,12 +13,12 @@ elements:
     edgeDefaults: {type: arrow, stroke: "1.2 dimgray"}
     nodes:
       - {name: x, type: box, size: [60, 26], text: "x @ ext", fill: mistyrose, at: ext.e + (50;0), anchor: w}
-      - {name: a, style: n, text: a}
+      - {name: a, type: n, text: a}
       - {name: b, type: box, size: [60, 26], text: "b @ a", fill: honeydew, at: a.e + (40;0), anchor: w}
-      - {name: c, style: n, text: c}
-      - {name: d, style: n, text: d}
-      - {name: e, style: n, text: e}
-      - {name: f, style: n, text: f}
+      - {name: c, type: n, text: c}
+      - {name: d, type: n, text: d}
+      - {name: e, type: n, text: e}
+      - {name: f, type: n, text: f}
     edges:
       # the edges take the edgeDefaults, single settings are overridden
       - {from: x.*, to: a.*}

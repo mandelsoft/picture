@@ -13,7 +13,9 @@ fields:
       doc: is the distance between elements placed by flow.
     - name: outline
       doc: 'is the element whose outline is the outline of the instances (for clip mode and the compass anchors), default: the bounding box.'
-    - name: styleScope
-      doc: 'is the scope styles are searched in that are not defined by the component: dynamic (the instance and its enclosing elements) or static (the document). Default: the document''s styleScope.'
+    - name: restyle
+      doc: changes the look of styles and types for the elements of the component, like restyle of elements.
     - name: styles
-      doc: are named styles for the elements of the component.
+      doc: are named styles for the elements of the component. They hide styles of the same name of the document.
+    - name: types
+      doc: are named element types for the elements of the component. They hide types of the same name of the document.

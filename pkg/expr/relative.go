@@ -81,6 +81,33 @@ func relative(mk func(lits []node) node, vals ...Value) Relative {
 	return Relative{mk(lits)}
 }
 
+// probes are the bases a value depending on the base is checked with: a
+// length, an angle and a number.
+var probes = []Quantity{Px(100), Degrees(360), {Kind: KindNumber, V: 1}}
+
+// checked returns a value depending on the base if it can be evaluated for
+// a base of some kind, else the error: operands of kinds that do not fit
+// for any base ((2cm + 10%) * 2cm) are reported where the value is formed,
+// not only where it is used.
+func checked(v Value) (Value, error) {
+	r, ok := v.(Relative)
+	if !ok {
+		return v, nil
+	}
+	var first error
+	for _, b := range probes {
+		_, err := r.n.eval(&ctx{env: NewEnv(nil), base: &b})
+		if err == nil {
+			return v, nil
+		}
+		// prefer the error of the operation to that of the probe base
+		if first == nil || strings.Contains(first.Error(), "a ratio of") {
+			first = err
+		}
+	}
+	return nil, first
+}
+
 func lit(v Value) node {
 	if r, ok := v.(Relative); ok {
 		return r.n

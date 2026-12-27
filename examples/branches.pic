@@ -7,28 +7,28 @@
 # presentation programs.
 background: white
 
-style node: box 60x30 fill: aliceblue stroke: "1 steelblue"
+type node: box 60x30 fill: aliceblue stroke: "1 steelblue"
 
 # fan out, straight and manhattan
-a: "A" style node
-b: "B" style node at a.c + (-90,-90)
-c: "C" style node at a.c + (0,-90)
-d: "D" style node at a.c + (90,-90)
+a: node "A"
+b: node "B" at a.c + (-90,-90)
+c: node "C" at a.c + (0,-90)
+d: node "D" at a.c + (90,-90)
 arrow from a.* to ["b.*", "c.*", "d.*"] junction: a.c + (0,-45)
-e: "E" style node at a.c + (290,0)
-f: "F" style node at e.c + (-90,-90)
-g: "G" style node at e.c + (90,-90)
+e: node "E" at a.c + (290,0)
+f: node "F" at e.c + (-90,-90)
+g: node "G" at e.c + (90,-90)
 l1: arrow from e.s to ["f.n", "g.n"] manhattan junction: e.c + (0,-45) <->
 circle radius: 3 fill: crimson stroke: none at l1.junction
 # merging lines: several starts, one end
-m: "M" style node at a.c + (-90,-200)
-n: "N" style node at a.c + (90,-200)
-o: "O" style node at a.c + (0,-290)
+m: node "M" at a.c + (-90,-200)
+n: node "N" at a.c + (90,-200)
+o: node "O" at a.c + (0,-290)
 line from ["m.s", "n.s"] to o.n manhattan junction: o.c + (0,45) -> stroke: "1.5 seagreen"
 # block arrows: a T arrow between elements and a cross arrow
-h: "H" style node at e.c + (0,-200)
-i: "I" style node at h.c + (-110,-70)
-k: "K" style node at h.c + (110,-70)
+h: node "H" at e.c + (0,-200)
+i: node "I" at h.c + (-110,-70)
+k: node "K" at h.c + (110,-70)
 arrow block: 14 fill: lightsteelblue stroke: "1 steelblue" from h.* to ["i.*", "k.*"] \
     junction: h.c + (0,-70) gap: 4
 p: point at a.c + (0,-400)

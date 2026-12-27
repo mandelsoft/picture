@@ -4,4 +4,4 @@ entries:
     - text: keep the orientation relative to the canvas when enclosing groups or instances are rotated, see Upright elements
       section: Upright elements
       anchor: upright-elements
-      more: 'Rotating a group or an instance rotates its elements with it. With `upright: true` an element keeps its orientation relative to the canvas: only its position (its center) is rotated with the enclosing elements, for example a text in a rotated sign. A `rotate` of an upright element is the rotation relative to the canvas.'
+      more: 'Rotating a group or an instance rotates its elements with it. With `upright: true` an element keeps its orientation relative to the canvas: only its position (its center) is rotated with the enclosing elements, for example a text in a rotated sign. A `rotate` of an upright element is the rotation relative to the canvas. At an instance or group `upright` applies to it as a whole (its parts keep their places in it); it is given where the element is used, for elements of components from outside with `restyle` (`restyle: {.c: {upright: true}}`).'

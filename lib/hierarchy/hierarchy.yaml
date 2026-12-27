@@ -95,7 +95,7 @@ components:
       downs: "${ownDowns()}"
       length: "${ownLength(0)}"
       lines: "${lines(0)}"
-    styles:
+    types:
       treeEdge: {type: line, route: manhattan}
     elements:
       - {name: n, use: "${node}", at: "${pt(root(), line(0))}", anchor: c}
@@ -105,4 +105,4 @@ components:
             use: "${inherit(e)}"
             at: "${isTree(e) ? pt(x0(k), mstart(e)) : pt(x0(k) + cs(e) / 2, line(1))}"
             anchor: "${isTree(e) ? 'origin' : 'c'}"
-          - {from: "n.${out()}", to: "c${k}.${isTree(e) ? 'n.' : ''}${inn()}", style: [treeEdge, "${edges}"]}
+          - {from: "n.${out()}", to: "c${k}.${isTree(e) ? 'n.' : ''}${inn()}", type: treeEdge, style: "${edges}"}

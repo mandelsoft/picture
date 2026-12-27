@@ -4,7 +4,7 @@ package library
 
 import "github.com/mandelsoft/picture/pkg/frontends/composer"
 
-// IconInstance is an instance of the component icon of the library (flags): a detailed national flag (with coat of arms and emblem): an image of flag-icons (MIT), loaded by URL; flat, it cannot wave.
+// IconInstance is an instance of the component icon of the library (flags): a detailed national flag (with coat of arms and emblem): the image svg/<code>.svg of flag-icons (MIT) of the library entry, drawn as paths (vector): it can wave (the cloth of flag).
 type IconInstance struct {
 	*composer.Instance
 }
@@ -36,9 +36,15 @@ func (i *IconInstance) H(v any) *IconInstance {
 	return i
 }
 
-// Square sets the square image (1x1) instead of 4x3 (default false).
+// Square sets the square (h x h): the middle of the 4x3 image (default false).
 func (i *IconInstance) Square(v any) *IconInstance {
 	i.Param("square", v)
+	return i
+}
+
+// Vector sets the drawn as paths (it can wave), else as image (smaller SVG output) (default true).
+func (i *IconInstance) Vector(v any) *IconInstance {
+	i.Param("vector", v)
 	return i
 }
 

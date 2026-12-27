@@ -5,15 +5,15 @@ background: white
 
 let anchors = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 
-style shape: ellipse 100x50 rotate: 30 fill: aliceblue stroke: "1.5 steelblue"
-style mark: circle radius: 3 fill: crimson stroke: none
-style tag: text text: {size: 8, color: crimson}
+type shape: ellipse 100x50 rotate: 30 fill: aliceblue stroke: "1.5 steelblue"
+type mark: circle radius: 3 fill: crimson stroke: none
+type tag: text text: {size: 8, color: crimson}
 
 repeat c in ["rotated", "fixed"] {
-  b_${c}: style shape at (${c == 'rotated' ? 0 : 200},0) compass: c \
-      caption: {value: "compass: ${c}", gap: 14}
+  b_${c}: shape at (${c == 'rotated' ? 0 : 200},0) compass: c caption: {value: "compass: ${c}", \
+      gap: 14}
   repeat a, k in anchors {
-    style mark at b_${c}.${a}
-    style tag text: a at b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})
+    mark at b_${c}.${a}
+    tag text: a at b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})
   }
 }

@@ -9,6 +9,9 @@
 # than the radius of the bend, else it folds.
 background: white
 styles:
+  path:
+    stroke: {width: 1, color: gray, dash: [4, 3]}
+types:
   labelled:
     type: diamond
     size: [130, 110]
@@ -17,46 +20,44 @@ styles:
       - {value: at the tip, follow: true, gap: 4, color: steelblue}
       - {value: at the side, follow: true, position: sw, gap: 4, color: crimson}
       - {value: inside, follow: true, inside: true, position: ne, gap: 4, size: 10, color: gray}
-  path:
-    stroke: {width: 1, color: gray, dash: [4, 3]}
 elements:
   # side center
-  - {name: original, style: labelled, text: center}
+  - {name: original, type: labelled, text: center}
   - {type: line, style: path, from: original.w, to: original.e}
   - name: center
-    style: labelled
+    type: labelled
     text: center
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original.c + (220;0)
   # side above
-  - {name: original2, style: labelled, text: above, at: original.c + (0;-230)}
+  - {name: original2, type: labelled, text: above, at: original.c + (0;-230)}
   - {type: line, style: path, from: original2.s + (-65;0), to: original2.s + (65;0)}
   - name: above
-    style: labelled
+    type: labelled
     text: above
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, side: above, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original2.c + (220;0)
   # side below
-  - {name: original3, style: labelled, text: below, at: original2.c + (0;-270)}
+  - {name: original3, type: labelled, text: below, at: original2.c + (0;-270)}
   - {type: line, style: path, from: original3.n + (-65;0), to: original3.n + (65;0)}
   - name: below
-    style: labelled
+    type: labelled
     text: below
     warp: {points: [[0, 0], [65, -45], [130, 0]], route: arc, side: below, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original3.c + (220;0)
   # side above with a gap: the diamond 30 above the path
-  - {name: original4, style: labelled, text: gap 30, at: original.c + (540;0)}
+  - {name: original4, type: labelled, text: gap 30, at: original.c + (540;0)}
   - {type: line, style: path, from: original4.s + (-65;-30), to: original4.s + (65;-30)}
   - name: gap
-    style: labelled
+    type: labelled
     text: gap 30
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, side: above, gap: 30, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original4.c + (220;0)
   # a negative gap: the path runs 30 inside of the diamond
-  - {name: original5, style: labelled, text: gap -30, at: original4.c + (0;-260)}
+  - {name: original5, type: labelled, text: gap -30, at: original4.c + (0;-260)}
   - {type: line, style: path, from: original5.s + (-65;30), to: original5.s + (65;30)}
   - name: negative
-    style: labelled
+    type: labelled
     text: gap -30
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, side: above, gap: -30, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original5.c + (220;0)

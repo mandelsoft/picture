@@ -248,32 +248,34 @@ elements:
 })
 
 var _ = Describe("Styles", func() {
-	It("are scoped", func() {
+	It("are searched where they are written", func() {
 		l := layoutOf(`
 styles:
-  node: {type: box, fill: red, stroke: "1 black"}
+  look: {fill: red, stroke: "1 black"}
   box: {fill: yellow}
+types:
+  node: {type: box, style: look}
 components:
   card:
-    styleScope: dynamic
     styles:
-      node: {style: node, fill: green}      # extends the outer node
+      own: {fill: green}
     elements:
-      - {name: a, style: node}
-      - {name: b, style: special}            # found at the instance
+      - {name: a, type: node}
+      - {name: b, type: box, style: own}
 elements:
-  - {name: top, style: node}
+  - {name: top, type: node}
   - name: g
     styles:
-      node: {style: node, stroke: "2 blue"} # extends and overrides
+      local: {fill: white}
+      box: {fill: orange}                 # type style of the group
+    types:
       special: {type: circle, fill: purple}
     elements:
-      - {name: x, style: node}
-      - name: h
-        styles: {node: {fill: white}}       # hides without extending
-        elements: [{name: y, style: node}]
-      - {name: c, type: card}
-  - {name: z, type: box}
+      - {name: x, type: box, style: local}
+      - {name: y, type: special}
+      - {name: z, type: box}
+      - {name: c, type: card}             # boxes of the card: the type style of the document
+  - {name: w, type: box}
 `)
 		check := func(typ, fill, stroke string, path ...string) {
 			e := nodeAt(l, path...).el
@@ -289,11 +291,46 @@ elements:
 			}
 		}
 		check("box", "red", "black", "top")
-		check("box", "red", "blue", "g", "x")
-		check("", "white", "", "g", "h", "y")
-		check("box", "green", "blue", "g", "c", "a")
-		check("circle", "purple", "", "g", "c", "b")
-		check("box", "yellow", "", "z")
+		check("box", "white", "", "g", "x")
+		check("circle", "purple", "", "g", "y")
+		check("box", "orange", "", "g", "z")
+		check("box", "red", "black", "g", "c", "a")
+		check("box", "green", "", "g", "c", "b")
+		check("box", "yellow", "", "w")
+	})
+
+	It("hide the names of enclosing scopes", func() {
+		l := layoutOf(`
+styles:
+  s: {fill: red}
+types:
+  t: {type: box, fill: red}
+components:
+  c:
+    styles: {s: {fill: green}}
+    types: {t: {type: circle, fill: green}}
+    elements: [{name: a, type: t}, {name: b, type: box, style: s}]
+elements:
+  - {name: a, type: t}
+  - {name: b, type: box, style: s}
+  - name: g
+    styles: {s: {style: s, stroke: "2 blue"}}    # based on the outer s
+    types: {t: {type: t, stroke: "2 blue"}}      # based on the outer t
+    elements: [{name: a, type: t}, {name: b, type: box, style: s}, {name: c, type: c}]
+`)
+		for _, p := range [][]string{{"a"}, {"b"}} {
+			Expect(fillOf(nodeAt(l, p...))).To(Equal("red"), p[0])
+		}
+		for _, p := range [][]string{{"g", "a"}, {"g", "b"}} {
+			Expect(fillOf(nodeAt(l, p...))).To(Equal("red"), p[1])
+			Expect(nodeAt(l, p...).el.Stroke.Color).To(Equal("blue"), p[1])
+		}
+		Expect(nodeAt(l, "g", "a").el.Type).To(Equal("box"))
+		Expect(nodeAt(l, "g", "c", "a").el.Type).To(Equal("circle"))
+		for _, p := range [][]string{{"g", "c", "a"}, {"g", "c", "b"}} {
+			Expect(fillOf(nodeAt(l, p...))).To(Equal("green"), p[2])
+		}
+		Expect(renderError("types: {t: {type: t}}\nelements: [{type: t}]")).To(MatchError(ContainSubstring(`type "t" is based on a type of its own name, but no enclosing scope defines "t"`)))
 	})
 
 	It("detect cycles", func() {
@@ -304,50 +341,17 @@ elements:
 		renderError("elements: [{name: g, styles: {s: {fill: red}}, elements: [{type: box}]}, {type: box, style: s}]")
 	})
 
-	const scopeSrc = `
-%s
-styles:
-  node: {type: box, fill: red}
-components:
-  dyn:
-    %s
-    elements: [{name: a, style: node}]
-  fixed:
-    styleScope: static
-    styles: {node: {style: node, stroke: "2 blue"}}
-    elements: [{name: a, style: node}]
-elements:
-  - name: g
-    styles: {node: {fill: green}}
-    elements:
-      - {name: d, type: dyn}
-      - {name: f, type: fixed}
-`
-
-	DescribeTable("use the static or dynamic scope in components",
-		func(doc, def, dyn string) {
-			l := layoutOf(fmt.Sprintf(scopeSrc, doc, def))
-			Expect(fillOf(nodeAt(l, "g", "d", "a"))).To(Equal(dyn))
-			f := nodeAt(l, "g", "f", "a").el
-			Expect(f.Fill.Color).To(Equal("red"))
-			Expect(f.Stroke).NotTo(BeNil())
-			Expect(f.Stroke.Color).To(Equal("blue"))
-		},
-		Entry("default", "", "", "red"),
-		Entry("document dynamic", "styleScope: dynamic", "", "green"),
-		Entry("document static", "styleScope: static", "", "red"),
-		Entry("component dynamic", "styleScope: static", "styleScope: dynamic", "green"),
-		Entry("component static", "styleScope: dynamic", "styleScope: static", "red"),
-	)
-
-	It("reject invalid style scopes", func() {
-		renderError("components: {d: {styleScope: lexical, elements: [{type: box}]}}\nelements: [{type: d}]")
+	It("of instances are not visible in the component", func() {
+		Expect(renderError(`
+components: {c: {elements: [{type: box, style: s}]}}
+elements: [{name: g, styles: {s: {fill: red}}, elements: [{type: c}]}]
+`)).To(MatchError(ContainSubstring(`unknown style "s"`)))
 	})
 
 	It("provide text styles", func() {
 		l := layoutOf(`
 styles:
-  note: {type: text, text: {size: 8, color: gray, italic: true}}
+  note: {text: {size: 8, color: gray, italic: true}}
   warn: {style: note, text: {color: red, style: note}}
   big: {text: {size: 20}}
 elements:
@@ -356,7 +360,7 @@ elements:
   - {name: c, type: box, caption: {value: C, style: warn}}
   - {name: d, type: box, text: {value: D, style: big}}
   - name: g
-    styles:
+    restyle:
       note: {text: {size: 30}}
     elements:
       - {name: e, type: box, caption: {value: E, style: note}}
@@ -384,6 +388,7 @@ styles:
   box: {fill: aliceblue}
   line: {stroke: "2 seagreen"}
   oval: {fill: mistyrose}
+types:
   disc: {type: ellipse, size: [40, 20]}
 elements:
   - {name: a, type: box}
@@ -391,7 +396,7 @@ elements:
   - {name: c}
   - {name: l1, from: 0;0, to: 50;0}
   - {name: l2, type: connector, from: 0;10, to: 50;10}
-  - {name: e, style: disc}
+  - {name: e, type: disc}
   - name: g
     styles:
       rectangle: {fill: white}
@@ -409,6 +414,154 @@ elements:
 		// inner scope wins, also with an alias name
 		Expect(fillOf(nodeAt(l, "g", "x"))).To(Equal("white"))
 	})
+})
+
+var _ = Describe("Types", func() {
+	It("are built-in types, components or other types with settings and styles", func() {
+		l := layoutOf(`
+defaults: {fill: gray}
+styles:
+  look: {fill: gold, stroke: "1 black"}
+  node: {stroke: "3 blue"}        # the type style of the type node
+  box: {corners: 4}
+  label: {text: {size: 20}}
+types:
+  node: {type: box, style: look, size: [60, 30]}
+  warn: {type: node, fill: tomato}
+  label: {type: text, anchor: w}
+  card: {type: frame, scale: 2}
+components:
+  frame:
+    elements: [{name: r, type: rect, size: [10, 10]}]
+elements:
+  - {name: a, type: node}
+  - {name: b, type: warn, fill: white}
+  - {name: t, type: label, text: x}
+  - {name: c, type: card}
+`)
+		a, b := l.root.byName["a"], l.root.byName["b"]
+		Expect(a.typ).To(Equal("box"))
+		Expect(fillOf(a)).To(Equal("gold"))
+		Expect(a.el.Stroke.Color).To(Equal("blue"))
+		Expect(a.el.Corners).NotTo(BeEmpty())
+		Expect(width(l, "a")).To(BeNumerically("~", 60, 1e-9))
+		Expect(b.typ).To(Equal("box"))
+		Expect(fillOf(b)).To(Equal("white"))
+		Expect(b.el.Stroke.Color).To(Equal("blue"))
+		// the defaults of the base type: no fill for texts
+		t := l.root.byName["t"]
+		Expect(t.typ).To(Equal("text"))
+		Expect(t.el.Fill).To(BeNil())
+		Expect(t.el.Text.Size).To(HaveValue(Equal(spec.Absolute(20))))
+		Expect(t.el.Anchor).To(Equal("w"))
+		Expect(width(l, "c.r")).To(BeNumerically("~", 20, 1e-9))
+	})
+
+	DescribeTable("report invalid definitions",
+		func(src, msg string) {
+			Expect(renderError(src)).To(MatchError(ContainSubstring(msg)))
+		},
+		Entry("style with type", "styles: {s: {type: box}}\nelements: [{style: s}]", `style "s" sets the type "box": a style only sets the look, types are defined in types`),
+		Entry("style spec with type", "elements: [{type: box, style: [{type: circle}]}]", "a style only sets the look"),
+		Entry("type without base", "types: {t: {fill: red}}\nelements: [{type: t}]", `type "t": the type it is based on is missing`),
+		Entry("unknown base", "types: {t: {type: nosuch}}\nelements: [{type: t}]", `unknown element type "nosuch"`),
+		Entry("built-in name", "types: {box: {type: rect}}\nelements: [{type: box}]", `type "box": the name is a built-in element type`),
+		Entry("component name", "components: {c: {elements: [{type: box}]}}\ntypes: {c: {type: box}}\nelements: [{type: c}]", `type "c": the name is a component`),
+		Entry("cycle", "types: {p: {type: q}, q: {type: p}}\nelements: [{type: p}]", "refer to each other"),
+	)
+})
+
+var _ = Describe("Restyle", func() {
+	const src = `
+styles:
+  look: {fill: red}
+  label: {text: {size: 10}}
+types:
+  node: {type: box, style: look}
+components:
+  themed:
+    elements:
+      - {name: a, type: node}
+      - {name: b, type: box, caption: {value: B, style: label}}
+      - {name: inner, type: deep}
+  own:
+    types: {ownNode: {type: box, fill: gray}}
+    elements: [{name: a, type: ownNode}]
+  deep:
+    elements: [{name: x, type: node}]
+%s
+elements:
+  - name: g
+    %s
+    elements:
+      - {name: t, type: themed}
+      - {name: o, type: own}
+      - {name: n, type: node}
+  - {name: out, type: node}
+`
+	render := func(doc, group string) *layout {
+		return layoutOf(fmt.Sprintf(src, doc, group))
+	}
+
+	It("changes styles and types through instances", func() {
+		l := render("", "restyle: {node: {fill: green}, look: {stroke: \"2 blue\"}, box: {corners: 4}, label: {text: {size: 20}}}")
+		Expect(fillOf(nodeAt(l, "g", "t", "a"))).To(Equal("green"))
+		Expect(nodeAt(l, "g", "t", "a").el.Stroke.Color).To(Equal("blue"))
+		Expect(fillOf(nodeAt(l, "g", "t", "inner", "x"))).To(Equal("green"))
+		Expect(fillOf(nodeAt(l, "g", "n"))).To(Equal("green"))
+		Expect(nodeAt(l, "g", "t", "b").el.Corners).NotTo(BeEmpty())
+		Expect(nodeAt(l, "g", "t", "b").el.Caption.Size).To(HaveValue(Equal(spec.Absolute(20))))
+		// own types are not changed, outside nothing is changed
+		Expect(fillOf(nodeAt(l, "g", "o", "a"))).To(Equal("gray"))
+		Expect(fillOf(nodeAt(l, "out"))).To(Equal("red"))
+		Expect(nodeAt(l, "out").el.Stroke).To(BeNil())
+	})
+
+	It("changes elements given by their path, overriding their settings", func() {
+		l := render("restyle: {.g.t.inner.x: {fill: gold}, .out: {fill: white}}", "restyle: {node: {fill: green}, .t.a: {fill: navy, restyle: {node: {fill: pink}}}, .o: {restyle: {.a: {fill: black}}}}")
+		Expect(fillOf(nodeAt(l, "g", "t", "a"))).To(Equal("navy"))
+		Expect(fillOf(nodeAt(l, "g", "t", "inner", "x"))).To(Equal("gold"))
+		Expect(fillOf(nodeAt(l, "g", "o", "a"))).To(Equal("black"))
+		Expect(fillOf(nodeAt(l, "g", "n"))).To(Equal("green"))
+		Expect(fillOf(nodeAt(l, "out"))).To(Equal("white"))
+	})
+
+	It("applies inner restyles after outer ones", func() {
+		l := render("restyle: {node: {fill: green, stroke: \"3 blue\"}}", "restyle: {node: {fill: white}}")
+		Expect(fillOf(nodeAt(l, "g", "n"))).To(Equal("white"))
+		Expect(nodeAt(l, "g", "n").el.Stroke.Color).To(Equal("blue"))
+		Expect(fillOf(nodeAt(l, "out"))).To(Equal("green"))
+	})
+
+	It("changes inner definitions of the same name only by paths", func() {
+		l := layoutOf(`
+types:
+  node: {type: box, fill: red}
+components:
+  card:
+    types: {node: {type: circle, fill: white}}  # a type of its own of the same name
+    elements: [{name: a, type: node}]
+elements:
+  - {name: c1, type: card, restyle: {node: {fill: green}}}
+  - {name: c2, type: card}
+  - {name: n, type: node}
+restyle:
+  .c2: {restyle: {node: {fill: gold}}}   # node of the component card
+`)
+		Expect(fillOf(nodeAt(l, "c1", "a"))).To(Equal("white"))
+		Expect(fillOf(nodeAt(l, "c2", "a"))).To(Equal("gold"))
+		Expect(fillOf(nodeAt(l, "n"))).To(Equal("red"))
+	})
+
+	DescribeTable("reports errors",
+		func(doc, group, msg string) {
+			Expect(renderError(fmt.Sprintf(src, doc, group))).To(MatchError(ContainSubstring(msg)))
+		},
+		Entry("unknown name", "", "restyle: {nosuch: {fill: red}}", `restyle "nosuch": unknown style or type`),
+		Entry("type", "", "restyle: {node: {type: circle}}", `restyle "node": the settings set the type "circle": types cannot be changed`),
+		Entry("unknown path", "restyle: {.g.nosuch: {fill: red}}", "", `restyle ".g.nosuch": no element with this path`),
+		Entry("invalid path", "restyle: {.g..t: {fill: red}}", "", `invalid path`),
+	)
 })
 
 var _ = Describe("Groups", func() {

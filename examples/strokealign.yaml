@@ -5,17 +5,18 @@
 background: white
 gap: 50
 styles:
+  oval: {size: [80, 50], fill: honeydew}
+types:
   shape: {type: box, size: [80, 50], fill: lightsteelblue, corners: 8, stroke: {width: 10, color: steelblue, opacity: 0.7}}
   ref: {type: box, size: [80, 50], fill: none, corners: 8, stroke: "0.8 red"}
   tri: {type: triangle, size: [70, 60], fill: honeydew}
-  oval: {type: ellipse, size: [80, 50], fill: honeydew}
 elements:
   - repeat: {var: a, index: i, values: [center, inner, outer]}
     elements:
-      - {name: "s_${a}", style: shape, at: "(${i * 140};0)", stroke: {align: "${a}"}, caption: {value: "align: ${a}", gap: 14}}
-      - {style: ref, at: "s_${a}.c"}
-  - {name: t, style: tri, stroke: "8 seagreen outer", at: s_center.c - (0;110), caption: {value: "stroke: 8 seagreen outer", gap: 14}}
-  - {style: tri, fill: none, stroke: "0.8 red", at: t.c}
-  - {name: e, style: oval, stroke: "8 seagreen inner", at: s_inner.c - (0;110), caption: {value: "stroke: 8 seagreen inner", gap: 14}}
-  - {style: oval, fill: none, stroke: "0.8 red", at: e.c}
+      - {name: "s_${a}", type: shape, at: "(${i * 140};0)", stroke: {align: "${a}"}, caption: {value: "align: ${a}", gap: 14}}
+      - {type: ref, at: "s_${a}.c"}
+  - {name: t, type: tri, stroke: "8 seagreen outer", at: s_center.c - (0;110), caption: {value: "stroke: 8 seagreen outer", gap: 14}}
+  - {type: tri, fill: none, stroke: "0.8 red", at: t.c}
+  - {name: e, type: oval, stroke: "8 seagreen inner", at: s_inner.c - (0;110), caption: {value: "stroke: 8 seagreen inner", gap: 14}}
+  - {type: oval, fill: none, stroke: "0.8 red", at: e.c}
   - {type: line, from: e.*, to: t.*, stroke: "1.4 darkslategray", arrow: {end: {type: arrow, size: 10}}}

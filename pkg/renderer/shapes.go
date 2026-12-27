@@ -327,6 +327,9 @@ func (n *node) buildImage() error {
 	case el.Height != nil:
 		w, h = el.Height.Value*img.w/img.h, el.Height.Value
 	}
+	if el.Vector != nil && *el.Vector {
+		return n.buildVector(img, w, h)
+	}
 	n.w, n.h = w, h
 	n.verts = rectVerts(w, h)
 	return nil

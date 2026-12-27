@@ -514,6 +514,23 @@ func sceneLabels(nd *node) ([]*Text, error) {
 	for _, lb := range lbs {
 		b := lb.b
 		fs := b.fs
+		if lb.polys != nil {
+			// a text warped as a whole: its outlines as filled shape
+			l := &Text{Frame: lb.x, ScaleX: 1, ScaleY: 1, Border: Stroke{None: true},
+				Background: Paint{Color: fs.color, Opacity: fs.opacity}}
+			for _, poly := range lb.polys {
+				for k, p := range poly {
+					op := byte('L')
+					if k == 0 {
+						op = 'M'
+					}
+					l.Band = append(l.Band, Segment{Op: op, Points: []geom.Vec{lb.x.Apply(p)}})
+				}
+				l.Band = append(l.Band, Segment{Op: 'Z'})
+			}
+			res = append(res, l)
+			continue
+		}
 		l := &Text{Lines: b.lines, Widths: b.widths, Family: fs.family, Size: fs.size, Bold: fs.bold, Italic: fs.italic,
 			Underline: fs.underline, Color: fs.color, Opacity: fs.opacity, Align: fs.align, LineHeight: fs.lh,
 			Frame: lb.x, ScaleX: fs.sx, ScaleY: fs.sy, TL: lb.tl, W: b.bw, H: b.bh, Pad: b.pad,

@@ -7,7 +7,7 @@
 background: white
 gap: 40
 
-style frame: box 140x70 corners: {size: 8, round} stroke: "1 slategray"
+type frame: box 140x70 corners: {size: 8, round} stroke: "1 slategray"
 
 component badge(color = crimson) {
   r: box 56x30 fill: color corners: {size: 4, round}
@@ -16,19 +16,19 @@ component badge(color = crimson) {
 
 # sheared: skew
 sheared: [
-  f: style frame fill: aliceblue
+  f: frame fill: aliceblue
   star radius: 14 fill: gold at f.c + (-35,0)
   star radius: 14 fill: crimson at f.c + (35,0) warpable: false
 ] skew: (25, 0) caption: "skew"
 # pulled at a corner: pull
 pulled: [
-  f: style frame fill: honeydew
+  f: frame fill: honeydew
   square size: 26 fill: gold at f.c + (-35,0)
   square size: 26 fill: crimson at f.c + (35,10) warpable: false
 ] pull: [{at: "ne", by: [25, 25]}] caption: "pull"
 # laid over an arc: warp, a component instance kept
 bent: [
-  f: style frame size: (220, 50) fill: lavenderblush
+  f: frame 220x50 fill: lavenderblush
   badge color: goldenrod at f.c + (-60,0)
   badge at f.c + (60,0) warpable: false
 ] warp: {points: [[-100, 0], [0, 60], [100, 0]], arc} caption: "warp"

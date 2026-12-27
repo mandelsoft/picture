@@ -20,7 +20,7 @@ fonts:
   Go Mono: {embed: true}
 fontDirs: [fonts]          # additional font directories (relative to the description)
 
-styles:
+types:
   sample:
     type: text
     anchor: w
@@ -32,41 +32,41 @@ styles:
 
 elements:
   - {name: p1, type: point, at: 0;0}
-  - {style: name, at: p1 - (10;0), text: "sans-serif (Helvetica metrics)"}
-  - {style: sample, at: p1, text: {value: "The quick brown fox jumps over the lazy dog"}}
+  - {type: name, at: p1 - (10;0), text: "sans-serif (Helvetica metrics)"}
+  - {type: sample, at: p1, text: {value: "The quick brown fox jumps over the lazy dog"}}
 
   - {name: p2, type: point, at: p1 - (0;30)}
-  - {style: name, at: p2 - (10;0), text: "Arial bold"}
-  - {style: sample, at: p2, text: {value: "The quick brown fox jumps over the lazy dog", font: Arial, bold: true}}
+  - {type: name, at: p2 - (10;0), text: "Arial bold"}
+  - {type: sample, at: p2, text: {value: "The quick brown fox jumps over the lazy dog", font: Arial, bold: true}}
 
   - {name: p3, type: point, at: p2 - (0;30)}
-  - {style: name, at: p3 - (10;0), text: "Times New Roman italic"}
-  - {style: sample, at: p3, text: {value: "The quick brown fox jumps over the lazy dog", font: "Times New Roman, serif", italic: true}}
+  - {type: name, at: p3 - (10;0), text: "Times New Roman italic"}
+  - {type: sample, at: p3, text: {value: "The quick brown fox jumps over the lazy dog", font: "Times New Roman, serif", italic: true}}
 
   - {name: p4, type: point, at: p3 - (0;30)}
-  - {style: name, at: p4 - (10;0), text: "Courier New"}
-  - {style: sample, at: p4, text: {value: "The quick brown fox jumps over the lazy dog", font: "Courier New, monospace"}}
+  - {type: name, at: p4 - (10;0), text: "Courier New"}
+  - {type: sample, at: p4, text: {value: "The quick brown fox jumps over the lazy dog", font: "Courier New, monospace"}}
 
   - {name: p5, type: point, at: p4 - (0;30)}
-  - {style: name, at: p5 - (10;0), text: "Verdana (system font file)"}
-  - {style: sample, at: p5, text: {value: "The quick brown fox jumps over the lazy dog", font: "Verdana, sans-serif"}}
+  - {type: name, at: p5 - (10;0), text: "Verdana (system font file)"}
+  - {type: sample, at: p5, text: {value: "The quick brown fox jumps over the lazy dog", font: "Verdana, sans-serif"}}
 
   - {name: p6, type: point, at: p5 - (0;30)}
-  - {style: name, at: p6 - (10;0), text: "Georgia outline"}
-  - {style: sample, at: p6, text: {value: "The quick brown fox jumps over the lazy dog", font: Georgia}}
+  - {type: name, at: p6 - (10;0), text: "Georgia outline"}
+  - {type: sample, at: p6, text: {value: "The quick brown fox jumps over the lazy dog", font: Georgia}}
 
   - {name: p7, type: point, at: p6 - (0;30)}
-  - {style: name, at: p7 - (10;0), text: "Georgia outline bold italic"}
-  - {style: sample, at: p7, text: {value: "The quick brown fox jumps over the lazy dog", font: Georgia, bold: true, italic: true, underline: true}}
+  - {type: name, at: p7 - (10;0), text: "Georgia outline bold italic"}
+  - {type: sample, at: p7, text: {value: "The quick brown fox jumps over the lazy dog", font: Georgia, bold: true, italic: true, underline: true}}
 
   - {name: p8, type: point, at: p7 - (0;30)}
-  - {style: name, at: p8 - (10;0), text: "Segoe UI, right aligned"}
-  - {style: sample, at: p8, text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: "Segoe UI", align: right}}
+  - {type: name, at: p8 - (10;0), text: "Segoe UI, right aligned"}
+  - {type: sample, at: p8, text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: "Segoe UI", align: right}}
 
   - {name: p9, type: point, at: p8 - (0;46)}
-  - {style: name, at: p9 - (10;0), text: "GoText bold italic (files)"}
-  - {style: sample, at: p9, text: {value: "The quick brown fox jumps over the lazy dog", font: GoText, bold: true, italic: true}}
+  - {type: name, at: p9 - (10;0), text: "GoText bold italic (files)"}
+  - {type: sample, at: p9, text: {value: "The quick brown fox jumps over the lazy dog", font: GoText, bold: true, italic: true}}
 
   - {name: p10, type: point, at: p9 - (0;30)}
-  - {style: name, at: p10 - (10;0), text: "Go Mono (fontDirs)"}
-  - {style: sample, at: p10, text: {value: "The quick brown fox jumps over the lazy dog", font: Go Mono}}
+  - {type: name, at: p10 - (10;0), text: "Go Mono (fontDirs)"}
+  - {type: sample, at: p10, text: {value: "The quick brown fox jumps over the lazy dog", font: Go Mono}}

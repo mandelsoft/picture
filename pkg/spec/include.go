@@ -15,15 +15,18 @@ import (
 var IncludeLoader func(ref, dir string) (*yaml.Node, string, error)
 
 // includedKeys are the definitions taken from included descriptions.
-var includedKeys = []string{"vars", "functions", "styles", "components", "fonts"}
+var includedKeys = []string{"vars", "functions", "styles", "types", "components", "fonts"}
 
 // ResolveIncludes merges the definitions of the included descriptions of
-// a document mapping into it: variables, functions, styles, components and
-// fonts. Definitions of the document override included ones, later
+// a document mapping into it: variables, functions, styles, types,
+// components and fonts. Definitions of the document override included ones, later
 // includes override earlier ones. The elements and settings of included
 // descriptions are ignored. The result has no include. dir is the
-// directory of the description ("" for the working directory).
+// directory of the description ("" for the working directory); relative
+// images (src) are resolved against the directories of the descriptions
+// naming them.
 func ResolveIncludes(m *yaml.Node, dir string) (*yaml.Node, error) {
+	resolveSources(m, dir)
 	res, _, err := resolveIncludes(m, dir, nil)
 	return res, err
 }
@@ -86,6 +89,8 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, map
 		if n == nil || n.Kind != yaml.MappingNode {
 			continue
 		}
+		// the images relative to the included description
+		resolveSources(n, idir)
 		n, inner, err := resolveIncludes(n, idir, append(active, key))
 		if err != nil {
 			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)

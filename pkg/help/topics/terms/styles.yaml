@@ -4,12 +4,12 @@ entries:
     - text: named element settings, see Styles
       section: Styles
       anchor: styles
-      more: 'Styles are named element settings, defined in `styles` and applied with `style` (a name or a list of names). They keep elements of the same kind formatted the same way:'
+      more: 'Styles are named element settings, defined in `styles` and applied with `style` (a name or a list of names). They keep elements of the same kind formatted the same way. A style only sets the look of an element, never its type: `style` does not change what an element is. Named kinds of elements are types.'
     - text: named styles for the element and its nested elements, see Style scopes
       section: Style scopes
       anchor: style-scopes
-      more: 'Not only the document, also every element (typically a group or a component instance) and every component can define `styles`. Style names are scoped: a name is searched from the inside out:'
-    - text: styles for the elements and the scope of further styles, see Style scopes
+      more: 'Not only the document, also every element (typically a group) and every component can define `styles` (and `types`, which are scoped the same way). A name is searched where it is written, from the inside out (the static chain):'
+    - text: styles for the elements, see Style scopes
       section: Style scopes
       anchor: style-scopes
-      more: 'Not only the document, also every element (typically a group or a component instance) and every component can define `styles`. Style names are scoped: a name is searched from the inside out:'
+      more: 'Not only the document, also every element (typically a group) and every component can define `styles` (and `types`, which are scoped the same way). A name is searched where it is written, from the inside out (the static chain):'

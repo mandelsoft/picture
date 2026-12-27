@@ -30,35 +30,28 @@ The variable `flagCodes` maps the ISO 3166-1 alpha-2 codes of the countries
 (Kosovo: `XK`) to the names of their flags: `type: "flags:${flagCodes['FR']}"`,
 `has(flagCodes, code)` tests for a flag.
 
-The detailed flags, with coats of arms and emblems, are the components of
-`flags/icons`, a further description of the library (included by
-`include: [{name: fi, ref: flags/icons}]`, named like the flags of `flags`:
-`fi:spain`, `fi:mexico`, ...): the flags of
-[flag-icons](https://github.com/lipis/flag-icons) (MIT license, see
-[License](#license)) converted into paths, in the ratio 4:3 (the width is
-4/3 × `h`). Like the flags of `flags` they can wave: `fi:flag` (of
-[flag](../flag/README.md), included) takes them as cloth. They need no
-connection to the internet, but the description is large (about 4 MB):
-including it takes a moment.
+The detailed flags, with coats of arms and emblems, are drawn by the
+component `icon`: the flags of [flag-icons](https://github.com/lipis/flag-icons)
+(MIT license, see [License](#license)), the SVG files `svg/<code>.svg` of
+the library entry, an [image](../../README.md#image) relative to `flags.yaml` (also
+when the library is loaded by URL), drawn as paths (`vector`): like the
+flags of `flags` they can wave, `flag` takes them as cloth. Only the
+image of a used flag is loaded. Their ratio is 4:3 (the width is 4/3 ×
+`h`; square: the middle), not the official ratios.
 
 ```yaml
-include: [{name: fi, ref: flags/icons}]
+include: [{name: flags, ref: flags}]
 elements:
-  - {type: fi:mexico, params: {h: 40}}
-  - {type: fi:flag, params: {cloth: fi:spain, w: 120}}
+  - {type: flags:icon, params: {code: MX, h: 40}}
+  - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: ES}}, w: 120}}
 ```
-
-Component `icon` of `flags`: a detailed national flag from [flag-icons](https://github.com/lipis/flag-icons) (MIT license, see
-[License](#license)): an [image](../../README.md#image) loaded by URL from a fixed
-version (`https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/...`), it
-needs a connection to the internet. Its images have the ratio 4:3 (or 1:1),
-not the official ratios, and as image it cannot wave (no cloth of `flag`).
 
 | parameter of `icon` | type | default | meaning |
 |-----------|------|---------|---------|
 | `code` | string | `DE` | the country: ISO 3166-1 alpha-2 code (`DE`, `FR`, ..., Kosovo: `XK`) or the name of its flag (`germany`) |
 | `h` | length | `60` | the height, the width is 4/3 × `h` (`h` if square) |
-| `square` | bool | `false` | the square image (1:1) instead of 4:3 |
+| `square` | bool | `false` | square (`h` × `h`): the middle of the 4:3 image |
+| `vector` | bool | `true` | drawn as paths (it can wave), else as image (a smaller SVG output) |
 <!-- --- end doc --- -->
 
 See also: [flag](../flag/README.md), [include and library](../../README.md#include-and-library).
@@ -85,18 +78,18 @@ elements:
 
 ![nationalflags](../../examples/lib/nationalflags.png)
 
-The detailed flags of `flags/icons` compared with the flags of `flags`:
+The detailed flags of `icon` compared with the flags of `flags`:
 
 ![flagicons](../../examples/lib/flagicons.png)
 
 ```yaml
-# Library flags/icons: the detailed flags of flag-icons (MIT license),
-# converted into paths: with coats of arms and emblems, in the ratio 4:3,
-# they can wave (the cloth of flag). Below them the simplified flags of the
-# library flags in their official ratios.
+# Component icon of the library flags: the detailed flags of flag-icons
+# (MIT license, the SVG files lib/flags/svg/<code>.svg), drawn as paths:
+# with coats of arms and emblems, in the ratio 4:3, they can wave (the cloth
+# of flag). Below them the simplified flags of flags in their official
+# ratios.
 background: white
 include:
-  - {name: fi, ref: flags/icons}
   - {name: flags, ref: flags}
 styles:
   label: {caption: {size: 8, gap: 3}}
@@ -109,11 +102,11 @@ elements:
         flow: right
         flowGap: 12
         elements:
-          - {type: fi:spain, params: {h: 45}, style: label, caption: {value: "fi:spain"}}
-          - {type: fi:mexico, params: {h: 45}, style: label, caption: {value: "fi:mexico"}}
-          - {type: fi:portugal, params: {h: 45}, style: label, caption: {value: "fi:portugal"}}
-          - {type: fi:brazil, params: {h: 45}, style: label, caption: {value: "fi:brazil"}}
-          - {type: fi:serbia, params: {h: 45}, style: label, caption: {value: "fi:serbia"}}
+          - {type: flags:icon, params: {code: ES, h: 45}, style: label, caption: {value: "icon ES"}}
+          - {type: flags:icon, params: {code: MX, h: 45}, style: label, caption: {value: "icon MX"}}
+          - {type: flags:icon, params: {code: portugal, h: 45}, style: label, caption: {value: "icon portugal"}}
+          - {type: flags:icon, params: {code: BR, h: 45}, style: label, caption: {value: "icon BR"}}
+          - {type: flags:icon, params: {code: RS, h: 45, square: true}, style: label, caption: {value: "icon RS, square"}}
       - type: group
         flow: right
         flowGap: 12
@@ -127,24 +120,19 @@ elements:
         flow: right
         flowGap: 40
         elements:
-          - {type: fi:flag, params: {cloth: fi:spain, w: 110, pole: 140}}
-          - {type: fi:flag, params: {cloth: fi:mexico, w: 110, pole: 140, side: left}}
-          - {type: fi:flag, params: {cloth: {type: fi:brazil, params: {h: 60}}, w: 110, pole: 0, waves: 2}}
+          - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: ES}}, w: 110, pole: 140}}
+          - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: MX}}, w: 110, pole: 140, side: left}}
+          - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: BR, h: 60}}, w: 110, pole: 0, waves: 2}}
 ```
 
 The file [flags.yaml](flags.yaml) is generated by [gen.js](gen.js)
 (`node lib/flags/gen.js`), which computes the geometry of the flags. The
-file [icons.yaml](icons.yaml) (`flags/icons`) is generated by
-[svg2pic.js](svg2pic.js) (`node lib/flags/svg2pic.js`) from the SVG files
-of flag-icons in [svg](svg) (4:3): it converts paths, shapes, groups with
-transforms, `use`, markers and clip paths into paths of picture (cropped to
-the flag), gradients into the average color of their stops.
+SVG files of flag-icons in [svg](svg) (4:3) are used as they are.
 
 ## License
 
-The flags of `flags` are drawn by its generator. The flags of
-`flags/icons` (converted from the SVG files in [svg](svg)) and of the
-component `icon` (loaded by URL) are the flags of
+The flags of `flags` are drawn by its generator. The flags of the
+component `icon` (the images in [svg](svg)) are the flags of
 [flag-icons](https://github.com/lipis/flag-icons) version 7.10.0 by
 Panayiotis Lipiridis under the MIT license ([svg/LICENSE](svg/LICENSE)):
 copies of them, also in pictures, must include this notice.

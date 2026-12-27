@@ -1,12 +1,12 @@
 # Lines: from, to, via, clip mode, corners, dashes, labels and line anchors
 background: white
-styles:
+types:
   node: {type: rect, size: [70, 34], corners: {size: 6, style: round}, fill: aliceblue}
 
 elements:
-  - {name: a, style: node, text: a}
-  - {name: b, style: node, at: a.e + (160;0), anchor: w, text: b}
-  - {name: c, style: node, at: a.s - (0;90), anchor: n, text: c}
+  - {name: a, type: node, text: a}
+  - {name: b, type: node, at: a.e + (160;0), anchor: w, text: b}
+  - {name: c, type: node, at: a.s - (0;90), anchor: n, text: c}
   - {name: d, type: circle, radius: 22, at: b.s - (0;100), anchor: n, fill: lemonchiffon, text: d}
 
   # center to center, clipped at the borders

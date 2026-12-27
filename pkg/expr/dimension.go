@@ -74,15 +74,32 @@ func (d dimension) eval(c *ctx) (Value, error) {
 func (c *ctx) componentOp(op string, a, b Value) (Value, error) {
 	v, err := c.binaryOp(op, a, b)
 	if _, ok := err.(needsBase); ok {
-		return relative(func(l []node) node { return binary{op, l[0], l[1]} }, a, b), nil
+		return checked(relative(func(l []node) node { return binary{op, l[0], l[1]} }, a, b))
 	}
 	return v, err
 }
 
-// scale applies a factor (* or /) to a component. A number component is a
-// length in px: scaled by a ratio it stays a length (50 * 10% is 5, not the
-// ratio 500% as for numbers).
+// scale applies a factor (* or /) to a component: a number component is a
+// length in px (50 * 10% is 5), a ratio component scaled by a number stays
+// a ratio, a factor of ratios and numbers is closed with the base 1.
 func (c *ctx) scale(op string, comp, fac Value) (Value, error) {
+	if closed(comp) {
+		// (2cm, 1cm) * (1 + 10%, 2)
+		fac = c.closeFactor(fac)
+	}
+	if q, ok := comp.(Quantity); ok && q.Kind == KindRatio {
+		// a ratio component scaled stays a ratio: (10%, 20%) * 2 is
+		// (20%, 40%)
+		if f, ok := fac.(float64); ok {
+			if op == "/" {
+				if f == 0 {
+					return nil, fmt.Errorf("division by zero")
+				}
+				return Ratio(q.V / f), nil
+			}
+			return Ratio(q.V * f), nil
+		}
+	}
 	if cf, ok := comp.(float64); ok {
 		if q, ok := fac.(Quantity); ok && q.Kind == KindRatio {
 			if op == "/" {

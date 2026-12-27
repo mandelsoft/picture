@@ -39,7 +39,7 @@ var (
 	// documentKeys are the settings of the document.
 	documentKeys = fieldNames(spec.Document{}, "elements", "components")
 	// componentKeys are the settings of a component body.
-	componentKeys = map[string]bool{"outline": true, "flow": true, "gap": true, "anchors": true, "styleScope": true, "description": true, "styles": true}
+	componentKeys = map[string]bool{"outline": true, "flow": true, "gap": true, "anchors": true, "restyle": true, "description": true, "styles": true, "types": true}
 	// listKeys are attributes taking a list: given as comma separated values.
 	listKeys = map[string]bool{"via": true, "around": true}
 	arrows   = map[string]string{"->": "end", "<-": "start", "<->": "both"}
@@ -68,6 +68,7 @@ type body struct {
 	vars       *yaml.Node
 	functions  *yaml.Node
 	styles     *yaml.Node
+	types      *yaml.Node
 	components *yaml.Node
 	elements   *yaml.Node
 }
@@ -86,7 +87,7 @@ func (b *body) mapping(m *yaml.Node) *yaml.Node {
 	for _, f := range []struct {
 		key string
 		n   *yaml.Node
-	}{{"vars", b.vars}, {"functions", b.functions}, {"styles", b.styles}, {"components", b.components}, {"elements", b.elements}} {
+	}{{"vars", b.vars}, {"functions", b.functions}, {"styles", b.styles}, {"types", b.types}, {"components", b.components}, {"elements", b.elements}} {
 		if f.n != nil {
 			m.Content = append(m.Content, scalar(f.key, f.n.Line, f.n.Column), f.n)
 		}
@@ -300,9 +301,9 @@ func (p *parser) statement(ctx context, closer string, b *body) error {
 		switch t.text {
 		case "let", "func", "component":
 			return p.errorf(t.start, "%s is not possible in a list of elements", t.text)
-		case "style":
+		case "style", "type":
 			if n := p.peekAt(1); (n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
-				return p.errorf(t.start, "styles cannot be declared in a list of elements")
+				return p.errorf(t.start, "%ss cannot be declared in a list of elements", t.text)
 			}
 		}
 	}
@@ -328,7 +329,13 @@ func (p *parser) statement(ctx context, closer string, b *body) error {
 			// style name: element (otherwise style is an attribute of an element)
 			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph) &&
 				(n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
-				return p.style(closer, b)
+				return p.style(closer, b, &b.styles)
+			}
+		case "type":
+			// type name: element (otherwise type is an attribute of an element)
+			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph) &&
+				(n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
+				return p.style(closer, b, &b.types)
 			}
 		case "component":
 			if ctx != ctxDocument {
@@ -762,12 +769,13 @@ func (p *parser) function(closer string, b *body) error {
 	return nil
 }
 
-// style parses a named style: style name: element.
-func (p *parser) style(closer string, b *body) error {
-	p.advance()
+// style parses a named style (style name: element) or a type (type name:
+// element) into the definitions field.
+func (p *parser) style(closer string, b *body, field **yaml.Node) error {
+	kw := p.advance()
 	n := p.advance()
 	if n.kind != tWord && n.kind != tString {
-		return p.errorf(n.start, "style name expected, found %s", n)
+		return p.errorf(n.start, "%s name expected, found %s", kw.text, n)
 	}
 	if _, err := p.expect(":"); err != nil {
 		return err
@@ -776,7 +784,7 @@ func (p *parser) style(closer string, b *body) error {
 	if err != nil {
 		return err
 	}
-	b.add(&b.styles, p.key(n.text, n), e)
+	b.add(field, p.key(n.text, n), e)
 	return nil
 }
 

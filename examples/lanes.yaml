@@ -8,7 +8,7 @@
 # (here equilibrium).
 background: white
 gap: 40
-styles:
+types:
   node: {type: box, size: [70, 36], fill: aliceblue, stroke: "1.2 steelblue", corners: {size: 6, style: round}}
   equilibrium:
     type: line
@@ -19,12 +19,12 @@ styles:
       - {arrow: {end: half-left, size: 10}, reverse: true}
 elements:
   # an equilibrium between a box and a circle at different heights
-  - {name: a, style: node, text: A}
+  - {name: a, type: node, text: A}
   - {name: b, type: circle, radius: 24, fill: honeydew, stroke: "1.2 seagreen", text: B, at: a.e + (110;-30), anchor: w}
   - {type: equilibrium, from: a.*, to: b.*}
 
   # three lanes on a curved route: arrow, dashed line, reversed arrow
-  - {name: c, style: node, text: C, at: a.s + (0;-70), anchor: n}
+  - {name: c, type: node, text: C, at: a.s + (0;-70), anchor: n}
   - {name: d, type: ellipse, size: [80, 40], fill: lavenderblush, stroke: "1.2 palevioletred", text: D, at: c.e + (120;-20), anchor: w}
   - from: c.*
     to: d.*
@@ -37,8 +37,8 @@ elements:
       - {type: arrow, reverse: true, stroke: crimson}
 
   # lanes on a manhattan route, a wider gap before the last lane
-  - {name: e, style: node, text: E, at: c.s + (0;-70), anchor: n}
-  - {name: f, style: node, text: F, at: e.e + (130;-60), anchor: w}
+  - {name: e, type: node, text: E, at: c.s + (0;-70), anchor: n}
+  - {name: f, type: node, text: F, at: e.e + (130;-60), anchor: w}
   - from: e.e
     to: f.n
     route: manhattan

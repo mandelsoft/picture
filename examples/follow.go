@@ -23,15 +23,15 @@ func Follow() *composer.Document {
 	// labels of a shape between two points follow its outline
 	d.Circle("a").Radius(25).Text("a").Fill("aliceblue")
 	d.Circle("b").Radius(25).Text("b").Fill("aliceblue").At(d.Pt("a.c + (220;0)"))
-	d.Typed("oval").From(d.Pt("a.*")).To(d.Pt("b.*")).Set("thickness", 70).Fill("lightblue").Stroke("steelblue").Text("link").Labels(composer.Text("a text around\nthe rounding").Set("follow", true).Position("25%"), composer.Text("and below it").Set("follow", true).Side("below").Position("70%").Color("steelblue"))
+	d.Typed("oval").From(d.Pt("a.*")).To(d.Pt("b.*")).Set(composer.FieldThickness, 70).Fill("lightblue").Stroke("steelblue").Text("link").Labels(composer.Text("a text around\nthe rounding").Set("follow", true).Position("25%"), composer.Text("and below it").Set("follow", true).Side("below").Position("70%").Color("steelblue"))
 	// labels of shapes follow the outline at their position (a compass
 	// direction, default n): outside with the gap, with inside: true inside
 	d.Circle().Radius(40).Text("hub").Fill("aliceblue").At(d.Pt("b.e + (90;0)")).Labels(composer.Text("central service").Set("follow", true).Gap(4).Color("steelblue"), composer.Text("port 8080").Set("follow", true).Position("s").Color("crimson"), composer.Text("inside").Set("follow", true).Set("inside", true).Size(9).Color("gray"))
 	// a text along a path: an invisible line, the path in the middle of the text
-	d.Line().From(d.Pt("-40;-190")).To(d.Pt("300;-190")).Via(d.Pt("130;-130")).Set("route", "curved").Stroke("1 lightgray dashed").Text(composer.Text("a text along a curved path,\nset line by line around it,\nwith the path in the middle").Set("follow", true).Side("center").Color("darkslateblue"))
+	d.Line().From(d.Pt("-40;-190")).To(d.Pt("300;-190")).Via(d.Pt("130;-130")).Set(composer.FieldRoute, "curved").Stroke("1 lightgray dashed").Text(composer.Text("a text along a curved path,\nset line by line around it,\nwith the path in the middle").Set("follow", true).Side("center").Color("darkslateblue"))
 	// above and below a path, with a gap
-	d.Line().From(d.Pt("-40;-250")).To(d.Pt("300;-250")).Via(d.Pt("60;-225"), d.Pt("200;-275")).Set("route", "curved").Stroke("1 lightgray dashed").Labels(composer.Text("above the path, gap 8").Set("follow", true).Gap(8).Position("30%").Color("darkslateblue"), composer.Text("below it").Set("follow", true).Side("below").Position("75%").Color("darkslateblue"))
+	d.Line().From(d.Pt("-40;-250")).To(d.Pt("300;-250")).Via(d.Pt("60;-225"), d.Pt("200;-275")).Set(composer.FieldRoute, "curved").Stroke("1 lightgray dashed").Labels(composer.Text("above the path, gap 8").Set("follow", true).Gap(8).Position("30%").Color("darkslateblue"), composer.Text("below it").Set("follow", true).Side("below").Position("75%").Color("darkslateblue"))
 	// texts of a curved arrow, from right to left
-	d.ArrowLine().From(d.Pt("260;-330")).To(d.Pt("-20;-330")).Via(d.Pt("120;-380")).Set("route", "curved").Stroke("1.5 seagreen").Labels(composer.Text("above the arrow").Set("follow", true).Color("seagreen"), composer.Text("and below it").Set("follow", true).Side("below").Color("seagreen"))
+	d.ArrowLine().From(d.Pt("260;-330")).To(d.Pt("-20;-330")).Via(d.Pt("120;-380")).Set(composer.FieldRoute, "curved").Stroke("1.5 seagreen").Labels(composer.Text("above the arrow").Set("follow", true).Color("seagreen"), composer.Text("and below it").Set("follow", true).Side("below").Color("seagreen"))
 	return d
 }

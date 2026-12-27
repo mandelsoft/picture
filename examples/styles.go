@@ -9,12 +9,16 @@ import (
 
 func init() { descriptions.Register("examples", "Styles", Styles) }
 
-// Named styles: elements formatted the same way, captions included.
-// Styles are scoped: groups and components can define their own styles,
-// which extend or hide the outer ones.
-// Components use the styles of the document (styleScope static, default),
-// with styleScope: dynamic also the styles of their instances (themes).
-// A parameter of type style passes a look to a component: a style name or
+// Named styles and types: styles format elements the same way, captions
+// included; types are element types with settings and styles (node: a box
+// with the look of shape). Names are searched where they are written: in
+// the element, the enclosing groups, the component and the document;
+// groups and components can define further names, but never change
+// existing ones. restyle changes the look of styles and types for all
+// nested elements, also inside of instances (themes), and of single
+// elements given by their path (.box). A component with a type of its own
+// is not changed by restyles of the types of the document (server). A
+// parameter of type style passes a look to a component: a style name or
 // settings given in place (badge).
 //
 // Styles composes styles.yaml.
@@ -26,21 +30,23 @@ func Styles() *composer.Document {
 	s1.Stroke("1.2 slategray")
 	s2 := d.Style("shape")
 	s2.Size(90, 40).Fill(composer.Fill().Gradient(composer.Gradient("white", "lightsteelblue").Angle(90))).Shadow(composer.Shadow().DX(2).DY(-2).Opacity(0.3))
-	s3 := composer.StyleOf[*composer.Rect](d, "node", "box")
-	s3.Spec().Style("shape").Corners(map[string]any{"size": 6, "style": "round"})
-	s4 := composer.StyleOf[*composer.Ellipse](d, "store")
-	s4.Spec().Style("shape").Fill(composer.Fill().Gradient(composer.Gradient("white", "navajowhite").Angle(90)))
-	s5 := d.Style("important")
-	s5.Stroke("2 crimson").Caption(composer.Text(nil).Color("crimson").Bold())
+	s3 := d.Style("important")
+	s3.Stroke("2 crimson").Caption(composer.Text(nil).Color("crimson").Bold())
+	t1 := composer.TypeOf[*composer.Rect](d, "node", "box")
+	t1.Spec().Style("shape").Corners(map[string]any{"size": 6, "style": "round"})
+	t2 := composer.TypeOf[*composer.Ellipse](d, "store")
+	t2.Spec().Style("shape").Fill(composer.Fill().Gradient(composer.Gradient("white", "navajowhite").Angle(90)))
 
 	// component server
 	c1 := d.Component("server")
-	s3.In(c1, "box").Text("server")
+	t3 := composer.NewTypeOf[*composer.Rect]("serverNode", "box")
+	t3.Spec().Style("shape").Corners(2)
+	c1.AddTypes(t3)
+	t3.In(c1, "box").Text("server")
 
 	// component themed
 	c2 := d.Component("themed")
-	c2.Set(composer.FieldStyleScope, "dynamic")
-	s3.In(c2, "box").Text("themed")
+	t1.In(c2, "box").Text("themed")
 
 	// component badge
 	c3 := d.Component("badge")
@@ -49,19 +55,21 @@ func Styles() *composer.Document {
 	c3.AddStyles(composer.NewStyle("badgeLook").Fill("lightsteelblue").Corners(map[string]any{"size": 8, "style": "round"}).Text(composer.Text(nil).Bold()))
 	c3.Rect().Size(70, 28).Style("badgeLook", "${look}").Text(d.Ex("label"))
 
-	s3.In(d, "ui").Text("UI").Caption(composer.Text("browser").Position("n"))
-	g1 := d.Group("backend").With("nw").At(d.Pt("ui.ne + (70;0)")).FlowGap(50).Caption(composer.Text("backend").Size(11).Bold().Italic(false).Color("black")).AddStyles(composer.NewStyle("node").Style("node").Fill(composer.Fill().Gradient(composer.Gradient("white", "palegreen").Angle(90))))
-	s3.In(g1, "api").Text("API").Caption("REST service")
-	s4.In(g1, "db").Text("DB").Caption("PostgreSQL")
-	d.Element("auth").Style("node", "important").With("n").At(d.Pt("(x(ui.c); y(backend.s) - 30)")).Text("Auth").Caption("single sign-on")
+	t1.In(d, "ui").Text("UI").Caption(composer.Text("browser").Position("n"))
+	g1 := d.Group("backend").With("nw").At(d.Pt("ui.ne + (70;0)")).FlowGap(50).Caption(composer.Text("backend").Size(11).Bold().Italic(false).Color("black")).Restyle("node", composer.NewStyle("").Fill(composer.Fill().Gradient(composer.Gradient("white", "palegreen").Angle(90))))
+	t1.In(g1, "api").Text("API").Caption("REST service")
+	t2.In(g1, "db").Text("DB").Caption("PostgreSQL")
+	t1.In(d, "auth").Style("important").With("n").At(d.Pt("(x(ui.c); y(backend.s) - 30)")).Text("Auth").Caption("single sign-on")
 	d.ArrowLine().From(d.Pt("ui.*")).To(d.Pt("backend.api.*"))
 	d.ArrowLine().From(d.Pt("backend.api.*")).To(d.Pt("backend.db.*"))
 	d.ArrowLine().From(d.Pt("ui.*")).To(d.Pt("auth.*"))
-	// the same styles at both instances: only the dynamic one takes them
-	d.Instance("server", "s1").At(d.Pt("auth.s - (0;60)")).With("n").AddStyles(composer.NewStyle("node").Style("node").Fill("palegreen")).Caption(composer.Text("static: no effect").Position("s"))
-	d.Instance("themed", "t1").At(d.Pt("s1.e + (60;0)")).With("w").AddStyles(composer.NewStyle("node").Style("node").Fill("palegreen")).Caption(composer.Text("dynamic: green").Position("s"))
+	// the same restyle at both instances: only themed uses the type node
+	d.Instance("server", "s1").At(d.Pt("auth.s - (0;60)")).With("n").Restyle("node", composer.NewStyle("").Fill("palegreen")).Caption(composer.Text("own type: no effect").Position("s"))
+	d.Instance("themed", "t1").At(d.Pt("s1.e + (60;0)")).With("w").Restyle("node", composer.NewStyle("").Fill("palegreen")).Caption(composer.Text("restyle node: green").Position("s"))
+	// an element of an instance given by its path
+	d.Instance("themed", "t2").At(d.Pt("t1.e + (60;0)")).With("w").Restyle(".box", composer.NewStyle("").Fill("gold").Stroke("2 darkgoldenrod")).Caption(composer.Text("restyle .box: gold").Position("s"))
 	// styles passed as parameters: default look, a style name, settings in place
-	d.Instance("badge", "b1").Param("label", "default").At(d.Pt("t1.e + (60;0)")).With("w")
+	d.Instance("badge", "b1").Param("label", "default").At(d.Pt("t2.e + (60;0)")).With("w")
 	d.Instance("badge", "b2").Param("label", "named").Param("look", "important").At(d.Pt("b1.e + (20;0)")).With("w")
 	d.Instance("badge", "b3").Param("label", "in place").Param("look", map[string]any{"fill": "gold", "text": map[string]any{"color": "navy", "italic": true}}).At(d.Pt("b2.e + (20;0)")).With("w")
 	return d

@@ -3,7 +3,7 @@ background: white
 gap: 60
 include: [cloud]
 
-styles:
+types:
   note: {type: text, fill: lightyellow, stroke: "1 goldenrod", corners: {size: 4, style: round}, text: {size: 10, bold: true}}
 
 elements:
@@ -11,7 +11,7 @@ elements:
     type: rect
     size: [100, 60]
     fill: aliceblue
-    text: {element: {style: note, text: note}, position: n, anchor: s, offset: [0, 4]}
+    text: {element: {type: note, text: note}, position: n, anchor: s, offset: [0, 4]}
     labels:
       - {element: {type: star, size: 18, fill: gold}, position: ne}
       - {element: {type: circle, radius: 6, fill: crimson, stroke: none}, position: sw}
@@ -22,11 +22,11 @@ elements:
     fill: honeydew
     labels:
       - {element: {type: star, size: 18, fill: gold}, position: ne}
-      - {element: {style: note, text: upright}, position: s, anchor: n, upright: true}
+      - {element: {type: note, text: upright}, position: s, anchor: n, upright: true}
   - {name: c, type: cloud, params: {label: {type: star, size: 26, fill: gold}, w: 110, h: 65}}
   - type: arrow
     from: a.s - (0;40)
     to: c.s - (0;60)
     labels:
       - {element: {type: circle, radius: 8, fill: tomato, text: {value: "1", size: 9, color: white}}, position: 30%, side: center}
-      - {element: {style: note, text: along}, position: 70%, along: true}
+      - {element: {type: note, text: along}, position: 70%, along: true}

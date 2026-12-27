@@ -7,7 +7,7 @@
 # element, font sizes to the inherited size, sizes of line end symbols to
 # their default.
 background: white
-styles:
+types:
   hint: {type: text, text: {size: 10, color: gray}}
 components:
   tagged:
@@ -23,9 +23,9 @@ elements:
   - {name: a, type: tagged, params: {gap: 50%, size: 10}}
   - {name: b, type: tagged, params: {gap: 50%, size: 24}, at: a.c + (130;0)}
   - {name: c, type: tagged, params: {gap: 5, size: 24}, at: b.c + (130;0)}
-  - {style: hint, text: "size 10", at: a.s + (0;-12)}
-  - {style: hint, text: "size 24", at: b.s + (0;-12)}
-  - {style: hint, text: "size 24", at: c.s + (0;-12)}
+  - {type: hint, text: "size 10", at: a.s + (0;-12)}
+  - {type: hint, text: "size 24", at: b.s + (0;-12)}
+  - {type: hint, text: "size 24", at: c.s + (0;-12)}
   # the radius of a pull
   - name: p1
     type: circle
@@ -52,7 +52,7 @@ elements:
   # sizes relative to the enclosing group (its size dashed), font sizes
   # relative to the inherited one
   - {name: frame, type: box, size: [180, 70], fill: none, stroke: {color: silver, dash: [4, 3]}, at: a.c + (40;-210)}
-  - {style: hint, text: "group of size [180, 70]", at: frame.s + (0;-10)}
+  - {type: hint, text: "group of size [180, 70]", at: frame.s + (0;-10)}
   - name: g
     type: group
     size: [180, 70]

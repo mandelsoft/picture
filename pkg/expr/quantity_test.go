@@ -26,7 +26,16 @@ var _ = Describe("quantities", func() {
 
 	DescribeTable("computes typed values",
 		func(src, exp string) { Expect(show(src)).To(Equal(exp)) },
-		Entry(nil, "30% + 5", "35%"),
+		Entry(nil, "30% + 5%", "35%"),
+		Entry(nil, "5 * 10%", "50%"),
+		Entry(nil, "10% * 5", "50%"),
+		Entry(nil, "2cm * 10%", "0.2cm"),
+		Entry(nil, "10% * 90deg", "9deg"),
+		Entry(nil, "10 * 110%", "1100%"),
+		Entry(nil, "30% * 200%", "60%"),
+		Entry(nil, "10% / 4", "2.5%"),
+		Entry(nil, "30% > 0", "true"),
+		Entry(nil, "30% + 0", "30%"),
 		Entry(nil, "30% * 50%", "15%"),
 		Entry(nil, "30% * 2", "60%"),
 		Entry(nil, "30% / 50%", "60%"),
@@ -46,7 +55,7 @@ var _ = Describe("quantities", func() {
 		Entry(nil, "min(1cm, 1in)", "1cm"),
 		Entry(nil, "atan2(1cm, 1cm)", "45deg"),
 		Entry(nil, "2cm > 1cm", "true"),
-		Entry(nil, "30% < 50", "true"),
+		Entry(nil, "30% < 50", "30% < 50"),
 		Entry(nil, "2cm == 2cm", "true"),
 		Entry(nil, "2cm == 2deg", "false"),
 		Entry(nil, "str(2cm + 30%)", "2cm + 30%"),
@@ -59,6 +68,23 @@ var _ = Describe("quantities", func() {
 		Entry(nil, "min(2cm, 30%)", "min(2cm, 30%)"),
 		Entry(nil, "2cm > 30% ? 1cm : 2cm", "2cm > 30% ? 1cm : 2cm"),
 		Entry(nil, "10 - (30% - 2mm)", "10 - (30% - 2mm)"),
+		Entry(nil, "30% + 5", "30% + 5"),
+		Entry(nil, "max(10, 10%)", "max(10, 10%)"),
+		Entry(nil, "(10% + 2cm) * 2", "(10% + 2cm) * 2"),
+		// a factor of ratios and numbers is closed with the base 1
+		Entry(nil, "2cm * (10% + 1)", "2.2cm"),
+		Entry(nil, "(1 + 10%) * 1cm", "1.1cm"),
+		Entry(nil, "1cm / (1 + 25%)", "0.8cm"),
+		Entry(nil, "(1 + 10%) * 5", "(1 + 10%) * 5"),
+		Entry(nil, "(2cm, 1cm) * (1 + 10%, 2)", "(2.2cm, 2cm)"),
+		Entry(nil, "(1 + 10%) * (2cm, 1cm)", "(2.2cm, 1.1cm)"),
+		Entry(nil, "(10%, 20%) * 2", "(20%, 40%)"),
+		// a relative value with unit closes a factor of ratios and numbers
+		Entry(nil, "(2cm + 10%) * (1 + 10%)", "(2cm + 10%) * 1.1"),
+		Entry(nil, "(1 + 10%) * (2cm + 10%)", "1.1 * (2cm + 10%)"),
+		Entry(nil, "(2cm + 10%) / (1 + 10%)", "(2cm + 10%) / 1.1"),
+		// scaled by a number it stays relative
+		Entry(nil, "(1 + 10%) / 1.1", "(1 + 10%) / 1.1"),
 	)
 
 	DescribeTable("rejects invalid combinations",
@@ -72,6 +98,13 @@ var _ = Describe("quantities", func() {
 		Entry(nil, "2cm < 3deg", "cannot be compared"),
 		Entry(nil, "2xy", "unknown unit \"xy\""),
 		Entry(nil, "upper(2cm + 30%)", "relative to the base"),
+		Entry(nil, "(2cm + 10%) * 2cm", "a length cannot be multiplied by a length"),
+		Entry(nil, "2cm * (1cm + 10%)", "a length cannot be multiplied by a length"),
+		Entry(nil, "(90deg + 10%) * 1deg", "an angle cannot be multiplied by an angle"),
+		Entry(nil, "(2cm + 10%) + 3deg", "a length and an angle cannot be added"),
+		Entry(nil, "min(2cm + 10%, 3deg)", "cannot be compared"),
+		Entry(nil, "10% / 2cm", "a ratio cannot be divided by a length"),
+		Entry(nil, "(1 + 10%) / 2cm", "a number cannot be divided by a length"),
 		Entry(nil, "'2cm' + 1cm", "+: a text and a length cannot be added"),
 		Entry(nil, "'w: ' + 1", "+: a text and a number cannot be added"),
 	)
@@ -89,6 +122,15 @@ var _ = Describe("quantities", func() {
 		Expect(r("10", length)).To(BeNumerically("~", 10, 1e-9))
 		Expect(r("1in", length)).To(BeNumerically("~", 96, 1e-9))
 		Expect(r("1in + 10%", length)).To(BeNumerically("~", 116, 1e-9))
+		Expect(r("10 + 10%", length)).To(BeNumerically("~", 30, 1e-9))
+		Expect(r("max(10, 10%)", length)).To(BeNumerically("~", 20, 1e-9))
+		Expect(r("(10% + 2cm) * 2", length)).To(BeNumerically("~", 40+4*96/2.54, 1e-9))
+		Expect(r("50% + 0.1", Quantity{V: 1})).To(BeNumerically("~", 0.6, 1e-9))
+		Expect(r("(1 + 10%) * 5", Quantity{V: 1})).To(BeNumerically("~", 5.5, 1e-9))
+		Expect(r("(1 + 10%) * 5", length)).To(BeNumerically("~", 105, 1e-9))
+		Expect(r("10 * 110%", Quantity{V: 1})).To(BeNumerically("~", 11, 1e-9))
+		Expect(r("2cm / (2cm + 10%)", length)).To(BeNumerically("~", (2*96/2.54)/(2*96/2.54+20), 1e-9))
+		Expect(r("2 * (1 + 10%)", length)).To(BeNumerically("~", 42, 1e-9))
 		Expect(r("min(1in, 30%)", length)).To(BeNumerically("~", 60, 1e-9))
 		Expect(r("1in > 30% ? 1 : 2", length)).To(BeNumerically("~", 1, 1e-9))
 		Expect(r("25%", Degrees(360))).To(BeNumerically("~", 90, 1e-9))
@@ -111,6 +153,11 @@ var _ = Describe("quantities", func() {
 		v, err := env.Eval("gap * 2")
 		Expect(err).NotTo(HaveOccurred())
 		Expect(v).To(Equal(Ratio(0.6)))
+		v, err = env.Eval("gap * 200%")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(v).To(BeEquivalentTo(Ratio(0.6)))
+		v, _ = Constant("50% + 0.1")
+		Expect(Number(v)).To(BeNumerically("~", 0.6, 1e-9))
 		Expect(ToNode(Quantity{KindLength, 2 * 96 / 2.54, "cm"}).Value).To(Equal("2cm"))
 	})
 

@@ -2,27 +2,37 @@ package composer
 
 import "fmt"
 
-// StyleDef is a named style: a *Style or a *TypedStyle. Styles are added to
-// the document, a component or an element (a group, an align element, a
-// table, an instance) with AddStyles; the styles of an element are used by
-// the element and its content (see Style scopes in the main README).
+// StyleDef is a named style (a *Style): the look of elements, no type.
+// Styles are added to the document, a component or an element (a group, an
+// align element, a table, an instance) with AddStyles; the styles of an
+// element are used by the element and its content (see Style scopes in the
+// main README).
 type StyleDef interface {
 	// Name returns the name of the style.
 	Name() string
 	styleSpec() Element
 }
 
+// TypeSpec is a named element type (a *TypeDef): an existing type with
+// settings. Types are added like styles with AddTypes.
+type TypeSpec interface {
+	// Name returns the name of the type.
+	Name() string
+	typeSpec() Element
+}
+
 var (
 	_ StyleDef = (*Style)(nil)
-	_ StyleDef = (*TypedStyle[*Rect])(nil)
+	_ TypeSpec = (*TypeDef[*Rect])(nil)
 )
 
 ////////////////////////////////////////////////////////////////////////////////
 
 // Style is a named style. Its fields are set with the setters of all
-// element types (like Generic); Style(names...) sets the styles it is
-// based on. Elements using the style are created with In, Element and
-// Create, styles based on it with Sub.
+// element types (like Generic, but a style sets no type: types are defined
+// with TypeOf); Style(names...) sets the styles it is based on. Elements
+// using the style are created with In and Element, styles based on it with
+// Sub.
 type Style struct {
 	generic[*Style]
 	name string
@@ -46,10 +56,9 @@ func (s *Style) styleSpec() Element { return s }
 // scope, extends the outer style there.
 func (s *Style) Sub(name string) *Style { return NewStyle(name).Style(s.name) }
 
-// Element returns a new element using the style, as *Generic without type
-// (the type is given by the style when the description is processed), so
-// the setters of all types are available. Create returns an element of the
-// Go type of the type of the style. It is added to a container with Append.
+// Element returns a new element using the style, as *Generic without type,
+// so the setters of all types are available. It is added to a container
+// with Append.
 func (s *Style) Element(name ...string) *Generic { return NewElement(name...).Style(s.name) }
 
 // In adds an element using the style to a container (the document, a
@@ -60,90 +69,82 @@ func (s *Style) In(c Elements, name ...string) *Generic {
 	return e
 }
 
-// Create returns a new element using the style, of the Go type of the
-// type of the style (registry ElementTypes): a *TextBox for a style with
-// Type("text"), a *Generic for styles without (registered) type.
-func (s *Style) Create(name ...string) Element {
-	typ, _ := s.n.fields.get(FieldType).(string)
-	t, ok := ElementTypes.Get(typ)
-	if !ok {
-		return s.Element(name...)
-	}
-	e := t.New(name...)
-	e.base().fields.set(FieldStyle, s.name)
-	return e
-}
-
-// NewStyled returns a new element using a style, of the Go type of the type
-// of the style in the registry ElementTypes (*TextBox for a style with
-// Type("text")); a *Generic for styles without registered type. An element
-// using a style known only by name (for example a style of a component) is
-// created with NewElement().Style(name).
-func NewStyled(s *Style, name ...string) Element { return s.Create(name...) }
-
 ////////////////////////////////////////////////////////////////////////////////
 
-// Styleable are the element types usable for typed styles.
+// Styleable are the element types usable for types.
 type Styleable[T any] interface {
 	Element
 	Style(names ...string) T
 }
 
-// TypedStyle is a named style for an element type: its fields are set on
-// Spec with the setters of the type, and the elements using it have the
-// type T.
-type TypedStyle[T Styleable[T]] struct {
+// TypeDef is a named element type (types): an element type with settings,
+// set on Spec with the setters of the Go type T; the elements of the type
+// have the Go type T.
+type TypeDef[T Styleable[T]] struct {
 	name string
 	spec T
 	ctor func(name ...string) T
 }
 
-// NewStyleOf returns a new style for the elements of the Go type T, to be
-// added with AddStyles. The element type is the default type of T in the
-// registry ElementTypes (rect for *Rect), or given by typ (box). It panics
-// if no such type is registered (a programming error).
-func NewStyleOf[T Styleable[T]](name string, typ ...string) *TypedStyle[T] {
-	ctor, err := Constructor[T](optName(typ))
-	if err != nil {
-		panic(fmt.Errorf("compose: style %q: %w", name, err))
+// NewTypeOf returns a new type for the elements of the Go type T, to be
+// added with AddTypes. It is based on the default type of T in the registry
+// ElementTypes (rect for *Rect), or on typ (box, a component or another
+// type). It panics if T is not registered (a programming error).
+func NewTypeOf[T Styleable[T]](name string, typ ...string) *TypeDef[T] {
+	ctor, err := Constructor[T]("")
+	if g, ok := any(NewElement).(func(name ...string) T); ok && err != nil {
+		// *Generic: a type based on a component or a type given by name
+		ctor, err = g, nil
 	}
-	return &TypedStyle[T]{name: name, spec: ctor(), ctor: ctor}
+	if err != nil {
+		panic(fmt.Errorf("compose: type %q: %w", name, err))
+	}
+	spec := ctor()
+	if t := optName(typ); t != "" {
+		spec.base().fields.set(FieldType, t)
+	}
+	return &TypeDef[T]{name: name, spec: spec, ctor: ctor}
 }
 
-// StyleOf defines a named style of the document for the elements of the Go
-// type T (see NewStyleOf):
+// TypeOf defines a named type of the document for the elements of the Go
+// type T (see NewTypeOf):
 //
-//	label := StyleOf[*TextBox](d, "label")
+//	label := TypeOf[*TextBox](d, "label")
 //	label.Spec().With("w").Text(Text(nil).Bold())
 //	label.In(row).Text("shape")
-func StyleOf[T Styleable[T]](d *Document, name string, typ ...string) *TypedStyle[T] {
-	s := NewStyleOf[T](name, typ...)
-	d.AddStyles(s)
-	return s
+func TypeOf[T Styleable[T]](d *Document, name string, typ ...string) *TypeDef[T] {
+	t := NewTypeOf[T](name, typ...)
+	d.AddTypes(t)
+	return t
 }
 
-// Name returns the name of the style.
-func (s *TypedStyle[T]) Name() string { return s.name }
+// Name returns the name of the type.
+func (t *TypeDef[T]) Name() string { return t.name }
 
-func (s *TypedStyle[T]) styleSpec() Element { return s.spec }
+func (t *TypeDef[T]) typeSpec() Element { return t.spec }
 
-// Spec returns the specification of the style, to set its fields.
-func (s *TypedStyle[T]) Spec() T { return s.spec }
+// Spec returns the specification of the type, to set its fields.
+func (t *TypeDef[T]) Spec() T { return t.spec }
 
-// Sub returns a new style of the same type based on this one, to be added
-// with AddStyles.
-func (s *TypedStyle[T]) Sub(name string) *TypedStyle[T] {
-	return &TypedStyle[T]{name: name, spec: s.ctor().Style(s.name), ctor: s.ctor}
+// Sub returns a new type based on this one (type: <name of t>), to be
+// added with AddTypes.
+func (t *TypeDef[T]) Sub(name string) *TypeDef[T] {
+	spec := t.ctor()
+	spec.base().fields.set(FieldType, t.name)
+	return &TypeDef[T]{name: name, spec: spec, ctor: t.ctor}
 }
 
-// Element returns a new element of the type of the style, using the
-// style. It is added to a container with Append.
-func (s *TypedStyle[T]) Element(name ...string) T { return s.ctor(name...).Style(s.name) }
+// Element returns a new element of the type. It is added to a container
+// with Append.
+func (t *TypeDef[T]) Element(name ...string) T {
+	e := t.ctor(name...)
+	e.base().fields.set(FieldType, t.name)
+	return e
+}
 
-// In adds an element of the type of the style, using the style, to a
-// container.
-func (s *TypedStyle[T]) In(c Elements, name ...string) T {
-	e := s.Element(name...)
+// In adds an element of the type to a container.
+func (t *TypeDef[T]) In(c Elements, name ...string) T {
+	e := t.Element(name...)
 	c.elements().Append(e)
 	return e
 }
@@ -154,6 +155,13 @@ func (s *TypedStyle[T]) In(c Elements, name ...string) T {
 func addStyles(f *fields, styles []StyleDef) {
 	for _, s := range styles {
 		f.set(s.Name(), s.styleSpec())
+	}
+}
+
+// addTypes adds types to a set of types.
+func addTypes(f *fields, types []TypeSpec) {
+	for _, t := range types {
+		f.set(t.Name(), t.typeSpec())
 	}
 }
 

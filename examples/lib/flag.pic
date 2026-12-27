@@ -9,7 +9,8 @@ gap: 40
 include: ["flag"]
 
 style shape: stroke: none
-style link: line stroke: "2.4 #9fb0c4"
+
+type link: line stroke: "2.4 #9fb0c4"
 
 # the cloth: the tile of the logo and the greeting
 component hello {
@@ -19,9 +20,9 @@ component hello {
   tr: triangle 20x18 style shape at tile.c + (0,13) with c fill: gold
   ci: circle style shape radius: 9 at tile.c + (-14,-12) fill: tomato
   sq: square style shape size: 17 corners: {size: 4, round} at tile.c + (14,-12) fill: "#4f9be0"
-  style link from tr.* to ci.*
-  style link from tr.* to sq.*
-  style link from ci.* to sq.*
+  link from tr.* to ci.*
+  link from tr.* to sq.*
+  link from ci.* to sq.*
   box 140x26 at cloth.s + (0,20) fill: none stroke: none text: {value: "Hello Picture", size: 18, \
       bold, color: "#1b2533"}
 }

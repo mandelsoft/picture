@@ -101,7 +101,7 @@ func loadURL(ref, base string) (*yaml.Node, string, error) {
 
 // isLibraryName reports whether an include refers to the library: a name
 // without directory and extension, or a further description of an entry
-// (entry/name like flags/icons: the file name.yaml in the directory of
+// (entry/name like shapes/more: the file name.yaml in the directory of
 // the entry).
 func isLibraryName(ref string) bool {
 	if strings.Contains(ref, `\`) || filepath.Ext(ref) != "" {
@@ -119,7 +119,7 @@ func isLibraryName(ref string) bool {
 //   - a relative one is searched relative to dir, then in the directories
 //     and URLs of the search path (PICTURE_LIB, LibraryDirs, LibraryURL);
 //     an entry of the library (a name without directory and extension, or
-//     entry/part like flags/icons) in the search path first, then
+//     entry/part like shapes/more) in the search path first, then
 //     relative to dir, at last beside the including description in a
 //     library (lib/flags/flags.yaml includes flag:
 //     lib/flag/flag.yaml). Nothing can be tried by URL: the first URL is

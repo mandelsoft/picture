@@ -1,7 +1,7 @@
 // Command web builds picture for the browser into gen/web (see
 // web/README.md): it is run by make web in the root of the module. It copies
-// the pages and picture.js of web, the library (lib/*/*.yaml into lib, as in
-// the repository: lib/cloud/cloud.yaml, lib/flags/icons.yaml; picture.wasm
+// the pages and picture.js of web, the library (lib/*/*.yaml and the images lib/*/svg/* into lib, as in
+// the repository: lib/cloud/cloud.yaml, lib/flags/svg/de.svg; picture.wasm
 // embeds no library, it loads the entries from there by URL) and writes into dist
 // (the generated files are not checked in):
 //
@@ -71,11 +71,23 @@ func main() {
 		}
 	}
 	// the documentation for the documentation view of the editor
-	if err := writeDoc("README.md", filepath.Join(*dir, "doc.html")); err != nil {
+	if err := writeDoc("README.md", *dir, "doc.html"); err != nil {
 		fail(err)
 	}
+	// the documentation of the library entries (for the documentation view
+	// of the entries used by a description)
+	docs, err := filepath.Glob("lib/*/README.md")
+	if err != nil {
+		fail(err)
+	}
+	for _, f := range docs {
+		f = filepath.ToSlash(f)
+		if err := writeDoc(f, *dir, strings.TrimSuffix(f, ".md")+".html"); err != nil {
+			fail(err)
+		}
+	}
 	// the pages, picture.js and the library
-	for _, c := range []struct{ pattern, to string }{{"web/*.html", *dir}, {"web/*.js", *dir}, {"lib/*/*.yaml", filepath.Join(*dir, "lib")}, {"lib/*/*.pic", filepath.Join(*dir, "lib")}} {
+	for _, c := range []struct{ pattern, to string }{{"web/*.html", *dir}, {"web/*.js", *dir}, {"lib/*/*.yaml", *dir}, {"lib/*/*.pic", *dir}, {"lib/*/svg/*", *dir}} {
 		files, err := filepath.Glob(c.pattern)
 		if err != nil {
 			fail(err)
@@ -88,7 +100,8 @@ func main() {
 			to := filepath.Join(c.to, filepath.Base(f))
 			if strings.HasPrefix(c.pattern, "lib/") {
 				// the library as in the repository: lib/<name>/<name>.yaml
-				to = filepath.Join(c.to, filepath.Base(filepath.Dir(f)), filepath.Base(f))
+				// and the images of the entries (lib/flags/svg/de.svg)
+				to = filepath.Join(c.to, f)
 			}
 			write(to, data)
 		}

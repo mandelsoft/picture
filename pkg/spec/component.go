@@ -65,12 +65,15 @@ type ComponentBody struct {
 	// Outline is the element whose outline is the outline of the instances
 	// (for clip mode and the compass anchors), default: the bounding box.
 	Outline string `yaml:"outline"`
-	// Styles are named styles for the elements of the component.
+	// Styles are named styles for the elements of the component. They
+	// hide styles of the same name of the document.
 	Styles map[string]*Element `yaml:"styles"`
-	// StyleScope is the scope styles are searched in that are not defined
-	// by the component: dynamic (the instance and its enclosing elements)
-	// or static (the document). Default: the document's styleScope.
-	StyleScope string `yaml:"styleScope" values:"static,dynamic"`
+	// Types are named element types for the elements of the component.
+	// They hide types of the same name of the document.
+	Types map[string]*Element `yaml:"types"`
+	// Restyle changes the look of styles and types for the elements of the
+	// component, like restyle of elements.
+	Restyle map[string]*Element `yaml:"restyle"`
 	// Exports are named values of the instances (numbers or lists of
 	// numbers), evaluated with the parameters: name.export in point
 	// expressions, exports(e) in expressions of components.
@@ -139,7 +142,7 @@ func (d *Component) UnmarshalYAML(n *yaml.Node) error {
 			}
 		case "description":
 			d.Description = v.Value
-		case "flow", "gap", "anchors", "outline", "elements", "vars", "functions", "styles", "styleScope", "exports":
+		case "flow", "gap", "anchors", "outline", "elements", "vars", "functions", "styles", "types", "restyle", "exports":
 			d.body.Content = append(d.body.Content, k, v)
 		default:
 			return Errorf(PosOf(k), "unknown field %q in component", k.Value)
@@ -399,13 +402,15 @@ func checkStyleValue(n *yaml.Node) error {
 	return fmt.Errorf("style name or specification expected")
 }
 
-// StyleSpecs returns the styles defined by the component (without
-// parameter substitution), for measuring element specifications before
-// the instantiation.
-func (d *Component) StyleSpecs() map[string]*Element {
-	var res map[string]*Element
+// StyleSpecs returns the styles and types defined by the component
+// (without parameter substitution), for measuring element specifications
+// before the instantiation.
+func (d *Component) StyleSpecs() (styles, types map[string]*Element) {
 	if s := mapGet(d.body, "styles"); s != nil {
-		_ = s.Decode(&res)
+		_ = s.Decode(&styles)
 	}
-	return res
+	if t := mapGet(d.body, "types"); t != nil {
+		_ = t.Decode(&types)
+	}
+	return styles, types
 }

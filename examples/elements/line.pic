@@ -2,11 +2,11 @@
 # Lines: from, to, via, clip mode, corners, dashes, labels and line anchors
 background: white
 
-style node: rect 70x34 corners: {size: 6, round} fill: aliceblue
+type node: rect 70x34 corners: {size: 6, round} fill: aliceblue
 
-a: "a" style node
-b: "b" style node at a.e + (160,0) with w
-c: "c" style node at a.s - (0,90) with n
+a: node "a"
+b: node "b" at a.e + (160,0) with w
+c: node "c" at a.s - (0,90) with n
 d: circle "d" radius: 22 at b.s - (0,100) with n fill: lemonchiffon
 # center to center, clipped at the borders
 l1: line "a.* to b.*" from a.* to b.* stroke: 1.5

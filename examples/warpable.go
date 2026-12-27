@@ -26,22 +26,22 @@ func Warpable() *composer.Document {
 	c1.Param("color", "", "crimson")
 	c1.Box("r").Size(56, 30).Fill(d.Ex("color")).Corners(map[string]any{"size": 4, "style": "round"})
 	c1.Star().Radius(9).Fill("white").At(d.Pt("r.c"))
-	s1 := composer.StyleOf[*composer.Rect](d, "frame", "box")
-	s1.Spec().Size(140, 70).Corners(map[string]any{"size": 8, "style": "round"}).Stroke("1 slategray")
+	t1 := composer.TypeOf[*composer.Rect](d, "frame", "box")
+	t1.Spec().Size(140, 70).Corners(map[string]any{"size": 8, "style": "round"}).Stroke("1 slategray")
 
 	// sheared: skew
-	g1 := d.Group("sheared").Set("skew", []any{25, 0}).Caption("skew")
-	s1.In(g1, "f").Fill("aliceblue")
+	g1 := d.Group("sheared").Set(composer.FieldSkew, []any{25, 0}).Caption("skew")
+	t1.In(g1, "f").Fill("aliceblue")
 	g1.Star().Radius(14).Fill("gold").At(d.Pt("f.c + (-35;0)"))
 	g1.Star().Radius(14).Fill("crimson").At(d.Pt("f.c + (35;0)")).Warpable(false)
 	// pulled at a corner: pull
-	g2 := d.Group("pulled").Set("pull", []any{map[string]any{"at": "ne", "by": []any{25, 25}}}).Caption("pull")
-	s1.In(g2, "f").Fill("honeydew")
+	g2 := d.Group("pulled").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{25, 25}}}).Caption("pull")
+	t1.In(g2, "f").Fill("honeydew")
 	g2.Square().Side(26).Fill("gold").At(d.Pt("f.c + (-35;0)"))
 	g2.Square().Side(26).Fill("crimson").At(d.Pt("f.c + (35;10)")).Warpable(false)
 	// laid over an arc: warp, a component instance kept
-	g3 := d.Group("bent").Set("warp", map[string]any{"points": []any{[]any{-100, 0}, []any{0, 60}, []any{100, 0}}, "route": "arc"}).Caption("warp")
-	s1.In(g3, "f").Size(220, 50).Fill("lavenderblush")
+	g3 := d.Group("bent").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{-100, 0}, []any{0, 60}, []any{100, 0}}, "route": "arc"}).Caption("warp")
+	t1.In(g3, "f").Size(220, 50).Fill("lavenderblush")
 	g3.Instance("badge").Param("color", "goldenrod").At(d.Pt("f.c + (-60;0)"))
 	g3.Instance("badge").At(d.Pt("f.c + (60;0)")).Set("warpable", false)
 	return d

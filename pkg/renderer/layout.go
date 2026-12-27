@@ -15,6 +15,8 @@ import (
 type layout struct {
 	doc  *spec.Document
 	root *scope
+	// rootStyles is the style scope of the document (without restyles)
+	rootStyles *spec.Styles
 	// stack of components currently instantiated (cycle detection)
 	defStack []string
 	fonts    *font.Registry
@@ -68,7 +70,12 @@ func newLayout(doc *spec.Document, opts ...Options) (*layout, error) {
 	if err := l.setupFonts(o); err != nil {
 		return nil, err
 	}
-	s, err := l.newScope(nil, doc.Elements, doc.Flow, doc.Gap, doc.RootStyles(), nil)
+	l.rootStyles = doc.RootStyles()
+	styles, err := l.rootStyles.Restyled(doc.Restyle)
+	if err != nil {
+		return nil, err
+	}
+	s, err := l.newScope(nil, doc.Elements, doc.Flow, doc.Gap, styles, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -81,6 +88,9 @@ func newLayout(doc *spec.Document, opts ...Options) (*layout, error) {
 		if err := n.scope.resolve(n); err != nil {
 			return nil, err
 		}
+	}
+	if u := styles.UnusedRestyles(); len(u) > 0 {
+		return nil, fmt.Errorf("restyle %q: no element with this path", u[0])
 	}
 	return l, nil
 }

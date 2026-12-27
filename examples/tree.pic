@@ -4,35 +4,35 @@ background: white
 gap: 50
 include: ["actor", "database"]
 
-style n: box 70x30 fill: aliceblue stroke: "1 steelblue" corners: {size: 5, round}
+type n: box 70x30 fill: aliceblue stroke: "1 steelblue" corners: {size: 5, round}
 
 org: tree [
-  "Root" style n children [
-    "A" style n children [
-      "A1" style n
-      "A2" style n
+  n "Root" children [
+    n "A" children [
+      n "A1"
+      n "A2"
       circle radius: 12 fill: gold
     ]
-    "B" style n height: 50
+    n "B" height: 50
     tree [
-      "crosswise" style n fill: honeydew children [
-        "X1" style n
-        "X2" style n
+      n "crosswise" fill: honeydew children [
+        n "X1"
+        n "X2"
       ]
     ] right gap: [30, 8] edges: {manhattan, stroke: "1.2 seagreen"}
-    c: "C" style n children [
-      "C1" style n children [
-        "C11" style n
+    c: n "C" children [
+      n "C1" children [
+        n "C11"
         actor params: {label: "owner", h: 36}
       ]
     ]
   ]
 ] edges: {manhattan, stroke: "1.2 steelblue"}
 tree [
-  "main" style n children [
-    "x" style n
-    "y" style n children [
-      "y1" style n
+  n "main" children [
+    n "x"
+    n "y" children [
+      n "y1"
       database params: {label: "y2", w: 40, h: 40}
     ]
   ]

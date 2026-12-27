@@ -7,9 +7,9 @@
 background: white
 gap: 40
 
-style node: box 60x36 fill: aliceblue stroke: "1.2 steelblue"
+type node: box 60x36 fill: aliceblue stroke: "1.2 steelblue"
 
-a: "A" style node
+a: node "A"
 b: circle "B" radius: 22 fill: honeydew at a.c + (130,0)
 c: ellipse "C" 70x40 fill: mistyrose at b.c + (130,0)
 arrow from a.* to a.*

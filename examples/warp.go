@@ -25,14 +25,14 @@ func Warp() *composer.Document {
 	d.Background("white")
 	s1 := d.Style("path")
 	s1.Stroke(composer.Stroke().Width(1).Color("gray").Dash([]any{4, 3}))
-	s2 := composer.StyleOf[*composer.Rect](d, "bandshape", "box")
-	s2.Spec().Size(200, 40).Fill("lightblue").Text("a warped box")
-	s3 := composer.StyleOf[*composer.Polygon](d, "bentarrow")
-	s3.Spec().Points([2]any{0, 15}, [2]any{160, 15}, [2]any{160, 30}, [2]any{220, 0}, [2]any{160, -30}, [2]any{160, -15}, [2]any{0, -15}).Size(220, 50).Fill("gold").Text("a bent arrow")
-	s4 := composer.StyleOf[*composer.Ellipse](d, "moonshape")
-	s4.Spec().Size(160, 50).Fill("mistyrose").Text("two\nlines")
-	s5 := composer.StyleOf[*composer.Star](d, "starshape")
-	s5.Spec().Size(120, 50).Fill("plum").Text(composer.Text("kept").Color("navy"))
+	t1 := composer.TypeOf[*composer.Rect](d, "bandshape", "box")
+	t1.Spec().Size(200, 40).Fill("lightblue").Text("a warped box")
+	t2 := composer.TypeOf[*composer.Polygon](d, "bentarrow")
+	t2.Spec().Points([2]any{0, 15}, [2]any{160, 15}, [2]any{160, 30}, [2]any{220, 0}, [2]any{160, -30}, [2]any{160, -15}, [2]any{0, -15}).Size(220, 50).Fill("gold").Text("a bent arrow")
+	t3 := composer.TypeOf[*composer.Ellipse](d, "moonshape")
+	t3.Spec().Size(160, 50).Fill("mistyrose").Text("two\nlines")
+	t4 := composer.TypeOf[*composer.Star](d, "starshape")
+	t4.Spec().Size(120, 50).Fill("plum").Text(composer.Text("kept").Color("navy"))
 
 	// component card
 	c1 := d.Component("card")
@@ -48,28 +48,28 @@ func Warp() *composer.Document {
 	c2.ArrowLine().From(d.Pt("a.*")).To(d.Pt("b.*"))
 
 	// a box over a curve
-	s2.In(d, "band0")
+	t1.In(d, "band0")
 	d.Line().Style("path").From(d.Pt("band0.w")).To(d.Pt("band0.e"))
-	s2.In(d, "band").Set("warp", map[string]any{"points": []any{[]any{0, 0}, []any{100, 60}, []any{200, 0}}, "route": "curved", "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("band0.c + (250;0)"))
+	t1.In(d, "band").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{100, 60}, []any{200, 0}}, "route": "curved", "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("band0.c + (250;0)"))
 	// an ellipse over an arc
-	s4.In(d, "moon0").At(d.Pt("band0.c + (530;0)"))
+	t3.In(d, "moon0").At(d.Pt("band0.c + (530;0)"))
 	d.Line().Style("path").From(d.Pt("moon0.w")).To(d.Pt("moon0.e"))
-	s4.In(d, "moon").Set("warp", map[string]any{"points": []any{[]any{-80, 0}, []any{0, 60}, []any{80, 0}}, "route": "arc", "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("moon0.c + (220;0)"))
+	t3.In(d, "moon").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{-80, 0}, []any{0, 60}, []any{80, 0}}, "route": "arc", "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("moon0.c + (220;0)"))
 	// a polygon over a wave
-	s3.In(d, "arrow0").At(d.Pt("band0.c + (0;-140)"))
+	t2.In(d, "arrow0").At(d.Pt("band0.c + (0;-140)"))
 	d.Line().Style("path").From(d.Pt("arrow0.w")).To(d.Pt("arrow0.e"))
-	s3.In(d, "arrow").Set("warp", map[string]any{"points": []any{[]any{0, 0}, []any{70, -40}, []any{150, 30}, []any{220, 0}}, "route": "curved", "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("arrow0.c + (250;0)"))
+	t2.In(d, "arrow").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{70, -40}, []any{150, 30}, []any{220, 0}}, "route": "curved", "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("arrow0.c + (250;0)"))
 	// a straight, rising path, the text kept
-	s5.In(d, "star0").At(d.Pt("moon0.c + (0;-140)"))
+	t4.In(d, "star0").At(d.Pt("moon0.c + (0;-140)"))
 	d.Line().Style("path").From(d.Pt("star0.w")).To(d.Pt("star0.e"))
-	s5.In(d, "star").Set("warpTexts", false).Set("warp", map[string]any{"points": []any{[]any{0, 0}, []any{120, -40}}, "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("star0.c + (220;0)"))
+	t4.In(d, "star").Set(composer.FieldWarpTexts, false).Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{120, -40}}, "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("star0.c + (220;0)"))
 	// a component instance hanging below an arc
 	d.Instance("card", "card0").Param("label", "a warped card").At(d.Pt("arrow0.c + (0;-150)"))
 	d.Line().Style("path").From(d.Pt("card0.nw + (0;4)")).To(d.Pt("card0.ne + (0;4)"))
-	d.Instance("card", "card").Param("label", "a warped card").Set("warp", map[string]any{"points": []any{[]any{0, 0}, []any{70, -45}, []any{140, 0}}, "route": "arc", "side": "below", "gap": 4, "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("card0.c + (250;0)"))
+	d.Instance("card", "card").Param("label", "a warped card").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{70, -45}, []any{140, 0}}, "route": "arc", "side": "below", "gap": 4, "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("card0.c + (250;0)"))
 	// a group (component instance) standing on a wave
 	d.Instance("steps", "steps0").At(d.Pt("star0.c + (0;-150)"))
 	d.Line().Style("path").From(d.Pt("steps0.sw + (0;-4)")).To(d.Pt("steps0.se + (0;-4)"))
-	d.Instance("steps", "steps").Set("warp", map[string]any{"points": []any{[]any{0, 0}, []any{60, 30}, []any{120, -10}, []any{180, 10}}, "route": "curved", "side": "above", "gap": 4, "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("steps0.c + (220;0)"))
+	d.Instance("steps", "steps").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{60, 30}, []any{120, -10}, []any{180, 10}}, "route": "curved", "side": "above", "gap": 4, "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("steps0.c + (220;0)"))
 	return d
 }

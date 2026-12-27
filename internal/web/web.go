@@ -54,6 +54,10 @@ type Options struct {
 	// the entries not built in (the browser version embeds none, see
 	// spec.LibraryURL); default: lib/ relative to Base.
 	Library string
+	// Loaded, if set, gets the URLs of Includes used by the description
+	// (also for errors): the editor offers the documentation of the
+	// library entries used.
+	Loaded *[]string
 }
 
 // MissingError is the error of Render for included descriptions and images
@@ -91,6 +95,9 @@ func Render(src []byte, o Options) ([]byte, error) {
 	var missing []string
 	spec.URLLoader = func(url string) ([]byte, error) {
 		if s, ok := o.Includes[url]; ok {
+			if o.Loaded != nil && !slices.Contains(*o.Loaded, url) {
+				*o.Loaded = append(*o.Loaded, url)
+			}
 			return []byte(s), nil
 		}
 		if !slices.Contains(missing, url) {

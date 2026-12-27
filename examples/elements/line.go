@@ -15,12 +15,12 @@ func init() { descriptions.Register("examples/elements", "Line", Line) }
 func Line() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	s1 := composer.StyleOf[*composer.Rect](d, "node")
-	s1.Spec().Size(70, 34).Corners(map[string]any{"size": 6, "style": "round"}).Fill("aliceblue")
+	t1 := composer.TypeOf[*composer.Rect](d, "node")
+	t1.Spec().Size(70, 34).Corners(map[string]any{"size": 6, "style": "round"}).Fill("aliceblue")
 
-	s1.In(d, "a").Text("a")
-	s1.In(d, "b").At(d.Pt("a.e + (160;0)")).With("w").Text("b")
-	s1.In(d, "c").At(d.Pt("a.s - (0;90)")).With("n").Text("c")
+	t1.In(d, "a").Text("a")
+	t1.In(d, "b").At(d.Pt("a.e + (160;0)")).With("w").Text("b")
+	t1.In(d, "c").At(d.Pt("a.s - (0;90)")).With("n").Text("c")
 	d.Circle("d").Radius(22).At(d.Pt("b.s - (0;100)")).With("n").Fill("lemonchiffon").Text("d")
 	// center to center, clipped at the borders
 	d.Line("l1").From(d.Pt("a.*")).To(d.Pt("b.*")).Stroke(1.5).Text("a.* to b.*")

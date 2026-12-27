@@ -16,15 +16,15 @@ func init() { descriptions.Register("examples", "Clip", Clip) }
 func Clip() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	s1 := composer.StyleOf[*composer.Triangle](d, "shape")
-	s1.Spec().Size(90, 78).Fill(composer.Fill().Color("lightsteelblue").Opacity(0.6)).Stroke("1.5 steelblue")
-	s2 := composer.StyleOf[*composer.Circle](d, "center")
-	s2.Spec().Radius(2.5).Fill("crimson").Stroke("none")
+	t1 := composer.TypeOf[*composer.Triangle](d, "shape")
+	t1.Spec().Size(90, 78).Fill(composer.Fill().Color("lightsteelblue").Opacity(0.6)).Stroke("1.5 steelblue")
+	t2 := composer.TypeOf[*composer.Circle](d, "center")
+	t2.Spec().Radius(2.5).Fill("crimson").Stroke("none")
 
-	s1.In(d, "t1").At(d.Pt("0;0")).Caption("t1")
-	s1.In(d, "t2").At(d.Pt("t1 + (60;30)")).Caption(composer.Text("t2").Position("n"))
-	s2.In(d).At(d.Pt("t1.centroid"))
-	s2.In(d).At(d.Pt("t2.centroid"))
+	t1.In(d, "t1").At(d.Pt("0;0")).Caption("t1")
+	t1.In(d, "t2").At(d.Pt("t1 + (60;30)")).Caption(composer.Text("t2").Position("n"))
+	t2.In(d).At(d.Pt("t1.centroid"))
+	t2.In(d).At(d.Pt("t2.centroid"))
 	d.Line().From(d.Pt("t1.centroid")).To(d.Pt("t2.centroid")).Stroke("0.8 dotted gray")
 	d.ArrowLine().From(d.Pt("t1.*")).To(d.Pt("t2.centroid")).Stroke("1.5 darkslategray")
 	return d

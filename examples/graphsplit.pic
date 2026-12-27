@@ -4,17 +4,17 @@
 # edges with the same source and target group share the edge between them
 background: white
 
-style n: circle radius: 16 fill: aliceblue stroke: "1 steelblue"
+type n: circle radius: 16 fill: aliceblue stroke: "1 steelblue"
 
 g: graph [
-  a: "a" style n
-  e: "e" style n
-  b: "b" style n
-  f: "f" style n
-  c: "c" style n
-  g2: "g" style n
-  d: "d" style n
-  h: "h" style n
+  a: n "a"
+  e: n "e"
+  b: n "b"
+  f: n "f"
+  c: n "c"
+  g2: n "g"
+  d: n "d"
+  h: n "h"
   edges [
     from a.* to b.*
     from b.* to c.*

@@ -52,6 +52,7 @@ browser.
   - [Smooth outlines](#smooth-outlines)
   - [Sectors](#sectors)
   - [Warped shapes](#warped-shapes)
+    - [Texts of warped and distorted shapes](#texts-of-warped-shapes)
   - [Distorted shapes](#distorted-shapes)
     - [Anchors of warped and distorted elements](#anchor-base)
   - [Upright elements](#upright-elements)
@@ -102,7 +103,8 @@ browser.
     - [Library: flags](#library-flags)
   - [Styles](#styles)
     - [Style scopes](#style-scopes)
-      - [Static and dynamic scope of components](#static-and-dynamic-scope-of-components)
+    - [Restyle](#restyle)
+    - [Types](#types)
   - [Variables and expressions](#variables-and-expressions)
     - [Variables](#variables)
     - [Expressions](#expressions)
@@ -373,7 +375,12 @@ percentages of the full circle.
 
 Because the percentage is resolved where the length is used, it can be
 passed as parameter of a component and applies to each use with its own
-reference (here 50% of the font size of each label):
+reference. This holds for arguments as for defaults of parameters: the
+caller evaluates what it knows (variables, `${...}`), the percentage stays
+open and refers to the field the parameter is used for in the component,
+so the description of a parameter should name the reference. Scaled by a
+number it stays a percentage (`${gap * 2}` with `gap: 30%` is `60%`). Here
+50% of the font size of each label:
 
 ![lengths](examples/lengths.png)
 
@@ -387,7 +394,7 @@ reference (here 50% of the font size of each label):
 # element, font sizes to the inherited size, sizes of line end symbols to
 # their default.
 background: white
-styles:
+types:
   hint: {type: text, text: {size: 10, color: gray}}
 components:
   tagged:
@@ -403,9 +410,9 @@ elements:
   - {name: a, type: tagged, params: {gap: 50%, size: 10}}
   - {name: b, type: tagged, params: {gap: 50%, size: 24}, at: a.c + (130;0)}
   - {name: c, type: tagged, params: {gap: 5, size: 24}, at: b.c + (130;0)}
-  - {style: hint, text: "size 10", at: a.s + (0;-12)}
-  - {style: hint, text: "size 24", at: b.s + (0;-12)}
-  - {style: hint, text: "size 24", at: c.s + (0;-12)}
+  - {type: hint, text: "size 10", at: a.s + (0;-12)}
+  - {type: hint, text: "size 24", at: b.s + (0;-12)}
+  - {type: hint, text: "size 24", at: c.s + (0;-12)}
   # the radius of a pull
   - name: p1
     type: circle
@@ -432,7 +439,7 @@ elements:
   # sizes relative to the enclosing group (its size dashed), font sizes
   # relative to the inherited one
   - {name: frame, type: box, size: [180, 70], fill: none, stroke: {color: silver, dash: [4, 3]}, at: a.c + (40;-210)}
-  - {style: hint, text: "group of size [180, 70]", at: frame.s + (0;-10)}
+  - {type: hint, text: "group of size [180, 70]", at: frame.s + (0;-10)}
   - name: g
     type: group
     size: [180, 70]
@@ -464,11 +471,12 @@ notation of a fraction (`opacity: 50%` is `0.5`, see
 | `gap`        | distance between elements placed by flow (default 0), a [length](#lengths)            |
 | `defaults`   | element settings for all shapes and lines (text elements take only `text`) |
 | `styles`     | named element settings, see [Styles](#styles)                             |
+| `types`      | named element types: a type with settings and styles, see [Types](#types) |
 | `components` | parameterized graphics, see [Components](#components)         |
 | `fonts`, `systemFonts`, `fontDirs`, `fontCheck` | font files, font lookup and check, see [Fonts](#fonts) |
 | `include`    | descriptions whose definitions are used, see [Include and library](#include-and-library) |
 | `vars`, `functions` | variables and functions for `${...}` expressions, see [Variables and expressions](#variables-and-expressions) |
-| `styleScope` | default style scope of components: `static` (default) or `dynamic`, see [Style scopes](#static-and-dynamic-scope-of-components) |
+| `restyle` | changes styles, types and elements for all elements, see [Restyle](#restyle) |
 | `elements`   | the elements, drawn in this order                                         |
 
 <a id="elements"></a>
@@ -523,13 +531,16 @@ Common fields of all elements:
 | `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements](#enclosing-other-elements) |
 | `stroke`, `fill` | outline and filling, see [Stroke](#stroke) and [Fill](#fill) |
 | `corners` | cut or rounded corners, see [Corners](#corners) |
-| `warp`, `warpTexts` | lay a shape, group or component instance over a path, see [Warped shapes](#warped-shapes) |
+| `warp` | lay a shape, group or component instance over a path, see [Warped shapes](#warped-shapes) |
+| `warpTexts` | how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see [Texts of warped and distorted shapes](#texts-of-warped-shapes) |
 | `skew`, `pull`, `anchorBase` | shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see [Distorted shapes](#distorted-shapes) |
 | `shadow`, `opacity` | see [Shadow and opacity](#shadow-and-opacity) |
 | `text` | label, see [Text](#text) |
 | `caption` | text outside of the element, see [Captions](#captions) |
 | `labels` | further texts, see [Text](#text) and [Texts of lines](#texts-of-lines) |
 | `styles` | named styles for the element and its nested elements, see [Style scopes](#style-scopes) |
+| `restyle` | changes styles, types and nested elements, also inside of instances, see [Restyle](#restyle) |
+| `types` | named types for the element and its nested elements, see [Types](#types) |
 | `layer`, `above`, `below`, `group` | drawing order, see [Drawing order](#drawing-order) |
 
 <a id="placement"></a>
@@ -622,7 +633,7 @@ outwards, and a text style may itself refer to another one:
 
 ```yaml
 styles:
-  note: {type: text, text: {size: 9, color: gray, italic: true}}
+  note: {text: {size: 9, color: gray, italic: true}}
   warn: {text: {style: note, color: crimson}}
 elements:
   - {type: box, caption: {value: Server, style: note}}
@@ -690,6 +701,102 @@ layer: {parent: -1}     # inside a component: layer in the enclosing context
   background) take layer `n` in the context enclosing the instance. It is
   ignored if the instance is closed.
 
+The three squares are drawn in document order, with layers (`1` on top,
+`3` at the bottom) and with `above: 2` (`1` directly above `2`, still below
+`3`). The bar is put between the parts of the open card (`below:
+k1.front`, the shadow has `layer: {parent: -1}`), the closed card is one
+unit above it; the badges are declared before the closed card and drawn
+above it:
+
+![order](examples/order.png)
+
+```yaml
+# Drawing order: later elements cover earlier ones; layer, above and below
+# change the order in an ordering context (the picture, closed groups and
+# component instances). The parts of an open instance are ordered with the
+# elements around it, a closed instance is drawn as one unit.
+background: white
+
+types:
+  title: {type: text, anchor: w, text: {size: 12, bold: true}}
+  note: {type: text, anchor: n, text: {size: 10}}
+  sq: {type: rect, size: [50, 50], stroke: "1 black", text: {position: sw, anchor: sw, offset: [4, 3], size: 10, bold: true}}
+  red: {type: sq, fill: tomato}
+  yellow: {type: sq, fill: gold}
+  blue: {type: sq, fill: steelblue}
+  badge: {type: circle, radius: 9, fill: gold, stroke: "1 darkgoldenrod", text: {size: 10}}
+
+components:
+  card:
+    params: {label: Card, color: lightsteelblue}
+    elements:
+      - name: back
+        type: rect
+        size: [90, 56]
+        at: 6;-6
+        fill: gray
+        stroke: none
+        layer: {parent: -1}      # behind everything outside the (open) instance
+      - name: front
+        type: rect
+        at: 0;0
+        size: [90, 56]
+        fill: "${color}"
+        text: "${label}"
+
+elements:
+  # document order: 1, 2, 3
+  - {type: title, at: 0;0, text: "document order"}
+  - {name: a1, type: red, text: "1", at: 25;-45}
+  - {name: a2, type: yellow, text: "2", at: a1.c + (25;-20)}
+  - {name: a3, type: blue, text: "3", at: a2.c + (25;-20)}
+  - {type: note, at: a2.c - (0;55), text: "1, 2, 3"}
+
+  # layer: 1 on top, 3 at the bottom
+  - {type: title, at: 160;0, text: "layer"}
+  - {name: b1, type: red, text: "1", at: 185;-45, layer: 1}
+  - {name: b2, type: yellow, text: "2", at: b1.c + (25;-20)}
+  - {name: b3, type: blue, text: "3", at: b2.c + (25;-20), layer: -1}
+  - {type: note, at: b2.c - (0;55), text: "1: layer 1, 3: layer -1"}
+
+  # above: directly above an element, not on top of all
+  - {type: title, at: 320;0, text: "above"}
+  - {name: c1, type: red, text: "1", at: 345;-45, above: c2}
+  - {name: c2, type: yellow, text: "2", at: c1.c + (25;-20)}
+  - {name: c3, type: blue, text: "3", at: c2.c + (25;-20)}
+  - {type: note, at: c2.c - (0;55), text: "1: above: 2 (below 3)"}
+
+  # ordering contexts: the bar is put between the parts of the open card,
+  # the closed card is one unit drawn above it; the badges are declared
+  # before the closed card and drawn above it
+  - {type: title, at: 0;-180, text: "open and closed instances"}
+  - {name: badge1, type: badge, text: "1", at: k2.ne, above: k2}
+  - {name: badge2, type: badge, text: "2", at: k2.ne - (24;0), above: k2}
+  - name: k1
+    type: card
+    params: {label: "open card"}
+    at: 70;-240
+  - name: k2
+    type: card
+    params: {label: "closed card", color: khaki}
+    group: closed
+    at: k1.c + (170;0)
+  - name: bar
+    type: rect
+    size: [330, 14]
+    at: k1.w + (-20;0)
+    anchor: w
+    fill: tomato
+    stroke: none
+    below: k1.front          # between back and front of the open card
+  - type: note
+    at: k1.s - (0;20)
+    text: "bar: below: k1.front\nback: layer: {parent: -1}"
+  - type: note
+    at: k2.s - (0;20)
+    text: "group: closed: one unit,\nthe badges: above: k2"
+```
+
 
 <a id="element-types"></a>
 ## Element types
@@ -740,6 +847,7 @@ vars:
   compass: [n, ne, e, se, s, sw, w, nw]
 styles:
   shape: {fill: aliceblue, stroke: "1.5 steelblue"}
+types:
   mark: {type: circle, radius: 3, fill: crimson, stroke: none}
   tag: {type: text, text: {size: 8, color: crimson}}
 elements:
@@ -747,36 +855,36 @@ elements:
   - {name: box, type: box, style: shape, size: [100, 50], caption: {value: compass anchors, gap: 14}}
   - repeat: {var: a, index: k, values: "${compass}"}
     elements:
-      - {style: mark, at: "box.${a}"}
-      - {style: tag, text: "${a}", at: "box.${a} + polar(10, ${90 - k * 45})"}
-  - {style: mark, at: box.c}
-  - {style: tag, text: c, at: box.c + (0;8)}
+      - {type: mark, at: "box.${a}"}
+      - {type: tag, text: "${a}", at: "box.${a} + polar(10, ${90 - k * 45})"}
+  - {type: mark, at: box.c}
+  - {type: tag, text: c, at: box.c + (0;8)}
   # vertices and a compass anchor of a trapezoid
   - {name: trap, type: trapezoid, style: shape, size: [110, 50], at: box.c + (170;0), caption: {value: vertices, gap: 14}}
   - repeat: {var: i, values: [1, 2, 3, 4]}
     elements:
-      - {style: mark, at: "trap.v${i}"}
-      - {style: tag, text: "v${i}", at: "trap.v${i} + polar(10, ${[135, 45, -45, -135][i - 1]})"}
-  - {style: mark, at: trap.ne}
-  - {style: tag, text: ne, at: trap.ne + (12;0)}
+      - {type: mark, at: "trap.v${i}"}
+      - {type: tag, text: "v${i}", at: "trap.v${i} + polar(10, ${[135, 45, -45, -135][i - 1]})"}
+  - {type: mark, at: trap.ne}
+  - {type: tag, text: ne, at: trap.ne + (12;0)}
   # center and centroid of a triangle
   - {name: tri, type: triangle, style: shape, size: [80, 70], at: trap.c + (160;0), caption: {value: c and centroid, gap: 14}}
-  - {style: mark, at: tri.c}
-  - {style: tag, text: c, at: tri.c + (10;0)}
-  - {style: mark, at: tri.centroid}
-  - {style: tag, text: centroid, at: tri.centroid + (0;-9)}
+  - {type: mark, at: tri.c}
+  - {type: tag, text: c, at: tri.c + (10;0)}
+  - {type: mark, at: tri.centroid}
+  - {type: tag, text: centroid, at: tri.centroid + (0;-9)}
   # angle anchors of an ellipse
   - {name: ell, type: ellipse, style: shape, size: [100, 50], at: box.c + (0;-120), caption: {value: angle anchors, gap: 24}}
   - repeat: {var: a, values: [30, 135, 250]}
     elements:
-      - {style: mark, at: "ell.@${a}"}
-      - {style: tag, text: "@${a}", at: "ell.@${a} + polar(13, ${a})"}
+      - {type: mark, at: "ell.@${a}"}
+      - {type: tag, text: "@${a}", at: "ell.@${a} + polar(13, ${a})"}
   # anchors of a line
   - {name: l, type: arrow, from: ell.c + (110;-15), via: [ell.c + (190;25)], to: ell.c + (290;-15), stroke: "1.5 steelblue", caption: {value: anchors of lines, gap: 14}}
   - repeat: {var: a, values: [start, 30%, v2, end]}
     elements:
-      - {style: mark, at: "l.${a}"}
-      - {style: tag, text: "${a}", at: "l.${a} + (0;-10)"}
+      - {type: mark, at: "l.${a}"}
+      - {type: tag, text: "${a}", at: "l.${a} + (0;-10)"}
 ```
 
 <a id="shape-anchors"></a>
@@ -830,18 +938,18 @@ the rotated element is put onto `base.n`. Other anchors (`v<i>`,
 background: white
 vars:
   anchors: [n, ne, e, se, s, sw, w, nw]
-styles:
+types:
   shape: {type: ellipse, size: [100, 50], rotate: 30, fill: aliceblue, stroke: "1.5 steelblue"}
   mark: {type: circle, radius: 3, fill: crimson, stroke: none}
   tag: {type: text, text: {size: 8, color: crimson}}
 elements:
   - repeat: {var: c, values: [rotated, fixed]}
     elements:
-      - {name: "b_${c}", style: shape, at: "(${c == 'rotated' ? 0 : 200};0)", compass: "${c}", caption: {value: "compass: ${c}", gap: 14}}
+      - {name: "b_${c}", type: shape, at: "(${c == 'rotated' ? 0 : 200};0)", compass: "${c}", caption: {value: "compass: ${c}", gap: 14}}
       - repeat: {var: a, index: k, values: "${anchors}"}
         elements:
-          - {style: mark, at: "b_${c}.${a}"}
-          - {style: tag, text: "${a}", at: "b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})"}
+          - {type: mark, at: "b_${c}.${a}"}
+          - {type: tag, text: "${a}", at: "b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})"}
 ```
 
 <a id="further-anchors"></a>
@@ -944,22 +1052,22 @@ circle. Circles and ellipses have no corners.
 ```yaml
 # Circles and their anchors
 background: white
-styles:
+types:
   dot: {type: circle, radius: 2, fill: crimson, stroke: none}
   name: {type: text, text: {size: 9, color: crimson, padding: 1}}
 
 elements:
   - {name: c, type: circle, radius: 50, fill: {gradient: {type: radial, focus: [0.35, 0.65], stops: [white, lightskyblue]}}, text: c}
-  - {style: dot, at: c.n}
-  - {style: name, at: c.n, anchor: s, text: n}
-  - {style: dot, at: c.ne}
-  - {style: name, at: c.ne, anchor: sw, text: ne}
-  - {style: dot, at: c.e}
-  - {style: name, at: c.e, anchor: w, text: e}
-  - {style: dot, at: c.s}
-  - {style: name, at: c.s, anchor: n, text: s}
-  - {style: dot, at: c.@200}
-  - {style: name, at: c.@200, anchor: e, text: "@200"}
+  - {type: dot, at: c.n}
+  - {type: name, at: c.n, anchor: s, text: n}
+  - {type: dot, at: c.ne}
+  - {type: name, at: c.ne, anchor: sw, text: ne}
+  - {type: dot, at: c.e}
+  - {type: name, at: c.e, anchor: w, text: e}
+  - {type: dot, at: c.s}
+  - {type: name, at: c.s, anchor: n, text: s}
+  - {type: dot, at: c.@200}
+  - {type: name, at: c.@200, anchor: e, text: "@200"}
 
   - {name: d, type: circle, size: 30, at: c.e + (90;80), fill: orange}
   - {type: arrow, from: c.*, to: d.*, text: {value: "c.* -> d.*", size: 9}}
@@ -1079,20 +1187,20 @@ anchors `n`, `e`, `s`, `w` are the vertices, typical for flow charts.
 ```yaml
 # Diamonds: a decision in a flow chart
 background: white
-styles:
+types:
   step: {type: rect, size: [80, 36], corners: {size: 6, style: round}, fill: aliceblue}
-  flow: {type: arrow, stroke: "1.2 slategray"}
+  link: {type: arrow, stroke: "1.2 slategray"}
 
 elements:
-  - {name: in, style: step, text: input}
+  - {name: in, type: step, text: input}
   - {name: q, type: diamond, size: [90, 60], anchor: n, at: in.s - (0;30), fill: lemonchiffon, text: "valid?"}
-  - {name: ok, style: step, anchor: w, at: q.e + (40;0), text: process}
-  - {name: err, style: step, anchor: n, at: q.s - (0;30), fill: mistyrose, text: reject}
-  - {style: flow, from: in.*, to: q.*}
-  - {style: flow, from: q.e, to: ok.*, text: {value: yes, size: 10}}
-  - {style: flow, from: q.s, to: err.*, text: {value: no, size: 10, position: mid, anchor: w, offset: [4, 0]}}
+  - {name: ok, type: step, anchor: w, at: q.e + (40;0), text: process}
+  - {name: err, type: step, anchor: n, at: q.s - (0;30), fill: mistyrose, text: reject}
+  - {type: link, from: in.*, to: q.*}
+  - {type: link, from: q.e, to: ok.*, text: {value: yes, size: 10}}
+  - {type: link, from: q.s, to: err.*, text: {value: no, size: 10, position: mid, anchor: w, offset: [4, 0]}}
   - {type: rhombus, size: 24, anchor: w, at: ok.e + (30;0), fill: slategray, stroke: none}
-  - {style: flow, from: ok.*, to: ok.e + (30;0)}
+  - {type: link, from: ok.*, to: ok.e + (30;0)}
 ```
 
 <a id="polygon"></a>
@@ -1229,13 +1337,23 @@ elements:
 ### Image
 
 Type `image`, also `picture`: a bitmap or SVG image given by `src`, a file
-(relative to the description), a URL (`https://...`, loaded when rendered;
-the web editor loads it by JavaScript, `-resolve` keeps it) or a data URI
-(`data:image/png;base64,...`).
+or URL relative to the description that names it (also an included one or
+a library entry: `svg/de.svg` in `lib/flags/flags.yaml` is
+`lib/flags/svg/de.svg`, loaded by URL when the library is; a value
+starting with an expression, `${img}`, is kept as given), a URL
+(`https://...`, loaded when rendered; the web editor loads it by
+JavaScript, `-resolve` keeps it) or a data URI (`data:image/png;base64,...`).
 PNG, JPEG, GIF and SVG are possible. Without `width` and `height` the image
 has its natural size; with only one of them it keeps its aspect ratio.
 `fit` selects how it fills the box: `contain` (default: complete, centered),
-`cover` (filling the box, clipped) or `fill` (stretched). Images are
+`cover` (filling the box, clipped) or `fill` (stretched). With `vector:
+true` an SVG image is drawn as paths instead of an image: they can be
+warped, pulled and skewed like shapes (the cloth of a waving
+[flag](lib/flag/README.md)). Converted are paths, the basic shapes, groups
+with transforms, `use` and `symbol`, markers, clip paths (convex: else
+their convex hull) and the crop to the visible part; gradients get the
+average color of their stops, texts, embedded images, masks, patterns and
+filters are omitted. Images are
 clipped by `corners` and `sector`; `stroke` draws a frame, `fill` the
 background, and they rotate, scale and cast shadows like shapes.
 
@@ -1368,7 +1486,7 @@ once and use them several times. All anchors of a point are its position.
 ```yaml
 # Points: invisible elements used as positions
 background: white
-styles:
+types:
   dot: {type: circle, radius: 2.5, fill: black}
   name: {type: text, anchor: sw, text: {size: 10, italic: true, padding: 1}}
 
@@ -1377,12 +1495,12 @@ elements:
   - {name: b, type: point, at: a + 120@0}
   - {name: c, type: point, at: a + 100@60}
   - {type: polygon, points: [[0, 0], [120, 0], [50, 86.6]], fill: {color: lightsteelblue, opacity: 0.5}, anchor: v1, at: a}
-  - {style: dot, at: a}
-  - {style: dot, at: b}
-  - {style: dot, at: c}
-  - {style: name, at: a + (3;3), text: a}
-  - {style: name, at: b + (3;3), text: b}
-  - {style: name, at: c + (3;3), text: c}
+  - {type: dot, at: a}
+  - {type: dot, at: b}
+  - {type: dot, at: c}
+  - {type: name, at: a + (3;3), text: a}
+  - {type: name, at: b + (3;3), text: b}
+  - {type: name, at: c + (3;3), text: c}
   - {type: arrow, from: a, to: c + 40@60, stroke: "1 dashed gray", text: {value: "100@60", size: 9, position: 40%, anchor: e, offset: [-6, 0]}}
   - {type: text, anchor: nw, at: a - (0;12), text: {value: "b = a + 120@0, c = a + 100@60", size: 9, color: dimgray}}
 ```
@@ -1467,8 +1585,11 @@ included; anchors, clipping and the size refer to the warped outline
 (centered again). The text is warped with the shape: set character by
 character along the warped center line of the text, like a [curved
 text](#curved-text) (no `position`, `anchor`, `offset`, `rotate` or
-markup). With `warpTexts: false` it keeps its form and is only moved to
-the warped center. Labels are placed at the anchors of the warped shape.
+markup). With `warpTexts: outline` the outlines of the characters are
+warped point by point instead, like the outline of the shape ([texts of
+warped and distorted shapes](#texts-of-warped-shapes)). With
+`warpTexts: keep` it keeps its form and is only moved: to the mapped
+point where it stands in the original. Labels are placed at the anchors of the warped shape.
 Of groups and component instances all parts are warped: shapes, their
 texts, nested groups and instances, lines with their line ends; the
 outline of the element is its warped box. Images cannot be warped (in
@@ -1494,6 +1615,9 @@ and the same diamond laid over an arc (the path dashed):
 # than the radius of the bend, else it folds.
 background: white
 styles:
+  path:
+    stroke: {width: 1, color: gray, dash: [4, 3]}
+types:
   labelled:
     type: diamond
     size: [130, 110]
@@ -1502,46 +1626,44 @@ styles:
       - {value: at the tip, follow: true, gap: 4, color: steelblue}
       - {value: at the side, follow: true, position: sw, gap: 4, color: crimson}
       - {value: inside, follow: true, inside: true, position: ne, gap: 4, size: 10, color: gray}
-  path:
-    stroke: {width: 1, color: gray, dash: [4, 3]}
 elements:
   # side center
-  - {name: original, style: labelled, text: center}
+  - {name: original, type: labelled, text: center}
   - {type: line, style: path, from: original.w, to: original.e}
   - name: center
-    style: labelled
+    type: labelled
     text: center
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original.c + (220;0)
   # side above
-  - {name: original2, style: labelled, text: above, at: original.c + (0;-230)}
+  - {name: original2, type: labelled, text: above, at: original.c + (0;-230)}
   - {type: line, style: path, from: original2.s + (-65;0), to: original2.s + (65;0)}
   - name: above
-    style: labelled
+    type: labelled
     text: above
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, side: above, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original2.c + (220;0)
   # side below
-  - {name: original3, style: labelled, text: below, at: original2.c + (0;-270)}
+  - {name: original3, type: labelled, text: below, at: original2.c + (0;-270)}
   - {type: line, style: path, from: original3.n + (-65;0), to: original3.n + (65;0)}
   - name: below
-    style: labelled
+    type: labelled
     text: below
     warp: {points: [[0, 0], [65, -45], [130, 0]], route: arc, side: below, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original3.c + (220;0)
   # side above with a gap: the diamond 30 above the path
-  - {name: original4, style: labelled, text: gap 30, at: original.c + (540;0)}
+  - {name: original4, type: labelled, text: gap 30, at: original.c + (540;0)}
   - {type: line, style: path, from: original4.s + (-65;-30), to: original4.s + (65;-30)}
   - name: gap
-    style: labelled
+    type: labelled
     text: gap 30
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, side: above, gap: 30, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original4.c + (220;0)
   # a negative gap: the path runs 30 inside of the diamond
-  - {name: original5, style: labelled, text: gap -30, at: original4.c + (0;-260)}
+  - {name: original5, type: labelled, text: gap -30, at: original4.c + (0;-260)}
   - {type: line, style: path, from: original5.s + (-65;30), to: original5.s + (65;30)}
   - name: negative
-    style: labelled
+    type: labelled
     text: gap -30
     warp: {points: [[0, 0], [65, 45], [130, 0]], route: arc, side: above, gap: -30, stroke: {width: 1, color: gray, dash: [4, 3]}}
     at: original5.c + (220;0)
@@ -1564,6 +1686,7 @@ More warped shapes and component instances, each next to its original with the s
 background: white
 styles:
   path: {stroke: {width: 1, color: gray, dash: [4, 3]}}
+types:
   bandshape: {type: box, size: [200, 40], fill: lightblue, text: a warped box}
   bentarrow:
     type: polygon
@@ -1587,31 +1710,31 @@ components:
       - {type: arrow, from: a.*, to: b.*}
 elements:
   # a box over a curve
-  - {name: band0, style: bandshape}
+  - {name: band0, type: bandshape}
   - {type: line, style: path, from: band0.w, to: band0.e}
   - name: band
-    style: bandshape
+    type: bandshape
     warp: {points: [[0, 0], [100, 60], [200, 0]], route: curved, stroke: {color: gray, dash: [4, 3]}}
     at: band0.c + (250;0)
   # an ellipse over an arc
-  - {name: moon0, style: moonshape, at: band0.c + (530;0)}
+  - {name: moon0, type: moonshape, at: band0.c + (530;0)}
   - {type: line, style: path, from: moon0.w, to: moon0.e}
   - name: moon
-    style: moonshape
+    type: moonshape
     warp: {points: [[-80, 0], [0, 60], [80, 0]], route: arc, stroke: {color: gray, dash: [4, 3]}}
     at: moon0.c + (220;0)
   # a polygon over a wave
-  - {name: arrow0, style: bentarrow, at: band0.c + (0;-140)}
+  - {name: arrow0, type: bentarrow, at: band0.c + (0;-140)}
   - {type: line, style: path, from: arrow0.w, to: arrow0.e}
   - name: arrow
-    style: bentarrow
+    type: bentarrow
     warp: {points: [[0, 0], [70, -40], [150, 30], [220, 0]], route: curved, stroke: {color: gray, dash: [4, 3]}}
     at: arrow0.c + (250;0)
   # a straight, rising path, the text kept
-  - {name: star0, style: starshape, at: moon0.c + (0;-140)}
+  - {name: star0, type: starshape, at: moon0.c + (0;-140)}
   - {type: line, style: path, from: star0.w, to: star0.e}
   - name: star
-    style: starshape
+    type: starshape
     warpTexts: false
     warp: {points: [[0, 0], [120, -40]], stroke: {color: gray, dash: [4, 3]}}
     at: star0.c + (220;0)
@@ -1632,6 +1755,81 @@ elements:
     at: steps0.c + (220;0)
 ```
 
+<a id="texts-of-warped-shapes"></a>
+#### Texts of warped and distorted shapes
+
+| `warpTexts` | texts of warped and distorted elements |
+|---|---|
+| `chars` (default, `true`) | character by character along the mapped center line: the positions and directions of the characters are mapped, their form is kept |
+| `outline` | the outlines of the characters mapped point by point like the outline of the shape: they are bent and stretched with it (drawn as paths, also in PPTX) |
+| `keep` (`false`) | unchanged, only the point it is placed at is mapped like the shape (with a `position` it is placed at the anchor of the result) |
+
+The parts of groups and component instances inherit the setting of the
+warped element, unless they set their own. Labels given by elements
+(`text: {element: …}`, `labels`) are mapped the same way: placed at the
+element before the deformation, then moved and turned with the mapped
+center line (`chars`), warped with their parts and texts (`outline`) or
+only moved (`keep`); with a `position` they are placed at the anchor of
+the result.
+
+With `outline` the outlines come from the font file; texts with fonts without a file
+(the built-in metrics, for example the default `sans-serif`) are drawn
+with the Go font (Go Regular or Go Bold, italic slanted). Texts with
+markup cannot be warped as outline.
+
+![warptexts](examples/warptexts.png)
+
+```yaml
+# Texts of warped and distorted shapes: with warpTexts: chars (default,
+# true) every character is set along the mapped center line of the shape
+# (its position and direction are mapped), the characters keep their form;
+# with warpTexts: outline the outlines of the characters are mapped point
+# by point like the shape, they are bent and stretched with it (fonts
+# without outlines are drawn with a Go font); with warpTexts: keep (false)
+# the text keeps its form, only the point it is placed at is mapped.
+# Labels given by elements (the last row: a component instance) are
+# mapped the same way: moved and turned, warped with their parts and
+# texts, or only moved.
+background: white
+gap: 40
+components:
+  tag:
+    elements:
+      - {name: r, type: box, size: [90, 26], corners: {size: 8, style: round}, fill: gold, text: {value: tag, size: 14, bold: true}}
+      - {type: circle, radius: 5, fill: tomato, at: r.e + (-12;0)}
+types:
+  head: {type: text, text: {size: 11, color: dimgray, bold: true}}
+  band: {type: box, size: [160, 56], fill: lightblue, text: {value: "warped", size: 34, bold: true}}
+  slanted: {type: box, size: [130, 50], fill: honeydew, text: {value: "skewed", size: 26, bold: true}}
+  wavy: {type: box, size: [160, 56], fill: lavender, text: {value: "pulled", size: 34, bold: true}}
+  tagged: {type: box, size: [160, 56], fill: mistyrose, text: {element: {type: tag}}}
+elements:
+  - {name: h0, type: head, text: original}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: head, text: "warpTexts: ${m}", at: "h0.c + (${215 * (i + 1)};0)"}
+  # warp: along an arc
+  - {name: w0, type: band, at: h0.c + (0;-70)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: band, warpTexts: "${m}", warp: {points: [[0, 0], [80, 50], [160, 0]], route: arc}, at: "w0.c + (${215 * (i + 1)};0)"}
+  # skew
+  - {name: s0, type: slanted, at: w0.c + (0;-110)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: slanted, warpTexts: "${m}", skew: [25, 10], at: "s0.c + (${215 * (i + 1)};0)"}
+  # pull: a point inside, the top bulges
+  - {name: p0, type: wavy, at: s0.c + (0;-110)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: wavy, warpTexts: "${m}", pull: [{at: c + (25;0), by: [0, 28], radius: 55}], at: "p0.c + (${215 * (i + 1)};0)"}
+  # an element label (a component instance), pulled
+  - {name: e0, type: tagged, at: p0.c + (0;-110)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: tagged, warpTexts: "${m}", pull: [{at: c + (25;0), by: [0, 28], radius: 55}], at: "e0.c + (${215 * (i + 1)};0)"}
+```
+
 <a id="distorted-shapes"></a>
 ### Distorted shapes
 
@@ -1648,7 +1846,9 @@ order, each at the position of its anchor moved by the previous ones.
 The outline, the parts of groups and component instances (with their
 lines and line ends) and the texts are mapped as for [warped
 shapes](#warped-shapes) (`warpTexts`), also together with `warp` (after
-it). Anchors, clipping and the size refer to the distorted outline.
+it). With `warpTexts: outline` the characters are also sheared (`skew`)
+or deformed (`pull`) with the shape, see [texts of warped and distorted
+shapes](#texts-of-warped-shapes). Anchors, clipping and the size refer to the distorted outline.
 Images cannot be distorted, parts with `warpable: false` keep their form
 (see [Not warpable elements](#warpable-elements)).
 
@@ -1670,11 +1870,13 @@ parts (`d.c`).
 # farther it is. On the left
 # the originals with the pulls (dashed), on the right the results. Groups
 # and component instances are distorted with all their parts, the texts
-# with them (warpTexts: false keeps them). A pull can be applied at any
+# with them (the characters set along the mapped center line; sheared
+# and deformed with warpTexts: outline, see warptexts). A pull can be
+# applied at any
 # point: an anchor, a point expression of anchors and vectors (c + (30;0),
 # inside the shape) or an anchor of a part of a group or instance (d.c).
 background: white
-styles:
+types:
   guide:
     type: arrow
     stroke: {width: 1, color: gray, dash: [4, 3]}
@@ -1688,35 +1890,36 @@ elements:
   # skew
   - {name: box, type: box, size: [120, 50], fill: lightblue, text: skew 20}
   - {name: skewed, type: box, size: [120, 50], fill: lightblue, text: skew 20, skew: [20, 0], at: box.c + (180;0)}
+  - {name: rising, type: box, size: [120, 50], fill: lightblue, text: "skew [0, 15]", skew: [0, 15], at: skewed.c + (160;0)}
   # a pull at an anchor
   - {name: circle, type: circle, radius: 40, fill: aliceblue, text: pull ne, at: box.c + (0;-130)}
-  - {style: guide, from: circle.ne, to: circle.ne + (30;30), text: {value: pull, size: 10, color: gray, position: end, anchor: sw, gap: 3}}
+  - {type: guide, from: circle.ne, to: circle.ne + (30;30), text: {value: pull, size: 10, color: gray, position: end, anchor: sw, gap: 3}}
   - {name: pulled, type: circle, radius: 40, fill: aliceblue, text: pull ne, pull: [{at: ne, by: [30, 30]}], at: circle.c + (180;0)}
   # a small radius: only the tip is pulled, a drop
-  - {name: diamond, type: diamond, size: [100, 80], fill: mistyrose, text: pull s, at: box.c + (420;0)}
+  - {name: diamond, type: diamond, size: [100, 80], fill: mistyrose, text: pull s, at: box.c + (420;-240)}
   # the radius (in the units of the description) around the anchor
   - {type: circle, radius: 50, fill: none, stroke: {width: 1, color: gray, dash: [2, 3]}, at: diamond.s, labels: [{value: radius 50, position: e, anchor: w, gap: 3, size: 10, color: gray}]}
-  - {style: guide, from: diamond.s, to: diamond.s + (0;-40), text: {value: pull, size: 10, color: gray, position: end, anchor: w, gap: 3}}
+  - {type: guide, from: diamond.s, to: diamond.s + (0;-40), text: {value: pull, size: 10, color: gray, position: end, anchor: w, gap: 3}}
   - {name: drop, type: diamond, size: [100, 80], fill: mistyrose, text: pull s, pull: [{at: s, by: [0, -40], radius: 50}], at: diamond.c + (160;0)}
   # a component instance pulled at two anchors
-  - {name: card, type: card, params: {label: two pulls}, at: diamond.c + (0;-140)}
-  - {style: guide, from: card.ne, to: card.ne + (20;25), text: {value: pull, size: 10, color: gray, position: end, anchor: sw, gap: 3}}
-  - {style: guide, from: card.sw, to: card.sw + (-20;-15), text: {value: pull, size: 10, color: gray, position: end, anchor: ne, gap: 3}}
+  - {name: card, type: card, params: {label: two pulls}, at: box.c + (420;-125)}
+  - {type: guide, from: card.ne, to: card.ne + (20;25), text: {value: pull, size: 10, color: gray, position: end, anchor: sw, gap: 3}}
+  - {type: guide, from: card.sw, to: card.sw + (-20;-15), text: {value: pull, size: 10, color: gray, position: end, anchor: ne, gap: 3}}
   - {name: pulledcard, type: card, params: {label: two pulls}, pull: [{at: ne, by: [20, 25]}, {at: sw, by: [-20, -15]}], at: card.c + (190;0)}
   # a pull at an angle anchor (the border point in the direction 135°)
   - {name: ellipse, type: ellipse, size: [120, 60], fill: honeydew, text: pull @135, at: circle.c + (0;-130)}
-  - {style: guide, from: ellipse.@135, to: ellipse.@135 + (-25;25), text: {value: pull, size: 10, color: gray, position: end, anchor: se, gap: 3}}
+  - {type: guide, from: ellipse.@135, to: ellipse.@135 + (-25;25), text: {value: pull, size: 10, color: gray, position: end, anchor: se, gap: 3}}
   - {name: pulledellipse, type: ellipse, size: [120, 60], fill: honeydew, text: pull @135, pull: [{at: "@135", by: [-25, 25]}], at: ellipse.c + (180;0)}
   # a pull at a point inside the shape (a point expression of its anchors):
   # the outline within the radius around it follows, the top bulges, the
   # bottom dents
   - {name: inner, type: box, size: [140, 50], fill: lavender, text: "pull c + (30;0)", at: ellipse.c + (0;-120)}
   - {type: circle, radius: 45, fill: none, stroke: {width: 1, color: gray, dash: [2, 3]}, at: inner.c + (30;0)}
-  - {style: guide, from: inner.c + (30;0), to: inner.c + (30;20)}
+  - {type: guide, from: inner.c + (30;0), to: inner.c + (30;20)}
   - {name: pulledinner, type: box, size: [140, 50], fill: lavender, text: "pull c + (30;0)", pull: [{at: c + (30;0), by: [0, 20], radius: 45}], at: inner.c + (180;0)}
   # a pull at an anchor of a part of a component instance (d.c: the dot)
   - {name: dotcard, type: card, params: {label: pull d.c}, at: inner.c + (420;0)}
-  - {style: guide, from: dotcard.d.c, to: dotcard.d.c + (-25;0)}
+  - {type: guide, from: dotcard.d.c, to: dotcard.d.c + (-25;0)}
   - {name: pulleddot, type: card, params: {label: pull d.c}, pull: [{at: d.c, by: [-25, 0], radius: 45}], at: dotcard.c + (190;0)}
 ```
 
@@ -1746,61 +1949,62 @@ Own anchors (`anchors`), the center and the centroid are not affected.
 # their names.
 background: white
 styles:
-  circle: {type: circle, radius: 40, fill: aliceblue}
-  pulled: {style: circle, pull: [{at: "@60", by: [35, 20], radius: 50}]}
-  box: {type: box, size: [140, 40], fill: lightblue}
-  warped: {style: box, warp: {points: [[0, 0], [70, 50], [140, 0]], route: arc, stroke: {width: 1, color: gray, dash: [4, 3]}}}
+  circle: {radius: 40, fill: aliceblue}
+  box: {size: [140, 40], fill: lightblue}
+types:
+  pulled: {type: circle, pull: [{at: "@60", by: [35, 20], radius: 50}]}
+  warped: {type: box, warp: {points: [[0, 0], [70, 50], [140, 0]], route: arc, stroke: {width: 1, color: gray, dash: [4, 3]}}}
   dot: {type: circle, radius: 3, fill: crimson, stroke: none}
   guide: {type: arrow, stroke: {width: 1, color: gray, dash: [4, 3]}}
   head: {type: text, text: {size: 11, color: gray}}
 elements:
-  - {name: a0, style: circle, text: original}
-  - {style: guide, from: a0.@60, to: a0.@60 + (35;20), text: {value: pull, size: 10, color: gray, position: end, anchor: w, gap: 3}}
-  - {name: a, style: pulled, text: result, at: a0.c + (200;0)}
-  - {name: b, style: pulled, text: original, anchorBase: original, at: a.c + (200;0)}
-  - {name: c0, style: box, text: original, at: a0.c + (0;-150)}
+  - {name: a0, type: circle, text: original}
+  - {type: guide, from: a0.@60, to: a0.@60 + (35;20), text: {value: pull, size: 10, color: gray, position: end, anchor: w, gap: 3}}
+  - {name: a, type: pulled, text: result, at: a0.c + (200;0)}
+  - {name: b, type: pulled, text: original, anchorBase: original, at: a.c + (200;0)}
+  - {name: c0, type: box, text: original, at: a0.c + (0;-150)}
   - {type: line, from: c0.w, to: c0.e, stroke: {width: 1, color: gray, dash: [4, 3]}}
-  - {name: c, style: warped, text: result, at: c0.c + (200;0)}
-  - {name: d, style: warped, text: original, anchorBase: original, at: c.c + (200;0)}
-  - {style: dot, at: a0.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a0.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a0.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a0.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a0.@60, labels: [{value: "@60", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a0.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: a.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: b.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: b.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: b.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: b.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: b.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: b.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c0.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c0.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c0.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c0.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c0.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c0.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: c.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: d.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: d.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: d.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: d.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: d.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
-  - {style: dot, at: d.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
-  - {style: head, text: original, at: a0.c + (0;80)}
-  - {style: head, text: "anchorBase: result", at: a0.c + (200;80)}
-  - {style: head, text: "anchorBase: original", at: a0.c + (400;80)}
+  - {name: c, type: warped, text: result, at: c0.c + (200;0)}
+  - {name: d, type: warped, text: original, anchorBase: original, at: c.c + (200;0)}
+  - {type: dot, at: a0.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a0.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a0.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a0.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a0.@60, labels: [{value: "@60", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a0.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: a.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: b.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: b.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: b.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: b.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: b.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: b.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c0.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c0.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c0.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c0.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c0.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c0.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: c.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: d.n, labels: [{value: "n", position: n, anchor: s, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: d.e, labels: [{value: "e", position: e, anchor: w, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: d.s, labels: [{value: "s", position: s, anchor: n, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: d.w, labels: [{value: "w", position: w, anchor: e, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: d.@60, labels: [{value: "@60", position: ne, anchor: sw, gap: 2, size: 9, color: darkred}]}
+  - {type: dot, at: d.@200, labels: [{value: "@200", position: sw, anchor: ne, gap: 2, size: 9, color: darkred}]}
+  - {type: head, text: original, at: a0.c + (0;80)}
+  - {type: head, text: "anchorBase: result", at: a0.c + (200;80)}
+  - {type: head, text: "anchorBase: original", at: a0.c + (400;80)}
 ```
 
 <a id="upright-elements"></a>
@@ -1810,7 +2014,10 @@ Rotating a group or an instance rotates its elements with it. With
 `upright: true` an element keeps its orientation relative to the canvas:
 only its position (its center) is rotated with the enclosing elements, for
 example a text in a rotated sign. A `rotate` of an upright element is the
-rotation relative to the canvas.
+rotation relative to the canvas. At an instance or group `upright` applies to it
+as a whole (its parts keep their places in it); it is given where the
+element is used, for elements of components from outside with
+[`restyle`](#restyle) (`restyle: {.c: {upright: true}}`).
 
 `upright` only affects drawing: the layout always refers to the
 orientation of the component. Anchors (`l.n`, `l.e`, …), the outline used
@@ -1870,7 +2077,8 @@ and keep their size, so a text stays readable in a smaller or larger
 instance. `resizable` selects this for any element: with `resizable: false`
 an element keeps its size relative to the canvas, only its position (its
 center) is scaled with the enclosing elements; `resizable: true` lets a
-text element scale. An own `scale` of the element still applies. Like
+text element scale. An own `scale` of the element still applies. Like all settings,
+`resizable` can be given from outside with [`restyle`](#restyle). Like
 `upright`, `resizable` only affects drawing, the layout refers to the size
 of the component. Lines follow their points, `resizable: false` is not
 possible for them; labels and captions scale with their element.
@@ -1922,7 +2130,7 @@ parts. Unlike `upright` and `resizable`, its anchors and its outline for
 clipping are those of the drawn, not distorted form. Lines of the
 distorted element are mapped with it (they follow their points), so
 `warpable: false` is not possible for them; for the text of a warped
-shape there is `warpTexts: false`.
+shape there is `warpTexts: keep`.
 
 ![warpable](examples/warpable.png)
 
@@ -1940,7 +2148,7 @@ components:
     elements:
       - {name: r, type: box, size: [56, 30], fill: "${color}", corners: {size: 4, style: round}}
       - {type: star, radius: 9, fill: white, at: r.c}
-styles:
+types:
   frame: {type: box, size: [140, 70], corners: {size: 8, style: round}, stroke: "1 slategray"}
 elements:
   # sheared: skew
@@ -1948,7 +2156,7 @@ elements:
     skew: [25, 0]
     caption: skew
     elements:
-      - {name: f, style: frame, fill: aliceblue}
+      - {name: f, type: frame, fill: aliceblue}
       - {type: star, radius: 14, fill: gold, at: f.c + (-35;0)}
       - {type: star, radius: 14, fill: crimson, at: f.c + (35;0), warpable: false}
   # pulled at a corner: pull
@@ -1956,7 +2164,7 @@ elements:
     pull: [{at: ne, by: [25, 25]}]
     caption: pull
     elements:
-      - {name: f, style: frame, fill: honeydew}
+      - {name: f, type: frame, fill: honeydew}
       - {type: square, size: 26, fill: gold, at: f.c + (-35;0)}
       - {type: square, size: 26, fill: crimson, at: f.c + (35;10), warpable: false}
   # laid over an arc: warp, a component instance kept
@@ -1964,7 +2172,7 @@ elements:
     warp: {points: [[-100, 0], [0, 60], [100, 0]], route: arc}
     caption: warp
     elements:
-      - {name: f, style: frame, size: [220, 50], fill: lavenderblush}
+      - {name: f, type: frame, size: [220, 50], fill: lavenderblush}
       - {type: badge, params: {color: goldenrod}, at: f.c + (-60;0)}
       - {type: badge, at: f.c + (60;0), warpable: false}
 ```
@@ -2028,12 +2236,12 @@ like an instance of a component without parameters.
 # Groups: elements given in place, placed, rotated and scaled as a whole
 background: white
 gap: 10
-styles:
+types:
   node: {type: box, width: 60, height: 30, fill: aliceblue, corners: {size: 5, style: round}}
   link: {type: arrow, stroke: "1.2 steelblue"}
 
 elements:
-  - {name: start, style: node, text: start}
+  - {name: start, type: node, text: start}
 
   # a group: its west anchor is placed 40 to the right of start
   - name: g
@@ -2043,9 +2251,9 @@ elements:
     anchors:
       in: a.w              # additional anchor of the group
     elements:
-      - {name: a, style: node, text: a}
-      - {name: b, style: node, anchor: n, at: a.s - (0;20), text: b}
-      - {style: link, from: a.*, to: b.*}
+      - {name: a, type: node, text: a}
+      - {name: b, type: node, anchor: n, at: a.s - (0;20), text: b}
+      - {type: link, from: a.*, to: b.*}
 
   # a rotated and scaled group with a nested group using flow
   - name: r
@@ -2063,14 +2271,14 @@ elements:
         anchor: n
         at: head.s - (0;15)
         elements:
-          - {name: x, style: node, width: 30, text: x}
-          - {name: y, style: node, width: 30, text: y}
-          - {name: z, style: node, width: 30, text: z}
-      - {style: link, from: head.*, to: row.y.*}
+          - {name: x, type: node, width: 30, text: x}
+          - {name: y, type: node, width: 30, text: y}
+          - {name: z, type: node, width: 30, text: z}
+      - {type: link, from: head.*, to: row.y.*}
 
   # references into groups, also through nested groups
-  - {style: link, from: start.*, to: g.in}
-  - {style: link, from: g.b.*, to: r.row.x.*}
+  - {type: link, from: start.*, to: g.in}
+  - {type: link, from: g.b.*, to: r.row.x.*}
 
   # a closed group (opacity, shadow) enclosed by an ellipse
   - name: t
@@ -2138,24 +2346,25 @@ defaults:
   fill: lightsteelblue
   stroke: 1 steelblue
 styles:
-  label: {type: text, anchor: w}
   shapes:
     elements:
       - {type: square, size: 30}
       - {type: circle, radius: 25}
       - {type: rect, size: [20, 70]}
       - {type: triangle, size: 40}
+types:
+  label: {type: text, anchor: w}
 elements:
   - type: table
     gap: {x: 30, y: 20}
     rows:
-      - - {style: label, text: "anchor s, gap {x: 10}, cell pack"}
+      - - {type: label, text: "anchor s, gap {x: 10}, cell pack"}
         - {type: align, style: shapes, gap: {x: 10}, cell: pack, cellAnchor: s}
-      - - {style: label, text: "anchor n, gap {x: 10} (cell max)"}
+      - - {type: label, text: "anchor n, gap {x: 10} (cell max)"}
         - {type: align, style: shapes, gap: {x: 10}, cellAnchor: n}
-      - - {style: label, text: "anchor w, gap {y: 5}, cell pack"}
+      - - {type: label, text: "anchor w, gap {y: 5}, cell pack"}
         - {type: align, style: shapes, gap: {y: 5}, cell: pack, cellAnchor: w}
-      - - {style: label, text: "anchor c, no gap"}
+      - - {type: label, text: "anchor c, no gap"}
         - {type: align, style: shapes, cellAnchor: c}
 ```
 
@@ -2218,7 +2427,7 @@ vars:
 defaults:
   fill: lightsteelblue
   stroke: 1 steelblue
-styles:
+types:
   label: {type: text, anchor: w, text: {bold: true}}
 elements:
   - type: table
@@ -2228,13 +2437,13 @@ elements:
         - repeat: {values: "${shapes}", var: s, index: k}
           elements:
             - {type: "${s}", size: "${sizes[k]}"}
-      - - {style: label, text: shape}
+      - - {type: label, text: shape}
         - repeat: {values: "${shapes}", var: s}
           elements:
             - "${s}"
       - repeat: {values: [1, 2], var: f}
         rows:
-          - - {style: label, text: "radius × ${f}"}
+          - - {type: label, text: "radius × ${f}"}
             - repeat: {values: "${sizes}", var: v}
               elements:
                 - {type: circle, radius: "${v / 10 * f}", fill: gold, stroke: 1 darkgoldenrod}
@@ -2283,38 +2492,38 @@ whole subtree counts for the width and the extent of the level.
 background: white
 gap: 50
 include: [actor, database]
-styles:
+types:
   n: {type: box, size: [70, 30], fill: aliceblue, stroke: "1 steelblue", corners: {size: 5, style: round}}
 elements:
   - name: org
     type: tree
     edges: {route: manhattan, stroke: "1.2 steelblue"}
     elements:
-      - style: n
+      - type: n
         text: Root
         children:
-          - {style: n, text: A, children: [{style: n, text: A1}, {style: n, text: A2}, {type: circle, radius: 12, fill: gold}]}
-          - {style: n, text: B, height: 50}
+          - {type: n, text: A, children: [{type: n, text: A1}, {type: n, text: A2}, {type: circle, radius: 12, fill: gold}]}
+          - {type: n, text: B, height: 50}
           - type: tree
             flow: right
             gap: [30, 8]
             edges: {route: manhattan, stroke: "1.2 seagreen"}
-            elements: [{style: n, text: crosswise, fill: honeydew, children: [{style: n, text: X1}, {style: n, text: X2}]}]
+            elements: [{type: n, text: crosswise, fill: honeydew, children: [{type: n, text: X1}, {type: n, text: X2}]}]
           - name: c
-            style: n
+            type: n
             text: C
             children:
-              - {style: n, text: C1, children: [{style: n, text: C11}, {type: actor, params: {label: owner, h: 36}}]}
+              - {type: n, text: C1, children: [{type: n, text: C11}, {type: actor, params: {label: owner, h: 36}}]}
   - type: tree
     flow: right
     gap: [40, 10]
     edges: {type: arrow, route: curved, stroke: dimgray}
     elements:
-      - style: n
+      - type: n
         text: main
         children:
-          - {style: n, text: x}
-          - {style: n, text: y, children: [{style: n, text: y1}, {type: database, params: {label: y2, w: 40, h: 40}}]}
+          - {type: n, text: x}
+          - {type: n, text: y, children: [{type: n, text: y1}, {type: database, params: {label: y2, w: 40, h: 40}}]}
   - {type: text, text: {value: "org.c", italic: true, color: gray}, at: org.c.ne + (6;6), anchor: sw}
 ```
 
@@ -2364,7 +2573,7 @@ name of the graph: `g.x.n`.
 # free node (moved with it as a rigid cluster), a node fixed relative to an
 # element outside of the graph, and an element the free nodes avoid
 background: white
-styles:
+types:
   n: {type: circle, radius: 18, fill: aliceblue, stroke: "1 steelblue"}
 elements:
   - {name: ext, type: box, size: [150, 90], text: "outside (avoided)", fill: lightyellow, stroke: "1 goldenrod", at: (0;0)}
@@ -2375,12 +2584,12 @@ elements:
     edgeDefaults: {type: arrow, stroke: "1.2 dimgray"}
     nodes:
       - {name: x, type: box, size: [60, 26], text: "x @ ext", fill: mistyrose, at: ext.e + (50;0), anchor: w}
-      - {name: a, style: n, text: a}
+      - {name: a, type: n, text: a}
       - {name: b, type: box, size: [60, 26], text: "b @ a", fill: honeydew, at: a.e + (40;0), anchor: w}
-      - {name: c, style: n, text: c}
-      - {name: d, style: n, text: d}
-      - {name: e, style: n, text: e}
-      - {name: f, style: n, text: f}
+      - {name: c, type: n, text: c}
+      - {name: d, type: n, text: d}
+      - {name: e, type: n, text: e}
+      - {name: f, type: n, text: f}
     edges:
       # the edges take the edgeDefaults, single settings are overridden
       - {from: x.*, to: a.*}
@@ -2410,7 +2619,7 @@ other nodes, the frame of a group is kept free of the other free nodes. A frame 
 # the frame of a group (an element with around) is drawn behind its nodes
 # and kept free of the other nodes
 background: white
-styles:
+types:
   n: {type: circle, radius: 16, fill: aliceblue, stroke: "1 steelblue"}
 elements:
   - name: g
@@ -2421,14 +2630,14 @@ elements:
       - {members: [a, b, c, d], fill: lavender, stroke: "1 slateblue", corners: {size: 12, style: round}, caption: {value: team A, position: n, anchor: s}}
       - {members: [e, f, g2], fill: honeydew, stroke: "1 seagreen", corners: {size: 12, style: round}, caption: {value: team B, position: n, anchor: s}}
     nodes:
-      - {name: a, style: n, text: a}
-      - {name: e, style: n, text: e}
-      - {name: b, style: n, text: b}
-      - {name: f, style: n, text: f}
-      - {name: c, style: n, text: c}
-      - {name: g2, style: n, text: g}
-      - {name: d, style: n, text: d}
-      - {name: h, style: n, text: h}
+      - {name: a, type: n, text: a}
+      - {name: e, type: n, text: e}
+      - {name: b, type: n, text: b}
+      - {name: f, type: n, text: f}
+      - {name: c, type: n, text: c}
+      - {name: g2, type: n, text: g}
+      - {name: d, type: n, text: d}
+      - {name: h, type: n, text: h}
     edges:
       - {from: a.*, to: b.*}
       - {from: b.*, to: c.*}
@@ -2459,7 +2668,7 @@ kept apart by half of `edgeLength`.
 # of another group end at its frame, edges from there lead to the nodes;
 # edges with the same source and target group share the edge between them
 background: white
-styles:
+types:
   n: {type: circle, radius: 16, fill: aliceblue, stroke: "1 steelblue"}
 elements:
   - name: g
@@ -2471,14 +2680,14 @@ elements:
       - {members: [a, b, c, d], fill: lavender, stroke: "1 slateblue", corners: {size: 12, style: round}, caption: {value: team A, position: n, anchor: s}}
       - {members: [e, f, g2], fill: honeydew, stroke: "1 seagreen", corners: {size: 12, style: round}, caption: {value: team B, position: n, anchor: s}}
     nodes:
-      - {name: a, style: n, text: a}
-      - {name: e, style: n, text: e}
-      - {name: b, style: n, text: b}
-      - {name: f, style: n, text: f}
-      - {name: c, style: n, text: c}
-      - {name: g2, style: n, text: g}
-      - {name: d, style: n, text: d}
-      - {name: h, style: n, text: h}
+      - {name: a, type: n, text: a}
+      - {name: e, type: n, text: e}
+      - {name: b, type: n, text: b}
+      - {name: f, type: n, text: f}
+      - {name: c, type: n, text: c}
+      - {name: g2, type: n, text: g}
+      - {name: d, type: n, text: d}
+      - {name: h, type: n, text: h}
     edges:
       - {from: a.*, to: b.*}
       - {from: b.*, to: c.*}
@@ -2539,9 +2748,10 @@ the frame there.
 # users is placed relative to the frame of the group platform
 background: white
 styles:
-  n: {type: box, size: [56, 26], corners: {size: 6, style: round}, fill: white, stroke: "1 steelblue"}
   outer: {stroke: "1 slategray", fill: whitesmoke, corners: {size: 14, style: round}}
   inner: {stroke: {width: 1, dash: dashed}}
+types:
+  n: {type: box, size: [56, 26], corners: {size: 6, style: round}, fill: white, stroke: "1 steelblue"}
 elements:
   - name: g
     type: graph
@@ -2561,17 +2771,17 @@ elements:
       - {name: worker, style: inner, fill: lightyellow, members: [queue, jobs], caption: {value: worker}}
     nodes:
       # placed after the layout next to the group platform, at the height of lb
-      - {name: users, style: n, text: users, fill: mistyrose, anchor: e, at: "(x(platform.w) - 50; y(lb))"}
-      - {name: ops, style: n, text: ops, fill: mistyrose}
-      - {name: lb, style: n, text: lb}
-      - {name: gw, style: n, text: gateway}
-      - {name: db, style: n, text: db}
-      - {name: cache, style: n, text: cache}
-      - {name: blob, style: n, text: blob}
-      - {name: ui, style: n, text: ui}
-      - {name: api, style: n, text: api}
-      - {name: queue, style: n, text: queue}
-      - {name: jobs, style: n, text: jobs}
+      - {name: users, type: n, text: users, fill: mistyrose, anchor: e, at: "(x(platform.w) - 50; y(lb))"}
+      - {name: ops, type: n, text: ops, fill: mistyrose}
+      - {name: lb, type: n, text: lb}
+      - {name: gw, type: n, text: gateway}
+      - {name: db, type: n, text: db}
+      - {name: cache, type: n, text: cache}
+      - {name: blob, type: n, text: blob}
+      - {name: ui, type: n, text: ui}
+      - {name: api, type: n, text: api}
+      - {name: queue, type: n, text: queue}
+      - {name: jobs, type: n, text: jobs}
     edges:
       - {from: users.*, to: lb.*}
       - {from: lb.*, to: gw.*}
@@ -2729,13 +2939,13 @@ elements:
 ```yaml
 # Lines: from, to, via, clip mode, corners, dashes, labels and line anchors
 background: white
-styles:
+types:
   node: {type: rect, size: [70, 34], corners: {size: 6, style: round}, fill: aliceblue}
 
 elements:
-  - {name: a, style: node, text: a}
-  - {name: b, style: node, at: a.e + (160;0), anchor: w, text: b}
-  - {name: c, style: node, at: a.s - (0;90), anchor: n, text: c}
+  - {name: a, type: node, text: a}
+  - {name: b, type: node, at: a.e + (160;0), anchor: w, text: b}
+  - {name: c, type: node, at: a.s - (0;90), anchor: n, text: c}
   - {name: d, type: circle, radius: 22, at: b.s - (0;100), anchor: n, fill: lemonchiffon, text: d}
 
   # center to center, clipped at the borders
@@ -2805,43 +3015,43 @@ two opposite lines with `half-left` give an equilibrium arrow ⇌.
 # Arrows: line end symbols. The red dots mark the end points of the lines:
 # the default hotspots of the symbols are put onto them.
 background: white
-styles:
+types:
   a: {type: arrow, stroke: 1.2}
   name: {type: text, anchor: e, text: {size: 10, color: dimgray}}
   end: {type: circle, radius: 1.6, fill: crimson, stroke: none}
 
 elements:
   - {name: p, type: point, at: 0;0}
-  - {style: name, at: p - (10;0), text: "default / stealth, vee"}
-  - {style: a, from: p, to: p + (120;0)}
-  - {style: a, from: p + (160;0), to: p + (280;0), arrow: {start: stealth, end: vee}}
+  - {type: name, at: p - (10;0), text: "default / stealth, vee"}
+  - {type: a, from: p, to: p + (120;0)}
+  - {type: a, from: p + (160;0), to: p + (280;0), arrow: {start: stealth, end: vee}}
 
   - {name: q, type: point, at: p - (0;30)}
-  - {style: name, at: q - (10;0), text: "open, half / diamond"}
-  - {style: a, from: q, to: q + (120;0), arrow: {start: open, end: half}}
-  - {style: a, from: q + (160;0), to: q + (280;0), arrow: {start: hollow diamond, end: diamond}}
+  - {type: name, at: q - (10;0), text: "open, half / diamond"}
+  - {type: a, from: q, to: q + (120;0), arrow: {start: open, end: half}}
+  - {type: a, from: q + (160;0), to: q + (280;0), arrow: {start: hollow diamond, end: diamond}}
 
   - {name: r, type: point, at: q - (0;30)}
-  - {style: name, at: r - (10;0), text: "circle, dot / square"}
-  - {style: a, from: r, to: r + (120;0), arrow: {start: hollow circle, end: dot}}
-  - {style: a, from: r + (160;0), to: r + (280;0), arrow: {start: "gold square", end: "hollow square"}}
+  - {type: name, at: r - (10;0), text: "circle, dot / square"}
+  - {type: a, from: r, to: r + (120;0), arrow: {start: hollow circle, end: dot}}
+  - {type: a, from: r + (160;0), to: r + (280;0), arrow: {start: "gold square", end: "hollow square"}}
 
   - {name: s, type: point, at: r - (0;30)}
-  - {style: name, at: s - (10;0), text: "bar, tee / cross, crow"}
-  - {style: a, from: s, to: s + (120;0), arrow: {start: bar, end: tee}}
-  - {style: a, from: s + (160;0), to: s + (280;0), arrow: {start: cross, end: crow}}
+  - {type: name, at: s - (10;0), text: "bar, tee / cross, crow"}
+  - {type: a, from: s, to: s + (120;0), arrow: {start: bar, end: tee}}
+  - {type: a, from: s + (160;0), to: s + (280;0), arrow: {start: cross, end: crow}}
 
   - {name: t, type: point, at: s - (0;30)}
-  - {style: name, at: t - (10;0), text: "size, element as symbol"}
-  - {style: a, from: t, to: t + (120;0), arrow: {end: {type: triangle, size: 16, width: 12, fill: orange}}}
-  - {style: a, from: t + (160;0), to: t + (280;0), arrow: {end: {element: {type: star, radius: 9, fill: gold}}}}
+  - {type: name, at: t - (10;0), text: "size, element as symbol"}
+  - {type: a, from: t, to: t + (120;0), arrow: {end: {type: triangle, size: 16, width: 12, fill: orange}}}
+  - {type: a, from: t + (160;0), to: t + (280;0), arrow: {end: {element: {type: star, radius: 9, fill: gold}}}}
 
   # the end points of the lines
   - repeat: {values: [p, q, r, s, t], var: row}
     elements:
       - repeat: {values: [0, 120, 160, 280], var: x}
         elements:
-          - {style: end, at: "${row} + (${x};0)"}
+          - {type: end, at: "${row} + (${x};0)"}
 ```
 
 <a id="hotspot-and-clipping"></a>
@@ -2913,47 +3123,48 @@ components:
 
 styles:
   line: {stroke: {width: 1.5, color: darkslategray}}
+types:
   name: {type: text, anchor: e, text: {font: monospace, size: 11}}
 
 elements:
   - {name: p0, type: point, at: 0;0}
-  - {style: name, at: p0 - (10;0), text: arrow}
+  - {type: name, at: p0 - (10;0), text: arrow}
   - {type: line, from: p0, to: p0 + (180;0), arrow: {start: hollow arrow, end: arrow}}
 
   - {name: p1, type: point, at: p0 - (0;30)}
-  - {style: name, at: p1 - (10;0), text: stealth/vee}
+  - {type: name, at: p1 - (10;0), text: stealth/vee}
   - {type: line, from: p1, to: p1 + (180;0), arrow: {start: vee, end: stealth}}
 
   - {name: p2, type: point, at: p1 - (0;30)}
-  - {style: name, at: p2 - (10;0), text: circle}
+  - {type: name, at: p2 - (10;0), text: circle}
   - {type: line, from: p2, to: p2 + (180;0), arrow: {start: hollow circle, end: gold circle}}
 
   - {name: p3, type: point, at: p2 - (0;30)}
-  - {style: name, at: p3 - (10;0), text: diamond}
+  - {type: name, at: p3 - (10;0), text: diamond}
   - {type: line, from: p3, to: p3 + (180;0), arrow: {start: white diamond, end: diamond}}
 
   - {name: p4, type: point, at: p3 - (0;30)}
-  - {style: name, at: p4 - (10;0), text: square}
+  - {type: name, at: p4 - (10;0), text: square}
   - {type: line, from: p4, to: p4 + (180;0), arrow: {start: {type: square, fill: none, color: red}, end: {type: square, fill: lightblue, size: 10}}}
 
   - {name: p5, type: point, at: p4 - (0;30)}
-  - {style: name, at: p5 - (10;0), text: dot/bar}
+  - {type: name, at: p5 - (10;0), text: dot/bar}
   - {type: line, from: p5, to: p5 + (180;0), arrow: {start: dot, end: bar}}
 
   - {name: p6, type: point, at: p5 - (0;30)}
-  - {style: name, at: p6 - (10;0), text: crow/cross}
+  - {type: name, at: p6 - (10;0), text: crow/cross}
   - {type: line, from: p6, to: p6 + (180;0), arrow: {start: crow, end: cross}}
 
   - {name: p6f, type: point, at: p6 - (0;30)}
-  - {style: name, at: p6f - (10;0), text: fork/crow}
+  - {type: name, at: p6f - (10;0), text: fork/crow}
   - {type: line, from: p6f, to: p6f + (180;0), arrow: {start: fork, end: crow}}
 
   - {name: p7, type: point, at: p6f - (0;30)}
-  - {style: name, at: p7 - (10;0), text: half-left/right}
+  - {type: name, at: p7 - (10;0), text: half-left/right}
   - {type: line, from: p7, to: p7 + (180;0), arrow: {start: half-left, end: half-right}}
 
   - {name: p8, type: point, at: p7 - (0;30)}
-  - {style: name, at: p8 - (10;0), text: elements}
+  - {type: name, at: p8 - (10;0), text: elements}
   - type: line
     from: p8
     to: p8 + (180;0)
@@ -2962,7 +3173,7 @@ elements:
       end: {element: {type: plug, params: {color: lightgreen}}, hotspot: e}
 
   - {name: p9, type: point, at: p8 - (0;30)}
-  - {style: name, at: p9 - (10;0), text: hotspot}
+  - {type: name, at: p9 - (10;0), text: hotspot}
   - {type: line, from: p9, to: p9 + (180;0), arrow: {start: {type: circle, fill: white, hotspot: n}, end: {type: arrow, hotspot: w, clip: false}}}
 
   # anchors on lines: 30% of the length
@@ -3003,16 +3214,16 @@ components:
       to: {type: string, default: "b.*"}
       clip: {type: bool, default: true}
       hotspot: {type: string, default: ""}
-    styles:
+    types:
       shape: {type: triangle, size: [60, 52], fill: gold, stroke: "1.2 darkgoldenrod", opacity: 0.85}
       center: {type: circle, radius: 2, fill: dimgray, stroke: none}
     elements:
-      - {name: a, style: shape}
+      - {name: a, type: shape}
       # offset so that the line through the centroids passes through the
       # lower left corner of b (slope 26/45 for this triangle)
-      - {name: b, style: shape, at: "a + (80;${80 * 26 / 45})"}
-      - {style: center, at: a.centroid}
-      - {style: center, at: b.centroid}
+      - {name: b, type: shape, at: "a + (80;${80 * 26 / 45})"}
+      - {type: center, at: a.centroid}
+      - {type: center, at: b.centroid}
       - type: line
         from: "${from}"
         to: "${to}"
@@ -3042,10 +3253,10 @@ components:
   spokes:
     params:
       upright: {type: bool, default: false}
-    styles:
+    types:
       hub: {type: circle, radius: 6, fill: gold, stroke: "1.2 darkgoldenrod"}
     elements:
-      - {name: o, style: hub}
+      - {name: o, type: hub}
       - repeat: {var: a, values: [0, 40, 80, 120, 160, 200, 240, 280, 320]}
         elements:
           - type: line
@@ -3083,8 +3294,9 @@ equilibrium arrow, `half-right` puts the barbs inside. A line with
 background: white
 gap: 70
 styles:
-  node: {type: box, size: [50, 34], fill: aliceblue, stroke: "1.2 steelblue"}
   line: {stroke: "1.3 darkslategray", arrow: {size: 10}}
+types:
+  node: {type: box, size: [50, 34], fill: aliceblue, stroke: "1.2 steelblue"}
   equilibrium:
     type: line
     stroke: "1.3 darkslategray"
@@ -3097,32 +3309,32 @@ elements:
   - name: left
     caption: "half-left"
     elements:
-      - {name: a, style: node, text: A}
-      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {name: a, type: node, text: A}
+      - {name: b, type: node, anchor: w, at: a.e + (70;0), text: B}
       - {type: line, from: a.e + (4;3), to: b.w + (-4;3), arrow: half-left}
       - {type: line, from: b.w + (-4;-3), to: a.e + (4;-3), arrow: half-left}
   - name: right
     caption: "half-right"
     elements:
-      - {name: a, style: node, text: A}
-      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {name: a, type: node, text: A}
+      - {name: b, type: node, anchor: w, at: a.e + (70;0), text: B}
       - {type: line, from: a.e + (4;3), to: b.w + (-4;3), arrow: half-right}
       - {type: line, from: b.w + (-4;-3), to: a.e + (4;-3), arrow: half-right}
   - name: conn
     caption: "start: half-left, end: half-right"
     elements:
-      - {name: a, style: node, text: A}
-      - {name: b, style: node, anchor: w, at: a.e + (70;0), text: B}
+      - {name: a, type: node, text: A}
+      - {name: b, type: node, anchor: w, at: a.e + (70;0), text: B}
       - {type: line, from: a.*, to: b.*, arrow: {start: half-left, end: half-right}}
   - name: lanes
     caption: "type: equilibrium (lanes)"
     at: left.sw - (0;50)
     anchor: nw
     elements:
-      - {name: a, style: node, text: A}
+      - {name: a, type: node, text: A}
       - {name: b, type: ellipse, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue", at: a.c + (120;45), text: B}
-      - {name: c, style: node, text: C, at: a.c + (130;-20)}
-      - {name: d, style: node, text: D, at: a.c + (40;-85)}
+      - {name: c, type: node, text: C, at: a.c + (130;-20)}
+      - {name: d, type: node, text: D, at: a.c + (40;-85)}
       - {name: e, type: circle, radius: 18, fill: aliceblue, stroke: "1.2 steelblue", at: a.c + (-30;-90), text: E}
       - {type: equilibrium, from: a.*, to: b.*}
       - {type: equilibrium, from: a.*, to: c.*, stroke: "2 crimson"}
@@ -3167,14 +3379,14 @@ hotspot, see [Hotspot and clipping](#hotspot-and-clipping).
 # Clip mode: the line connects the centroids of two triangles; its start is
 # clipped at the border of t1 (t1.*), its end is the centroid of t2 itself.
 background: white
-styles:
+types:
   shape: {type: triangle, size: [90, 78], fill: {color: lightsteelblue, opacity: 0.6}, stroke: "1.5 steelblue"}
   center: {type: circle, radius: 2.5, fill: crimson, stroke: none}
 elements:
-  - {name: t1, style: shape, at: 0;0, caption: t1}
-  - {name: t2, style: shape, at: t1 + (60;30), caption: {value: t2, position: n}}
-  - {style: center, at: t1.centroid}
-  - {style: center, at: t2.centroid}
+  - {name: t1, type: shape, at: 0;0, caption: t1}
+  - {name: t2, type: shape, at: t1 + (60;30), caption: {value: t2, position: n}}
+  - {type: center, at: t1.centroid}
+  - {type: center, at: t2.centroid}
   - {type: line, from: t1.centroid, to: t2.centroid, stroke: "0.8 dotted gray"}
   - {type: arrow, from: t1.*, to: t2.centroid, stroke: "1.5 darkslategray"}
 ```
@@ -3194,9 +3406,9 @@ most 45% of the length of the line. Manhattan routes keep the last
 segments long enough for the heads, the heads point in the direction of
 the end of the line. `corners` rounds or cuts the corners of the route,
 `bend` moves the cross bar of z and u forms. With `stroke: 0` (or `none`) a block
-arrow has no outline, only its fill. With a style setting `type` and
-`block` the block arrow is a connector type of its own (see
-[Styles](#styles)).
+arrow has no outline, only its fill. With a type based on a line
+and `block` the block arrow is a connector type of its own (see
+[Types](#types)).
 
 With clip anchors (`a.*`) the ends of a block arrow are fitted to the
 outlines of the elements: a flat end follows the outline (at a box
@@ -3224,7 +3436,7 @@ loops. With `fitEnds: false` the ends are straight at the clip points
 background: white
 gap: 60
 flow: right
-styles:
+types:
   node: {type: box, size: [70, 40], fill: aliceblue, stroke: "1.2 steelblue"}
   ba: {type: arrow, block: 18, fill: lightsteelblue, stroke: "1 steelblue"}
 components:
@@ -3234,22 +3446,22 @@ components:
       tagged: {text: {value: clipped, position: start, size: 8, color: dimgray, italic: true, along: true, gap: 12}}
     elements:
       # without gap: the ends lie on the outlines
-      - {name: a, style: node, text: "no gap"}
+      - {name: a, type: node, text: "no gap"}
       - {name: b, type: circle, radius: 30, fill: honeydew, stroke: "1.2 seagreen", text: circle, at: a.c + (170;97)}
       - {name: c, type: diamond, size: [80, 80], fill: lavenderblush, stroke: "1.2 palevioletred", text: diamond, at: a.c + (170;-60)}
-      - {style: [ba, tagged], from: a.*, to: b.*, fitEnds: "${fit}"}
-      - {style: [ba, tagged], from: a.*, to: c.*, arrow: {width: 46}, fitEnds: "${fit}"}
+      - {type: ba, style: tagged, from: a.*, to: b.*, fitEnds: "${fit}"}
+      - {type: ba, style: tagged, from: a.*, to: c.*, arrow: {width: 46}, fitEnds: "${fit}"}
       # with gap: the ends keep the distance, around the corners of the box
-      - {name: d, style: node, text: "gap: 6", at: a.c + (0;-272)}
+      - {name: d, type: node, text: "gap: 6", at: a.c + (0;-272)}
       - {name: e, type: star, radius: 40, fill: lightyellow, stroke: "1.2 goldenrod", text: star, at: d.c + (170;97)}
-      - {name: f, style: node, text: F, at: d.c + (170;-70)}
-      - {style: [ba, tagged], from: d.*, to: e.*, gap: 6, arrow: {width: 46}, fitEnds: "${fit}"}
-      - {style: ba, from: d.*, to: f.*, gap: 6, arrow: both, fitEnds: "${fit}"}
+      - {name: f, type: node, text: F, at: d.c + (170;-70)}
+      - {type: ba, style: tagged, from: d.*, to: e.*, gap: 6, arrow: {width: 46}, fitEnds: "${fit}"}
+      - {type: ba, from: d.*, to: f.*, gap: 6, arrow: both, fitEnds: "${fit}"}
       # curved starts at a box and a circle, without and with gap
-      - {name: g, style: node, text: curved, at: d.c + (0;-230)}
+      - {name: g, type: node, text: curved, at: d.c + (0;-230)}
       - {name: h, type: circle, radius: 26, fill: honeydew, stroke: "1.2 seagreen", at: g.c + (200;-20)}
-      - {style: [ba, tagged], from: g.*, to: h.*, via: [g.c + (70;95)], route: curved, fitEnds: "${fit}"}
-      - {style: [ba, tagged], from: h.*, to: g.*, via: [g.c + (110;-90)], route: curved, gap: 6, fill: gold, stroke: "1 darkgoldenrod", fitEnds: "${fit}"}
+      - {type: ba, style: tagged, from: g.*, to: h.*, via: [g.c + (70;95)], route: curved, fitEnds: "${fit}"}
+      - {type: ba, style: tagged, from: h.*, to: g.*, via: [g.c + (110;-90)], route: curved, gap: 6, fill: gold, stroke: "1 darkgoldenrod", fitEnds: "${fit}"}
 elements:
   - {type: arrows, caption: "fitted ends (default)"}
   - {type: arrows, params: {fit: false}, caption: "fitEnds: false"}
@@ -3263,50 +3475,50 @@ The other forms of block arrows:
 # Block arrows (like the block arrows of presentation programs) as
 # connectors: block: <width> draws a line as a filled outline with wide
 # heads; the line ends of arrow give the heads (size: length, width:
-# width), notch notches an end, none ends it flat. A style with type and
-# block is a connector type of its own (here blockarrow). Block arrows
+# width), notch notches an end, none ends it flat. A type based on arrow
+# with block is a connector type of its own (here blockarrow). Block arrows
 # follow manhattan and curved routes, with heads at one or both ends,
 # also over two corners (z and u forms), with corners rounded.
 background: white
 gap: 40
-styles:
+types:
   node: {type: box, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue"}
   blockarrow: {type: arrow, block: 14, fill: lightsteelblue, stroke: "1 steelblue", gap: 4}
 elements:
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (150;40)}
-  - {name: c, style: node, text: C, at: a.c + (150;-50)}
-  - {name: d, style: node, text: D, at: a.c + (0;-120)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (150;40)}
+  - {name: c, type: node, text: C, at: a.c + (150;-50)}
+  - {name: d, type: node, text: D, at: a.c + (0;-120)}
   - {name: e, type: ellipse, size: [70, 40], fill: honeydew, text: E, at: c.c + (0;-90)}
   - {type: blockarrow, from: a.*, to: b.*}
   - {type: blockarrow, from: a.*, to: c.*, arrow: {start: notch}, fill: gold, stroke: "1 darkgoldenrod"}
   - {type: blockarrow, from: a.*, to: d.*, arrow: both, block: 10, fill: mistyrose, stroke: "1 crimson"}
   - {type: blockarrow, from: d.*, to: e.*, via: [d.c + (60;-30)], route: curved, fill: honeydew, stroke: "1 seagreen"}
   - {type: blockarrow, from: c.*, to: e.*, route: manhattan, block: 8, arrow: {width: 22, size: 12}}
-  - {name: f, style: node, text: F, at: e.c + (170;20)}
+  - {name: f, type: node, text: F, at: e.c + (170;20)}
   - {type: blockarrow, from: b.*, to: f.*, route: manhattan, arrow: both, fill: lavender, stroke: "1 slateblue"}
   # between anchors of the same element and from an anchor to itself (a loop)
   - {type: blockarrow, from: d.w, to: d.s, route: manhattan, block: 8, fill: mistyrose, stroke: "1 crimson"}
   - {type: blockarrow, from: a.w, to: a.w, block: 4, fill: lavender, stroke: "1 slateblue"}
   # connectors over two corners: e, s, e (z) and e, s, w (u), angular,
   # with rounded corners and curved
-  - {name: z1, style: node, text: Z, at: d.c + (0;-120)}
-  - {name: z2, style: node, text: Z, at: z1.c + (130;-70)}
+  - {name: z1, type: node, text: Z, at: d.c + (0;-120)}
+  - {name: z2, type: node, text: Z, at: z1.c + (130;-70)}
   - {type: blockarrow, from: z1.e, to: z2.w, route: manhattan, block: 10, bend: 25%}
-  - {name: r1, style: node, text: Z, at: z1.c + (260;0)}
-  - {name: r2, style: node, text: Z, at: r1.c + (130;-70)}
+  - {name: r1, type: node, text: Z, at: z1.c + (260;0)}
+  - {name: r2, type: node, text: Z, at: r1.c + (130;-70)}
   - {type: blockarrow, from: r1.e, to: r2.w, route: manhattan, block: 10, corners: {size: 12, style: round}, fill: honeydew, stroke: "1 seagreen"}
-  - {name: c1, style: node, text: Z, at: r1.c + (260;0)}
-  - {name: c2, style: node, text: Z, at: c1.c + (130;-70)}
+  - {name: c1, type: node, text: Z, at: r1.c + (260;0)}
+  - {name: c2, type: node, text: Z, at: c1.c + (130;-70)}
   - {type: blockarrow, from: c1.e, to: c2.w, route: curved, block: 10, fill: gold, stroke: "1 darkgoldenrod"}
-  - {name: u1, style: node, text: U, at: z1.c + (0;-150)}
-  - {name: u2, style: node, text: U, at: u1.c + (40;-70)}
+  - {name: u1, type: node, text: U, at: z1.c + (0;-150)}
+  - {name: u2, type: node, text: U, at: u1.c + (40;-70)}
   - {type: blockarrow, from: u1.e, to: u2.e, route: manhattan, block: 10, bend: 70}
-  - {name: v1, style: node, text: U, at: u1.c + (260;0)}
-  - {name: v2, style: node, text: U, at: v1.c + (40;-70)}
+  - {name: v1, type: node, text: U, at: u1.c + (260;0)}
+  - {name: v2, type: node, text: U, at: v1.c + (40;-70)}
   - {type: blockarrow, from: v1.e, to: v2.e, route: manhattan, block: 10, corners: {size: 12, style: round}, fill: honeydew, stroke: "1 seagreen"}
-  - {name: w1, style: node, text: U, at: v1.c + (260;0)}
-  - {name: w2, style: node, text: U, at: w1.c + (40;-70)}
+  - {name: w1, type: node, text: U, at: v1.c + (260;0)}
+  - {name: w2, type: node, text: U, at: w1.c + (40;-70)}
   - {type: blockarrow, from: w1.e, to: w2.e, route: curved, block: 10, bend: 70, fill: gold, stroke: "1 darkgoldenrod"}
 ```
 
@@ -3320,44 +3532,44 @@ The same connectors as normal lines:
 # corners (z and u forms) with bend and rounded corners.
 background: white
 gap: 40
-styles:
+types:
   node: {type: box, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue"}
   wire: {type: arrow, stroke: "1.5 steelblue", gap: 4}
 elements:
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (150;40)}
-  - {name: c, style: node, text: C, at: a.c + (150;-50)}
-  - {name: d, style: node, text: D, at: a.c + (0;-120)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (150;40)}
+  - {name: c, type: node, text: C, at: a.c + (150;-50)}
+  - {name: d, type: node, text: D, at: a.c + (0;-120)}
   - {name: e, type: ellipse, size: [70, 40], fill: honeydew, text: E, at: c.c + (0;-90)}
   - {type: wire, from: a.*, to: b.*}
   - {type: wire, from: a.*, to: c.*, arrow: {start: dot}, stroke: "1.5 darkgoldenrod"}
   - {type: wire, from: a.*, to: d.*, arrow: both, stroke: "1.5 crimson"}
   - {type: wire, from: d.*, to: e.*, via: [d.c + (60;-30)], route: curved, stroke: "1.5 seagreen"}
   - {type: wire, from: c.*, to: e.*, route: manhattan, arrow: {end: stealth, size: 12}}
-  - {name: f, style: node, text: F, at: e.c + (170;20)}
+  - {name: f, type: node, text: F, at: e.c + (170;20)}
   - {type: wire, from: b.*, to: f.*, route: manhattan, arrow: both, stroke: "1.5 slateblue"}
   # between anchors of the same element and from an anchor to itself (a loop)
   - {type: wire, from: d.w, to: d.s, route: manhattan, stroke: "1.5 crimson"}
   - {type: wire, from: a.w, to: a.w, stroke: "1.5 slateblue"}
   # connectors over two corners: e, s, e (z) and e, s, w (u), angular,
   # with rounded corners and curved
-  - {name: z1, style: node, text: Z, at: d.c + (0;-120)}
-  - {name: z2, style: node, text: Z, at: z1.c + (130;-70)}
+  - {name: z1, type: node, text: Z, at: d.c + (0;-120)}
+  - {name: z2, type: node, text: Z, at: z1.c + (130;-70)}
   - {type: wire, from: z1.e, to: z2.w, route: manhattan, bend: 25%}
-  - {name: r1, style: node, text: Z, at: z1.c + (260;0)}
-  - {name: r2, style: node, text: Z, at: r1.c + (130;-70)}
+  - {name: r1, type: node, text: Z, at: z1.c + (260;0)}
+  - {name: r2, type: node, text: Z, at: r1.c + (130;-70)}
   - {type: wire, from: r1.e, to: r2.w, route: manhattan, corners: {size: 12, style: round}, stroke: "1.5 seagreen"}
-  - {name: c1, style: node, text: Z, at: r1.c + (260;0)}
-  - {name: c2, style: node, text: Z, at: c1.c + (130;-70)}
+  - {name: c1, type: node, text: Z, at: r1.c + (260;0)}
+  - {name: c2, type: node, text: Z, at: c1.c + (130;-70)}
   - {type: wire, from: c1.e, to: c2.w, route: curved, stroke: "1.5 darkgoldenrod"}
-  - {name: u1, style: node, text: U, at: z1.c + (0;-150)}
-  - {name: u2, style: node, text: U, at: u1.c + (40;-70)}
+  - {name: u1, type: node, text: U, at: z1.c + (0;-150)}
+  - {name: u2, type: node, text: U, at: u1.c + (40;-70)}
   - {type: wire, from: u1.e, to: u2.e, route: manhattan, bend: 70}
-  - {name: v1, style: node, text: U, at: u1.c + (260;0)}
-  - {name: v2, style: node, text: U, at: v1.c + (40;-70)}
+  - {name: v1, type: node, text: U, at: u1.c + (260;0)}
+  - {name: v2, type: node, text: U, at: v1.c + (40;-70)}
   - {type: wire, from: v1.e, to: v2.e, route: manhattan, corners: {size: 12, style: round}, stroke: "1.5 seagreen"}
-  - {name: w1, style: node, text: U, at: v1.c + (260;0)}
-  - {name: w2, style: node, text: U, at: w1.c + (40;-70)}
+  - {name: w1, type: node, text: U, at: v1.c + (260;0)}
+  - {name: w2, type: node, text: U, at: w1.c + (40;-70)}
   - {type: wire, from: w1.e, to: w2.e, route: curved, bend: 70, stroke: "1.5 darkgoldenrod"}
 ```
 
@@ -3395,29 +3607,29 @@ over the junction to the first end, and `junction`, `start<n>` and
 # arrows get one outline around all arms: T and cross arrows like in
 # presentation programs.
 background: white
-styles:
+types:
   node: {type: box, size: [60, 30], fill: aliceblue, stroke: "1 steelblue"}
 elements:
   # fan out, straight and manhattan
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (-90;-90)}
-  - {name: c, style: node, text: C, at: a.c + (0;-90)}
-  - {name: d, style: node, text: D, at: a.c + (90;-90)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (-90;-90)}
+  - {name: c, type: node, text: C, at: a.c + (0;-90)}
+  - {name: d, type: node, text: D, at: a.c + (90;-90)}
   - {type: arrow, from: a.*, to: [b.*, c.*, d.*], junction: a.c + (0;-45)}
-  - {name: e, style: node, text: E, at: a.c + (290;0)}
-  - {name: f, style: node, text: F, at: e.c + (-90;-90)}
-  - {name: g, style: node, text: G, at: e.c + (90;-90)}
+  - {name: e, type: node, text: E, at: a.c + (290;0)}
+  - {name: f, type: node, text: F, at: e.c + (-90;-90)}
+  - {name: g, type: node, text: G, at: e.c + (90;-90)}
   - {name: l1, type: arrow, from: e.s, to: [f.n, g.n], route: manhattan, junction: e.c + (0;-45), arrow: both}
   - {type: circle, radius: 3, fill: crimson, stroke: none, at: l1.junction}
   # merging lines: several starts, one end
-  - {name: m, style: node, text: M, at: a.c + (-90;-200)}
-  - {name: n, style: node, text: N, at: a.c + (90;-200)}
-  - {name: o, style: node, text: O, at: a.c + (0;-290)}
+  - {name: m, type: node, text: M, at: a.c + (-90;-200)}
+  - {name: n, type: node, text: N, at: a.c + (90;-200)}
+  - {name: o, type: node, text: O, at: a.c + (0;-290)}
   - {type: line, from: [m.s, n.s], to: o.n, route: manhattan, junction: o.c + (0;45), arrow: end, stroke: "1.5 seagreen"}
   # block arrows: a T arrow between elements and a cross arrow
-  - {name: h, style: node, text: H, at: e.c + (0;-200)}
-  - {name: i, style: node, text: I, at: h.c + (-110;-70)}
-  - {name: k, style: node, text: K, at: h.c + (110;-70)}
+  - {name: h, type: node, text: H, at: e.c + (0;-200)}
+  - {name: i, type: node, text: I, at: h.c + (-110;-70)}
+  - {name: k, type: node, text: K, at: h.c + (110;-70)}
   - {type: arrow, block: 14, fill: lightsteelblue, stroke: "1 steelblue", from: h.*, to: [i.*, k.*], junction: h.c + (0;-70), gap: 4}
   - {name: p, type: point, at: a.c + (0;-400)}
   - {type: arrow, block: 16, fill: mistyrose, stroke: "1 crimson", from: p + (0;-45), to: [p + (-80;0), p + (80;0)], junction: p, arrow: both}
@@ -3442,18 +3654,18 @@ arrows and branch. A [tapered](#tapered-lines) flash line is a lightning bolt.
 # percentage of the length of the segment, default 15%). Flash lines can
 # have line ends, be block arrows and branch.
 background: white
-styles:
+types:
   node: {type: box, size: [60, 30], fill: aliceblue, stroke: "1 steelblue"}
 elements:
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (180;-60)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (180;-60)}
   - {type: arrow, from: a.*, to: b.*, route: flash, stroke: "1.5 darkorange"}
-  - {name: c, style: node, text: C, at: a.c + (0;-140)}
-  - {name: d, style: node, text: D, at: c.c + (180;0)}
+  - {name: c, type: node, text: C, at: a.c + (0;-140)}
+  - {name: d, type: node, text: D, at: c.c + (180;0)}
   - {type: arrow, from: c.*, to: d.*, route: flash, bend: 25%, block: 10, fill: gold, stroke: "1 darkgoldenrod", gap: 3}
-  - {name: e, style: node, text: E, at: a.c + (340;0)}
-  - {name: f, style: node, text: F, at: e.c + (-70;-120)}
-  - {name: g, style: node, text: G, at: e.c + (70;-120)}
+  - {name: e, type: node, text: E, at: a.c + (340;0)}
+  - {name: f, type: node, text: F, at: e.c + (-70;-120)}
+  - {name: g, type: node, text: G, at: e.c + (70;-120)}
   - {type: arrow, from: e.*, to: [f.*, g.*], route: flash, bend: 8}
 ```
 
@@ -3571,10 +3783,10 @@ center: 90%}`). Line ends, `gap` and block arrows work as for other lines.
 # 70% of the radius, 0 is a half circle).
 background: white
 gap: 40
-styles:
+types:
   node: {type: box, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue"}
 elements:
-  - {name: a, style: node, text: A}
+  - {name: a, type: node, text: A}
   - {name: b, type: circle, radius: 22, fill: honeydew, text: B, at: a.c + (130;0)}
   - {name: c, type: ellipse, size: [70, 40], fill: mistyrose, text: C, at: b.c + (130;0)}
   - {type: arrow, from: a.*, to: a.*}
@@ -3597,8 +3809,7 @@ drawn, it keeps its texts and anchors. The ends of every lane are clipped
 at the outlines of the elements separately (clip mode `a.*`), so every
 lane ends at the border, also for offset elements, circles or ellipses, and
 the line end symbols of every lane sit at its end. A typical use is a
-style for an equilibrium arrow, used as a type of its own (see
-[Styles](#styles)): `{type: equilibrium, from: a.*, to: b.*, stroke: crimson}`.
+[type](#types) for an equilibrium arrow: `{type: equilibrium, from: a.*, to: b.*, stroke: crimson}`.
 The default distance of the lanes grows with the width of the stroke
 (at least 6, 4 times the width).
 
@@ -3632,7 +3843,7 @@ use the equilibrium style as well.
 # (here equilibrium).
 background: white
 gap: 40
-styles:
+types:
   node: {type: box, size: [70, 36], fill: aliceblue, stroke: "1.2 steelblue", corners: {size: 6, style: round}}
   equilibrium:
     type: line
@@ -3643,12 +3854,12 @@ styles:
       - {arrow: {end: half-left, size: 10}, reverse: true}
 elements:
   # an equilibrium between a box and a circle at different heights
-  - {name: a, style: node, text: A}
+  - {name: a, type: node, text: A}
   - {name: b, type: circle, radius: 24, fill: honeydew, stroke: "1.2 seagreen", text: B, at: a.e + (110;-30), anchor: w}
   - {type: equilibrium, from: a.*, to: b.*}
 
   # three lanes on a curved route: arrow, dashed line, reversed arrow
-  - {name: c, style: node, text: C, at: a.s + (0;-70), anchor: n}
+  - {name: c, type: node, text: C, at: a.s + (0;-70), anchor: n}
   - {name: d, type: ellipse, size: [80, 40], fill: lavenderblush, stroke: "1.2 palevioletred", text: D, at: c.e + (120;-20), anchor: w}
   - from: c.*
     to: d.*
@@ -3661,8 +3872,8 @@ elements:
       - {type: arrow, reverse: true, stroke: crimson}
 
   # lanes on a manhattan route, a wider gap before the last lane
-  - {name: e, style: node, text: E, at: c.s + (0;-70), anchor: n}
-  - {name: f, style: node, text: F, at: e.e + (130;-60), anchor: w}
+  - {name: e, type: node, text: E, at: c.s + (0;-70), anchor: n}
+  - {name: f, type: node, text: F, at: e.e + (130;-60), anchor: w}
   - from: e.e
     to: f.n
     route: manhattan
@@ -3706,14 +3917,15 @@ below or centered on the position.
 # centered on the line, at start, middle, end or a percentage of the length.
 background: white
 styles:
-  node: {type: box, size: [56, 30], fill: aliceblue, stroke: "1.2 steelblue"}
-  note: {type: text, text: {size: 9, color: dimgray, along: true}}
+  note: {text: {size: 9, color: dimgray, along: true}}
   line: {stroke: "1.2 darkslategray", arrow: end}
+types:
+  node: {type: box, size: [56, 30], fill: aliceblue, stroke: "1.2 steelblue"}
 elements:
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (200;90)}
-  - {name: c, style: node, text: C, at: a.c + (200;-60)}
-  - {name: d, style: node, text: D, at: a.c + (0;-130)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (200;90)}
+  - {name: c, type: node, text: C, at: a.c + (200;-60)}
+  - {name: d, type: node, text: D, at: a.c + (0;-130)}
   # diagonal: start and end labels like multiplicities, a role in the middle
   - type: line
     from: a.*
@@ -3916,7 +4128,9 @@ The fields of a component definition:
 | `outline` | the element whose outline is the outline of the instances (default: the bounding box) |
 | `flow`, `gap` | direction and distance for elements without `at` (like the [document](#placement)) |
 | `vars`, `functions` | [variables](#variables-and-expressions) and [functions](#user-defined-functions) evaluated per instance |
-| `styles`, `styleScope` | styles for the elements and the scope of further styles, see [Style scopes](#style-scopes) |
+| `styles` | styles for the elements, see [Style scopes](#style-scopes) |
+| `restyle` | changes styles, types and elements for the elements, see [Restyle](#restyle) |
+| `types` | types for the elements, see [Types](#types) |
 
 An instance is an element with the name of the component as `type`, its
 parameter values in `params`.
@@ -3930,13 +4144,14 @@ parameter values in `params`.
   use the parameters. Parameter defaults may use the variables of the
   document and the preceding parameters.
 - Styles are passed to a component as parameters of type `style` (a
-  style name or settings given in place, see [Styles](#styles)) or, with
-  `styleScope: dynamic`, as `styles` of the instance; the example
-  [styles](examples/styles.yaml) shows both.
-- `styles` of a component are styles for its elements, see
-  [Style scopes](#style-scopes). `styleScope` selects whether further styles
-  are searched at the instance (`dynamic`) or only in the document
-  (`static`, default), see [Static and dynamic scope](#static-and-dynamic-scope-of-components).
+  style name or settings given in place, see [Styles](#styles)), or
+  `restyle` of the instance changes the styles and types the component
+  uses, and its elements given by their paths (see [Restyle](#restyle));
+  the example [styles](examples/styles.yaml) shows both.
+- `styles` and `types` of a component are styles and types for its
+  elements, see [Style scopes](#style-scopes). A component only uses
+  its own styles and types and those of the document, never those of the
+  place of an instance.
 - Element names only have to be unique inside their component. Nested
   elements are addressed by paths: `s1.box.ne`, `rack.top.disk.*`. If a
   name of the path is not the name of a nested element, it is taken as anchor.
@@ -4224,7 +4439,7 @@ components:
 ### Include and library
 
 `include` lists descriptions whose definitions (`vars`, `functions`,
-`styles`, `components` and `fonts`) are used by the document. Definitions of
+`styles`, `types`, `components` and `fonts`) are used by the document. Definitions of
 the document override included ones, later includes override earlier ones;
 included descriptions may include further ones (cycles are reported). Their
 elements are not drawn.
@@ -4234,11 +4449,11 @@ include: [cloud, ./shapes.yaml, ../common/styles.pic]
 ```
 
 An entry can be **named**: `{name: net, ref: cloud}` qualifies the
-names of the styles, components and fonts of the description with the
+names of the styles, types, components and fonts of the description with the
 prefix `net:`, so its component `cloud` is used as `type: net:cloud`.
 Inside the description the definitions keep using their local names (the
 references by `type`, `style` and `font` are renamed with them, local
-styles of components hide them). A description included with a name by a
+styles and types of components hide them). A description included with a name by a
 named include gets both prefixes (`outer:inner:name`). Styles named like
 built-in element types stay the defaults of these types, variables and
 functions keep their names. The same description can be included under
@@ -4280,7 +4495,7 @@ An include is searched like this:
   (`include: [shapes/box.yaml]` with `PICTURE_LIB=~/pics:/opt/pics`:
   `./shapes/box.yaml`, `~/pics/shapes/box.yaml`, `/opt/pics/shapes/box.yaml`),
 - a library entry (a name without extension and directory, or
-  `entry/part`: `cloud`, `flags/icons`) is searched the other way round:
+  `entry/part`: `cloud`, `shapes/more`) is searched the other way round:
   in the search path first, then relative to the including description
   (a description `actor.yaml` can include the library entry `actor`),
 - at last a library entry beside the including description in a library: `lib/flags/flags.yaml`
@@ -4292,8 +4507,8 @@ The extension can be omitted: then `.yaml`, `.yml` and the extensions of
 the other input formats (`.pic`, ...) are tried, each as `name<ext>` and
 as `name/<last element of name><ext>` in its own directory: `cloud` is
 `cloud.yaml` or `cloud/cloud.yaml` (or `cloud.pic`, ...), like the entries
-of [lib](lib) (each with its documentation `cloud/README.md`), `flags/icons`
-is `flags/icons.yaml` (a further description of the entry `flags`). With
+of [lib](lib) (each with its documentation `cloud/README.md`), `shapes/more`
+is `shapes/more.yaml` (a further description of an entry `shapes`). With
 an extension only the file with that extension is taken. Nothing can be
 tried by URL (a base URL of the search path or a description loaded by
 URL): there the first URL is taken, without extension `name.yaml`, for a
@@ -4314,7 +4529,7 @@ The library (each entry has its own description in [lib](lib)):
 | [`chevron`](lib/chevron/README.md) | an arrow shaped process step |
 | [`heart`](lib/heart/README.md) | a heart |
 | [`flag`](lib/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
-| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones in `flags/icons` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
+| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
 | [`hierarchy`](lib/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
 
 All of them take a `label` (a text or an [element](#elements-as-labels)) and
@@ -4709,29 +4924,29 @@ layout with a shorter notation (`children` at the nodes).
 # arguments, a crosswise subtree, level labels from the exported lines
 background: white
 include: [hierarchy]
-styles:
+types:
   n: {type: box, size: [70, 30], fill: aliceblue, stroke: "1 steelblue"}
   lv: {type: text, text: {italic: true, color: gray}}
 elements:
   - name: t
     type: hierarchy
     params:
-      node: {style: n, text: Root}
+      node: {type: n, text: Root}
       edges: {stroke: steelblue}
       children:
-        - {type: hierarchy, params: {node: {style: n, text: A}, children: [{style: n, text: A1}, {style: n, text: A2, height: 50}]}}
+        - {type: hierarchy, params: {node: {type: n, text: A}, children: [{type: n, text: A1}, {type: n, text: A2, height: 50}]}}
         - type: hierarchy
           params:
             flow: right
             gap: 10
-            node: {style: n, text: "R (right)", fill: honeydew}
-            children: [{style: n, text: R1}, {style: n, text: R2}, {style: n, text: R3}]
-        - {style: n, text: B, height: 60}
-        - {type: hierarchy, params: {node: {style: n, text: C}, children: [{style: n, text: C1}]}}
+            node: {type: n, text: "R (right)", fill: honeydew}
+            children: [{type: n, text: R1}, {type: n, text: R2}, {type: n, text: R3}]
+        - {type: n, text: B, height: 60}
+        - {type: hierarchy, params: {node: {type: n, text: C}, children: [{type: n, text: C1}]}}
   # the exported lines of the levels: t.lines.0, t.lines.1, ...
-  - {style: lv, text: "level 0", at: "t.origin - (20;t.lines.0)", anchor: e}
-  - {style: lv, text: "level 1", at: "t.origin - (20;t.lines.1)", anchor: e}
-  - {style: lv, text: "level 2", at: "t.origin - (20;t.lines.2)", anchor: e}
+  - {type: lv, text: "level 0", at: "t.origin - (20;t.lines.0)", anchor: e}
+  - {type: lv, text: "level 1", at: "t.origin - (20;t.lines.1)", anchor: e}
+  - {type: lv, text: "level 2", at: "t.origin - (20;t.lines.2)", anchor: e}
 ```
 
 <a id="library-flag"></a>
@@ -4789,6 +5004,7 @@ gap: 40
 include: [flag]
 styles:
   shape: {stroke: none}
+types:
   link: {type: line, stroke: "2.4 #9fb0c4"}
 components:
   # the cloth: the tile of the logo and the greeting
@@ -4800,9 +5016,9 @@ components:
       - {name: tr, style: shape, type: triangle, size: [20, 18], at: tile.c + (0;13), anchor: c, fill: gold}
       - {name: ci, style: shape, type: circle, radius: 9, at: tile.c + (-14;-12), fill: tomato}
       - {name: sq, style: shape, type: square, size: 17, corners: {size: 4, style: round}, at: tile.c + (14;-12), fill: "#4f9be0"}
-      - {style: link, from: tr.*, to: ci.*}
-      - {style: link, from: tr.*, to: sq.*}
-      - {style: link, from: ci.*, to: sq.*}
+      - {type: link, from: tr.*, to: ci.*}
+      - {type: link, from: tr.*, to: sq.*}
+      - {type: link, from: ci.*, to: sq.*}
       - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
 elements:
   - {name: hello, type: flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
@@ -4840,35 +5056,28 @@ The variable `flagCodes` maps the ISO 3166-1 alpha-2 codes of the countries
 (Kosovo: `XK`) to the names of their flags: `type: "flags:${flagCodes['FR']}"`,
 `has(flagCodes, code)` tests for a flag.
 
-The detailed flags, with coats of arms and emblems, are the components of
-`flags/icons`, a further description of the library (included by
-`include: [{name: fi, ref: flags/icons}]`, named like the flags of `flags`:
-`fi:spain`, `fi:mexico`, ...): the flags of
-[flag-icons](https://github.com/lipis/flag-icons) (MIT license, see
-[License](#license)) converted into paths, in the ratio 4:3 (the width is
-4/3 × `h`). Like the flags of `flags` they can wave: `fi:flag` (of
-[flag](../flag/README.md), included) takes them as cloth. They need no
-connection to the internet, but the description is large (about 4 MB):
-including it takes a moment.
+The detailed flags, with coats of arms and emblems, are drawn by the
+component `icon`: the flags of [flag-icons](https://github.com/lipis/flag-icons)
+(MIT license, see [License](#license)), the SVG files `svg/<code>.svg` of
+the library entry, an [image]({{image}}) relative to `flags.yaml` (also
+when the library is loaded by URL), drawn as paths (`vector`): like the
+flags of `flags` they can wave, `flag` takes them as cloth. Only the
+image of a used flag is loaded. Their ratio is 4:3 (the width is 4/3 ×
+`h`; square: the middle), not the official ratios.
 
 ```yaml
-include: [{name: fi, ref: flags/icons}]
+include: [{name: flags, ref: flags}]
 elements:
-  - {type: fi:mexico, params: {h: 40}}
-  - {type: fi:flag, params: {cloth: fi:spain, w: 120}}
+  - {type: flags:icon, params: {code: MX, h: 40}}
+  - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: ES}}, w: 120}}
 ```
-
-Component `icon` of `flags`: a detailed national flag from [flag-icons](https://github.com/lipis/flag-icons) (MIT license, see
-[License](#license)): an [image]({{image}}) loaded by URL from a fixed
-version (`https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/...`), it
-needs a connection to the internet. Its images have the ratio 4:3 (or 1:1),
-not the official ratios, and as image it cannot wave (no cloth of `flag`).
 
 | parameter of `icon` | type | default | meaning |
 |-----------|------|---------|---------|
 | `code` | string | `DE` | the country: ISO 3166-1 alpha-2 code (`DE`, `FR`, ..., Kosovo: `XK`) or the name of its flag (`germany`) |
 | `h` | length | `60` | the height, the width is 4/3 × `h` (`h` if square) |
-| `square` | bool | `false` | the square image (1:1) instead of 4:3 |
+| `square` | bool | `false` | square (`h` × `h`): the middle of the 4:3 image |
+| `vector` | bool | `true` | drawn as paths (it can wave), else as image (a smaller SVG output) |
 
 ![flags](examples/lib/flags.png)
 
@@ -4890,7 +5099,7 @@ The national flags of the library ([all names](lib/flags/README.md#national-flag
 
 ![nationalflags](examples/lib/nationalflags.png)
 
-The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (`flags/icons`, converted into paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
+The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
 
 ![flagicons](examples/lib/flagicons.png)
 
@@ -4899,7 +5108,9 @@ The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (`flags/
 
 Styles are named element settings, defined in `styles` and applied with
 `style` (a name or a list of names). They keep elements of the same kind
-formatted the same way:
+formatted the same way. A style only sets the look of an element, never
+its type: `style` does not change what an element is. Named kinds of
+elements are [types](#types).
 
 ```yaml
 defaults:                                    # for all elements
@@ -4907,22 +5118,24 @@ defaults:                                    # for all elements
   caption: {size: 9}
 styles:
   line: {arrow: end}                         # applied to all lines (also arrow, connector, untyped)
-  node:
-    type: box                                # a style may also set the type
+  look:
     fill: {gradient: [lightsteelblue, white]}
     shadow: true
   important:
-    style: node                              # styles may be based on other styles
+    style: look                              # styles may be based on other styles
     stroke: "2 red"
     caption: {color: red}
 elements:
-  - {style: node, text: A}                   # a box with the node format
-  - {type: rect, style: [node, important], caption: critical}
+  - {type: box, style: look, text: A}        # a box with the look
+  - {type: rect, style: [look, important], caption: critical}
 ```
 
 Settings are merged in this order: `defaults`, the style named like the
-element type, the styles listed in `style` (in this order, each after the
-styles it is based on), the element itself. Nested settings (like `stroke`,
+element type (for [types](#types): their definitions, each with its type
+style), the styles listed in `style` (in this order, each after the
+styles it is based on), the element itself; [restyles](#restyle) are
+applied after the style or the type they change, those of element paths
+after the element. Nested settings (like `stroke`,
 `fill`, `text` or `caption`) are merged field by field, so an element can
 change single settings of its style, and a style based on another style
 extends it and overrides single settings. The paint of a fill or a stroke
@@ -4933,9 +5146,9 @@ and `caption` from `defaults`.
 
 The style named like the element type (a **type style**) gives defaults per
 element type. It is looked up for the effective type of the element: the
-`type` of the element, otherwise the type set by its styles, otherwise the
-type inferred from its fields (`from`/`to`: line, `elements`: group,
-else rect). Aliases of a type share their type styles: a style `rect`
+`type` of the element, otherwise the type inferred from its fields
+(`from`/`to`: line, `elements`: group, else rect). Types defined in
+[`types`](#types) have type styles too. Aliases of a type share their type styles: a style `rect`
 applies also to `box` and `rectangle`, `line` also to `arrow` and
 `connector`, `ellipse` to `oval`, `diamond` to `rhombus`, `polygon` to
 `ngon`, `point` to `coordinate`. In each scope a style with the name used
@@ -4943,34 +5156,9 @@ for the type is preferred to the aliases; a type style of an inner scope
 wins over those of outer scopes. Instances of a component take the style
 named like the component.
 
-A style that sets a type defines a **type of its own**: an element with
-the name of the style as `type` gets the type of the style and its
-settings (after the type style of that type), the settings of the element
-override them. So a connector style is used like a line type, and a
-single setting like the color or the width is given at the element. The
-names of the built-in types (line, arrow, connector, box, ...) stay the
-built-in types; a style with such a name only sets the defaults of that
-type:
-
-```yaml
-styles:
-  equilibrium:
-    type: line
-    gap: 4
-    lanes: [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
-elements:
-  - {type: equilibrium, from: a.*, to: b.*, stroke: "2 crimson"}
-```
-
-Such types may be based on each other (a style with `type: equilibrium`);
-built-in types and components are not replaced by styles.
-In the [PIC like format](#pic-like-format) such a type is used like a
-built-in one:
-
-```
-style equilibrium: line gap: 4 lanes: [{arrow: {end: "half-left"}}, {arrow: {end: "half-left"}, reverse}]
-equilibrium from a.* to b.* stroke: "2 crimson"
-```
+A style must not set `type`: a style with `type` (also a style
+specification given in place) is an error that names the type definition
+to use instead.
 
 `style` also takes style specifications: element settings given in place,
 like the definition of a style (`style: [node, {fill: gold}]`). This is
@@ -4999,76 +5187,206 @@ elements:
 <a id="style-scopes"></a>
 #### Style scopes
 
-Not only the document, also every element (typically a group or a
-component instance) and every component can define `styles`. Style names
-are scoped: a name is searched from the inside out:
+Not only the document, also every element (typically a group) and every
+component can define `styles` (and [`types`](#types), which are
+scoped the same way). A name is searched where it is written, from the
+inside out (the static chain):
 
 1. the styles of the element itself,
-2. the styles of the component, for elements of a component,
-3. the styles of the enclosing elements (groups, instances), from the inner
-   to the outer ones (for elements of a component only with
-   [`styleScope: dynamic`](#static-and-dynamic-scope-of-components)),
+2. the styles of the enclosing elements written around it (groups),
+3. the styles of the component, for elements of a component,
 4. the styles of the document.
 
-An inner style hides an outer one with the same name. If it is based on a
-style with its own name (`node: {style: node, …}`), it extends the outer
-style: the base is searched further outside. The style named like the
-element type is searched the same way, so a group can, for example, give
-all its arrows another color with `styles: {arrow: {stroke: red}}`.
+The place of an instance does not count: a component uses its own styles
+and those of the document, so all instances find the same definitions.
+An inner style or type hides an outer one of the same name: inside, the
+inner one is found, outside still the outer one. So a component can be
+composed of other components without knowing the names they use inside.
+A definition based on a style or a type of its own name
+(`node: {style: node, …}`, `node: {type: node, …}`) is based on the one
+of the enclosing scope: it is a new definition, the outer one is not
+changed. To change the look of a style or a type for some elements,
+[restyle](#restyle) them.
+
+A style named like a type is the type style of the type: it is no new
+name, and an inner type style wins over the outer ones. So a group can,
+for example, give all arrows written in it another color with
+`styles: {arrow: {stroke: red}}` (`restyle: {arrow: {stroke: red}}` also
+those inside of instances).
 
 ```yaml
 styles:
-  node: {type: box, fill: lightsteelblue}
+  node: {fill: lightsteelblue}
 elements:
-  - {style: node, text: outer}               # lightsteelblue
+  - {type: box, style: node, text: outer}    # lightsteelblue
   - name: g
     styles:
-      node: {style: node, fill: palegreen}   # extends the outer node
-      box: {corners: 5}                      # all boxes of the group
+      node: {style: node, fill: palegreen}   # hides node, based on the outer one
+      box: {corners: 5}                      # all boxes written in the group
     elements:
-      - {style: node, text: inner}           # box, palegreen, corners 5
+      - {type: box, style: node, text: inner} # palegreen, corners 5
 ```
 
-<a id="static-and-dynamic-scope-of-components"></a>
-##### Static and dynamic scope of components
+<a id="restyle"></a>
+#### Restyle
 
-For groups, the place where they are written and the place where they are
-used are the same. Components are written in `components` but used by
-instances anywhere; `styleScope` selects where the styles are searched that
-the component does not define itself:
+`restyle` changes the look of existing styles and types, and of single
+elements, for the nested elements of an element, also inside of
+instances (the dynamic chain). It is given at the document, at
+components and at elements (groups, instances, ...):
 
-| `styleScope` | styles searched after the component's own styles |
-|--------------|---------------------------------------------------|
-| `dynamic` | the instance and its enclosing elements, then the document: instances can be formatted differently (themes) |
-| `static` (default) | only the document: all instances look the same, wherever they are used |
+```yaml
+elements:
+  - name: g
+    restyle:
+      node: {fill: palegreen}       # the style or type node, also in instances
+      arrow: {stroke: "2 red"}      # all arrows (a built-in type)
+      card: {shadow: true}          # all instances of the component card
+      .c1.box: {fill: gold}         # the element box of the instance c1
+    elements:
+      - {name: c1, type: card}
+      - {name: c2, type: card}
+```
+
+A key is
+
+- the name of a style or a type (built-in, a component or a type of
+  `types`), searched like a style where the restyle is written: the
+  restyle changes this definition wherever it is used by a nested element,
+  also by the elements of components. A component with a style or a type
+  of its own of the same name is not changed, a component using the style
+  or type of the document is (themes). Styles and types of
+  [included descriptions](#include-and-library) are restyled with their
+  qualified names (`fl:wave`).
+- a path of a nested element, starting with a dot: `.c1` is the element
+  `c1` written in the element, `.c1.box` the element `box` of the
+  instance (or group) `c1`. A path that matches no element is an error.
+  A `restyle` in the settings of a path is written as if it were inside
+  of the element: its names are those of the element's content, for an
+  instance those of the component. So the inner definitions of a
+  component are changed from outside, also those hiding outer ones:
+  `restyle: {.c1: {restyle: {node: {fill: gold}}}}` changes the `node`
+  the component of `c1` uses.
+
+The values are element settings without `type` (types are never
+changed), and may use styles (`style`, searched where the restyle is
+written). The settings for a style or a type are applied after the style
+or the type, before the settings of the element; the settings for a path
+are applied after the settings of the element, they override them, and
+may themselves have a `restyle` for the content of the element. Restyles
+of outer elements are applied first, inner ones win.
+
+The look of a component is thus changed in three ways: by parameters (of
+type `style` for a whole look), by restyles of the styles and types it
+uses, and by restyles of its elements given by their paths.
 
 ```yaml
 components:
-  server:                     # static (default): looks the same everywhere
+  server:                     # a type of its own: looks the same everywhere
+    types: {serverNode: {type: box, fill: lightsteelblue}}
     elements:
-      - {name: box, style: node, text: server}
-  themed:
-    styleScope: dynamic       # can be styled by its instances
+      - {name: box, type: serverNode, text: server}
+  themed:                     # uses the type node of the document
     elements:
-      - {name: box, style: node, text: themed}
+      - {name: box, type: node, text: themed}
 elements:
-  - {type: server, styles: {node: {style: node, fill: palegreen}}}   # no effect
-  - {type: themed, styles: {node: {style: node, fill: palegreen}}}   # green
+  - {type: server, restyle: {node: {fill: palegreen}}}   # no effect
+  - {type: themed, restyle: {node: {fill: palegreen}}}   # green
+  - {type: themed, restyle: {.box: {fill: gold}}}        # gold
 ```
 
-`styleScope: dynamic` in the document makes dynamic the default for all
-components; a component with `styleScope: static`
-always uses the styles where it is written.
+Restyles are not limited to the look: any setting of an element can be
+given, also those that change how it is drawn, like `upright`,
+`resizable`, `warpable`, `scale` or `rotate`. A path names an element
+as a whole, so the element of a component that is not written by the user
+of the component, for example one given by a parameter of type `element`
+(`use: "${content}"`), is changed as a whole from outside; longer paths
+(`.c.t`) or types (`text`) reach its parts:
+
+```yaml
+components:
+  post:                       # a pole with any element at its top
+    params: {content: {type: element}}
+    elements:
+      - {name: pole, type: box, size: [6, 80], fill: gray}
+      - {use: "${content}", name: c, at: pole.n}
+elements:
+  - {type: post, rotate: 40, params: {content: {type: sign}},
+     restyle: {.c: {upright: true, scale: 0.5}}}           # the sign upright and smaller
+  - {type: post, rotate: 40, params: {content: {type: sign}},
+     restyle: {text: {upright: true}}}                     # only its texts upright
+```
+
+<a id="types"></a>
+#### Types
+
+Types are named kinds of elements, defined in `types`: an existing type
+(a built-in type, a [component](#components) or another type) given by
+`type`, with settings and styles. An element uses a type with
+`type: <name>`; it gets the settings of the type, and its own settings
+override them. So a connector type is used like a line type, and a single
+setting like the color or the width is given at the element:
+
+```yaml
+styles:
+  look: {fill: {gradient: [lightsteelblue, white]}, shadow: true}
+types:
+  node: {type: box, style: look, corners: 6}   # a box with the look
+  warn: {type: node, stroke: "2 red"}          # based on another type
+  equilibrium:
+    type: line
+    gap: 4
+    lanes: [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
+elements:
+  - {name: a, type: node, text: A}
+  - {name: b, type: warn, text: B, at: a.e + (80;0)}
+  - {type: equilibrium, from: a.*, to: b.*, stroke: "2 crimson"}
+```
+
+The settings of an element of a type are merged in this order: `defaults`
+(those of the built-in type the types are based on, for texts only `text`
+and `caption`), the type style of the built-in type, the definitions of
+the types from the innermost base outwards, each followed by its type
+style (a style named like the type), the styles of the element, the
+element itself. The element takes the built-in type (or the component) at
+the end of the chain.
+
+Rules:
+
+- A type needs `type`; a definition without it is an error.
+- A type must not be named like a built-in type (box, line, text, ...) or a
+  component; to change the defaults of a built-in type, use its type
+  style. Types that refer to each other are an error.
+- Types are scoped like styles: the document, components and groups
+  define `types`, searched where an element is written; an inner type
+  hides an outer one of the same name. A definition based on a type of its
+  own name (`node: {type: node, …}`) is based on the type of the
+  enclosing scope, which is not changed. To change the look of a type for
+  some elements, [restyle](#restyle) it.
+- Types of [included descriptions](#include-and-library) are
+  qualified like components and styles (`fl:wave`).
+
+In the [PIC like format](#pic-like-format) a type is declared with
+`type` and used like a built-in type:
+
+```
+type equilibrium: line gap: 4 lanes: [{arrow: {end: "half-left"}}, {arrow: {end: "half-left"}, reverse}]
+equilibrium from a.* to b.* stroke: "2 crimson"
+```
 
 ![styles](examples/styles.png)
 
 ```yaml
-# Named styles: elements formatted the same way, captions included.
-# Styles are scoped: groups and components can define their own styles,
-# which extend or hide the outer ones.
-# Components use the styles of the document (styleScope static, default),
-# with styleScope: dynamic also the styles of their instances (themes).
-# A parameter of type style passes a look to a component: a style name or
+# Named styles and types: styles format elements the same way, captions
+# included; types are element types with settings and styles (node: a box
+# with the look of shape). Names are searched where they are written: in
+# the element, the enclosing groups, the component and the document;
+# groups and components can define further names, but never change
+# existing ones. restyle changes the look of styles and types for all
+# nested elements, also inside of instances (themes), and of single
+# elements given by their path (.box). A component with a type of its own
+# is not changed by restyles of the types of the document (server). A
+# parameter of type style passes a look to a component: a style name or
 # settings given in place (badge).
 background: white
 defaults:
@@ -5080,26 +5398,28 @@ styles:
     size: [90, 40]
     fill: {gradient: {angle: 90, stops: [white, lightsteelblue]}}
     shadow: {dx: 2, dy: -2, opacity: 0.3}
-  node:
-    style: shape                              # based on another style
-    type: box                                 # a style may set the type
-    corners: {size: 6, style: round}
-  store:
-    style: shape
-    type: ellipse
-    fill: {gradient: {angle: 90, stops: [white, navajowhite]}}
   important:
     stroke: "2 crimson"
     caption: {color: crimson, bold: true}
+types:
+  node:
+    type: box                                 # the type it is based on
+    style: shape                              # the look of the style shape
+    corners: {size: 6, style: round}
+  store:
+    type: ellipse
+    style: shape
+    fill: {gradient: {angle: 90, stops: [white, navajowhite]}}
 
 components:
-  server:                                     # static: looks the same everywhere
+  server:                                     # a type of its own: looks the same everywhere
+    types:
+      serverNode: {type: box, style: shape, corners: 2}
     elements:
-      - {name: box, style: node, text: server}
-  themed:
-    styleScope: dynamic                       # styled by its instances
+      - {name: box, type: serverNode, text: server}
+  themed:                                     # the type node of the document
     elements:
-      - {name: box, style: node, text: themed}
+      - {name: box, type: node, text: themed}
   badge:
     params:
       label: ""
@@ -5110,38 +5430,44 @@ components:
       - {type: rect, size: [70, 28], style: [badgeLook, "${look}"], text: "${label}"}
 
 elements:
-  - {name: ui, style: node, text: UI, caption: {value: browser, position: n}}
+  - {name: ui, type: node, text: UI, caption: {value: browser, position: n}}
   - name: backend
     anchor: nw
     at: ui.ne + (70;0)
     flowGap: 50
     caption: {value: backend, size: 11, bold: true, italic: false, color: black}
-    styles:
+    restyle:
       node:                                   # only for the elements of the group
-        style: node                           # extends the outer style node
         fill: {gradient: {angle: 90, stops: [white, palegreen]}}
     elements:
-      - {name: api, style: node, text: API, caption: REST service}
-      - {name: db, style: store, text: DB, caption: PostgreSQL}
-  - {name: auth, style: [node, important], anchor: n, at: (x(ui.c); y(backend.s) - 30), text: Auth, caption: single sign-on}
+      - {name: api, type: node, text: API, caption: REST service}
+      - {name: db, type: store, text: DB, caption: PostgreSQL}
+  - {name: auth, type: node, style: important, anchor: n, at: (x(ui.c); y(backend.s) - 30), text: Auth, caption: single sign-on}
   - {type: arrow, from: ui.*, to: backend.api.*}
   - {type: arrow, from: backend.api.*, to: backend.db.*}
   - {type: arrow, from: ui.*, to: auth.*}
-  # the same styles at both instances: only the dynamic one takes them
+  # the same restyle at both instances: only themed uses the type node
   - name: s1
     type: server
     at: auth.s - (0;60)
     anchor: n
-    styles: {node: {style: node, fill: palegreen}}
-    caption: {value: "static: no effect", position: s}
+    restyle: {node: {fill: palegreen}}
+    caption: {value: "own type: no effect", position: s}
   - name: t1
     type: themed
     at: s1.e + (60;0)
     anchor: w
-    styles: {node: {style: node, fill: palegreen}}
-    caption: {value: "dynamic: green", position: s}
+    restyle: {node: {fill: palegreen}}
+    caption: {value: "restyle node: green", position: s}
+  # an element of an instance given by its path
+  - name: t2
+    type: themed
+    at: t1.e + (60;0)
+    anchor: w
+    restyle: {.box: {fill: gold, stroke: "2 darkgoldenrod"}}
+    caption: {value: "restyle .box: gold", position: s}
   # styles passed as parameters: default look, a style name, settings in place
-  - {name: b1, type: badge, params: {label: default}, at: t1.e + (60;0), anchor: w}
+  - {name: b1, type: badge, params: {label: default}, at: t2.e + (60;0), anchor: w}
   - {name: b2, type: badge, params: {label: named, look: important}, at: b1.e + (20;0), anchor: w}
   - {name: b3, type: badge, params: {label: in place, look: {fill: gold, text: {color: navy, italic: true}}}, at: b2.e + (20;0), anchor: w}
 ```
@@ -5217,21 +5543,75 @@ Numeric values have a kind, numbers with a unit are typed:
 | kind | literals | stored as | a plain number with `+`, `-`, comparisons |
 |------|----------|-----------|-------------------------------------------|
 | number | `12`, `0.5` | | |
-| ratio | `30%` | the fraction (0.3) | percent points: `30% + 5` is `35%` |
+| ratio | `30%` | the fraction (0.3) | in the unit of the base: `30% + 5` is 30% of the base and 5 (it depends on the base, see below), percent points are written as ratio: `30% + 5%` is `35%` |
 | length | `2px`, `12pt`, `1pc`, `5mm`, `2cm`, `1in` | px (the unit of the picture, 96 per inch) | px: `2cm + 3` is 2cm and 3px |
 | angle | `45deg`, `45°`, `0.5rad`, `0.25turn` | degrees | degrees: `0.5turn + 10` is 190 degrees |
 
-The operators keep or refine the kind; combinations without a meaning are
-errors:
+For the operators a value is one of five sorts, a value with a ratio
+depends on the base of the place it is used (see below):
 
-| operation | result |
-|-----------|--------|
-| `x + n`, `x - n` (n a number) | the kind of x |
-| `r * r` (ratios) | ratio: `30% * 50%` is `15%` |
-| `n * x`, `r * x`, `x / n`, `x / r` | the kind of x: `50% * 2cm` is `1cm`, `2cm / 50%` is `4cm` |
-| `l / l`, `a / a` (same kind) | number: `1turn / 90deg` is 4 |
-| `l + a`, `l * l`, `l * a`, `a * a`, `n / l`, ... | error |
-| `r + l`, `min(l, r)`, `l > r ? ...` (a ratio with a length or angle) | depends on the base: see below |
+| sort | example | |
+|------|---------|-|
+| `n` number | `5` | a scale for `*` and `/`, else a value in the unit of the base (px, degrees) |
+| `r` ratio | `10%` | the fraction of the base, with `n` scaled |
+| `a` absolute | `2cm`, `90deg` | a length or an angle |
+| `u` relative with unit | `2cm + 10%` | a length or an angle depending on the base |
+| `z` relative without unit | `10 + 10%`, `2cm / (2cm + 10%)` | a value in the unit of the base depending on it |
+
+The operators keep or refine the sort; `+` and `*` are commutative, the
+order of the operands does not matter. Combinations without a meaning are
+errors (`✗`), also when the value depends on the base: `(2cm + 10%) *
+2cm` is an error where it is written. `+`, `-`, comparisons, `min`, `max`
+and `clamp` (`a` with `a` of the same kind: length or angle):
+
+| `+` | `n` | `r` | `a` | `u` | `z` |
+|-----|-----|-----|-----|-----|-----|
+| `n` | `n` | `z` | `a` | `u` | `z` |
+| `r` | `z` | `r` | `u` | `u` | `z` |
+| `a` | `a` | `u` | `a` | `u` | `u` |
+| `u` | `u` | `u` | `u` | `u` | `u` |
+| `z` | `z` | `z` | `u` | `u` | `z` |
+
+`*`: a ratio as factor of a value with unit is the fraction, a number
+scales:
+
+| `*` | `n` | `r` | `a` | `u` | `z` |
+|-----|-----|-----|-----|-----|-----|
+| `n` | `n` | `r` | `a` | `u` | `z` |
+| `r` | `r` | `r` | `a` | `u` | `z` |
+| `a` | `a` | `a` | ✗ | ✗ | `a` |
+| `u` | `u` | `u` | ✗ | ✗ | `u` |
+| `z` | `z` | `z` | `a` | `u` | `z`¹ |
+
+`/` (the dividend in the rows, the divisor in the columns) is analogous to
+`*`: a ratio and a value without unit next to a value with unit are a
+fraction (`(1 + 10%) / 2cm` is `1.1 / 2cm`, an error like `5 / 2cm`),
+values of the same unit give a number:
+
+| `/` | `n` | `r` | `a` | `u` | `z` |
+|-----|-----|-----|-----|-----|-----|
+| `n` | `n` | `n` | ✗ | ✗ | `z`¹ |
+| `r` | `r` | `r` | ✗ | ✗ | `z`¹ |
+| `a` | `a` | `a` | `n` | `z` | `a` |
+| `u` | `u` | `u` | `z` | `z` | `u` |
+| `z` | `z` | `z` | ✗ | ✗ | `z` |
+
+¹ only in number fields (the base is 1): for a length `(10 + 10%) * (10 +
+10%)` would be a length multiplied by a length.
+
+Examples (a length field with the base 200px):
+
+| expression | value |
+|------------|-------|
+| `2cm + 3`, `0.5turn + 10` | 2cm and 3px, 190 degrees |
+| `10 + 10%`, `50% - 5` | 30px, 95px (`50% + 0.1` in a number field: 0.6) |
+| `30% + 5%`, `30% * 2`, `30% * 50%`, `30% / 50%` | `35%`, `60%`, `15%`, `60%` (percent points are ratios) |
+| `50% * 2cm`, `2cm / 50%` | `1cm`, `4cm` |
+| `1turn / 90deg` | 4 |
+| `2cm * (1 + 10%)`, `2cm / (1 + 25%)` | `2.2cm`, `1.6cm`: closed with the base 1 |
+| `(2cm + 10%) * 10%`, `(2cm + 10%) * (1 + 10%)` | `(2cm + 10%)` times 0.1 and 1.1 |
+| `2 * (1 + 10%)` | 42px (in a number field: 2.2) |
+| `(10%, 20%) * 2`, `(2cm, 1cm) * (1 + 10%, 2)` | `(20%, 40%)`, `(2.2cm, 2cm)`: dimensions componentwise |
 
 The functions `abs`, `floor`, `ceil`, `round`, `min`, `max`, `clamp`,
 `mod` and `hypot` keep the kind (rounding in the unit of the value:
@@ -5246,7 +5626,15 @@ its kind (a length), but its value depends on the base: it stays an
 expression (of literals only) and is evaluated where it is used, for
 example as width relative to the enclosing element. So such values can be
 passed as parameters of components and are written unchanged by the
-conversions (PIC, JSON, Go).
+conversions (PIC, JSON, Go). Its kinds are checked where it is formed:
+a combination that fits no base is an error at once (`(2cm + 10%) * 2cm`:
+a length cannot be multiplied by a length), also in a parameter.
+
+A ratio is closed by a value with unit only: as its factor or divisor it
+is the fraction (`2cm * 10%` is `0.2cm`). A factor of ratios and numbers
+(`z`) is closed the same way, it is evaluated with the base 1 (`2cm * (1 +
+10%)` is `2.2cm`). A number only scales, the result keeps depending on the
+base (`2 * 30%` is `60%`).
 
 The result must fit the field: a plain number fits everywhere,
 
@@ -5296,7 +5684,7 @@ Fields of lengths and angles also take such expressions directly, without
 # without ${...} is read as value if it is an expression of literals
 # (1in * 2), else it is a text; a leading backslash makes it a text (\5mm).
 background: white
-styles:
+types:
   hint: {type: text, text: {size: 10, color: gray}}
   title: {type: text, text: {size: 12, bold: true}}
 components:
@@ -5316,14 +5704,14 @@ components:
       - {type: text, text: {value: "${v}: ${type(v)}", size: 10}, anchor: w}
 elements:
   # lengths with units
-  - {style: title, text: "lengths", anchor: w, at: 0;0}
+  - {type: title, text: "lengths", anchor: w, at: 0;0}
   - {name: l1, type: bar, params: {w: 1cm}, anchor: w, at: 0;-8mm}
   - {name: l2, type: bar, params: {w: 1in}, anchor: w, at: 0;-16mm}
   - {name: l3, type: bar, params: {w: 72pt}, anchor: w, at: 0;-24mm}
   - {name: l4, type: bar, params: {w: "${2cm + 5mm}"}, anchor: w, at: 0;-32mm}
 
   # angles with units and percentages of the full circle
-  - {style: title, text: "angles", anchor: w, at: 8cm;0}
+  - {type: title, text: "angles", anchor: w, at: 8cm;0}
   - {type: turned, params: {a: 30deg}, at: 9cm;-15mm}
   - {type: turned, params: {a: 0.25rad}, at: 11.5cm;-15mm}
   - {type: turned, params: {a: 0.1turn}, at: 14cm;-15mm}
@@ -5332,10 +5720,10 @@ elements:
   - {type: arrow, from: o, to: "o + 2cm@0", stroke: steelblue}
   - {type: arrow, from: o, to: "o + 2cm@30deg", stroke: steelblue}
   - {type: arrow, from: o, to: "o + 2cm@0.125turn", stroke: steelblue}
-  - {style: hint, text: "o + 2cm@0, @30deg, @0.125turn", anchor: w, at: o + (2.6cm;0)}
+  - {type: hint, text: "o + 2cm@0, @30deg, @0.125turn", anchor: w, at: o + (2.6cm;0)}
 
   # lengths relative to the base: the width of the frame
-  - {style: title, text: "relative to the frame (10cm)", anchor: w, at: 0;-45mm}
+  - {type: title, text: "relative to the frame (10cm)", anchor: w, at: 0;-45mm}
   - {name: fr, type: box, size: [10cm, 26mm], fill: none, stroke: {color: gray, dash: [4, 3]}, anchor: nw, at: 0;-50mm}
   - name: f
     type: group
@@ -5349,7 +5737,7 @@ elements:
       - {type: box, width: 2cm + 10%, height: 6mm, fill: palegreen, text: {value: "2cm + 10%", size: 10}}
 
   # parameters: literals are values, a backslash makes a text
-  - {style: title, text: "parameters", anchor: w, at: 13cm;-45mm}
+  - {type: title, text: "parameters", anchor: w, at: 13cm;-45mm}
   - {type: label, params: {v: 1in}, anchor: w, at: 13cm;-53mm}
   - {type: label, params: {v: 1in * 2}, anchor: w, at: 13cm;-59mm}
   - {type: label, params: {v: 1in / 1cm}, anchor: w, at: 13cm;-65mm}
@@ -5582,7 +5970,7 @@ A point is an expression: a sum of terms combined with `+` and `-`.
 | term | meaning |
 |------|---------|
 | `(100;50)` or `100;50` | vector: the components are separated by `;` |
-| `20@45` | polar vector: length 20 in direction 45° |
+| `20@45` | polar vector: length 20 in direction 45° (0° east, counterclockwise), the same as `polar(20, 45)`; before `@` a length (a number is px: `2cm@0.1turn`), after it an angle (a number is degrees); no percentage, a vector has no base (`10%@45` is an error). A vector like `(x;y)`: an offset added to a point (`a.e + 20@45`), multiplied by numbers (`2 * 20@45`), alone a point relative to the origin |
 | `a` | reference point of element `a`: its `centroid` (the center for symmetric shapes and instances) |
 | `a.<anchor>` | anchor of element `a`, see [Anchors](#anchors) |
 | `s.box.<anchor>` | anchor of element `box` inside the component instance `s` (any depth) |
@@ -5601,14 +5989,14 @@ ends at the centroid of `t2` (`to: t2.centroid`, not clipped):
 # Clip mode: the line connects the centroids of two triangles; its start is
 # clipped at the border of t1 (t1.*), its end is the centroid of t2 itself.
 background: white
-styles:
+types:
   shape: {type: triangle, size: [90, 78], fill: {color: lightsteelblue, opacity: 0.6}, stroke: "1.5 steelblue"}
   center: {type: circle, radius: 2.5, fill: crimson, stroke: none}
 elements:
-  - {name: t1, style: shape, at: 0;0, caption: t1}
-  - {name: t2, style: shape, at: t1 + (60;30), caption: {value: t2, position: n}}
-  - {style: center, at: t1.centroid}
-  - {style: center, at: t2.centroid}
+  - {name: t1, type: shape, at: 0;0, caption: t1}
+  - {name: t2, type: shape, at: t1 + (60;30), caption: {value: t2, position: n}}
+  - {type: center, at: t1.centroid}
+  - {type: center, at: t2.centroid}
   - {type: line, from: t1.centroid, to: t2.centroid, stroke: "0.8 dotted gray"}
   - {type: arrow, from: t1.*, to: t2.centroid, stroke: "1.5 darkslategray"}
 ```
@@ -5657,7 +6045,8 @@ Point expressions are evaluated during the layout and can use element
 positions and sizes (`mid`, `between`, `polar`, `rotate`, `dist`, `angle`,
 `length`, `x`, `y`, `width`, `height`, `border`), and the numeric functions of
 [expressions](#built-in-functions): `(sqrt(2) * width(a); 0)`. In contrast,
-`${...}` expressions are evaluated before the layout and know no positions.
+`${...}` expressions are evaluated before the layout and know no positions
+and no vectors (`(x;y)`, `20@45`; their pairs `(a, b)` are dimensions).
 
 > **Note:** in YAML flow collections (`[...]`, `{...}`) commas and braces have
 > a meaning, so expressions containing function calls with several arguments
@@ -5810,19 +6199,20 @@ example). `align` has no effect on lines.
 background: white
 gap: 50
 styles:
+  oval: {size: [80, 50], fill: honeydew}
+types:
   shape: {type: box, size: [80, 50], fill: lightsteelblue, corners: 8, stroke: {width: 10, color: steelblue, opacity: 0.7}}
   ref: {type: box, size: [80, 50], fill: none, corners: 8, stroke: "0.8 red"}
   tri: {type: triangle, size: [70, 60], fill: honeydew}
-  oval: {type: ellipse, size: [80, 50], fill: honeydew}
 elements:
   - repeat: {var: a, index: i, values: [center, inner, outer]}
     elements:
-      - {name: "s_${a}", style: shape, at: "(${i * 140};0)", stroke: {align: "${a}"}, caption: {value: "align: ${a}", gap: 14}}
-      - {style: ref, at: "s_${a}.c"}
-  - {name: t, style: tri, stroke: "8 seagreen outer", at: s_center.c - (0;110), caption: {value: "stroke: 8 seagreen outer", gap: 14}}
-  - {style: tri, fill: none, stroke: "0.8 red", at: t.c}
-  - {name: e, style: oval, stroke: "8 seagreen inner", at: s_inner.c - (0;110), caption: {value: "stroke: 8 seagreen inner", gap: 14}}
-  - {style: oval, fill: none, stroke: "0.8 red", at: e.c}
+      - {name: "s_${a}", type: shape, at: "(${i * 140};0)", stroke: {align: "${a}"}, caption: {value: "align: ${a}", gap: 14}}
+      - {type: ref, at: "s_${a}.c"}
+  - {name: t, type: tri, stroke: "8 seagreen outer", at: s_center.c - (0;110), caption: {value: "stroke: 8 seagreen outer", gap: 14}}
+  - {type: tri, fill: none, stroke: "0.8 red", at: t.c}
+  - {name: e, type: oval, stroke: "8 seagreen inner", at: s_inner.c - (0;110), caption: {value: "stroke: 8 seagreen inner", gap: 14}}
+  - {type: oval, fill: none, stroke: "0.8 red", at: e.c}
   - {type: line, from: e.*, to: t.*, stroke: "1.4 darkslategray", arrow: {end: {type: arrow, size: 10}}}
 ```
 
@@ -5899,25 +6289,25 @@ conic gradients, the pptx backend uses a linear gradient instead.
 background: white
 gap: 20
 
-styles:
+types:
   r: {type: rect, size: [120, 70]}
   c: {type: circle, radius: 38}
 
 elements:
   # smooth gradients
-  - {name: l1, style: r, fill: {gradient: [navy, skyblue]}, caption: linear}
-  - {style: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson]}}, caption: radial}
-  - {style: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true}}, caption: conic cyclic}
-  - {style: r, fill: {gradient: {stops: [teal, white], cyclic: true}}, caption: cyclic}
-  - style: r
+  - {name: l1, type: r, fill: {gradient: [navy, skyblue]}, caption: linear}
+  - {type: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson]}}, caption: radial}
+  - {type: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true}}, caption: conic cyclic}
+  - {type: r, fill: {gradient: {stops: [teal, white], cyclic: true}}, caption: cyclic}
+  - type: r
     fill: {gradient: {stops: [{color: navy, offset: 0}, {color: skyblue, offset: 0.5}, {color: gold, offset: 0.5}, {color: white, offset: 1}]}}
     caption: hard border and smooth
 
   # steps of plain colors
-  - {name: l2, style: r, at: l1 - (0;110), fill: {gradient: {stops: [navy, skyblue], steps: 5}}, caption: "steps: 5"}
-  - {style: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson], steps: 4}}, caption: radial steps}
-  - {style: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true, steps: 12}}, caption: conic steps}
-  - {style: r, fill: {gradient: {stops: [teal, white], cyclic: true, steps: 6}}, caption: cyclic steps}
+  - {name: l2, type: r, at: l1 - (0;110), fill: {gradient: {stops: [navy, skyblue], steps: 5}}, caption: "steps: 5"}
+  - {type: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson], steps: 4}}, caption: radial steps}
+  - {type: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true, steps: 12}}, caption: conic steps}
+  - {type: r, fill: {gradient: {stops: [teal, white], cyclic: true, steps: 6}}, caption: cyclic steps}
   - type: rect
     size: [120, 70]
     fill:
@@ -5927,15 +6317,15 @@ elements:
         stops: [{color: tomato, angle: 0}, {color: tomato, angle: 90}, {color: gold, angle: 90},
                 {color: gold, angle: 200}, {color: seagreen, angle: 200}, {color: seagreen, angle: 360}]
     caption: angles, center
-  - {style: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], steps: true}}, caption: "steps: true"}
+  - {type: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], steps: true}}, caption: "steps: true"}
 
   # steps with smooth transitions
-  - {style: r, at: l2 - (0;110), fill: {gradient: {stops: [navy, skyblue], steps: 5, blend: 0.4}}, caption: "steps: 5, blend: 0.4"}
-  - {style: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson], steps: 4, blend: 0.6}}, caption: "radial, blend: 0.6"}
-  - {style: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true, steps: 12, blend: 0.5}}, caption: "conic, blend: 0.5"}
-  - {style: r, fill: {gradient: {stops: [teal, white], cyclic: true, steps: 6, blend: 0.3}}, caption: "cyclic, blend: 0.3"}
-  - {style: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], blend: 0.3}}, caption: "blend: 0.3, one step per color"}
-  - {style: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], blend: 1}}, caption: "blend: 1"}
+  - {type: r, at: l2 - (0;110), fill: {gradient: {stops: [navy, skyblue], steps: 5, blend: 0.4}}, caption: "steps: 5, blend: 0.4"}
+  - {type: c, fill: {gradient: {type: radial, stops: [gold, darkorange, crimson], steps: 4, blend: 0.6}}, caption: "radial, blend: 0.6"}
+  - {type: c, fill: {gradient: {type: conic, stops: [red, yellow, lime, cyan, blue, magenta], cyclic: true, steps: 12, blend: 0.5}}, caption: "conic, blend: 0.5"}
+  - {type: r, fill: {gradient: {stops: [teal, white], cyclic: true, steps: 6, blend: 0.3}}, caption: "cyclic, blend: 0.3"}
+  - {type: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], blend: 0.3}}, caption: "blend: 0.3, one step per color"}
+  - {type: r, fill: {gradient: {stops: [crimson, gold, seagreen, steelblue], blend: 1}}, caption: "blend: 1"}
 ```
 
 Patterns are 8×8 bitmaps modeled after the preset patterns of office
@@ -6072,7 +6462,7 @@ background: white
 gap: 60
 include: [cloud]
 
-styles:
+types:
   note: {type: text, fill: lightyellow, stroke: "1 goldenrod", corners: {size: 4, style: round}, text: {size: 10, bold: true}}
 
 elements:
@@ -6080,7 +6470,7 @@ elements:
     type: rect
     size: [100, 60]
     fill: aliceblue
-    text: {element: {style: note, text: note}, position: n, anchor: s, offset: [0, 4]}
+    text: {element: {type: note, text: note}, position: n, anchor: s, offset: [0, 4]}
     labels:
       - {element: {type: star, size: 18, fill: gold}, position: ne}
       - {element: {type: circle, radius: 6, fill: crimson, stroke: none}, position: sw}
@@ -6091,14 +6481,14 @@ elements:
     fill: honeydew
     labels:
       - {element: {type: star, size: 18, fill: gold}, position: ne}
-      - {element: {style: note, text: upright}, position: s, anchor: n, upright: true}
+      - {element: {type: note, text: upright}, position: s, anchor: n, upright: true}
   - {name: c, type: cloud, params: {label: {type: star, size: 26, fill: gold}, w: 110, h: 65}}
   - type: arrow
     from: a.s - (0;40)
     to: c.s - (0;60)
     labels:
       - {element: {type: circle, radius: 8, fill: tomato, text: {value: "1", size: 9, color: white}}, position: 30%, side: center}
-      - {element: {style: note, text: along}, position: 70%, along: true}
+      - {element: {type: note, text: along}, position: 70%, along: true}
 ```
 
 <a id="formatted-texts"></a>
@@ -6325,7 +6715,7 @@ fonts:
   Go: {embed: true}
   Go Mono: {embed: true}
 
-styles:
+types:
   sample:
     type: text
     anchor: w
@@ -6337,28 +6727,28 @@ styles:
 
 elements:
   - {name: p1, type: point, at: 0;0}
-  - {style: name, at: p1 - (10;0), text: "Go (embedded)"}
-  - {style: sample, at: p1, text: {value: "The quick brown fox jumps over the lazy dog", font: Go}}
+  - {type: name, at: p1 - (10;0), text: "Go (embedded)"}
+  - {type: sample, at: p1, text: {value: "The quick brown fox jumps over the lazy dog", font: Go}}
 
   - {name: p2, type: point, at: p1 - (0;30)}
-  - {style: name, at: p2 - (10;0), text: "Go bold"}
-  - {style: sample, at: p2, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, bold: true}}
+  - {type: name, at: p2 - (10;0), text: "Go bold"}
+  - {type: sample, at: p2, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, bold: true}}
 
   - {name: p3, type: point, at: p2 - (0;30)}
-  - {style: name, at: p3 - (10;0), text: "Go italic"}
-  - {style: sample, at: p3, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, italic: true}}
+  - {type: name, at: p3 - (10;0), text: "Go italic"}
+  - {type: sample, at: p3, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, italic: true}}
 
   - {name: p4, type: point, at: p3 - (0;30)}
-  - {style: name, at: p4 - (10;0), text: "GoText outline bold italic"}
-  - {style: sample, at: p4, text: {value: "The quick brown fox jumps over the lazy dog", font: GoText, bold: true, italic: true, underline: true}}
+  - {type: name, at: p4 - (10;0), text: "GoText outline bold italic"}
+  - {type: sample, at: p4, text: {value: "The quick brown fox jumps over the lazy dog", font: GoText, bold: true, italic: true, underline: true}}
 
   - {name: p5, type: point, at: p4 - (0;30)}
-  - {style: name, at: p5 - (10;0), text: "GoText outline, right aligned"}
-  - {style: sample, at: p5, text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: GoText, align: right}}
+  - {type: name, at: p5 - (10;0), text: "GoText outline, right aligned"}
+  - {type: sample, at: p5, text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: GoText, align: right}}
 
   - {name: p6, type: point, at: p5 - (0;46)}
-  - {style: name, at: p6 - (10;0), text: "Go Mono (embedded)"}
-  - {style: sample, at: p6, text: {value: "The quick brown fox jumps over the lazy dog", font: Go Mono}}
+  - {type: name, at: p6 - (10;0), text: "Go Mono (embedded)"}
+  - {type: sample, at: p6, text: {value: "The quick brown fox jumps over the lazy dog", font: Go Mono}}
 ```
 
 
@@ -6502,6 +6892,7 @@ The packages:
 | package | content |
 |---------|---------|
 | [pkg/spec](pkg/spec) | the model of a description and its YAML parsing |
+| [pkg/svgpath](pkg/svgpath) | SVG images as paths (images with `vector: true`) |
 | [pkg/renderer](pkg/renderer) | layout and rendering of a description to SVG |
 | [pkg/frontends](pkg/frontends/frontends.go) | the registry of the frontends (description formats): parsing, translation to YAML and back, conversion |
 | [pkg/frontends/yaml](pkg/frontends/yaml) | the YAML format: parsing, encoding, rendering |
@@ -6527,6 +6918,5 @@ picture is licensed under the [Apache License 2.0](LICENSE).
 Third party content: the flags of
 [flag-icons](https://github.com/lipis/flag-icons) (version 7.10.0, by
 Panayiotis Lipiridis, MIT license, see [lib/flags/svg/LICENSE](lib/flags/svg/LICENSE)):
-the SVG files in [lib/flags/svg](lib/flags/svg) and the flags of the
-library `flags/icons` converted from them; the component `icon` of
-[flags](lib/flags/README.md) loads them by URL.
+the SVG files in [lib/flags/svg](lib/flags/svg), drawn by the component
+`icon` of [flags](lib/flags/README.md).

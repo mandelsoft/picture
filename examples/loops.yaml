@@ -5,10 +5,10 @@
 # 70% of the radius, 0 is a half circle).
 background: white
 gap: 40
-styles:
+types:
   node: {type: box, size: [60, 36], fill: aliceblue, stroke: "1.2 steelblue"}
 elements:
-  - {name: a, style: node, text: A}
+  - {name: a, type: node, text: A}
   - {name: b, type: circle, radius: 22, fill: honeydew, text: B, at: a.c + (130;0)}
   - {name: c, type: ellipse, size: [70, 40], fill: mistyrose, text: C, at: b.c + (130;0)}
   - {type: arrow, from: a.*, to: a.*}

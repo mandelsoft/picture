@@ -189,16 +189,17 @@ elements:
 			Var("shapes", []string{"square", "circle", "triangle", "hexagon", "star"}).
 			Var("sizes", []int{30, 60, 45, 70, 40}).
 			Defaults(map[string]any{"fill": "lightsteelblue", "stroke": "1 steelblue"})
-		d.Style("label").Type("text").With("w").Text(Text(nil).Bold())
+		label := TypeOf[*TextBox](d, "label")
+		label.Spec().With("w").Text(Text(nil).Bold())
 		t := d.Table().Gap(Gap().X(20).Y(10))
 		r := t.Row().Empty()
 		r.Repeat(Each(Var("shapes")).As("s", "k")).
 			Typed("${s}").Set("size", Var("sizes").Index(Var("k")))
 		r = t.Row()
-		r.Element().Style("label").Text("shape")
+		label.In(r).Text("shape")
 		r.Repeat(Each(Var("shapes")).As("s")).Cell("${s}")
 		r = t.Repeat(Each([]int{1, 2}).As("f")).Row()
-		r.Element().Style("label").Text("radius × ${f}")
+		label.In(r).Text("radius × ${f}")
 		r.Repeat(Each(Var("sizes")).As("v")).Circle().
 			Radius(Var("v").Div(10).Mul(Var("f"))).Fill("gold").Stroke("1 darkgoldenrod")
 
@@ -259,7 +260,8 @@ var _ = Describe("README examples", func() {
 		r.Circle().Radius(10).Fill(Var("c")).At(XY(Var("i").Mul(30), 0))
 		d.Func("shade", []string{"i"}, Call("mix", Var("main"), Str("white"), Var("i").Mul(Pct(20))))
 		d.Var("main", "steelblue")
-		label := d.Style("label").Type("text").With("w").Text(Text(nil).Bold())
+		label := TypeOf[*TextBox](d, "label")
+		label.Spec().With("w").Text(Text(nil).Bold())
 		label.In(d, "l").Text("a label").At(d.Pt("(0;${2 * 10})"))
 		d.Append(label.Element().Text("another"))
 		Expect(label.Name()).To(Equal("label"))
@@ -278,20 +280,44 @@ var _ = Describe("README examples", func() {
 	})
 })
 
-var _ = Describe("typed styles", func() {
-	It("creates elements of the type of the style", func() {
+var _ = Describe("types", func() {
+	It("creates elements of a defined type", func() {
 		d := New()
-		label := StyleOf[*TextBox](d, "label")
+		label := TypeOf[*TextBox](d, "label")
 		label.Spec().With("w").Text(Text(nil).Bold())
 		var t *TextBox = label.In(d, "l").Text("a").Fill("gold")
 		Expect(t.Name()).To(Equal("l"))
 		d.Append(label.Element().Text("b"))
+		warn := label.Sub("warn")
+		warn.Spec().Fill("tomato")
+		d.AddTypes(warn)
+		warn.In(d).Text("c")
 		Expect(d.YAML()).To(YAMLEqual(`
-styles:
+types:
   label: {type: text, anchor: w, text: {bold: true}}
+  warn: {type: label, fill: tomato}
 elements:
-  - {name: l, type: text, style: label, text: a, fill: gold}
-  - {type: text, style: label, text: b}
+  - {name: l, type: label, text: a, fill: gold}
+  - {type: label, text: b}
+  - {type: warn, text: c}
+`))
+		Expect(Must(d.Render())).To(ContainSubstring("<svg"))
+	})
+
+	It("bases types on components", func() {
+		d := New()
+		c := d.Component("card")
+		c.Rect().Size(20, 10)
+		big := TypeOf[*Generic](d, "big", "card")
+		big.Spec().Set("scale", 2)
+		big.In(d)
+		Expect(d.YAML()).To(YAMLEqual(`
+components:
+  card: {elements: [{type: rect, size: [20, 10]}]}
+types:
+  big: {type: card, scale: 2}
+elements:
+  - {type: big}
 `))
 		Expect(Must(d.Render())).To(ContainSubstring("<svg"))
 	})
@@ -315,28 +341,20 @@ var _ = Describe("element type registry", func() {
 		ExpectError(Constructor[*Rect]("nope")).To(MatchError(ContainSubstring(`unknown element type "nope"`)))
 
 		d := New()
-		node := StyleOf[*Rect](d, "node", "box")
+		node := TypeOf[*Rect](d, "node", "box")
 		node.Spec().Fill("gold")
 		node.In(d, "a").Size(10, 10)
-		s := d.Style("label").Type("text")
-		d.Append(s.Create("l"))
-		Expect(s.Create()).To(BeAssignableToTypeOf(&TextBox{}))
-		Expect(NewStyled(s, "x")).To(BeAssignableToTypeOf(&TextBox{}))
-		Expect(NewStyled(d.Style("frame"))).To(BeAssignableToTypeOf(&Generic{}))
 		g := d.Group("g")
-		g.Styled(s, "m").(*TextBox).Text("m")
+		node.In(g, "m").Text("m")
 		Expect(d.YAML()).To(YAMLEqual(`
-styles:
+types:
   node: {type: box, fill: gold}
-  label: {type: text}
-  frame: {}
 elements:
-  - {name: a, type: box, style: node, size: [10, 10]}
-  - {name: l, type: text, style: label}
+  - {name: a, type: node, size: [10, 10]}
   - name: g
     type: group
     elements:
-      - {name: m, type: text, style: label, text: m}
+      - {name: m, type: node, text: m}
 `))
 	})
 
@@ -349,42 +367,59 @@ elements:
 	})
 })
 
-var _ = Describe("sub styles", func() {
-	It("adds styles based on other styles to elements and components", func() {
+var _ = Describe("sub styles and types", func() {
+	It("adds styles and types based on others to elements and components", func() {
 		d := New()
-		node := d.Style("node").Type("box").Fill("lightsteelblue")
-		important := node.Sub("important").Stroke("2 red")
-		d.AddStyles(important)
+		look := d.Style("look").Fill("lightsteelblue")
+		d.AddStyles(look.Sub("important").Stroke("2 red"))
+		node := TypeOf[*Rect](d, "node", "box")
+		node.Spec().Style("look")
 		node.In(d).Text("outer")
-		g := d.Group("g").AddStyles(node.Sub("node").Fill("palegreen"), NewStyle("box").Corners(5))
+		inner := node.Sub("inner")
+		inner.Spec().Fill("palegreen")
+		g := d.Group("g").AddTypes(inner).AddStyles(NewStyle("box").Corners(5)).
+			Restyle("node", NewStyle("").Stroke("2 blue"))
 		node.In(g).Text("inner")
-		label := NewStyleOf[*TextBox]("label")
+		inner.In(g)
+		label := NewTypeOf[*TextBox]("label", "text")
 		label.Spec().Text(Text(nil).Bold())
-		c := d.Component("card").AddStyles(label, label.Sub("small"))
-		label.In(c).Text("title")
-		d.Instance("card")
+		c := d.Component("card").AddTypes(label, label.Sub("small")).
+			Restyle("label", NewStyle("").Fill("gold"))
+		label.In(c, "t").Text("title")
+		d.Instance("card").Restyle(".t", NewStyle("").Style("important"))
+		d.Restyle("look", NewStyle("").Corners(3))
 
 		Expect(d.YAML()).To(YAMLEqual(`
 styles:
-  node: {type: box, fill: lightsteelblue}
-  important: {style: node, stroke: 2 red}
+  look: {fill: lightsteelblue}
+  important: {style: look, stroke: 2 red}
+types:
+  node: {type: box, style: look}
+restyle:
+  look: {corners: 3}
 components:
   card:
-    styles:
+    types:
       label: {type: text, text: {bold: true}}
-      small: {type: text, style: label}
+      small: {type: label}
+    restyle:
+      label: {fill: gold}
     elements:
-      - {type: text, style: label, text: title}
+      - {name: t, type: label, text: title}
 elements:
-  - {style: node, text: outer}
+  - {type: node, text: outer}
   - name: g
     type: group
+    types:
+      inner: {type: node, fill: palegreen}
     styles:
-      node: {style: node, fill: palegreen}
       box: {corners: 5}
+    restyle:
+      node: {stroke: 2 blue}
     elements:
-      - {style: node, text: inner}
-  - {type: card}
+      - {type: node, text: inner}
+      - {type: inner}
+  - {type: card, restyle: {.t: {style: important}}}
 `))
 		Expect(Must(d.Render())).To(ContainSubstring("<svg"))
 	})

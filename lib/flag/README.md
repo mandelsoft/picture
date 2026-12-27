@@ -60,6 +60,7 @@ gap: 40
 include: [flag]
 styles:
   shape: {stroke: none}
+types:
   link: {type: line, stroke: "2.4 #9fb0c4"}
 components:
   # the cloth: the tile of the logo and the greeting
@@ -71,9 +72,9 @@ components:
       - {name: tr, style: shape, type: triangle, size: [20, 18], at: tile.c + (0;13), anchor: c, fill: gold}
       - {name: ci, style: shape, type: circle, radius: 9, at: tile.c + (-14;-12), fill: tomato}
       - {name: sq, style: shape, type: square, size: 17, corners: {size: 4, style: round}, at: tile.c + (14;-12), fill: "#4f9be0"}
-      - {style: link, from: tr.*, to: ci.*}
-      - {style: link, from: tr.*, to: sq.*}
-      - {style: link, from: ci.*, to: sq.*}
+      - {type: link, from: tr.*, to: ci.*}
+      - {type: link, from: tr.*, to: sq.*}
+      - {type: link, from: ci.*, to: sq.*}
       - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
 elements:
   - {name: hello, type: flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
@@ -124,8 +125,8 @@ func Flag() *composer.Document {
 	d.Include("flag")
 	s1 := d.Style("shape")
 	s1.Stroke("none")
-	s2 := composer.StyleOf[*composer.Line](d, "link")
-	s2.Spec().Stroke("2.4 #9fb0c4")
+	t1 := composer.TypeOf[*composer.Line](d, "link")
+	t1.Spec().Stroke("2.4 #9fb0c4")
 
 	// component hello
 	c1 := d.Component("hello")
@@ -134,9 +135,9 @@ func Flag() *composer.Document {
 	c1.Triangle("tr").Style("shape").Size(20, 18).At(d.Pt("tile.c + (0;13)")).With("c").Fill("gold")
 	c1.Circle("ci").Style("shape").Radius(9).At(d.Pt("tile.c + (-14;-12)")).Fill("tomato")
 	c1.Square("sq").Style("shape").Side(17).Corners(map[string]any{"size": 4, "style": "round"}).At(d.Pt("tile.c + (14;-12)")).Fill("#4f9be0")
-	s2.In(c1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
-	s2.In(c1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
-	s2.In(c1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
+	t1.In(c1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
+	t1.In(c1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
+	t1.In(c1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
 	c1.Box().Size(140, 26).At(d.Pt("cloth.s + (0;20)")).Fill("none").Stroke("none").Text(composer.Text("Hello Picture").Size(18).Bold().Color("#1b2533"))
 
 	library.Flag(d, "hello").Cloth("hello").W(150).Pole(200).Waves(2)

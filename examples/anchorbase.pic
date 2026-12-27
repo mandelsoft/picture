@@ -8,60 +8,61 @@
 # their names.
 background: white
 
-style circle: circle radius: 40 fill: aliceblue
-style pulled: style circle pull: [{at: "@60", by: [35, 20], radius: 50}]
-style box: box 140x40 fill: lightblue
-style warped: style box warp: {points: [[0, 0], [70, 50], [140, 0]], arc, stroke: {width: 1, \
-    color: gray, dash: [4, 3]}}
-style dot: circle radius: 3 fill: crimson stroke: none
-style guide: arrow stroke: {width: 1, color: gray, dash: [4, 3]}
-style head: text text: {size: 11, color: gray}
+style circle: radius: 40 fill: aliceblue
+style box: size: (140, 40) fill: lightblue
 
-a0: "original" style circle
-style guide from a0.@60 to a0.@60 + (35,20) text: {value: "pull", size: 10, color: gray, \
+type pulled: circle pull: [{at: "@60", by: [35, 20], radius: 50}]
+type warped: box warp: {points: [[0, 0], [70, 50], [140, 0]], arc, stroke: {width: 1, color: gray, \
+    dash: [4, 3]}}
+type dot: circle radius: 3 fill: crimson stroke: none
+type guide: arrow stroke: {width: 1, color: gray, dash: [4, 3]}
+type head: text text: {size: 11, color: gray}
+
+a0: circle "original"
+guide from a0.@60 to a0.@60 + (35,20) text: {value: "pull", size: 10, color: gray, \
     position: "end", w, gap: 3}
-a: "result" style pulled at a0.c + (200,0)
-b: "original" style pulled original at a.c + (200,0)
-c0: "original" style box at a0.c + (0,-150)
+a: pulled "result" at a0.c + (200,0)
+b: pulled "original" original at a.c + (200,0)
+c0: box "original" at a0.c + (0,-150)
 line from c0.w to c0.e stroke: {width: 1, color: gray, dash: [4, 3]}
-c: "result" style warped at c0.c + (200,0)
-d: "original" style warped original at c.c + (200,0)
-style dot at a0.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
-style dot at a0.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
-style dot at a0.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
-style dot at a0.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
-style dot at a0.@60 labels: [{value: "@60", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-style dot at a0.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-style dot at a.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
-style dot at a.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
-style dot at a.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
-style dot at a.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
-style dot at a.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
-style dot at a.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-style dot at b.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
-style dot at b.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
-style dot at b.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
-style dot at b.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
-style dot at b.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
-style dot at b.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-style dot at c0.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
-style dot at c0.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
-style dot at c0.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
-style dot at c0.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
-style dot at c0.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
-style dot at c0.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-style dot at c.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
-style dot at c.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
-style dot at c.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
-style dot at c.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
-style dot at c.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
-style dot at c.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-style dot at d.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
-style dot at d.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
-style dot at d.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
-style dot at d.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
-style dot at d.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
-style dot at d.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
-"original" style head at a0.c + (0,80)
-"anchorBase: result" style head at a0.c + (200,80)
-"anchorBase: original" style head at a0.c + (400,80)
+c: warped "result" at c0.c + (200,0)
+d: warped "original" original at c.c + (200,0)
+dot at a0.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
+dot at a0.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
+dot at a0.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
+dot at a0.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
+dot at a0.@60 labels: [{value: "@60", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+dot at a0.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+dot at a.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
+dot at a.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
+dot at a.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
+dot at a.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
+dot at a.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
+dot at a.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+dot at b.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
+dot at b.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
+dot at b.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
+dot at b.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
+dot at b.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
+dot at b.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+dot at c0.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
+dot at c0.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
+dot at c0.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
+dot at c0.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
+dot at c0.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
+dot at c0.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+dot at c.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
+dot at c.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
+dot at c.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
+dot at c.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
+dot at c.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
+dot at c.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+dot at d.n labels: [{value: "n", position: "n", s, gap: 2, size: 9, color: darkred}]
+dot at d.e labels: [{value: "e", position: "e", w, gap: 2, size: 9, color: darkred}]
+dot at d.s labels: [{value: "s", position: "s", n, gap: 2, size: 9, color: darkred}]
+dot at d.w labels: [{value: "w", position: "w", e, gap: 2, size: 9, color: darkred}]
+dot at d.@60 labels: [{value: "@60", position: "ne", sw, gap: 2, size: 9, color: darkred}]
+dot at d.@200 labels: [{value: "@200", position: "sw", ne, gap: 2, size: 9, color: darkred}]
+head "original" at a0.c + (0,80)
+head "anchorBase: result" at a0.c + (200,80)
+head "anchorBase: original" at a0.c + (400,80)

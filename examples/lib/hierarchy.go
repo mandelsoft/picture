@@ -18,15 +18,15 @@ func Hierarchy() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Include("hierarchy")
-	s1 := composer.StyleOf[*composer.Rect](d, "n", "box")
-	s1.Spec().Size(70, 30).Fill("aliceblue").Stroke("1 steelblue")
-	s2 := composer.StyleOf[*composer.TextBox](d, "lv")
-	s2.Spec().Text(composer.Text(nil).Italic().Color("gray"))
+	t1 := composer.TypeOf[*composer.Rect](d, "n", "box")
+	t1.Spec().Size(70, 30).Fill("aliceblue").Stroke("1 steelblue")
+	t2 := composer.TypeOf[*composer.TextBox](d, "lv")
+	t2.Spec().Text(composer.Text(nil).Italic().Color("gray"))
 
-	library.Hierarchy(d, "t").Node(map[string]any{"style": "n", "text": "Root"}).Edges(map[string]any{"stroke": "steelblue"}).Children([]any{map[string]any{"type": "hierarchy", "params": map[string]any{"node": map[string]any{"style": "n", "text": "A"}, "children": []any{map[string]any{"style": "n", "text": "A1"}, map[string]any{"style": "n", "text": "A2", "height": 50}}}}, map[string]any{"type": "hierarchy", "params": map[string]any{"flow": "right", "gap": 10, "node": map[string]any{"style": "n", "text": "R (right)", "fill": "honeydew"}, "children": []any{map[string]any{"style": "n", "text": "R1"}, map[string]any{"style": "n", "text": "R2"}, map[string]any{"style": "n", "text": "R3"}}}}, map[string]any{"style": "n", "text": "B", "height": 60}, map[string]any{"type": "hierarchy", "params": map[string]any{"node": map[string]any{"style": "n", "text": "C"}, "children": []any{map[string]any{"style": "n", "text": "C1"}}}}})
+	library.Hierarchy(d, "t").Node(map[string]any{"type": "n", "text": "Root"}).Edges(map[string]any{"stroke": "steelblue"}).Children([]any{map[string]any{"type": "hierarchy", "params": map[string]any{"node": map[string]any{"type": "n", "text": "A"}, "children": []any{map[string]any{"type": "n", "text": "A1"}, map[string]any{"type": "n", "text": "A2", "height": 50}}}}, map[string]any{"type": "hierarchy", "params": map[string]any{"flow": "right", "gap": 10, "node": map[string]any{"type": "n", "text": "R (right)", "fill": "honeydew"}, "children": []any{map[string]any{"type": "n", "text": "R1"}, map[string]any{"type": "n", "text": "R2"}, map[string]any{"type": "n", "text": "R3"}}}}, map[string]any{"type": "n", "text": "B", "height": 60}, map[string]any{"type": "hierarchy", "params": map[string]any{"node": map[string]any{"type": "n", "text": "C"}, "children": []any{map[string]any{"type": "n", "text": "C1"}}}}})
 	// the exported lines of the levels: t.lines.0, t.lines.1, ...
-	s2.In(d).Text("level 0").At(d.Pt("t.origin - (20;t.lines.0)")).With("e")
-	s2.In(d).Text("level 1").At(d.Pt("t.origin - (20;t.lines.1)")).With("e")
-	s2.In(d).Text("level 2").At(d.Pt("t.origin - (20;t.lines.2)")).With("e")
+	t2.In(d).Text("level 0").At(d.Pt("t.origin - (20;t.lines.0)")).With("e")
+	t2.In(d).Text("level 1").At(d.Pt("t.origin - (20;t.lines.1)")).With("e")
+	t2.In(d).Text("level 2").At(d.Pt("t.origin - (20;t.lines.2)")).With("e")
 	return d
 }

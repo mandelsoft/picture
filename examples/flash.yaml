@@ -3,16 +3,16 @@
 # percentage of the length of the segment, default 15%). Flash lines can
 # have line ends, be block arrows and branch.
 background: white
-styles:
+types:
   node: {type: box, size: [60, 30], fill: aliceblue, stroke: "1 steelblue"}
 elements:
-  - {name: a, style: node, text: A}
-  - {name: b, style: node, text: B, at: a.c + (180;-60)}
+  - {name: a, type: node, text: A}
+  - {name: b, type: node, text: B, at: a.c + (180;-60)}
   - {type: arrow, from: a.*, to: b.*, route: flash, stroke: "1.5 darkorange"}
-  - {name: c, style: node, text: C, at: a.c + (0;-140)}
-  - {name: d, style: node, text: D, at: c.c + (180;0)}
+  - {name: c, type: node, text: C, at: a.c + (0;-140)}
+  - {name: d, type: node, text: D, at: c.c + (180;0)}
   - {type: arrow, from: c.*, to: d.*, route: flash, bend: 25%, block: 10, fill: gold, stroke: "1 darkgoldenrod", gap: 3}
-  - {name: e, style: node, text: E, at: a.c + (340;0)}
-  - {name: f, style: node, text: F, at: e.c + (-70;-120)}
-  - {name: g, style: node, text: G, at: e.c + (70;-120)}
+  - {name: e, type: node, text: E, at: a.c + (340;0)}
+  - {name: f, type: node, text: F, at: e.c + (-70;-120)}
+  - {name: g, type: node, text: G, at: e.c + (70;-120)}
   - {type: arrow, from: e.*, to: [f.*, g.*], route: flash, bend: 8}

@@ -1,12 +1,12 @@
 # Groups: elements given in place, placed, rotated and scaled as a whole
 background: white
 gap: 10
-styles:
+types:
   node: {type: box, width: 60, height: 30, fill: aliceblue, corners: {size: 5, style: round}}
   link: {type: arrow, stroke: "1.2 steelblue"}
 
 elements:
-  - {name: start, style: node, text: start}
+  - {name: start, type: node, text: start}
 
   # a group: its west anchor is placed 40 to the right of start
   - name: g
@@ -16,9 +16,9 @@ elements:
     anchors:
       in: a.w              # additional anchor of the group
     elements:
-      - {name: a, style: node, text: a}
-      - {name: b, style: node, anchor: n, at: a.s - (0;20), text: b}
-      - {style: link, from: a.*, to: b.*}
+      - {name: a, type: node, text: a}
+      - {name: b, type: node, anchor: n, at: a.s - (0;20), text: b}
+      - {type: link, from: a.*, to: b.*}
 
   # a rotated and scaled group with a nested group using flow
   - name: r
@@ -36,14 +36,14 @@ elements:
         anchor: n
         at: head.s - (0;15)
         elements:
-          - {name: x, style: node, width: 30, text: x}
-          - {name: y, style: node, width: 30, text: y}
-          - {name: z, style: node, width: 30, text: z}
-      - {style: link, from: head.*, to: row.y.*}
+          - {name: x, type: node, width: 30, text: x}
+          - {name: y, type: node, width: 30, text: y}
+          - {name: z, type: node, width: 30, text: z}
+      - {type: link, from: head.*, to: row.y.*}
 
   # references into groups, also through nested groups
-  - {style: link, from: start.*, to: g.in}
-  - {style: link, from: g.b.*, to: r.row.x.*}
+  - {type: link, from: start.*, to: g.in}
+  - {type: link, from: g.b.*, to: r.row.x.*}
 
   # a closed group (opacity, shadow) enclosed by an ellipse
   - name: t

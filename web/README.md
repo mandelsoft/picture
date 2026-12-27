@@ -24,8 +24,9 @@ make web-test   # checks the build with Node (all examples, conversions, include
 | `gen/web/editor.html` | split screen editor |
 | `gen/web/minimal.html` | descriptions in place (`<script type="text/x-picture">`) |
 | `gen/web/doc.html` | the documentation (README.md) for the documentation view of the editor |
+| `gen/web/lib/*/README.html` | the documentation of the library entries for the documentation view |
 | `gen/web/picture.js` | the JavaScript API |
-| `gen/web/lib/*/*.yaml` | the library as in the repository (`lib/cloud/cloud.yaml`, `lib/flags/icons.yaml`): `picture.wasm` embeds none, it loads the entries included by name (`include: [cloud]`) from `lib/` relative to the page (option `library` of `render`) |
+| `gen/web/lib/*/*.yaml` | the library as in the repository (`lib/cloud/cloud.yaml`, `lib/flags/flags.yaml`, the images `lib/flags/svg/*.svg`): `picture.wasm` embeds none, it loads the entries included by name (`include: [cloud]`) from `lib/` relative to the page (option `library` of `render`) |
 | `gen/web/dist/picture.wasm` | the renderer (WebAssembly) |
 | `gen/web/dist/picture.wasm.js` | the renderer as base64 (loaded by the pages only as `file://`, else `picture.wasm` is fetched) |
 | `gen/web/dist/wasm_exec.js` | the runtime of Go for WebAssembly |
@@ -33,8 +34,9 @@ make web-test   # checks the build with Node (all examples, conversions, include
 
 The pages work as files (`file://`), but without the library. To load the
 library and included descriptions by URLs the pages must be served
-(browsers do not fetch `file://` URLs), for example with
-`python -m http.server -d gen/web`.
+(browsers do not fetch `file://` URLs): `make serve` builds and serves
+them at http://localhost:8080/ ([hack/serve](../hack/serve/main.go), `go run
+./hack/serve [-addr host:port] [dir]` serves any directory).
 
 <a id="web-github-pages"></a>
 ## GitHub Pages
@@ -65,7 +67,10 @@ link to their line.
   the type of the element) with a link to the documentation: it is shown in
   the documentation view beside the picture (`doc.html`, the README with its
   explicit anchors; closable, button Documentation), Ctrl+click opens it on
-  GitHub.
+  GitHub. The view also shows the documentation of the library entries the
+  description uses (selected in its bar: `lib/<name>/README.html`, built
+  by `make web` from `lib/<name>/README.md`, beside the description of the
+  entry, also for libraries given by URLs).
 - `name.` completes the parts and anchors of the element, `type:` the
   element types and components, Ctrl+Space the names and fields.
 

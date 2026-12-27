@@ -49,6 +49,98 @@ elements:
 		Expect(math.Abs(a.curved[1].rot)).To(BeNumerically("<", 10))
 		Expect(a.curved[0].rot * a.curved[2].rot).To(BeNumerically("<", 0))
 		Expect(l.root.byName["k"].curved).To(BeNil())
+		// a kept text is placed at the mapped point of the original, not at
+		// the centroid of the warped outline
+		k := l.root.byName["k"]
+		Expect(k.keptAt).NotTo(BeNil())
+		lb := MustWithOffset(0, R(k.label(geom.Identity(), false)))
+		c := k.frameFor(false).Invert(lb.x.Apply(geom.Vec{}))
+		Expect(c).To(BeNear(*k.keptAt))
+		Expect(c.Dist(MustWithOffset(0, R(k.localAnchor("centroid"))))).To(BeNumerically(">", 5))
+	})
+
+	It("warps the outlines of texts as a whole", func() {
+		l := layoutOf(`
+elements:
+  - {name: a, type: box, size: [100, 20], text: abc, warpTexts: outline, warp: {points: [[0, 0], [50, 50], [100, 0]], route: arc}}
+`)
+		a := l.root.byName["a"]
+		Expect(a.curved).To(BeNil())
+		Expect(a.wholeText).NotTo(BeNil())
+		Expect(len(a.wholeText.polys)).To(BeNumerically(">=", 3))
+		// the outlines are bent: points of the same height lie on the arc,
+		// so the text is higher in the middle than at the ends
+		var r geom.Rect
+		for _, poly := range a.wholeText.polys {
+			for _, p := range poly {
+				r.Add(p)
+			}
+		}
+		Expect(r.Width()).To(BeNumerically(">", 15))
+		svg := renderString(`
+elements:
+  - {type: box, size: [100, 20], text: abc, warpTexts: outline, skew: [20, 0]}
+`)
+		Expect(svg).NotTo(ContainSubstring("<text"))
+		Expect(svg).To(MatchRegexp(`<path d="M[^"]+Z" fill="#000000"`))
+		Expect(renderError(`
+elements:
+  - {type: box, text: {value: "*x*", markup: true}, warpTexts: outline, skew: [20, 0]}
+`)).To(MatchError(ContainSubstring("markup cannot be warped as outline")))
+		Expect(renderError(`
+elements:
+  - {type: box, text: x, warpTexts: round, skew: [20, 0]}
+`)).To(MatchError(ContainSubstring("warpTexts: chars, outline, keep")))
+	})
+
+	It("passes the mapping of the texts to the parts of instances", func() {
+		l := layoutOf(`
+components:
+  card:
+    elements:
+      - {name: t, type: box, size: [100, 20], text: abc}
+      - {name: o, type: box, size: [100, 20], text: abc, warpTexts: chars, at: t.c + (0;-30)}
+elements:
+  - {name: a, type: card, warpTexts: outline, warp: {points: [[0, 0], [50, 50], [100, 0]], route: arc}}
+  - {name: k, type: card, warpTexts: keep, warp: {points: [[0, 0], [50, 50], [100, 0]], route: arc}}
+`)
+		a := l.root.byName["a"].inner
+		Expect(a.byName["t"].wholeText).NotTo(BeNil())
+		Expect(a.byName["o"].wholeText).To(BeNil())
+		Expect(a.byName["o"].curved).To(HaveLen(3))
+		k := l.root.byName["k"].inner
+		Expect(k.byName["t"].curved).To(BeNil())
+		Expect(k.byName["t"].keptAt).NotTo(BeNil())
+		Expect(k.byName["o"].curved).To(HaveLen(3))
+	})
+
+	It("maps element labels like texts", func() {
+		l := layoutOf(`
+components:
+  tag:
+    elements:
+      - {name: r, type: box, size: [60, 20], text: tag}
+elements:
+  - {name: o, type: box, size: [160, 56], text: {element: {name: lo, type: tag}}}
+  - {name: c, type: box, size: [160, 56], text: {element: {name: lc, type: tag}}, pull: [{at: c + (20;0), by: [0, 28], radius: 55}]}
+  - {name: w, type: box, size: [160, 56], text: {element: {name: lw, type: tag}}, warpTexts: outline, pull: [{at: c + (20;0), by: [0, 28], radius: 55}]}
+  - {name: k, type: box, size: [160, 56], text: {element: {name: lk, type: tag}}, warpTexts: keep, pull: [{at: c + (20;0), by: [0, 28], radius: 55}]}
+`)
+		for _, n := range []string{"lo", "lc", "lw", "lk"} {
+			Expect(l.root.resolve(l.root.byName[n])).To(Succeed())
+		}
+		rel := func(label, host string) geom.Vec {
+			return l.root.byName[label].center.Sub(l.root.byName[host].center)
+		}
+		// chars: moved up and turned, keep: moved up only
+		Expect(rel("lc", "c").Y).To(BeNumerically("<", rel("lo", "o").Y-5))
+		Expect(math.Abs(l.root.byName["lc"].rot)).To(BeNumerically(">", 5))
+		Expect(rel("lk", "k").Y).To(BeNumerically("<", rel("lo", "o").Y-5))
+		Expect(l.root.byName["lk"].rot).To(BeNumerically("~", 0, 1e-9))
+		// outline: the parts are warped, their texts as outlines
+		lw := l.root.byName["lw"]
+		Expect(lw.rot).To(BeNumerically("~", 0, 1e-9))
+		Expect(lw.inner.byName["r"].wholeText).NotTo(BeNil())
 	})
 
 	It("places the element above or below the path", func() {
@@ -116,7 +208,7 @@ elements:
 		Expect(renderError(`
 elements:
   - {type: box, text: {value: x, position: n}, warp: {points: [[0, 0], [10, 0]]}}
-`)).To(MatchError(ContainSubstring("warpTexts: false")))
+`)).To(MatchError(ContainSubstring("warpTexts: keep")))
 		Expect(renderError(`
 elements:
   - {type: line, from: 0;0, to: 10;0, warp: {points: [[0, 0], [10, 0]]}}

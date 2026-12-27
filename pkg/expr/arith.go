@@ -44,16 +44,18 @@ func (n num) value() Value {
 func (n num) q() Quantity { return Quantity{n.k, n.v, n.unit} }
 
 // unify makes a and b the same kind for addition, comparison, min and
-// max: a number takes the unit of its partner (percent points for a
-// ratio), a ratio with a length or an angle becomes a value of the base.
+// max: a ratio with another kind becomes a value of the base (2cm + 10%,
+// 10 + 10%: the value depends on the base), a number takes the unit of its
+// partner (px for a length, degrees for an angle).
 func (c *ctx) unify(a, b num, what string) (num, num, error) {
 	switch {
 	case a.k == b.k:
 		return a, b, nil
-	case a.k == KindNumber:
-		return a.as(b), b, nil
-	case b.k == KindNumber:
-		return a, b.as(a), nil
+	case a.k == KindNumber && a.v == 0:
+		// 0 is 0 of every kind (p > 0 for a ratio p)
+		return num{b.k, 0, b.unit}, b, nil
+	case b.k == KindNumber && b.v == 0:
+		return a, num{a.k, 0, a.unit}, nil
 	case a.k == KindRatio || b.k == KindRatio:
 		var err error
 		if a.k == KindRatio {
@@ -61,26 +63,34 @@ func (c *ctx) unify(a, b num, what string) (num, num, error) {
 		} else {
 			b, err = c.ofBase(b, a.k)
 		}
-		return a, b, err
+		if err != nil {
+			return a, b, err
+		}
+		return c.unify(a, b, what)
+	case a.k == KindNumber:
+		return a.as(b), b, nil
+	case b.k == KindNumber:
+		return a, b.as(a), nil
 	}
 	return a, b, fmt.Errorf("%s and %s cannot be %s", a.k.article(), b.k.article(), what)
 }
 
-// as returns the number n as value of the kind of p: percent points for a
-// ratio, px for a length, degrees for an angle.
+// as returns the number n as value of the kind of p: px for a length,
+// degrees for an angle.
 func (n num) as(p num) num {
-	if p.k == KindRatio {
-		return num{KindRatio, n.v / 100, "%"}
-	}
-	// lengths in px, angles in degrees
 	return num{p.k, n.v, p.unit}
 }
 
-// ofBase returns the ratio r as value of the base, which must be of kind
-// k.
+// ofBase returns the ratio r as value of the base for a combination with a
+// value of kind k (a number is a value in the unit of the base). In a
+// factor (c.factor, the base is 1) a ratio with a length or an angle keeps
+// depending on the base.
 func (c *ctx) ofBase(r num, k Kind) (num, error) {
-	if c.base == nil {
+	if c.base == nil || c.factor && k != KindNumber {
 		return r, needsBase{}
+	}
+	if k == KindNumber {
+		return num{c.base.Kind, r.v * c.base.V, c.base.Unit}, nil
 	}
 	if c.base.Kind != k && c.base.Kind != KindNumber {
 		return r, fmt.Errorf("a ratio of %s cannot be combined with %s", c.base.Kind.article(), k.article())
@@ -113,13 +123,13 @@ func (c *ctx) arith(op string, l, r Value) (Value, error) {
 		}
 		return num{a.k, a.v + b.v, unit}.value(), nil
 	case "*":
+		// a number scales (2 * 30% is 60%: a ratio stays a ratio), a ratio
+		// with a length or an angle is a factor (2cm * 10% is 0.2cm)
 		switch {
-		case a.k == KindNumber:
+		case a.k == KindNumber, a.k == KindRatio && b.k != KindNumber:
 			return num{b.k, a.v * b.v, b.unit}.value(), nil
 		case b.k == KindNumber, b.k == KindRatio:
 			return num{a.k, a.v * b.v, a.unit}.value(), nil
-		case a.k == KindRatio:
-			return num{b.k, a.v * b.v, b.unit}.value(), nil
 		}
 		return nil, fmt.Errorf("%s cannot be multiplied by %s", a.k.article(), b.k.article())
 	case "/":
@@ -130,12 +140,6 @@ func (c *ctx) arith(op string, l, r Value) (Value, error) {
 		case b.k == KindNumber, b.k == KindRatio:
 			return num{a.k, a.v / b.v, a.unit}.value(), nil
 		case a.k == b.k:
-			return a.v / b.v, nil
-		case a.k == KindRatio:
-			a, err := c.ofBase(a, b.k)
-			if err != nil {
-				return nil, err
-			}
 			return a.v / b.v, nil
 		}
 		return nil, fmt.Errorf("%s cannot be divided by %s", a.k.article(), b.k.article())

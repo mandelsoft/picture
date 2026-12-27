@@ -112,7 +112,12 @@ func Number(v Value) (float64, error) {
 	case string:
 		return 0, fmt.Errorf("the text %q is no number (val(t) reads a text as value)", v)
 	case Relative:
-		return 0, errRelative
+		// of numbers and ratios (50% + 0.1): the base is 1
+		f, err := Resolve(v, Quantity{Kind: KindNumber, V: 1})
+		if err != nil {
+			return 0, errRelative
+		}
+		return f, nil
 	}
 	return 0, fmt.Errorf("number expected, found %s", TypeName(v))
 }

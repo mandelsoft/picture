@@ -94,6 +94,8 @@ type gen struct {
 	components map[string]bool
 	styles     map[string]string // style name -> variable
 	styleKinds map[string]int    // style name -> kind of the elements of the style
+	types      map[string]string // type name -> variable
+	typeKinds  map[string]int    // type name -> kind of the elements of the type
 	// libComps are the components of included library entries, written
 	// with the functions of package library
 	libComps map[string]bool
@@ -115,7 +117,7 @@ func translate(file, pkg, fn string, src []byte) ([]byte, error) {
 	if err := yaml.Unmarshal(src, &root); err != nil {
 		return nil, err
 	}
-	g := &gen{vars: map[string]int{}, components: map[string]bool{}, styles: map[string]string{}, styleKinds: map[string]int{}}
+	g := &gen{vars: map[string]int{}, components: map[string]bool{}, styles: map[string]string{}, styleKinds: map[string]int{}, types: map[string]string{}, typeKinds: map[string]int{}}
 	var doc *yaml.Node
 	if len(root.Content) > 0 {
 		doc = root.Content[0]
@@ -240,6 +242,16 @@ func (g *gen) document(m *yaml.Node) error {
 					return err
 				}
 			}
+		case k == "types" && v.Kind == yaml.MappingNode:
+			for j := 0; j+1 < len(v.Content); j += 2 {
+				if _, err := g.typeDef(v.Content[j].Value, v.Content[j+1], true); err != nil {
+					return err
+				}
+			}
+		case k == "restyle" && g.restyles(v) != nil:
+			for _, r := range g.restyles(v) {
+				g.line("d.Restyle(%s)", r)
+			}
 		case k == "components" && v.Kind == yaml.MappingNode:
 			for j := 0; j+1 < len(v.Content); j += 2 {
 				if err := g.component(v.Content[j].Value, v.Content[j+1]); err != nil {
@@ -281,16 +293,6 @@ func (g *gen) style(name string, m *yaml.Node) error {
 	}
 	s := g.v("s")
 	g.styles[name] = s
-	ct, typed := constructors[scalar(mapGet(m, "type"))]
-	if typed && mapGet(m, "elements") == nil {
-		// a typed style: its elements have the Go type of the element type
-		g.styleKinds[name] = ct.kind
-		g.line("%s := composer.StyleOf[%s](d, %s)", s, goType(m), styleArgs(name, m))
-		if calls := g.setters(m, ct.kind, false, nil); calls != "" {
-			g.line("%s.Spec()%s", s, calls)
-		}
-		return nil
-	}
 	g.styleKinds[name] = kindAny
 	g.line("%s := d.Style(%q)", s, name)
 	if calls := g.setters(m, kindAny, true, nil); calls != "" {
@@ -324,6 +326,20 @@ func (g *gen) component(name string, m *yaml.Node) error {
 		case "styles":
 			if s := g.localStyles(v); s != "" {
 				g.line("%s.AddStyles(%s)", c, s)
+			} else {
+				g.line("%s.Set(%s, %s)", c, fieldName(k), val(v))
+			}
+		case "types":
+			ts, err := g.localTypes(v)
+			if err != nil {
+				return err
+			}
+			g.line("%s.AddTypes(%s)", c, ts)
+		case "restyle":
+			if rs := g.restyles(v); rs != nil {
+				for _, r := range rs {
+					g.line("%s.Restyle(%s)", c, r)
+				}
 			} else {
 				g.line("%s.Set(%s, %s)", c, fieldName(k), val(v))
 			}
@@ -474,6 +490,10 @@ func (g *gen) element(c string, e *yaml.Node, cells bool) error {
 		v := g.v("t")
 		g.line("%s := %s.Tree(%s)%s", v, c, names(name), g.setters(e, kindTree, false, nil))
 		return g.elements(v, elems, false)
+	}
+	if t := g.types[typ]; t != "" {
+		g.line("%s.In(%s)%s", t, names(name, c), g.setters(e, g.typeKinds[typ], false, map[string]bool{"type": true}))
+		return nil
 	}
 	if ct, ok := constructors[typ]; ok {
 		g.line("%s.%s(%s)%s", c, ct.method, names(name), g.setters(e, ct.kind, false, nil))
@@ -867,6 +887,21 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			} else {
 				set(k, v)
 			}
+		case "restyle":
+			if rs := g.restyles(v); rs != nil {
+				for _, r := range rs {
+					call("Restyle", r)
+				}
+			} else {
+				set(k, v)
+			}
+		case "types":
+			// the types are defined before the element
+			if ts, err := g.localTypes(v); err == nil {
+				call("AddTypes", ts)
+			} else {
+				fail(err)
+			}
 		case "if":
 			call("If", cond(v))
 		case "labels":
@@ -1086,7 +1121,7 @@ func lit(n *yaml.Node) string {
 	return val(n)
 }
 
-// goType returns the Go type of the elements of a typed style (from the
+// goType returns the Go type of the elements of a type (from the
 // registry of element types of package compose).
 func goType(style *yaml.Node) string {
 	t, ok := composer.LookupElementType(scalar(mapGet(style, "type")))
@@ -1096,9 +1131,9 @@ func goType(style *yaml.Node) string {
 	return "*composer." + t.GoType.Elem().Name()
 }
 
-// styleArgs returns the arguments of StyleOf after the document: the name,
+// typeArgs returns the arguments of TypeOf after the document: the name,
 // and the element type if it is not the default type of its Go type.
-func styleArgs(name string, style *yaml.Node) string {
+func typeArgs(name string, style *yaml.Node) string {
 	typ := scalar(mapGet(style, "type"))
 	t, _ := composer.LookupElementType(typ)
 	def, _, _ := composer.ElementTypes.Find(func(_ string, e *composer.ElementType) bool { return e.GoType == t.GoType })
@@ -1108,8 +1143,85 @@ func styleArgs(name string, style *yaml.Node) string {
 	return strconv.Quote(name) + ", " + strconv.Quote(typ)
 }
 
+// typeDef writes the definition of a type (types): a TypeDef of the Go
+// type of the type it is based on (a sub type of a type defined before, a
+// *Generic for components). doc adds it to the document, else it is added
+// by the caller. It returns the variable.
+func (g *gen) typeDef(name string, m *yaml.Node, doc bool) (string, error) {
+	if m.Kind != yaml.MappingNode {
+		return "", fmt.Errorf("type %s: mapping expected", name)
+	}
+	t := g.v("t")
+	base := scalar(mapGet(m, "type"))
+	ct, ok := constructors[base]
+	kind := kindAny
+	switch {
+	case ok && mapGet(m, "elements") == nil:
+		kind = ct.kind
+		if doc {
+			g.line("%s := composer.TypeOf[%s](d, %s)", t, goType(m), typeArgs(name, m))
+		} else {
+			g.line("%s := composer.NewTypeOf[%s](%s)", t, goType(m), typeArgs(name, m))
+		}
+	case g.types[base] != "":
+		kind = g.typeKinds[base]
+		g.line("%s := %s.Sub(%q)", t, g.types[base], name)
+		if doc {
+			g.line("d.AddTypes(%s)", t)
+		}
+	default:
+		if doc {
+			g.line("%s := composer.TypeOf[*composer.Generic](d, %q, %q)", t, name, base)
+		} else {
+			g.line("%s := composer.NewTypeOf[*composer.Generic](%q, %q)", t, name, base)
+		}
+	}
+	g.types[name], g.typeKinds[name] = t, kind
+	if calls := g.setters(m, kind, false, map[string]bool{"type": true}); calls != "" {
+		g.line("%s.Spec()%s", t, calls)
+	}
+	if e := mapGet(m, "elements"); e != nil {
+		return t, g.elements(t+".Spec().Content()", e, false)
+	}
+	return t, nil
+}
+
+// localTypes writes the definitions of local types and returns the
+// arguments of AddTypes.
+func (g *gen) localTypes(v *yaml.Node) (string, error) {
+	if v.Kind != yaml.MappingNode {
+		return "", fmt.Errorf("types: mapping expected")
+	}
+	var args []string
+	for i := 0; i+1 < len(v.Content); i += 2 {
+		t, err := g.typeDef(v.Content[i].Value, v.Content[i+1], false)
+		if err != nil {
+			return "", err
+		}
+		args = append(args, t)
+	}
+	return strings.Join(args, ", "), nil
+}
+
+// restyles returns the arguments of Restyle for the entries of restyle, or
+// nil if they cannot be expressed with setters.
+func (g *gen) restyles(v *yaml.Node) []string {
+	if v.Kind != yaml.MappingNode {
+		return nil
+	}
+	var res []string
+	for i := 0; i+1 < len(v.Content); i += 2 {
+		key, m := v.Content[i].Value, v.Content[i+1]
+		if m.Kind != yaml.MappingNode || mapGet(m, "elements") != nil {
+			return nil
+		}
+		res = append(res, fmt.Sprintf(`%q, composer.NewStyle("")%s`, key, g.setters(m, kindAny, true, nil)))
+	}
+	return res
+}
+
 // localStyles returns the arguments of AddStyles for local styles, or "".
-// A style based on an untyped style of the document is created with Sub.
+// A style based on a style of the document is created with Sub.
 func (g *gen) localStyles(v *yaml.Node) string {
 	if v.Kind != yaml.MappingNode {
 		return ""

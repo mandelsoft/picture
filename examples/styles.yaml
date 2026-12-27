@@ -1,9 +1,13 @@
-# Named styles: elements formatted the same way, captions included.
-# Styles are scoped: groups and components can define their own styles,
-# which extend or hide the outer ones.
-# Components use the styles of the document (styleScope static, default),
-# with styleScope: dynamic also the styles of their instances (themes).
-# A parameter of type style passes a look to a component: a style name or
+# Named styles and types: styles format elements the same way, captions
+# included; types are element types with settings and styles (node: a box
+# with the look of shape). Names are searched where they are written: in
+# the element, the enclosing groups, the component and the document;
+# groups and components can define further names, but never change
+# existing ones. restyle changes the look of styles and types for all
+# nested elements, also inside of instances (themes), and of single
+# elements given by their path (.box). A component with a type of its own
+# is not changed by restyles of the types of the document (server). A
+# parameter of type style passes a look to a component: a style name or
 # settings given in place (badge).
 background: white
 defaults:
@@ -15,26 +19,28 @@ styles:
     size: [90, 40]
     fill: {gradient: {angle: 90, stops: [white, lightsteelblue]}}
     shadow: {dx: 2, dy: -2, opacity: 0.3}
-  node:
-    style: shape                              # based on another style
-    type: box                                 # a style may set the type
-    corners: {size: 6, style: round}
-  store:
-    style: shape
-    type: ellipse
-    fill: {gradient: {angle: 90, stops: [white, navajowhite]}}
   important:
     stroke: "2 crimson"
     caption: {color: crimson, bold: true}
+types:
+  node:
+    type: box                                 # the type it is based on
+    style: shape                              # the look of the style shape
+    corners: {size: 6, style: round}
+  store:
+    type: ellipse
+    style: shape
+    fill: {gradient: {angle: 90, stops: [white, navajowhite]}}
 
 components:
-  server:                                     # static: looks the same everywhere
+  server:                                     # a type of its own: looks the same everywhere
+    types:
+      serverNode: {type: box, style: shape, corners: 2}
     elements:
-      - {name: box, style: node, text: server}
-  themed:
-    styleScope: dynamic                       # styled by its instances
+      - {name: box, type: serverNode, text: server}
+  themed:                                     # the type node of the document
     elements:
-      - {name: box, style: node, text: themed}
+      - {name: box, type: node, text: themed}
   badge:
     params:
       label: ""
@@ -45,37 +51,43 @@ components:
       - {type: rect, size: [70, 28], style: [badgeLook, "${look}"], text: "${label}"}
 
 elements:
-  - {name: ui, style: node, text: UI, caption: {value: browser, position: n}}
+  - {name: ui, type: node, text: UI, caption: {value: browser, position: n}}
   - name: backend
     anchor: nw
     at: ui.ne + (70;0)
     flowGap: 50
     caption: {value: backend, size: 11, bold: true, italic: false, color: black}
-    styles:
+    restyle:
       node:                                   # only for the elements of the group
-        style: node                           # extends the outer style node
         fill: {gradient: {angle: 90, stops: [white, palegreen]}}
     elements:
-      - {name: api, style: node, text: API, caption: REST service}
-      - {name: db, style: store, text: DB, caption: PostgreSQL}
-  - {name: auth, style: [node, important], anchor: n, at: (x(ui.c); y(backend.s) - 30), text: Auth, caption: single sign-on}
+      - {name: api, type: node, text: API, caption: REST service}
+      - {name: db, type: store, text: DB, caption: PostgreSQL}
+  - {name: auth, type: node, style: important, anchor: n, at: (x(ui.c); y(backend.s) - 30), text: Auth, caption: single sign-on}
   - {type: arrow, from: ui.*, to: backend.api.*}
   - {type: arrow, from: backend.api.*, to: backend.db.*}
   - {type: arrow, from: ui.*, to: auth.*}
-  # the same styles at both instances: only the dynamic one takes them
+  # the same restyle at both instances: only themed uses the type node
   - name: s1
     type: server
     at: auth.s - (0;60)
     anchor: n
-    styles: {node: {style: node, fill: palegreen}}
-    caption: {value: "static: no effect", position: s}
+    restyle: {node: {fill: palegreen}}
+    caption: {value: "own type: no effect", position: s}
   - name: t1
     type: themed
     at: s1.e + (60;0)
     anchor: w
-    styles: {node: {style: node, fill: palegreen}}
-    caption: {value: "dynamic: green", position: s}
+    restyle: {node: {fill: palegreen}}
+    caption: {value: "restyle node: green", position: s}
+  # an element of an instance given by its path
+  - name: t2
+    type: themed
+    at: t1.e + (60;0)
+    anchor: w
+    restyle: {.box: {fill: gold, stroke: "2 darkgoldenrod"}}
+    caption: {value: "restyle .box: gold", position: s}
   # styles passed as parameters: default look, a style name, settings in place
-  - {name: b1, type: badge, params: {label: default}, at: t1.e + (60;0), anchor: w}
+  - {name: b1, type: badge, params: {label: default}, at: t2.e + (60;0), anchor: w}
   - {name: b2, type: badge, params: {label: named, look: important}, at: b1.e + (20;0), anchor: w}
   - {name: b3, type: badge, params: {label: in place, look: {fill: gold, text: {color: navy, italic: true}}}, at: b2.e + (20;0), anchor: w}

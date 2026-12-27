@@ -59,9 +59,9 @@ elements:
 		Expect(f.pts[0].Dist(f.pts[len(f.pts)-1])).To(BeNumerically(">", 0))
 		Expect(x1(f)).To(BeNumerically("~", 80, 1e-6))
 	})
-	It("uses styles as types", func() {
+	It("defines types of lines with lanes", func() {
 		l := layoutOf(`
-styles:
+types:
   eq: {type: line, stroke: "1 gray", lanes: [{type: arrow}, {type: arrow, reverse: true}]}
   eq2: {type: eq, stroke: {dash: dashed}}
 elements:
@@ -81,7 +81,7 @@ elements:
 		Expect(f.lanes[1].el.Stroke.Color).To(Equal("gray"))
 		Expect(f.lanes[1].el.Stroke.Dash).NotTo(BeNil())
 		Expect(renderError(`
-styles:
+types:
   p: {type: q}
   q: {type: p}
 elements:

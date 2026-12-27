@@ -22,10 +22,10 @@ func init() { descriptions.Register("examples", "Units", Units) }
 func Units() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	s1 := composer.StyleOf[*composer.TextBox](d, "hint")
-	s1.Spec().Text(composer.Text(nil).Size(10).Color("gray"))
-	s2 := composer.StyleOf[*composer.TextBox](d, "title")
-	s2.Spec().Text(composer.Text(nil).Size(12).Bold())
+	t1 := composer.TypeOf[*composer.TextBox](d, "hint")
+	t1.Spec().Text(composer.Text(nil).Size(10).Color("gray"))
+	t2 := composer.TypeOf[*composer.TextBox](d, "title")
+	t2.Spec().Text(composer.Text(nil).Size(12).Bold())
 
 	// component bar
 	c1 := d.Component("bar")
@@ -45,13 +45,13 @@ func Units() *composer.Document {
 	c3.TextBox().Text(composer.Text("${v}: ${type(v)}").Size(10)).With("w")
 
 	// lengths with units
-	s2.In(d).Text("lengths").With("w").At(d.Pt("0;0"))
+	t2.In(d).Text("lengths").With("w").At(d.Pt("0;0"))
 	d.Instance("bar", "l1").Param("w", "1cm").With("w").At(d.Pt("0;-8mm"))
 	d.Instance("bar", "l2").Param("w", "1in").With("w").At(d.Pt("0;-16mm"))
 	d.Instance("bar", "l3").Param("w", "72pt").With("w").At(d.Pt("0;-24mm"))
 	d.Instance("bar", "l4").Param("w", d.Ex("2cm + 5mm")).With("w").At(d.Pt("0;-32mm"))
 	// angles with units and percentages of the full circle
-	s2.In(d).Text("angles").With("w").At(d.Pt("8cm;0"))
+	t2.In(d).Text("angles").With("w").At(d.Pt("8cm;0"))
 	d.Instance("turned").Param("a", "30deg").At(d.Pt("9cm;-15mm"))
 	d.Instance("turned").Param("a", "0.25rad").At(d.Pt("11.5cm;-15mm"))
 	d.Instance("turned").Param("a", "0.1turn").At(d.Pt("14cm;-15mm"))
@@ -60,16 +60,16 @@ func Units() *composer.Document {
 	d.ArrowLine().From(d.Pt("o")).To(d.Pt("o + 2cm@0")).Stroke("steelblue")
 	d.ArrowLine().From(d.Pt("o")).To(d.Pt("o + 2cm@30deg")).Stroke("steelblue")
 	d.ArrowLine().From(d.Pt("o")).To(d.Pt("o + 2cm@0.125turn")).Stroke("steelblue")
-	s1.In(d).Text("o + 2cm@0, @30deg, @0.125turn").With("w").At(d.Pt("o + (2.6cm;0)"))
+	t1.In(d).Text("o + 2cm@0, @30deg, @0.125turn").With("w").At(d.Pt("o + (2.6cm;0)"))
 	// lengths relative to the base: the width of the frame
-	s2.In(d).Text("relative to the frame (10cm)").With("w").At(d.Pt("0;-45mm"))
+	t2.In(d).Text("relative to the frame (10cm)").With("w").At(d.Pt("0;-45mm"))
 	d.Box("fr").Size("10cm", "26mm").Fill("none").Stroke(composer.Stroke().Color("gray").Dash([]any{4, 3})).With("nw").At(d.Pt("0;-50mm"))
 	g1 := d.Group("f").Set(composer.FieldSize, []any{"10cm", "26mm"}).At(d.Pt("fr.c")).Flow("down").FlowGap("2mm")
 	g1.Box().Width("50% - 5mm").Height("6mm").Fill("palegreen").Text(composer.Text("50% - 5mm").Size(10))
 	g1.Box().Width("min(30%, 1in)").Height("6mm").Fill("palegreen").Text(composer.Text("min(30%, 1in)").Size(10))
 	g1.Box().Width("2cm + 10%").Height("6mm").Fill("palegreen").Text(composer.Text("2cm + 10%").Size(10))
 	// parameters: literals are values, a backslash makes a text
-	s2.In(d).Text("parameters").With("w").At(d.Pt("13cm;-45mm"))
+	t2.In(d).Text("parameters").With("w").At(d.Pt("13cm;-45mm"))
 	d.Instance("label").Param("v", "1in").With("w").At(d.Pt("13cm;-53mm"))
 	d.Instance("label").Param("v", "1in * 2").With("w").At(d.Pt("13cm;-59mm"))
 	d.Instance("label").Param("v", "1in / 1cm").With("w").At(d.Pt("13cm;-65mm"))

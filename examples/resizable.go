@@ -32,7 +32,7 @@ func Resizable() *composer.Document {
 	r2.Instance("node").Param("resize", true).Scale(d.Ex("s")).With("n").At(d.Pt("k${i}.s - (0;70)")).Caption("text resizable: true")
 	// the same component twice, scaled differently: scaleTexts scales the
 	// texts of the instance as well
-	d.Instance("node", "s1").Scale(1).Set("scaleTexts", true).At(d.Pt("k0.s - (0;230)")).With("n").Caption("scaleTexts: true")
-	d.Instance("node", "s2").Scale(2.5).Set("scaleTexts", true).At(d.Pt("s1.e + (90;0)")).With("w").Caption("scale: 2.5, scaleTexts: true")
+	d.Instance("node", "s1").Scale(1).Set(composer.FieldScaleTexts, true).At(d.Pt("k0.s - (0;230)")).With("n").Caption("scaleTexts: true")
+	d.Instance("node", "s2").Scale(2.5).Set(composer.FieldScaleTexts, true).At(d.Pt("s1.e + (90;0)")).With("w").Caption("scale: 2.5, scaleTexts: true")
 	return d
 }

@@ -118,6 +118,9 @@ type node struct {
 	// orig is the geometry of a warped or distorted element before, for
 	// the anchors of the original (anchorBase: original)
 	orig *origGeom
+	// pre is the geometry before warping or distorting and the map of
+	// all deformations (for element labels)
+	pre *origGeom
 	// attached are the elements the ends of a line are attached to
 	attached [2]*node
 	// curved are the characters of a curvedtext, curvedBand the band
@@ -125,6 +128,12 @@ type node struct {
 	curved      []curvedGlyph
 	curvedBand  []geom.Vec
 	curvedBlock *textBlock
+	// wholeText is the mapping of the text of a warped or distorted
+	// element mapped as a whole (warpTexts: outline)
+	wholeText *wholeText
+	// keptAt is the mapped point the text of a warped or distorted
+	// element is placed at that keeps its texts (warpTexts: keep)
+	keptAt *geom.Vec
 
 	// component instances
 	inner *scope
@@ -452,6 +461,9 @@ func (n *node) buildShape() error {
 		n.typ = "image"
 		if err := n.buildImage(); err != nil {
 			return err
+		}
+		if n.typ == "group" {
+			return nil // vector: the paths of an SVG image
 		}
 	case "group":
 		return n.buildGroup()

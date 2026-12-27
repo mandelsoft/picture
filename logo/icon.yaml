@@ -2,6 +2,7 @@
 margin: 4
 styles:
   shape: {stroke: none, shadow: {dx: 0, dy: -1.5, blur: 1.5, opacity: 0.35}}
+types:
   link: {type: line, stroke: "2.4 #9fb0c4", arrow: {start: {type: dot, width: 6, color: "#cfd8e3"}, end: {type: dot, width: 6, color: "#cfd8e3"}}}
 elements:
   - name: icon
@@ -11,6 +12,6 @@ elements:
       - {name: tr, style: shape, type: triangle, size: [34, 30], corners: {size: 3, style: round}, at: tile.c + (0;21), anchor: c, fill: gold}
       - {name: ci, style: shape, type: circle, radius: 15, at: tile.c + (-23;-20), fill: tomato}
       - {name: sq, style: shape, type: square, size: 28, corners: {size: 6, style: round}, at: tile.c + (23;-20), fill: "#4f9be0"}
-      - {style: link, from: tr.*, to: ci.*}
-      - {style: link, from: tr.*, to: sq.*}
-      - {style: link, from: ci.*, to: sq.*}
+      - {type: link, from: tr.*, to: ci.*}
+      - {type: link, from: tr.*, to: sq.*}
+      - {type: link, from: ci.*, to: sq.*}

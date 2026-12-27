@@ -10,7 +10,7 @@ vars:
 defaults:
   fill: lightsteelblue
   stroke: 1 steelblue
-styles:
+types:
   label: {type: text, anchor: w, text: {bold: true}}
 elements:
   - type: table
@@ -20,13 +20,13 @@ elements:
         - repeat: {values: "${shapes}", var: s, index: k}
           elements:
             - {type: "${s}", size: "${sizes[k]}"}
-      - - {style: label, text: shape}
+      - - {type: label, text: shape}
         - repeat: {values: "${shapes}", var: s}
           elements:
             - "${s}"
       - repeat: {values: [1, 2], var: f}
         rows:
-          - - {style: label, text: "radius × ${f}"}
+          - - {type: label, text: "radius × ${f}"}
             - repeat: {values: "${sizes}", var: v}
               elements:
                 - {type: circle, radius: "${v / 10 * f}", fill: gold, stroke: 1 darkgoldenrod}

@@ -18,7 +18,7 @@
 GO  ?= go
 EXE := $(shell $(GO) env GOEXE)
 
-.PHONY: all build test vet generate check web web-test clean
+.PHONY: all build test vet generate check web web-test serve clean
 
 all: build test generate
 
@@ -40,6 +40,10 @@ check:
 
 web:
 	$(GO) run ./hack/web
+
+# serve the web pages at http://localhost:8080/ (the library is loaded by URL)
+serve: web
+	$(GO) run ./hack/serve
 
 web-test: web
 	node web/test/render.test.js

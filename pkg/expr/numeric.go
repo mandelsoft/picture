@@ -62,6 +62,17 @@ func (c *ctx) unified(args []Value, what string) ([]num, error) {
 			}
 		}
 	}
+	if ref.k == KindRatio {
+		// a ratio with numbers: of the base (max(10, 10%))
+		for _, e := range n {
+			if e.k == KindNumber && e.v != 0 {
+				if ref, err = c.ofBase(ref, KindNumber); err != nil {
+					return nil, err
+				}
+				break
+			}
+		}
+	}
 	for i := range n {
 		if n[i], _, err = c.unify(n[i], ref, what); err != nil {
 			return nil, err

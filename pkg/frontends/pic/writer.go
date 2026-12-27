@@ -146,7 +146,7 @@ func (w *writer) listBlock(v *yaml.Node, indent int) (string, bool) {
 ////////////////////////////////////////////////////////////////////////////////
 // bodies
 
-var bodyKeys = map[string]bool{"vars": true, "functions": true, "styles": true, "components": true, "elements": true}
+var bodyKeys = map[string]bool{"vars": true, "functions": true, "styles": true, "types": true, "components": true, "elements": true}
 
 // body writes the statements of the document, a component, a group or an
 // align element.
@@ -177,7 +177,7 @@ func (w *writer) body(m *yaml.Node, ctx context, closer string) error {
 		}
 		w.line(k.Value + ": " + t + lineComment(k.LineComment))
 	}
-	for _, key := range []string{"vars", "functions", "styles", "components", "elements"} {
+	for _, key := range []string{"vars", "functions", "styles", "types", "components", "elements"} {
 		k, v := mapEntry(m, key)
 		if k == nil {
 			continue
@@ -196,7 +196,9 @@ func (w *writer) body(m *yaml.Node, ctx context, closer string) error {
 		case "functions":
 			err = w.functions(v, closer)
 		case "styles":
-			err = w.styles(v, ctx, closer)
+			err = w.styles(v, ctx, closer, "style")
+		case "types":
+			err = w.styles(v, ctx, closer, "type")
 		case "components":
 			if ctx != ctxDocument {
 				return errorf(k, "components can only be declared in the document")
@@ -271,14 +273,15 @@ func (w *writer) functions(m *yaml.Node, closer string) error {
 	return nil
 }
 
-func (w *writer) styles(m *yaml.Node, ctx context, closer string) error {
+// styles writes the styles (kw style) or the types (kw type).
+func (w *writer) styles(m *yaml.Node, ctx context, closer, kw string) error {
 	if ctx != ctxDocument && ctx != ctxComponent && ctx != ctxGroup && ctx != ctxGraph {
-		return errorf(m, "styles cannot be defined here")
+		return errorf(m, "%ss cannot be defined here", kw)
 	}
 	for i := 0; i+1 < len(m.Content); i += 2 {
 		k, v := m.Content[i], resolve(m.Content[i+1])
 		w.comments(k.HeadComment)
-		if err := w.element(v, ctx, closer, "style "+w.nameText(k.Value)+": ", false); err != nil {
+		if err := w.element(v, ctx, closer, kw+" "+w.nameText(k.Value)+": ", false); err != nil {
 			return err
 		}
 	}
@@ -459,7 +462,7 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 	var block func() error
 	elems, rows := mapValue(e, "elements"), mapValue(e, "rows")
 	blockFields := func() {
-		for _, k := range []string{"type", "elements", "vars", "functions", "styles"} {
+		for _, k := range []string{"type", "elements", "vars", "functions", "styles", "types"} {
 			done[k] = true
 		}
 	}
@@ -665,7 +668,7 @@ func groupBody(e *yaml.Node) *yaml.Node {
 	m := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
 	for i := 0; i+1 < len(e.Content); i += 2 {
 		switch e.Content[i].Value {
-		case "vars", "functions", "styles", "elements":
+		case "vars", "functions", "styles", "types", "elements":
 			m.Content = append(m.Content, e.Content[i], e.Content[i+1])
 		}
 	}

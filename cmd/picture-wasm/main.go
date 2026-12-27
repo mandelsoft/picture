@@ -19,7 +19,8 @@
 // URLs relative to it), library (the URL of the copy of the library
 // directory, default lib/ relative to base: library entries are loaded
 // from it like includes by URL), includes (the loaded included descriptions by URL;
-// missing ones are reported by the field missing of the result),
+// missing ones are reported by the field missing of the result, the used
+// ones by the field loaded),
 // sourcePositions (data-src="line:column", data-stack and more at the elements of
 // the SVG, see renderer.Options.SourcePositions) and
 // settings (the backend options). The result is a string for SVG, a
@@ -100,19 +101,21 @@ func render(_ js.Value, args []js.Value) (res any) {
 			}
 		}
 	}
+	var loaded []string
+	o.Loaded = &loaded
 	data, err := web.Render([]byte(args[0].String()), o)
 	if m, ok := err.(*web.MissingError); ok {
-		return map[string]any{"error": err.Error(), "missing": strings(m.URLs)}
+		return map[string]any{"error": err.Error(), "missing": strings(m.URLs), "loaded": strings(loaded)}
 	}
 	if err != nil {
-		return map[string]any{"error": err.Error()}
+		return map[string]any{"error": err.Error(), "loaded": strings(loaded)}
 	}
 	if o.Format == "" || o.Format == "svg" {
-		return map[string]any{"result": string(data)}
+		return map[string]any{"result": string(data), "loaded": strings(loaded)}
 	}
 	arr := js.Global().Get("Uint8Array").New(len(data))
 	js.CopyBytesToJS(arr, data)
-	return map[string]any{"result": arr}
+	return map[string]any{"result": arr, "loaded": strings(loaded)}
 }
 
 func convert(_ js.Value, args []js.Value) (res any) {

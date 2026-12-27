@@ -1,7 +1,7 @@
 // Package lib is the library of picture descriptions: one directory per
 // entry (a component or a set of related definitions) with the description
 // <name>/<name>.yaml and its documentation <name>/README.md; further
-// descriptions of an entry are <name>/<part>.yaml (flags/icons). It is not
+// descriptions of an entry are <name>/<part>.yaml. It is not
 // embedded into the programs: descriptions include its entries by name
 // (include: [cloud]) from the directories or URLs of PICTURE_LIB (a copy of
 // this directory, or https://mandelsoft.github.io/picture/lib/), the

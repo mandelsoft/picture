@@ -7,10 +7,10 @@ components:
   spokes:
     params:
       upright: {type: bool, default: false}
-    styles:
+    types:
       hub: {type: circle, radius: 6, fill: gold, stroke: "1.2 darkgoldenrod"}
     elements:
-      - {name: o, style: hub}
+      - {name: o, type: hub}
       - repeat: {var: a, values: [0, 40, 80, 120, 160, 200, 240, 280, 320]}
         elements:
           - type: line

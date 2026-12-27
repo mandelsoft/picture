@@ -22,8 +22,8 @@ func init() { descriptions.Register("examples", "Lengths", Lengths) }
 func Lengths() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	s1 := composer.StyleOf[*composer.TextBox](d, "hint")
-	s1.Spec().Text(composer.Text(nil).Size(10).Color("gray"))
+	t1 := composer.TypeOf[*composer.TextBox](d, "hint")
+	t1.Spec().Text(composer.Text(nil).Size(10).Color("gray"))
 
 	// component tagged
 	c1 := d.Component("tagged")
@@ -34,18 +34,18 @@ func Lengths() *composer.Document {
 	d.Instance("tagged", "a").Param("gap", composer.Percent(50)).Param("size", 10)
 	d.Instance("tagged", "b").Param("gap", composer.Percent(50)).Param("size", 24).At(d.Pt("a.c + (130;0)"))
 	d.Instance("tagged", "c").Param("gap", 5).Param("size", 24).At(d.Pt("b.c + (130;0)"))
-	s1.In(d).Text("size 10").At(d.Pt("a.s + (0;-12)"))
-	s1.In(d).Text("size 24").At(d.Pt("b.s + (0;-12)"))
-	s1.In(d).Text("size 24").At(d.Pt("c.s + (0;-12)"))
+	t1.In(d).Text("size 10").At(d.Pt("a.s + (0;-12)"))
+	t1.In(d).Text("size 24").At(d.Pt("b.s + (0;-12)"))
+	t1.In(d).Text("size 24").At(d.Pt("c.s + (0;-12)"))
 	// the radius of a pull
-	d.Circle("p1").Radius(35).Fill("aliceblue").Text("radius 40%").Set("pull", []any{map[string]any{"at": "ne", "by": []any{25, 25}, "radius": composer.Percent(40)}}).At(d.Pt("a.c + (0;-120)"))
-	d.Circle("p2").Radius(35).Fill("aliceblue").Text("radius 100%").Set("pull", []any{map[string]any{"at": "ne", "by": []any{25, 25}, "radius": composer.Percent(100)}}).At(d.Pt("p1.c + (130;0)"))
+	d.Circle("p1").Radius(35).Fill("aliceblue").Text("radius 40%").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{25, 25}, "radius": composer.Percent(40)}}).At(d.Pt("a.c + (0;-120)"))
+	d.Circle("p2").Radius(35).Fill("aliceblue").Text("radius 100%").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{25, 25}, "radius": composer.Percent(100)}}).At(d.Pt("p1.c + (130;0)"))
 	// the gap of a warp
-	d.Box("w").Size(100, 30).Fill("lightblue").Text("gap 50%").Set("warp", map[string]any{"points": []any{[]any{0, 0}, []any{50, 30}, []any{100, 0}}, "route": "arc", "side": "above", "gap": composer.Percent(50), "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("p2.c + (130;10)"))
+	d.Box("w").Size(100, 30).Fill("lightblue").Text("gap 50%").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{50, 30}, []any{100, 0}}, "route": "arc", "side": "above", "gap": composer.Percent(50), "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("p2.c + (130;10)"))
 	// sizes relative to the enclosing group (its size dashed), font sizes
 	// relative to the inherited one
 	d.Box("frame").Size(180, 70).Fill("none").Stroke(composer.Stroke().Color("silver").Dash([]any{4, 3})).At(d.Pt("a.c + (40;-210)"))
-	s1.In(d).Text("group of size [180, 70]").At(d.Pt("frame.s + (0;-10)"))
+	t1.In(d).Text("group of size [180, 70]").At(d.Pt("frame.s + (0;-10)"))
 	g1 := d.Group("g").Set(composer.FieldSize, []any{180, 70}).At(d.Pt("frame.c"))
 	g1.Box("x").Size(composer.Percent(50), composer.Percent(50)).Fill("lightyellow").Text("50% x 50%").At(d.Pt("-40;0"))
 	g1.Circle("y").Radius(composer.Percent(50)).Fill("aliceblue").Text(composer.Text("r 50%").Size(composer.Percent(80))).At(d.Pt("50;0"))

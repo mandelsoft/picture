@@ -9,27 +9,27 @@ import (
 
 func init() { descriptions.Register("examples/lib", "Flagicons", Flagicons) }
 
-// Library flags/icons: the detailed flags of flag-icons (MIT license),
-// converted into paths: with coats of arms and emblems, in the ratio 4:3,
-// they can wave (the cloth of flag). Below them the simplified flags of the
-// library flags in their official ratios.
+// Component icon of the library flags: the detailed flags of flag-icons
+// (MIT license, the SVG files lib/flags/svg/<code>.svg), drawn as paths:
+// with coats of arms and emblems, in the ratio 4:3, they can wave (the cloth
+// of flag). Below them the simplified flags of flags in their official
+// ratios.
 //
 // Flagicons composes flagicons.yaml.
 func Flagicons() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.IncludeAs("fi", "flags/icons")
 	d.IncludeAs("flags", "flags")
 	s1 := d.Style("label")
 	s1.Caption(composer.Text(nil).Size(8).Gap(3))
 
 	g1 := d.Group().Flow("down").FlowGap(14)
 	g2 := g1.Group().Flow("right").FlowGap(12)
-	g2.Typed("fi:spain").Param("h", 45).Style("label").Caption(composer.Text("fi:spain"))
-	g2.Typed("fi:mexico").Param("h", 45).Style("label").Caption(composer.Text("fi:mexico"))
-	g2.Typed("fi:portugal").Param("h", 45).Style("label").Caption(composer.Text("fi:portugal"))
-	g2.Typed("fi:brazil").Param("h", 45).Style("label").Caption(composer.Text("fi:brazil"))
-	g2.Typed("fi:serbia").Param("h", 45).Style("label").Caption(composer.Text("fi:serbia"))
+	g2.Typed("flags:icon").Param("code", "ES").Param("h", 45).Style("label").Caption(composer.Text("icon ES"))
+	g2.Typed("flags:icon").Param("code", "MX").Param("h", 45).Style("label").Caption(composer.Text("icon MX"))
+	g2.Typed("flags:icon").Param("code", "portugal").Param("h", 45).Style("label").Caption(composer.Text("icon portugal"))
+	g2.Typed("flags:icon").Param("code", "BR").Param("h", 45).Style("label").Caption(composer.Text("icon BR"))
+	g2.Typed("flags:icon").Param("code", "RS").Param("h", 45).Param("square", true).Style("label").Caption(composer.Text("icon RS, square"))
 	g3 := g1.Group().Flow("right").FlowGap(12)
 	g3.Typed("flags:spain").Param("h", 45).Style("label").Caption(composer.Text("flags:spain"))
 	g3.Typed("flags:mexico").Param("h", 45).Style("label").Caption(composer.Text("flags:mexico"))
@@ -37,8 +37,8 @@ func Flagicons() *composer.Document {
 	g3.Typed("flags:brazil").Param("h", 45).Style("label").Caption(composer.Text("flags:brazil"))
 	g3.Typed("flags:serbia").Param("h", 45).Style("label").Caption(composer.Text("flags:serbia"))
 	g4 := g1.Group().Flow("right").FlowGap(40)
-	g4.Typed("fi:flag").Param("cloth", "fi:spain").Param("w", 110).Param("pole", 140)
-	g4.Typed("fi:flag").Param("cloth", "fi:mexico").Param("w", 110).Param("pole", 140).Param("side", "left")
-	g4.Typed("fi:flag").Param("cloth", map[string]any{"type": "fi:brazil", "params": map[string]any{"h": 60}}).Param("w", 110).Param("pole", 0).Param("waves", 2)
+	g4.Typed("flags:flag").Param("cloth", map[string]any{"type": "flags:icon", "params": map[string]any{"code": "ES"}}).Param("w", 110).Param("pole", 140)
+	g4.Typed("flags:flag").Param("cloth", map[string]any{"type": "flags:icon", "params": map[string]any{"code": "MX"}}).Param("w", 110).Param("pole", 140).Param("side", "left")
+	g4.Typed("flags:flag").Param("cloth", map[string]any{"type": "flags:icon", "params": map[string]any{"code": "BR", "h": 60}}).Param("w", 110).Param("pole", 0).Param("waves", 2)
 	return d
 }

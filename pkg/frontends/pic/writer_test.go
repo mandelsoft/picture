@@ -104,14 +104,14 @@ elements:
 	It("orders the fields of elements without type", func() {
 		Expect(toPIC(`
 styles:
-  node: {type: box, size: [80, 30]}
+  node: {size: [80, 30]}
   shape: {size: [90, 40], fill: gold}
 elements:
   - {style: node, text: A}
   - {style: node, size: [10, 10]}
   - {text: {bold: true}, style: node}
   - {gap: 10, style: node}
-`)).To(Equal(`style node: box 80x30
+`)).To(Equal(`style node: size: (80, 30)
 style shape: size: (90, 40) fill: gold
 
 "A" style node
@@ -119,6 +119,45 @@ style node size: (10, 10)
 text: {bold} style node
 style node gap: 10
 `))
+	})
+
+	It("writes restyles", func() {
+		out := toPIC(`
+styles:
+  look: {fill: gold}
+restyle:
+  look: {stroke: "2 red"}
+  .c.a: {fill: white}
+components:
+  card:
+    restyle: {look: {fill: green}}
+    elements: [{name: a, type: box, style: look}]
+elements:
+  - {name: c, type: card, restyle: {look: {corners: 4}, .a: {fill: navy}}}
+`)
+		Expect(out).To(ContainSubstring("restyle: {"))
+		Expect(out).To(ContainSubstring(`c: card restyle: {look: {corners: 4}, ".a": {fill: navy}}`))
+	})
+
+	It("writes types", func() {
+		Expect(toPIC(`
+styles:
+  look: {fill: gold}
+types:
+  node: {type: box, size: [80, 30], style: look}
+  warn: {type: node, fill: tomato}
+components:
+  card:
+    types: {part: {type: circle, radius: 5}}
+    elements: [{type: part}]
+elements:
+  - {name: a, type: node, text: A}
+  - {type: warn, text: B}
+  - name: g
+    types: {node: {type: node, fill: white}}
+    elements: [{type: node}]
+`)).To(ContainSubstring("type node: box 80x30 style look\ntype warn: node fill: tomato\n"))
+		Expect(picError("tree [ \"r\" children [ type t: box ] ]")).To(ContainSubstring("types cannot be declared in a list of elements"))
 	})
 
 	It("writes components, groups, repetitions and tables", func() {

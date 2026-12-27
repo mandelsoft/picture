@@ -3,29 +3,29 @@
 background: white
 gap: 10
 
-style node: box width: 60 height: 30 fill: aliceblue corners: {size: 5, round}
-style link: arrow stroke: "1.2 steelblue"
+type node: box width: 60 height: 30 fill: aliceblue corners: {size: 5, round}
+type link: arrow stroke: "1.2 steelblue"
 
-start: "start" style node
+start: node "start"
 # a group: its west anchor is placed 40 to the right of start
 g: [
-  a: "a" style node
-  b: "b" style node with n at a.s - (0,20)
-  style link from a.* to b.*
+  a: node "a"
+  b: node "b" with n at a.s - (0,20)
+  link from a.* to b.*
 ] with w at start.e + (40,0) anchors: {in: a.w}
 # a rotated and scaled group with a nested group using flow
 r: [
   head: circle radius: 20 fill: lightyellow text: {value: "head", upright}
   row: [
-    x: "x" style node width: 30
-    y: "y" style node width: 30
-    z: "z" style node width: 30
+    x: node "x" width: 30
+    y: node "y" width: 30
+    z: node "z" width: 30
   ] right flowGap: 4 with n at head.s - (0,15)
-  style link from head.* to row.y.*
+  link from head.* to row.y.*
 ] rotate: -30 scale: 0.8 with w at g.e + (90,0)
 # references into groups, also through nested groups
-style link from start.* to g.in
-style link from g.b.* to r.row.x.*
+link from start.* to g.in
+link from g.b.* to r.row.x.*
 # a closed group (opacity, shadow) enclosed by an ellipse
 t: [
   p: triangle size: 40 fill: orange

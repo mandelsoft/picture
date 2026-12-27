@@ -26,7 +26,7 @@ var ElementTypes Registry[string, *ElementType]
 
 // RegisterElementType registers an element type with the constructor of
 // its elements. Several names may use the same Go type (rect, box); the
-// first registered one is the default type of the Go type (see StyleOf).
+// first registered one is the default type of the Go type (see TypeOf).
 func RegisterElementType[T Element](name string, ctor func(name ...string) T) {
 	ElementTypes.Register(name, &ElementType{
 		Name:   name,

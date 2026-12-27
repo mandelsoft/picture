@@ -36,8 +36,8 @@ func (c *Component) ParamSpec(name string, spec any) *Component {
 	return c
 }
 
-// Set sets a setting of the component: gap, flow, anchors, styleScope,
-// description, styles.
+// Set sets a setting of the component: gap, flow, anchors, description,
+// styles.
 func (c *Component) Set(key string, v any) *Component {
 	c.settings.set(key, v)
 	return c
@@ -100,4 +100,20 @@ func (c *Component) AddStyles(styles ...StyleDef) *Component {
 	f, _ := c.settings.get(FieldStyles).(fields)
 	addStyles(&f, styles)
 	return c.Set(FieldStyles, f)
+}
+
+// AddTypes adds types of the component.
+func (c *Component) AddTypes(types ...TypeSpec) *Component {
+	f, _ := c.settings.get(FieldTypes).(fields)
+	addTypes(&f, types)
+	return c.Set(FieldTypes, f)
+}
+
+// Restyle changes the look of a style or a type (key: its name) or of an
+// element given by its path (key: .name.name...) for the elements of the
+// component, see Restyle of elements.
+func (c *Component) Restyle(key string, settings *Style) *Component {
+	f, _ := c.settings.get(FieldRestyle).(fields)
+	f.set(key, settings)
+	return c.Set(FieldRestyle, f)
 }

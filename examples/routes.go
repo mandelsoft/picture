@@ -20,12 +20,12 @@ func Routes() *composer.Document {
 	d.Rect("b").At(d.Pt("a + (220;90)")).Text("B").Fill("gold")
 	d.Ellipse("c").At(d.Pt("a + (220;-90)")).Text("C").Fill("plum")
 	d.ArrowLine().From(d.Pt("a.e")).To(d.Pt("b.w")).Caption("straight")
-	d.ArrowLine().From(d.Pt("a.n")).To(d.Pt("b.n")).Set("route", "manhattan").Stroke("1.5 steelblue").Labels(composer.Text("manhattan").Position("v3"))
-	d.ArrowLine().From(d.Pt("a.s")).To(d.Pt("c.w")).Set("route", "manhattan").Corners(map[string]any{"size": 10, "style": "round"}).Stroke("1.5 seagreen").Labels(composer.Text("rounded").Position("v2").Side("below"))
-	d.ArrowLine().From(d.Pt("c.e")).To(d.Pt("b.e")).Set("route", "curved").Stroke("1.5 crimson").Labels(composer.Text("curved").Position("mid"))
-	d.ArrowLine().From(d.Pt("b.s")).To(d.Pt("c.n")).Set("route", "curved").Stroke("1.5 darkorange").Arrow("both")
+	d.ArrowLine().From(d.Pt("a.n")).To(d.Pt("b.n")).Set(composer.FieldRoute, "manhattan").Stroke("1.5 steelblue").Labels(composer.Text("manhattan").Position("v3"))
+	d.ArrowLine().From(d.Pt("a.s")).To(d.Pt("c.w")).Set(composer.FieldRoute, "manhattan").Corners(map[string]any{"size": 10, "style": "round"}).Stroke("1.5 seagreen").Labels(composer.Text("rounded").Position("v2").Side("below"))
+	d.ArrowLine().From(d.Pt("c.e")).To(d.Pt("b.e")).Set(composer.FieldRoute, "curved").Stroke("1.5 crimson").Labels(composer.Text("curved").Position("mid"))
+	d.ArrowLine().From(d.Pt("b.s")).To(d.Pt("c.n")).Set(composer.FieldRoute, "curved").Stroke("1.5 darkorange").Arrow("both")
 	// closed line chains through points: angular or as spline
-	d.Line().From(d.Pt("a + (420;60)")).Via(d.Pt("a + (500;100)"), d.Pt("a + (540;20)"), d.Pt("a + (470;-30)")).To(d.Pt("a + (420;60)")).Set("closed", true).Set(composer.FieldFill, "khaki").Caption("closed")
-	d.Line().From(d.Pt("a + (420;-80)")).Via(d.Pt("a + (500;-40)"), d.Pt("a + (540;-120)"), d.Pt("a + (470;-170)")).To(d.Pt("a + (420;-80)")).Set("route", "curved").Set("closed", true).Set(composer.FieldFill, map[string]any{"gradient": []any{"lightgreen", "white"}}).Caption("closed curved")
+	d.Line().From(d.Pt("a + (420;60)")).Via(d.Pt("a + (500;100)"), d.Pt("a + (540;20)"), d.Pt("a + (470;-30)")).To(d.Pt("a + (420;60)")).Set(composer.FieldClosed, true).Set(composer.FieldFill, "khaki").Caption("closed")
+	d.Line().From(d.Pt("a + (420;-80)")).Via(d.Pt("a + (500;-40)"), d.Pt("a + (540;-120)"), d.Pt("a + (470;-170)")).To(d.Pt("a + (420;-80)")).Set(composer.FieldRoute, "curved").Set(composer.FieldClosed, true).Set(composer.FieldFill, map[string]any{"gradient": []any{"lightgreen", "white"}}).Caption("closed curved")
 	return d
 }

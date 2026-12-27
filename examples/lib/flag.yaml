@@ -8,6 +8,7 @@ gap: 40
 include: [flag]
 styles:
   shape: {stroke: none}
+types:
   link: {type: line, stroke: "2.4 #9fb0c4"}
 components:
   # the cloth: the tile of the logo and the greeting
@@ -19,9 +20,9 @@ components:
       - {name: tr, style: shape, type: triangle, size: [20, 18], at: tile.c + (0;13), anchor: c, fill: gold}
       - {name: ci, style: shape, type: circle, radius: 9, at: tile.c + (-14;-12), fill: tomato}
       - {name: sq, style: shape, type: square, size: 17, corners: {size: 4, style: round}, at: tile.c + (14;-12), fill: "#4f9be0"}
-      - {style: link, from: tr.*, to: ci.*}
-      - {style: link, from: tr.*, to: sq.*}
-      - {style: link, from: ci.*, to: sq.*}
+      - {type: link, from: tr.*, to: ci.*}
+      - {type: link, from: tr.*, to: sq.*}
+      - {type: link, from: ci.*, to: sq.*}
       - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
 elements:
   - {name: hello, type: flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}

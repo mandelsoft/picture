@@ -9,25 +9,25 @@ fonts: {GoText: {regular: "fonts/Go-Regular.ttf", bold: "fonts/Go-Bold.ttf", \
     italic: "fonts/Go-Italic.ttf", boldItalic: "fonts/Go-Bold-Italic.ttf", outline}, Go: {embed}, \
     "Go Mono": {embed}}
 
-style sample: text with w text: {left, size: 16, background: lightyellow, padding: 0}
-style name: text with e text: {font: "Go Mono", size: 10, color: gray}
+type sample: text with w text: {left, size: 16, background: lightyellow, padding: 0}
+type name: text with e text: {font: "Go Mono", size: 10, color: gray}
 
 p1: point at "0;0"
-"Go (embedded)" style name at p1 - (10,0)
-style sample at p1 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go"}
+name "Go (embedded)" at p1 - (10,0)
+sample at p1 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go"}
 p2: point at p1 - (0,30)
-"Go bold" style name at p2 - (10,0)
-style sample at p2 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go", bold}
+name "Go bold" at p2 - (10,0)
+sample at p2 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go", bold}
 p3: point at p2 - (0,30)
-"Go italic" style name at p3 - (10,0)
-style sample at p3 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go", italic}
+name "Go italic" at p3 - (10,0)
+sample at p3 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go", italic}
 p4: point at p3 - (0,30)
-"GoText outline bold italic" style name at p4 - (10,0)
-style sample at p4 text: {value: "The quick brown fox jumps over the lazy dog", font: "GoText", \
-    bold, italic, underline}
+name "GoText outline bold italic" at p4 - (10,0)
+sample at p4 text: {value: "The quick brown fox jumps over the lazy dog", font: "GoText", bold, \
+    italic, underline}
 p5: point at p4 - (0,30)
-"GoText outline, right aligned" style name at p5 - (10,0)
-style sample at p5 text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: "GoText", right}
+name "GoText outline, right aligned" at p5 - (10,0)
+sample at p5 text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: "GoText", right}
 p6: point at p5 - (0,46)
-"Go Mono (embedded)" style name at p6 - (10,0)
-style sample at p6 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go Mono"}
+name "Go Mono (embedded)" at p6 - (10,0)
+sample at p6 text: {value: "The quick brown fox jumps over the lazy dog", font: "Go Mono"}

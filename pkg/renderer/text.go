@@ -201,6 +201,10 @@ type label struct {
 	b  *textBlock
 	x  geom.Xform // text coordinates -> target coordinates (without stretching)
 	tl geom.Vec   // upper left corner of the box in text coordinates
+	// polys are the outlines of a text warped as a whole (coordinates of
+	// x, drawn instead of the text), bold the stroke of a synthesized bold
+	polys [][]geom.Vec
+	bold  bool
 	// band is the background of a text set along a curve (target
 	// coordinates), drawn with the background and border of bandText
 	band     []geom.Vec
@@ -213,6 +217,15 @@ func (l *label) apply(p geom.Vec) geom.Vec {
 }
 
 func (l *label) corners() []geom.Vec {
+	if l.polys != nil {
+		var r geom.Rect
+		for _, poly := range l.polys {
+			for _, p := range poly {
+				r.Add(p)
+			}
+		}
+		return []geom.Vec{l.x.Apply(r.Min), l.x.Apply(geom.Vec{X: r.Max.X, Y: r.Min.Y}), l.x.Apply(r.Max), l.x.Apply(geom.Vec{X: r.Min.X, Y: r.Max.Y})}
+	}
 	b := l.b
 	return []geom.Vec{
 		l.apply(l.tl), l.apply(l.tl.Add(geom.Vec{X: b.bw})),
@@ -275,6 +288,10 @@ func (n *node) placeBlock(t *spec.Text, b *textBlock, target geom.Xform, draw bo
 		if err != nil {
 			return nil, err
 		}
+		if n.keptAt != nil && t == n.el.Text && t.Position == "" {
+			// a kept text of a warped element: at the mapped point
+			lp = *n.keptAt
+		}
 		if d, ok := compass[strings.ToLower(strings.TrimSpace(anchor))]; ok && t.Gap != nil && !d.IsZero() {
 			// the distance from the position, away from the anchor of the
 			// text box (at the sides with the leading, see caption)
@@ -304,6 +321,9 @@ func (r *renderer) label(lb *label) error {
 		if err := r.band(lb); err != nil {
 			return err
 		}
+	}
+	if lb.polys != nil {
+		return r.outlinePolys(lb)
 	}
 	tr := lb.x.SVG()
 	if fs.sx != 1 || fs.sy != 1 {
@@ -388,6 +408,31 @@ func (r *renderer) label(lb *label) error {
 
 // outlineText renders the lines of a text block as paths. x is the
 // alignment position of the lines.
+// outlinePolys draws the outlines of a text warped as a whole.
+func (r *renderer) outlinePolys(lb *label) error {
+	fs := lb.b.fs
+	out := &r.body
+	var d strings.Builder
+	for _, poly := range lb.polys {
+		for k, p := range poly {
+			q := lb.x.Apply(p)
+			if k == 0 {
+				d.WriteString("M")
+			} else {
+				d.WriteString("L")
+			}
+			d.WriteString(n(q.X) + " " + n(q.Y))
+		}
+		d.WriteString("Z")
+	}
+	fmt.Fprintf(out, `<path d="%s" fill="%s"%s`, d.String(), fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity))
+	if lb.bold {
+		fmt.Fprintf(out, ` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.color.Hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
+	}
+	out.WriteString("/>\n")
+	return nil
+}
+
 func (r *renderer) outlineText(b *textBlock, tl geom.Vec, x float64) error {
 	fs := b.fs
 	file := fs.font.File
@@ -464,7 +509,9 @@ func (n *node) hasLabels() bool {
 // labels returns the text label and the caption of an element (if given).
 func (n *node) labels(target geom.Xform, draw bool) ([]*label, error) {
 	var res []*label
-	if hasText(n.el.Text) && n.curvedBlock != nil {
+	if hasText(n.el.Text) && n.wholeText != nil {
+		res = append(res, &label{b: n.wholeText.b, x: target.Compose(n.frameFor(draw)), polys: n.wholeText.polys, bold: n.wholeText.bold})
+	} else if hasText(n.el.Text) && n.curvedBlock != nil {
 		res = append(res, glyphLabels(n.curved, n.curvedBlock, target.Compose(n.frameFor(draw)), n.curvedBand)...)
 	} else if hasText(n.el.Text) {
 		if follows(n.el.Text) {

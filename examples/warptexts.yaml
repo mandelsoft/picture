@@ -1,0 +1,48 @@
+# Texts of warped and distorted shapes: with warpTexts: chars (default,
+# true) every character is set along the mapped center line of the shape
+# (its position and direction are mapped), the characters keep their form;
+# with warpTexts: outline the outlines of the characters are mapped point
+# by point like the shape, they are bent and stretched with it (fonts
+# without outlines are drawn with a Go font); with warpTexts: keep (false)
+# the text keeps its form, only the point it is placed at is mapped.
+# Labels given by elements (the last row: a component instance) are
+# mapped the same way: moved and turned, warped with their parts and
+# texts, or only moved.
+background: white
+gap: 40
+components:
+  tag:
+    elements:
+      - {name: r, type: box, size: [90, 26], corners: {size: 8, style: round}, fill: gold, text: {value: tag, size: 14, bold: true}}
+      - {type: circle, radius: 5, fill: tomato, at: r.e + (-12;0)}
+types:
+  head: {type: text, text: {size: 11, color: dimgray, bold: true}}
+  band: {type: box, size: [160, 56], fill: lightblue, text: {value: "warped", size: 34, bold: true}}
+  slanted: {type: box, size: [130, 50], fill: honeydew, text: {value: "skewed", size: 26, bold: true}}
+  wavy: {type: box, size: [160, 56], fill: lavender, text: {value: "pulled", size: 34, bold: true}}
+  tagged: {type: box, size: [160, 56], fill: mistyrose, text: {element: {type: tag}}}
+elements:
+  - {name: h0, type: head, text: original}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: head, text: "warpTexts: ${m}", at: "h0.c + (${215 * (i + 1)};0)"}
+  # warp: along an arc
+  - {name: w0, type: band, at: h0.c + (0;-70)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: band, warpTexts: "${m}", warp: {points: [[0, 0], [80, 50], [160, 0]], route: arc}, at: "w0.c + (${215 * (i + 1)};0)"}
+  # skew
+  - {name: s0, type: slanted, at: w0.c + (0;-110)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: slanted, warpTexts: "${m}", skew: [25, 10], at: "s0.c + (${215 * (i + 1)};0)"}
+  # pull: a point inside, the top bulges
+  - {name: p0, type: wavy, at: s0.c + (0;-110)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: wavy, warpTexts: "${m}", pull: [{at: c + (25;0), by: [0, 28], radius: 55}], at: "p0.c + (${215 * (i + 1)};0)"}
+  # an element label (a component instance), pulled
+  - {name: e0, type: tagged, at: p0.c + (0;-110)}
+  - repeat: {var: m, index: i, values: [chars, outline, keep]}
+    elements:
+      - {type: tagged, warpTexts: "${m}", pull: [{at: c + (25;0), by: [0, 28], radius: 55}], at: "e0.c + (${215 * (i + 1)};0)"}

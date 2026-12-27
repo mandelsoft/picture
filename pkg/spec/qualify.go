@@ -11,7 +11,7 @@ import (
 const QualifierSeparator = ":"
 
 // qualify returns the definitions of an included description (a resolved
-// document mapping) for a named include: the names of its styles,
+// document mapping) for a named include: the names of its styles, types,
 // components and fonts get the prefix q: and the references to them in
 // its definitions are renamed accordingly, so that the definitions keep
 // using their local names. Styles named like built-in element types stay
@@ -21,8 +21,13 @@ func qualify(doc *yaml.Node, q string) *yaml.Node {
 	if s := mapGet(doc, "styles"); s != nil && s.Kind == yaml.MappingNode {
 		for i := 0; i+1 < len(s.Content); i += 2 {
 			if k := s.Content[i].Value; !IsElementType(k) {
-				qz.styles[k], qz.types[k] = true, true
+				qz.styles[k] = true
 			}
+		}
+	}
+	if t := mapGet(doc, "types"); t != nil && t.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(t.Content); i += 2 {
+			qz.types[t.Content[i].Value] = true
 		}
 	}
 	if c := mapGet(doc, "components"); c != nil && c.Kind == yaml.MappingNode {
@@ -41,6 +46,8 @@ func qualify(doc *yaml.Node, q string) *yaml.Node {
 		switch k.Value {
 		case "styles":
 			v = qz.definitions(v, qz.styles, nil)
+		case "types":
+			v = qz.definitions(v, qz.types, nil)
 		case "components":
 			v = qz.definitions(v, qz.types, qz.component)
 		case "fonts":
@@ -120,26 +127,37 @@ func (q *qualifier) rewrite(m *yaml.Node, key string, f func(*yaml.Node) *yaml.N
 	return &res
 }
 
-// localStyles returns the names of the styles defined by a mapping
-// (styles: ...) added to hidden.
+// localStyles returns the names of the styles and types defined by a
+// mapping (styles: ..., types: ...) added to hidden; the names of types
+// have the prefix typePrefix.
 func localStyles(m *yaml.Node, hidden map[string]bool) map[string]bool {
-	s := mapGet(m, "styles")
-	if s == nil || s.Kind != yaml.MappingNode || len(s.Content) == 0 {
+	s, t := mapGet(m, "styles"), mapGet(m, "types")
+	if (s == nil || s.Kind != yaml.MappingNode || len(s.Content) == 0) && (t == nil || t.Kind != yaml.MappingNode || len(t.Content) == 0) {
 		return hidden
 	}
 	res := map[string]bool{}
 	for k := range hidden {
 		res[k] = true
 	}
-	for i := 0; i+1 < len(s.Content); i += 2 {
-		res[s.Content[i].Value] = true
+	if s != nil && s.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(s.Content); i += 2 {
+			res[s.Content[i].Value] = true
+		}
+	}
+	if t != nil && t.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(t.Content); i += 2 {
+			res[typePrefix+t.Content[i].Value] = true
+		}
 	}
 	return res
 }
 
+// typePrefix marks the names of local types in the hidden names.
+const typePrefix = "\x00type:"
+
 // walk returns a copy of a node with the references to the included
 // definitions renamed: the values of type, style and font. Names hidden
-// by local styles are kept.
+// by local styles and types are kept.
 func (q *qualifier) walk(n *yaml.Node, hidden map[string]bool) *yaml.Node {
 	switch n.Kind {
 	case yaml.SequenceNode:
@@ -157,7 +175,7 @@ func (q *qualifier) walk(n *yaml.Node, hidden map[string]bool) *yaml.Node {
 			k, v := n.Content[i], n.Content[i+1]
 			switch k.Value {
 			case "type":
-				v = q.scalar(v, func(s string) bool { return q.types[s] && !hidden[s] })
+				v = q.scalar(v, func(s string) bool { return q.types[s] && !hidden[typePrefix+s] })
 			case "style":
 				v = q.styleRefs(v, hidden)
 			case "font":

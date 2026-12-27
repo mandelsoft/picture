@@ -96,6 +96,25 @@ type curvedGlyph struct {
 	rot float64
 }
 
+// mapGlyph maps a character by f: its position and its direction (by the
+// derivative of f along the text); its form is kept.
+func (g *curvedGlyph) mapGlyph(f func(geom.Vec) geom.Vec) {
+	ex := geom.Vec{X: 1}.Rotate(g.rot)
+	jx, jy := jacobian(f, g.p)
+	g.p = f(g.p)
+	if d := jx.Mul(ex.X).Add(jy.Mul(ex.Y)); d.Len() > 1e-9 {
+		g.rot = d.Angle()
+	}
+}
+
+// jacobian returns the derivatives of f at p in x and y.
+func jacobian(f func(geom.Vec) geom.Vec, p geom.Vec) (geom.Vec, geom.Vec) {
+	const e = 0.25
+	jx := f(p.Add(geom.Vec{X: e})).Sub(f(p.Sub(geom.Vec{X: e}))).Mul(1 / (2 * e))
+	jy := f(p.Add(geom.Vec{Y: e})).Sub(f(p.Sub(geom.Vec{Y: e}))).Mul(1 / (2 * e))
+	return jx, jy
+}
+
 // setCurved sets the lines of a text block along a curve. It returns the
 // characters and the band around the text along the curve (a closed
 // polygon, including the padding of the text).

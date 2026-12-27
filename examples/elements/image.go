@@ -18,9 +18,9 @@ func Image() *composer.Document {
 	d.Gap(25)
 	d.Var("logo", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='50'%3E%3Crect width='80' height='50' fill='%23ffe08a'/%3E%3Ccircle cx='25' cy='25' r='18' fill='%23e8743b'/%3E%3Cpath d='M45 40 L60 10 L75 40 Z' fill='%234a7ab8'/%3E%3C/svg%3E")
 
-	d.Typed("image").Set("src", d.Ex("logo")).Caption("natural size")
-	d.Typed("image").Set("src", d.Ex("logo")).Width(120).Stroke("1 gray").Caption("width: keeps the ratio")
-	d.Typed("image").Set("src", d.Ex("logo")).Size(60, 60).Set(composer.FieldFit, "cover").Corners(map[string]any{"size": 30, "style": "round"}).Caption("fit: cover, round")
-	d.Typed("image").Set("src", d.Ex("logo")).Size(60, 60).Set(composer.FieldFit, "fill").Rotate(15).Shadow().Caption("fit: fill, rotated")
+	d.Typed("image").Set(composer.FieldSrc, d.Ex("logo")).Caption("natural size")
+	d.Typed("image").Set(composer.FieldSrc, d.Ex("logo")).Width(120).Stroke("1 gray").Caption("width: keeps the ratio")
+	d.Typed("image").Set(composer.FieldSrc, d.Ex("logo")).Size(60, 60).Set(composer.FieldFit, "cover").Corners(map[string]any{"size": 30, "style": "round"}).Caption("fit: cover, round")
+	d.Typed("image").Set(composer.FieldSrc, d.Ex("logo")).Size(60, 60).Set(composer.FieldFit, "fill").Rotate(15).Shadow().Caption("fit: fill, rotated")
 	return d
 }

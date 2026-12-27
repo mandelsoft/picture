@@ -11,7 +11,7 @@ import (
 var _ = Describe("component exports, measuring and recursion", func() {
 	It("measures element specifications and exports values", func() {
 		l := layoutOf(`
-styles:
+types:
   big: {type: box, size: [90, 70]}
 components:
   frame:
@@ -23,7 +23,7 @@ components:
       - {name: r, type: box, size: ["${width(content) + 20}", "${height(content) + 20}"]}
       - {use: "${content}", at: r.c}
 elements:
-  - {name: f, type: frame, params: {content: {style: big}}}
+  - {name: f, type: frame, params: {content: {type: big}}}
   - {name: p, type: point, at: "(f.w; f.dims.1)"}
 `)
 		Expect(pointOf(l, "p")).To(BeNear(geom.Vec{X: 110, Y: 70}))

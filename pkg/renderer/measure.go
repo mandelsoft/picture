@@ -74,7 +74,8 @@ func (n *node) instanceEnv(def *spec.Component) *expr.Env {
 }
 
 // measure builds an element specification (outside of the drawing) to
-// measure it. The styles are those of the instance and of the component.
+// measure it. The styles and types are those of the component (and the
+// document), the restyles those of the instance.
 func (n *node) measure(v expr.Value, def *spec.Component) (*node, error) {
 	y, ok := v.(*yaml.Node)
 	if !ok || y.Kind != yaml.MappingNode {
@@ -85,7 +86,11 @@ func (n *node) measure(v expr.Value, def *spec.Component) (*node, error) {
 		return nil, err
 	}
 	el.At, el.Name = nil, ""
-	styles := n.styles.With(def.StyleSpecs())
+	// the static chain of the component, the restyles of the instance
+	styles, err := n.scope.l.rootStyles.WithRestylesOf(n.styles).With(def.StyleSpecs())
+	if err != nil {
+		return nil, err
+	}
 	s, err := n.scope.l.newScope(nil, []*spec.Element{&el}, "", nil, styles, nil)
 	if err != nil {
 		return nil, err

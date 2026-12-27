@@ -1,16 +1,16 @@
 # Diamonds: a decision in a flow chart
 background: white
-styles:
+types:
   step: {type: rect, size: [80, 36], corners: {size: 6, style: round}, fill: aliceblue}
-  flow: {type: arrow, stroke: "1.2 slategray"}
+  link: {type: arrow, stroke: "1.2 slategray"}
 
 elements:
-  - {name: in, style: step, text: input}
+  - {name: in, type: step, text: input}
   - {name: q, type: diamond, size: [90, 60], anchor: n, at: in.s - (0;30), fill: lemonchiffon, text: "valid?"}
-  - {name: ok, style: step, anchor: w, at: q.e + (40;0), text: process}
-  - {name: err, style: step, anchor: n, at: q.s - (0;30), fill: mistyrose, text: reject}
-  - {style: flow, from: in.*, to: q.*}
-  - {style: flow, from: q.e, to: ok.*, text: {value: yes, size: 10}}
-  - {style: flow, from: q.s, to: err.*, text: {value: no, size: 10, position: mid, anchor: w, offset: [4, 0]}}
+  - {name: ok, type: step, anchor: w, at: q.e + (40;0), text: process}
+  - {name: err, type: step, anchor: n, at: q.s - (0;30), fill: mistyrose, text: reject}
+  - {type: link, from: in.*, to: q.*}
+  - {type: link, from: q.e, to: ok.*, text: {value: yes, size: 10}}
+  - {type: link, from: q.s, to: err.*, text: {value: no, size: 10, position: mid, anchor: w, offset: [4, 0]}}
   - {type: rhombus, size: 24, anchor: w, at: ok.e + (30;0), fill: slategray, stroke: none}
-  - {style: flow, from: ok.*, to: ok.e + (30;0)}
+  - {type: link, from: ok.*, to: ok.e + (30;0)}

@@ -23,22 +23,22 @@ func Lanes() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	s1 := composer.StyleOf[*composer.Rect](d, "node", "box")
-	s1.Spec().Size(70, 36).Fill("aliceblue").Stroke("1.2 steelblue").Corners(map[string]any{"size": 6, "style": "round"})
-	s2 := composer.StyleOf[*composer.Line](d, "equilibrium")
-	s2.Spec().Stroke("1.3 darkslategray").Set(composer.FieldGap, 4).Set("lanes", []any{map[string]any{"arrow": map[string]any{"end": "half-left", "size": 10}}, map[string]any{"arrow": map[string]any{"end": "half-left", "size": 10}, "reverse": true}})
+	t1 := composer.TypeOf[*composer.Rect](d, "node", "box")
+	t1.Spec().Size(70, 36).Fill("aliceblue").Stroke("1.2 steelblue").Corners(map[string]any{"size": 6, "style": "round"})
+	t2 := composer.TypeOf[*composer.Line](d, "equilibrium")
+	t2.Spec().Stroke("1.3 darkslategray").Set(composer.FieldGap, 4).Set(composer.FieldLanes, []any{map[string]any{"arrow": map[string]any{"end": "half-left", "size": 10}}, map[string]any{"arrow": map[string]any{"end": "half-left", "size": 10}, "reverse": true}})
 
 	// an equilibrium between a box and a circle at different heights
-	s1.In(d, "a").Text("A")
+	t1.In(d, "a").Text("A")
 	d.Circle("b").Radius(24).Fill("honeydew").Stroke("1.2 seagreen").Text("B").At(d.Pt("a.e + (110;-30)")).With("w")
-	d.Typed("equilibrium").From(d.Pt("a.*")).To(d.Pt("b.*"))
+	t2.In(d).From(d.Pt("a.*")).To(d.Pt("b.*"))
 	// three lanes on a curved route: arrow, dashed line, reversed arrow
-	s1.In(d, "c").Text("C").At(d.Pt("a.s + (0;-70)")).With("n")
+	t1.In(d, "c").Text("C").At(d.Pt("a.s + (0;-70)")).With("n")
 	d.Ellipse("d").Size(80, 40).Fill("lavenderblush").Stroke("1.2 palevioletred").Text("D").At(d.Pt("c.e + (120;-20)")).With("w")
-	d.Element().From(d.Pt("c.*")).To(d.Pt("d.*")).Set("route", "curved").Via(d.Pt("(x(c.e) + 60;y(c.n) + 30)")).Set("laneGap", 8).Set("lanes", []any{map[string]any{"type": "arrow", "stroke": "steelblue"}, map[string]any{"stroke": map[string]any{"dash": "dashed", "color": "gray"}}, map[string]any{"type": "arrow", "reverse": true, "stroke": "crimson"}})
+	d.Element().From(d.Pt("c.*")).To(d.Pt("d.*")).Set(composer.FieldRoute, "curved").Via(d.Pt("(x(c.e) + 60;y(c.n) + 30)")).Set(composer.FieldLaneGap, 8).Set(composer.FieldLanes, []any{map[string]any{"type": "arrow", "stroke": "steelblue"}, map[string]any{"stroke": map[string]any{"dash": "dashed", "color": "gray"}}, map[string]any{"type": "arrow", "reverse": true, "stroke": "crimson"}})
 	// lanes on a manhattan route, a wider gap before the last lane
-	s1.In(d, "e").Text("E").At(d.Pt("c.s + (0;-70)")).With("n")
-	s1.In(d, "f").Text("F").At(d.Pt("e.e + (130;-60)")).With("w")
-	d.Element().From(d.Pt("e.e")).To(d.Pt("f.n")).Set("route", "manhattan").Set("lanes", []any{map[string]any{"stroke": "2 seagreen"}, map[string]any{"stroke": "2 goldenrod"}, map[string]any{"stroke": "2 crimson", "laneGap": 12, "type": "arrow"}})
+	t1.In(d, "e").Text("E").At(d.Pt("c.s + (0;-70)")).With("n")
+	t1.In(d, "f").Text("F").At(d.Pt("e.e + (130;-60)")).With("w")
+	d.Element().From(d.Pt("e.e")).To(d.Pt("f.n")).Set(composer.FieldRoute, "manhattan").Set(composer.FieldLanes, []any{map[string]any{"stroke": "2 seagreen"}, map[string]any{"stroke": "2 goldenrod"}, map[string]any{"stroke": "2 crimson", "laneGap": 12, "type": "arrow"}})
 	return d
 }

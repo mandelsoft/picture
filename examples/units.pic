@@ -9,8 +9,8 @@
 # (1in * 2), else it is a text; a leading backslash makes it a text (\5mm).
 background: white
 
-style hint: text text: {size: 10, color: gray}
-style title: text text: {size: 12, bold}
+type hint: text text: {size: 10, color: gray}
+type title: text text: {size: 12, bold}
 
 component bar(w = 1cm) {
   b: box size: (w, 6mm) fill: lightblue with w at "0;0"
@@ -27,13 +27,13 @@ component label(v = 0) {
 }
 
 # lengths with units
-"lengths" style title with w at "0;0"
+title "lengths" with w at "0;0"
 l1: bar w: 1cm with w at "0;-8mm"
 l2: bar w: 1in with w at "0;-16mm"
 l3: bar w: 72pt with w at "0;-24mm"
 l4: bar w: 2cm + 5mm with w at "0;-32mm"
 # angles with units and percentages of the full circle
-"angles" style title with w at "8cm;0"
+title "angles" with w at "8cm;0"
 turned a: 30deg at "9cm;-15mm"
 turned a: 0.25rad at "11.5cm;-15mm"
 turned a: 0.1turn at "14cm;-15mm"
@@ -42,9 +42,9 @@ o: point at "8.5cm;-40mm"
 arrow from o to o + 2cm@0 stroke: steelblue
 arrow from o to o + 2cm@30deg stroke: steelblue
 arrow from o to o + 2cm@0.125turn stroke: steelblue
-"o + 2cm@0, @30deg, @0.125turn" style hint with w at o + (2.6cm,0)
+hint "o + 2cm@0, @30deg, @0.125turn" with w at o + (2.6cm,0)
 # lengths relative to the base: the width of the frame
-"relative to the frame (10cm)" style title with w at "0;-45mm"
+title "relative to the frame (10cm)" with w at "0;-45mm"
 fr: box size: (10cm, 26mm) fill: none stroke: {color: gray, dash: [4, 3]} with nw at "0;-50mm"
 f: [
   box width: 50% - 5mm height: 6mm fill: palegreen text: {value: 50% - 5mm, size: 10}
@@ -52,7 +52,7 @@ f: [
   box width: 2cm + 10% height: 6mm fill: palegreen text: {value: 2cm + 10%, size: 10}
 ] size: (10cm, 26mm) at fr.c down flowGap: 2mm
 # parameters: literals are values, a backslash makes a text
-"parameters" style title with w at "13cm;-45mm"
+title "parameters" with w at "13cm;-45mm"
 label v: 1in with w at "13cm;-53mm"
 label v: 1in * 2 with w at "13cm;-59mm"
 label v: 1in / 1cm with w at "13cm;-65mm"

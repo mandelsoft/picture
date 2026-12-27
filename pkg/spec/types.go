@@ -30,9 +30,19 @@ type Document struct {
 	// Defaults apply to all shapes and lines (text elements only take
 	// the text settings).
 	Defaults *Element `yaml:"defaults"`
-	// Styles are named sets of element settings. A style named like an
-	// element type is applied to all elements of this type.
+	// Styles are named sets of element settings (no type, see Types). A
+	// style named like an element type is applied to all elements of this
+	// type.
 	Styles map[string]*Element `yaml:"styles"`
+	// Types are named element types: an existing type (a built-in type, a
+	// component or another type, field type) with settings and styles,
+	// used as type of elements (type: name).
+	Types map[string]*Element `yaml:"types"`
+	// Restyle changes the look of styles and types for all elements of the
+	// document, also inside of instances: keys are names of styles or
+	// types (also of included descriptions), or paths of elements (.a.b),
+	// values are element settings without type.
+	Restyle map[string]*Element `yaml:"restyle"`
 	// Fonts maps font family names to font files.
 	Fonts map[string]*FontSpec `yaml:"fonts"`
 	// SystemFonts enables the lookup of fonts in the font directories
@@ -53,9 +63,6 @@ type Document struct {
 
 	// Components are parameterized graphics usable as element types.
 	Components map[string]*Component `yaml:"components"`
-	// StyleScope is the default style scope of components: static
-	// (default) or dynamic.
-	StyleScope string `yaml:"styleScope" values:"static,dynamic"`
 
 	// env holds the variables and functions of the document.
 	env *expr.Env
@@ -101,10 +108,14 @@ type Element struct {
 	// (default, the warped outline) or original (the anchors of the
 	// original, moved with it).
 	AnchorBase string `yaml:"anchorBase" values:"result,original"`
-	// WarpTexts warps the text of a warped shape with it (default true):
-	// set character by character along the path, else it keeps its form
-	// and is only moved.
-	WarpTexts *bool `yaml:"warpTexts"`
+	// WarpTexts selects how the texts of a warped or distorted element are
+	// mapped: chars (default, true: character by character along the
+	// mapped center line, their positions and directions mapped, their
+	// form kept), outline (the outlines of the characters mapped point by
+	// point like the outline: bent and stretched with it) or keep (false:
+	// the text keeps its form, only the point it is placed at is mapped).
+	// The parts of groups and component instances inherit it.
+	WarpTexts *WarpTexts `yaml:"warpTexts" values:"chars,outline,keep"`
 	// Smooth draws the outline of a polygonal shape (polygon, star,
 	// triangle, ...) as closed spline through its vertices.
 	Smooth *bool `yaml:"smooth"`
@@ -121,14 +132,20 @@ type Element struct {
 	// A list of segments is possible, too: each a string ("L 10 20") or a list
 	// ([L, 10, 20]).
 	Path PathData `yaml:"path"`
-	// Src is the image of an image element: a file (relative to the working
-	// directory) or a data URI. Without size it has its natural size (one
-	// unit per pixel), with width or height only it keeps the aspect ratio.
+	// Src is the image of an image element: a file or URL (relative to the
+	// description naming it, see ParseNodeIn), a URL or a data URI. Without
+	// size it has its natural size (one unit per pixel), with width or height
+	// only it keeps the aspect ratio.
 	Src string `yaml:"src"`
 	// Fit is the placement of an image in its box: contain (default, keep
 	// the aspect ratio), cover (keep the aspect ratio, clipped) or fill
 	// (stretched).
 	Fit string `yaml:"fit" values:"contain,cover,fill"`
+	// Vector draws an SVG image as paths instead of an image: they can be
+	// warped, pulled and skewed like shapes (a flag of flag-icons as cloth of
+	// a waving flag). Texts, embedded images, masks, patterns and filters of
+	// the SVG are omitted, gradients get their average color.
+	Vector *bool `yaml:"vector"`
 
 	// placement
 	At     *Point `yaml:"at"`
@@ -274,10 +291,20 @@ type Element struct {
 	// and end).
 	Labels []*Text `yaml:"labels"`
 
-	// Styles are named styles for this element and its nested elements
-	// (groups, component instances). They hide styles of the same name of
-	// enclosing scopes.
+	// Styles are named styles for this element and the elements written
+	// in it (groups). They hide styles of the same name of enclosing
+	// scopes; a style named like a type gives the defaults of the type.
 	Styles map[string]*Element `yaml:"styles"`
+	// Types are named element types for this element and the elements
+	// written in it, like the types of the document. They hide types of
+	// the same name of enclosing scopes.
+	Types map[string]*Element `yaml:"types"`
+	// Restyle changes the look of styles and types for all nested elements
+	// of this element, also inside of instances: keys are names of styles
+	// or types, or paths of nested elements (.a.b), values are element
+	// settings without type. Settings for a path override those of the
+	// element; their restyle has the names of the content of the element.
+	Restyle map[string]*Element `yaml:"restyle"`
 
 	// Origin is the source of the element (set by the parser).
 	Origin *Origin `yaml:"-"`
@@ -383,11 +410,22 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 	if m.Kind != yaml.MappingNode {
 		return nil, errorf(m, "the picture description must be a mapping")
 	}
+	// the images relative to the description
+	resolveSources(m, dir)
 	m, sources, err := resolveIncludes(m, dir, nil)
 	if err != nil {
 		return nil, err
 	}
 	doc.Include = nil
+	components := map[string]bool{}
+	if defs := mapGet(m, "components"); defs != nil && defs.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(defs.Content); i += 2 {
+			components[defs.Content[i].Value] = true
+		}
+	}
+	if err := checkDefinitions(m, components); err != nil {
+		return nil, err
+	}
 	m, err = defineScope(m, doc.env)
 	if err != nil {
 		return nil, err
@@ -1052,6 +1090,34 @@ type Sector struct {
 	To     Angle    `yaml:"to"`
 	Center string   `yaml:"center"`
 	Inner  *float64 `yaml:"inner"`
+}
+
+// WarpTexts is the mapping of the texts of a warped or distorted element.
+type WarpTexts string
+
+const (
+	WarpChars   WarpTexts = "chars"
+	WarpOutline WarpTexts = "outline"
+	WarpKeep    WarpTexts = "keep"
+)
+
+// UnmarshalYAML reads chars, outline, keep or a boolean (true is chars,
+// false keep).
+func (w *WarpTexts) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		switch strings.ToLower(strings.TrimSpace(n.Value)) {
+		case "true", "chars":
+			*w = WarpChars
+			return nil
+		case "false", "keep":
+			*w = WarpKeep
+			return nil
+		case "outline":
+			*w = WarpOutline
+			return nil
+		}
+	}
+	return Errorf(PosOf(n), "warpTexts: chars, outline, keep or a boolean expected")
 }
 
 // Wrap is the wrapping of a text: a width, or Auto for the width of the

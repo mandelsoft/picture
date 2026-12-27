@@ -16,17 +16,17 @@ func init() { descriptions.Register("examples", "Linelabels", Linelabels) }
 func Linelabels() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	s1 := composer.StyleOf[*composer.Rect](d, "node", "box")
-	s1.Spec().Size(56, 30).Fill("aliceblue").Stroke("1.2 steelblue")
-	s2 := composer.StyleOf[*composer.TextBox](d, "note")
-	s2.Spec().Text(composer.Text(nil).Size(9).Color("dimgray").Along())
-	s3 := d.Style("line")
-	s3.Stroke("1.2 darkslategray").Arrow("end")
+	s1 := d.Style("note")
+	s1.Text(composer.Text(nil).Size(9).Color("dimgray").Along())
+	s2 := d.Style("line")
+	s2.Stroke("1.2 darkslategray").Arrow("end")
+	t1 := composer.TypeOf[*composer.Rect](d, "node", "box")
+	t1.Spec().Size(56, 30).Fill("aliceblue").Stroke("1.2 steelblue")
 
-	s1.In(d, "a").Text("A")
-	s1.In(d, "b").Text("B").At(d.Pt("a.c + (200;90)"))
-	s1.In(d, "c").Text("C").At(d.Pt("a.c + (200;-60)"))
-	s1.In(d, "d").Text("D").At(d.Pt("a.c + (0;-130)"))
+	t1.In(d, "a").Text("A")
+	t1.In(d, "b").Text("B").At(d.Pt("a.c + (200;90)"))
+	t1.In(d, "c").Text("C").At(d.Pt("a.c + (200;-60)"))
+	t1.In(d, "d").Text("D").At(d.Pt("a.c + (0;-130)"))
 	// diagonal: start and end labels like multiplicities, a role in the middle
 	d.Line().From(d.Pt("a.*")).To(d.Pt("b.*")).Text(composer.Text("owns").Style("note")).Labels(composer.Text("1").Style("note").Position("start"), composer.Text("0..*").Style("note").Position("end").Side("below"))
 	// from right to left: the text is turned to stay readable

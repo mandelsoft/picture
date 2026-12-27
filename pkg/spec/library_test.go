@@ -34,15 +34,20 @@ var _ = Describe("library", func() {
 	})
 
 	It("finds further descriptions of entries, else files", func() {
-		n, _, err := spec.LoadInclude("flags/icons", "")
+		lib := GinkgoT().TempDir()
+		Expect(os.MkdirAll(filepath.Join(lib, "shapes"), 0o755)).To(Succeed())
+		Expect(os.WriteFile(filepath.Join(lib, "shapes", "more.yaml"), []byte("components: {m: {elements: [{type: box}]}}\n"), 0o644)).To(Succeed())
+		GinkgoT().Setenv(spec.LibraryEnv, lib)
+		n, d, err := spec.LoadInclude("shapes/more", "")
 		Expect(err).NotTo(HaveOccurred())
 		Expect(n).NotTo(BeNil())
+		Expect(d).To(Equal(filepath.Join(lib, "shapes")))
 		dir := GinkgoT().TempDir()
 		Expect(os.MkdirAll(filepath.Join(dir, "sub"), 0o755)).To(Succeed())
 		Expect(os.WriteFile(filepath.Join(dir, "sub", "file.yaml"), []byte("components: {c: {elements: [{type: box}]}}\n"), 0o644)).To(Succeed())
 		Expect(os.WriteFile(filepath.Join(dir, "sub", "other"), []byte("components: {c: {elements: [{type: box}]}}\n"), 0o644)).To(Succeed())
 		// a file relative to the including description, the extensions tried
-		_, d, err := spec.LoadInclude("sub/file", dir)
+		_, d, err = spec.LoadInclude("sub/file", dir)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(d).To(Equal(filepath.Join(dir, "sub")))
 		// with extension only that one
@@ -67,9 +72,9 @@ var _ = Describe("library", func() {
 		_, d, err := spec.LoadInclude("cloud", "")
 		Expect(err).NotTo(HaveOccurred())
 		Expect(d).To(Equal("https://example.org/pics/lib/cloud/"))
-		_, _, err = spec.LoadInclude("flags/icons", "")
+		_, _, err = spec.LoadInclude("flags/more", "")
 		Expect(err).NotTo(HaveOccurred())
-		Expect(loaded).To(Equal([]string{"https://example.org/pics/lib/cloud/cloud.yaml", "https://example.org/pics/lib/flags/icons.yaml"}))
+		Expect(loaded).To(Equal([]string{"https://example.org/pics/lib/cloud/cloud.yaml", "https://example.org/pics/lib/flags/more.yaml"}))
 	})
 
 	It("finds entries beside the including description of a library", func() {

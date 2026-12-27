@@ -1,27 +1,6 @@
-# Corner sizes (also before and after a vertex), enclosing elements
-# (around, with minimal sizes) and drawing order (layer, above, below).
+# Corner sizes (also before and after a vertex) and enclosing elements
+# (around, with minimal sizes). The drawing order is shown in order.yaml.
 background: white
-
-styles:
-  badge: {type: circle, radius: 9, fill: gold, stroke: "1 darkgoldenrod", shadow: true, text: {size: 10}}
-
-components:
-  card:
-    params: {label: Card, color: lightsteelblue}
-    elements:
-      - name: back
-        type: rect
-        size: [90, 56]
-        at: 6;-6
-        fill: gray
-        stroke: none
-        layer: {parent: -1}      # behind everything outside the (open) instance
-      - name: front
-        type: rect
-        at: 0;0
-        size: [90, 56]
-        fill: "${color}"
-        text: "${label}"
 
 elements:
   # corner sizes: absolute, relative and different per edge
@@ -77,38 +56,3 @@ elements:
     rotate: 20
     stroke: "1 crimson"
 
-  # drawing order
-  # badges: drawn above the closed card k2 (declared before it), the style
-  # gives a shadow, the second badge switches it off
-  - {name: badge1, style: badge, text: "1", at: k2.ne, above: k2}
-  - {name: badge2, style: badge, text: "2", at: k2.ne - (24;0), above: k2, shadow: {enabled: false}}
-  - name: k1
-    type: card
-    params: {label: "open card"}
-    at: c1.s - (0;120)
-    anchor: n
-  - name: k2
-    type: card
-    params: {label: "closed card", color: khaki}
-    group: closed
-    at: k1.e + (60;0)
-    anchor: w
-  - name: bar
-    type: rect
-    size: [320, 14]
-    at: k1.w + (20;0)
-    anchor: w
-    fill: {color: tomato, opacity: 0.9}
-    stroke: none
-    below: k1.front          # between back and front of the open card k1
-  - type: text
-    at: bar.s - (0;4)
-    anchor: n
-    text: {value: "bar: below k1.front (open), but under the closed k2 as a whole", size: 10}
-  - name: logo
-    type: card
-    params: {label: scaled}
-    around: [k2]
-    gap: 6
-    layer: -1
-    opacity: 0.4

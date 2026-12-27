@@ -22,7 +22,7 @@ var fontKeys = []string{"regular", "bold", "italic", "boldItalic"}
 //
 //   - the definitions of the included descriptions are merged into it
 //     (see spec.ResolveIncludes), it has no include,
-//   - images (src, relative to the working directory) and font files
+//   - images (src, relative to the description naming them) and font files
 //     (relative to dir) are given as data URIs,
 //   - the fonts found in the font directories (fontDirs, systemFonts) are
 //     given by their files: the defined ones (fonts) and the ones used by

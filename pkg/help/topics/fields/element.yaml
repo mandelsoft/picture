@@ -125,6 +125,8 @@ fields:
       doc: 'geometry Width, Height, Size and Radius are lengths: relative ones refer to the size of the enclosing element (top level: the canvas), the radius to half of its smaller side.'
     - name: resizable
       doc: 'selects whether the element is scaled with enclosing groups and instances. Not resizable elements keep their size relative to the canvas, scalings only move their position (default: false for text elements, true for others).'
+    - name: restyle
+      doc: 'changes the look of styles and types for all nested elements of this element, also inside of instances: keys are names of styles or types, or paths of nested elements (.a.b), values are element settings without type. Settings for a path override those of the element; their restyle has the names of the content of the element.'
     - name: reverse
       doc: reverses the direction of a lane.
     - name: rotate
@@ -152,7 +154,7 @@ fields:
     - name: spots
       doc: 'are the anchors of a shape with from and to that lie on from and to (default: w and e).'
     - name: src
-      doc: 'is the image of an image element: a file (relative to the working directory) or a data URI. Without size it has its natural size (one unit per pixel), with width or height only it keeps the aspect ratio.'
+      doc: 'is the image of an image element: a file or URL (relative to the description naming it, see ParseNodeIn), a URL or a data URI. Without size it has its natural size (one unit per pixel), with width or height only it keeps the aspect ratio.'
     - name: startAngle
       doc: ""
     - name: stroke
@@ -160,7 +162,7 @@ fields:
     - name: style
       doc: ""
     - name: styles
-      doc: are named styles for this element and its nested elements (groups, component instances). They hide styles of the same name of enclosing scopes.
+      doc: are named styles for this element and the elements written in it (groups). They hide styles of the same name of enclosing scopes; a style named like a type gives the defaults of the type.
     - name: taper
       doc: draws a line with a block width as a shape thin at its ends and as wide as block in the middle (with route flash a lightning bolt), with the usual line ends.
     - name: text
@@ -173,14 +175,18 @@ fields:
       doc: and BottomWidth are the edges of a trapezoid (lengths, % of the width).
     - name: type
       doc: ""
+    - name: types
+      doc: are named element types for this element and the elements written in it, like the types of the document. They hide types of the same name of enclosing scopes.
     - name: upright
       doc: 'keeps the orientation of the element relative to the canvas: rotations of enclosing groups and instances only move its position.'
+    - name: vector
+      doc: 'draws an SVG image as paths instead of an image: they can be warped, pulled and skewed like shapes (a flag of flag-icons as cloth of a waving flag). Texts, embedded images, masks, patterns and filters of the SVG are omitted, gradients get their average color.'
     - name: via
       doc: ""
     - name: warp
       doc: 'lays the shape over a path: its width along the path, its height across it.'
     - name: warpTexts
-      doc: 'warps the text of a warped shape with it (default true): set character by character along the path, else it keeps its form and is only moved.'
+      doc: 'selects how the texts of a warped or distorted element are mapped: chars (default, true: character by character along the mapped center line, their positions and directions mapped, their form kept), outline (the outlines of the characters mapped point by point like the outline: bent and stretched with it) or keep (false: the text keeps its form, only the point it is placed at is mapped). The parts of groups and component instances inherit it.'
     - name: warpable
       doc: selects whether the element is warped and distorted (warp, skew, pull) with enclosing groups and instances. A not warpable element keeps its form, it is only moved with its center (default true).
     - name: width

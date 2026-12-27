@@ -19,10 +19,13 @@ const Picture = require(path.join(web, "picture.js"));
   const picture = await Picture.load({ wasmBytes: fs.readFileSync(path.join(dist, "picture.wasm")) });
   const dirs = { examples: "examples", elements: "examples/elements", library: "examples/lib" };
   let failed = 0;
+  // the pages of gen/web at https://example.org/pics/: the examples load
+  // the images of the library relative to the page (lib/flags/svg/*.svg)
+  globalThis.fetch = async (url) => ({ ok: true, text: async () => fs.readFileSync(path.join(web, url.replace("https://example.org/pics/", "")), "utf8") });
   for (const ex of globalThis.pictureExamples) {
     const expected = fs.readFileSync(path.join(root, dirs[ex.group], ex.name + ".svg"), "utf8");
     try {
-      const svg = picture.render(ex.description);
+      const svg = await picture.renderAsync(ex.description, { base: "https://example.org/pics/editor.html" });
       if (svg !== expected) {
         failed++;
         console.log("DIFFERENT " + ex.group + "/" + ex.name);
@@ -73,10 +76,19 @@ const Picture = require(path.join(web, "picture.js"));
   // sections of the library the help links to
   const listed = await picture.renderAsync("include: [{name: flags, ref: flags}]\nelements: [{type: box}]\n", { input: "yaml", sourcePositions: true, base });
   if (!/<metadata id="picture-components">[^<]*flags:germany/.test(listed)) { failed++; console.log("NO COMPONENT LIST"); }
-  // the detailed flags of flags/icons (a further description of an entry)
-  const icons = await picture.renderAsync("include: [{name: fi, ref: flags/icons}]\nelements: [{type: fi:flag, params: {cloth: fi:mexico}}]\n", { input: "yaml", base });
-  if (!/<svg/.test(icons)) { failed++; console.log("NO flags/icons"); }
+  // the detailed flags (icon: the SVG files beside the description, drawn
+  // as paths) waving
+  const icons = await picture.renderAsync("include: [{name: fi, ref: flags}]\nelements: [{type: fi:flag, params: {cloth: {type: fi:icon, params: {code: MX}}}}]\n", { input: "yaml", base });
+  if (!/<svg/.test(icons) || /<image/.test(icons)) { failed++; console.log("NO waving icon"); }
+  // the used includes (the editor offers the documentation of their
+  // library entries): flags includes flag, the image of icon
+  const used = picture.loaded.map((u) => u.replace("https://example.org/pics/", "")).sort().join(",");
+  if (used !== "lib/flag/flag.yaml,lib/flags/flags.yaml,lib/flags/svg/mx.svg") { failed++; console.log("WRONG LOADED " + used); }
   for (const l of fs.readdirSync(path.join(web, "lib"))) {
+    // the documentation pages of the entries (links in the view)
+    const page = path.join(web, "lib", l, "README.html");
+    if (!fs.existsSync(page)) { failed++; console.log("NO DOCUMENTATION PAGE " + l); }
+    else if (l === "flags" && !fs.readFileSync(page, "utf8").includes('href="../flag/README.html"')) { failed++; console.log("NO LINK IN THE VIEW " + l); }
     if (!doc.includes(`id="library-${l}"`)) { failed++; console.log("NO LIBRARY SECTION " + l); }
   }
   // the help

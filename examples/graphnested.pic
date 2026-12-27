@@ -10,23 +10,24 @@
 # users is placed relative to the frame of the group platform
 background: white
 
-style n: box 56x26 corners: {size: 6, round} fill: white stroke: "1 steelblue"
 style outer: stroke: "1 slategray" fill: whitesmoke corners: {size: 14, round}
 style "inner": stroke: {width: 1, dash: "dashed"}
 
+type n: box 56x26 corners: {size: 6, round} fill: white stroke: "1 steelblue"
+
 g: graph [
   # placed after the layout next to the group platform, at the height of lb
-  users: "users" style n fill: mistyrose with e at (x(platform.w) - 50, y(lb))
-  ops: "ops" style n fill: mistyrose
-  lb: "lb" style n
-  gw: "gateway" style n
-  db: "db" style n
-  cache: "cache" style n
-  blob: "blob" style n
-  ui: "ui" style n
-  api: "api" style n
-  queue: "queue" style n
-  jobs: "jobs" style n
+  users: n "users" fill: mistyrose with e at (x(platform.w) - 50, y(lb))
+  ops: n "ops" fill: mistyrose
+  lb: n "lb"
+  gw: n "gateway"
+  db: n "db"
+  cache: n "cache"
+  blob: n "blob"
+  ui: n "ui"
+  api: n "api"
+  queue: n "queue"
+  jobs: n "jobs"
   edges [
     from users.* to lb.*
     from lb.* to gw.*

@@ -11,16 +11,16 @@ components:
       to: {type: string, default: "b.*"}
       clip: {type: bool, default: true}
       hotspot: {type: string, default: ""}
-    styles:
+    types:
       shape: {type: triangle, size: [60, 52], fill: gold, stroke: "1.2 darkgoldenrod", opacity: 0.85}
       center: {type: circle, radius: 2, fill: dimgray, stroke: none}
     elements:
-      - {name: a, style: shape}
+      - {name: a, type: shape}
       # offset so that the line through the centroids passes through the
       # lower left corner of b (slope 26/45 for this triangle)
-      - {name: b, style: shape, at: "a + (80;${80 * 26 / 45})"}
-      - {style: center, at: a.centroid}
-      - {style: center, at: b.centroid}
+      - {name: b, type: shape, at: "a + (80;${80 * 26 / 45})"}
+      - {type: center, at: a.centroid}
+      - {type: center, at: b.centroid}
       - type: line
         from: "${from}"
         to: "${to}"

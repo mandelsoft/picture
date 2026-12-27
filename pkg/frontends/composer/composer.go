@@ -25,6 +25,8 @@ type Document struct {
 	vars       fields
 	funcs      fields
 	styles     fields
+	types      fields
+	restyle    fields
 	components fields
 	// qualifiers maps Go package paths to the prefixes of their
 	// includes (IncludePackage), prefixes the package paths
@@ -74,19 +76,33 @@ func (d *Document) Func(name string, params []string, body Expr) *Document {
 	return d
 }
 
-// Style defines a named style. Its fields are set on the returned style;
-// the elements of a style for groups are added to its Content. Elements
-// using the style are created with its methods In, Element and Create.
+// Style defines a named style (the look, no type: types are defined with
+// TypeOf). Its fields are set on the returned style; the elements of a
+// style for groups are added to its Content. Elements using the style are
+// created with its methods In and Element.
 func (d *Document) Style(name string) *Style {
 	s := NewStyle(name)
 	d.AddStyles(s)
 	return s
 }
 
-// AddStyles adds styles (created with NewStyle, NewStyleOf or Sub) to the
-// document.
+// AddStyles adds styles (created with NewStyle or Sub) to the document.
 func (d *Document) AddStyles(styles ...StyleDef) *Document {
 	addStyles(&d.styles, styles)
+	return d
+}
+
+// AddTypes adds types (created with NewTypeOf or Sub) to the document.
+func (d *Document) AddTypes(types ...TypeSpec) *Document {
+	addTypes(&d.types, types)
+	return d
+}
+
+// Restyle changes the look of a style or a type (key: its name, also of
+// included descriptions) or of an element given by its path (key:
+// .name.name...) for all elements, also inside of instances.
+func (d *Document) Restyle(key string, settings *Style) *Document {
+	d.restyle.set(key, settings)
 	return d
 }
 
@@ -110,7 +126,7 @@ func (d *Document) Node() (*yaml.Node, error) {
 	for _, s := range []struct {
 		key string
 		f   fields
-	}{{"vars", d.vars}, {"functions", d.funcs}, {"styles", d.styles}} {
+	}{{"vars", d.vars}, {"functions", d.funcs}, {"styles", d.styles}, {"types", d.types}, {"restyle", d.restyle}} {
 		if len(s.f) > 0 {
 			if err := add(m, s.key, s.f); err != nil {
 				return nil, err

@@ -29,6 +29,8 @@
   #doc .bar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #doc .bar a { color: var(--accent); text-decoration: none; }
   #doc .bar button { padding: 0 7px; line-height: 18px; }
+  #doc .bar select { max-width: 45%; font: inherit; }
+  #doc .bar select:not(.on) { display: none; }
   #doc iframe { flex: 1; border: 0; width: 100%; }
   #split.drag iframe { pointer-events: none; }
   #docs.on { background: #e7f0fa; border-color: var(--accent); color: var(--accent); }
@@ -43,10 +45,10 @@
   #stack .frame small { color: var(--muted); margin-left: 4px; }
   #stack .sep { margin: 0 2px; }
   #stack .hint { font-style: italic; }
-  #gutter { width: 46px; padding: 10px 6px 10px 0; text-align: right; color: #a0a7b0; font: 13px/1.5 var(--mono);
+  #gutter { width: 46px; padding: 10px 6px 10px 0; text-align: right; color: #a0a7b0; font: 13px/20px var(--mono);
             overflow: hidden; user-select: none; border-right: 1px solid #eceff2; white-space: pre; }
   #gutter .bad { color: #fff; background: var(--error); border-radius: 3px; padding: 0 3px; }
-  textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 10px 12px; font: 13px/1.5 var(--mono); tab-size: 2;
+  textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 10px 12px; font: 13px/20px var(--mono); tab-size: 2;
              white-space: pre; overflow: auto; background: transparent; color: inherit; }
   #divider { cursor: col-resize; background: var(--line); }
   #divider:hover, #divider.drag { background: var(--accent); }
@@ -102,7 +104,7 @@
   <div id="left">
     <div id="code">
       <div id="gutter"></div>
-      <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <textarea id="src" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
     </div>
     <div id="stack"><span class="hint">click an element of the picture: its nesting is shown here</span></div>
   </div>
@@ -112,6 +114,7 @@
   <div id="doc">
     <div class="bar">
       <span id="doctitle">Documentation</span>
+      <select id="docpage" title="the documentation of picture or of a library entry used by the description"></select>
       <a id="docext" href="#" target="_blank" rel="noopener" title="open on GitHub">GitHub ↗</a>
       <button id="docclose" title="close the documentation">×</button>
     </div>
@@ -157,6 +160,7 @@ vars:
   country: "${country}"
 styles:
   shape: {stroke: none}
+types:
   link: {type: line, stroke: "2.4 #9fb0c4"}
 components:
   # the cloth: the tile of the logo and the greeting
@@ -168,14 +172,31 @@ components:
       - {name: tr, style: shape, type: triangle, size: [20, 18], at: tile.c + (0;13), anchor: c, fill: gold}
       - {name: ci, style: shape, type: circle, radius: 9, at: tile.c + (-14;-12), fill: tomato}
       - {name: sq, style: shape, type: square, size: 17, corners: {size: 4, style: round}, at: tile.c + (14;-12), fill: "#4f9be0"}
-      - {style: link, from: tr.*, to: ci.*}
-      - {style: link, from: tr.*, to: sq.*}
-      - {style: link, from: ci.*, to: sq.*}
+      - {type: link, from: tr.*, to: ci.*}
+      - {type: link, from: tr.*, to: sq.*}
+      - {type: link, from: ci.*, to: sq.*}
       - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
+  # a flag standing on the floor: the foot of its pole is the origin
+  standing:
+    params:
+      cloth: {type: element, description: the cloth of the flag}
+      w: {type: length, default: 110, description: width of the cloth}
+      waves: {type: number, default: 1.5, description: number of waves}
+    elements:
+      - {type: ellipse, size: [50, 10], at: (8;0), fill: "#0002", stroke: none}
+      - {type: flags:flag, params: {cloth: "\${cloth}", w: "\${w}", waves: "\${waves}", pole: 380}, at: (0;0), anchor: origin}
 elements:
-  - {name: yours, type: flags:flag, params: {cloth: "flags:\${flagCodes[country]}", pole: 120}, if: "\${has(flagCodes, country)}"}
-  - {name: hello, type: flags:flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
-  - {name: de, type: flags:flag, params: {cloth: flags:germany, pole: 120}}
+  # the floor: an oval seen from the front, the flags stand on it
+  - {name: floor, type: ellipse, size: [660, 130], at: (0;0), stroke: none,
+     fill: {gradient: {angle: 90, stops: ["#cfd8e3", "#eef2f6"]}}}
+  # behind (higher and smaller): your flag on the left, Germany on the right
+  - {name: yours, type: standing, params: {cloth: "flags:\${flagCodes[country]}"}, scale: 0.85,
+     at: floor.c + (-215;28), anchor: origin, if: "\${has(flagCodes, country)}"}
+  - {name: de, type: standing, params: {cloth: flags:germany}, scale: 0.85,
+     at: floor.c + (215;28), anchor: origin}
+  # in front, in the middle: the flag of picture
+  - {name: hello, type: standing, params: {cloth: hello, w: 150, waves: 2},
+     at: floor.c + (0;-35), anchor: origin}
 `;
 let picture = null, timer = 0, lastSVG = "", badLine = 0;
 
@@ -194,6 +215,14 @@ function updateGutter() {
   let s = "";
   for (let i = 1; i <= n; i++) s += (i === badLine ? '<span class="bad">' + i + "</span>" : i) + "\n";
   gutter.innerHTML = s;
+  syncGutter();
+}
+
+// syncGutter scrolls the line numbers with the text; the horizontal scroll
+// bar of the text takes room at its bottom: the numbers get as much more
+// room, else they cannot scroll as far as the text
+function syncGutter() {
+  gutter.style.paddingBottom = 10 + src.offsetHeight - src.clientHeight + "px";
   gutter.scrollTop = src.scrollTop;
 }
 
@@ -217,7 +246,7 @@ function jump(line, col) {
   pos += Math.max(0, col - 1);
   src.focus();
   src.setSelectionRange(pos, Math.min(src.value.length, pos + Math.max(1, (lines[line - 1] || "").length - col + 1)));
-  src.scrollTop = Math.max(0, (line - 4) * 19.5);
+  src.scrollTop = Math.max(0, (line - 4) * lineHeight());
 }
 
 let renderCount = 0;
@@ -251,6 +280,7 @@ async function render() {
       message("error", l, lm && +lm[1], lm && lm[2] && +lm[2]);
     }
   }
+  updateUsedEntries(picture.loaded);
   updateGutter();
 }
 
@@ -309,17 +339,19 @@ function showStack(i) {
   const f = stack[i];
   if (f && !f.in) {
     selectElement(f.line, f.column);
-    highlightFrame(f);
+    highlightFrame(i);
   }
 }
 
-// highlightFrame highlights the elements of a frame: the element, or all
-// parts of the instance or group
-function highlightFrame(f) {
+// highlightFrame highlights the elements of the frame i of the stack: the
+// element, or all parts of the instance or group; only in the same
+// enclosing instances (a part of a component in one instance, not in all)
+function highlightFrame(i) {
   for (const el of $("right").querySelectorAll(".current")) el.classList.remove("current");
+  const same = (a, b) => a.src === b.src && a.id === b.id;
   for (const el of $("right").querySelectorAll("[data-src]")) {
     const st = Picture.stackOf(el);
-    if (st.some((g) => g.src === f.src && g.id === f.id && g.depth === f.depth)) el.classList.add("current");
+    if (st.length > i && stack.slice(0, i + 1).every((f, k) => same(st[k], f))) el.classList.add("current");
   }
 }
 let hovered = null;
@@ -357,7 +389,7 @@ function selectElement(line, col) {
   programmatic = performance.now();
   src.setSelectionRange(start, end);
   // scroll the line into the view
-  const lh = parseFloat(getComputedStyle(src).lineHeight) || 19.5;
+  const lh = parseFloat(getComputedStyle(src).lineHeight) || 20;
   const top = (line - 1) * lh;
   if (top < src.scrollTop || top > src.scrollTop + src.clientHeight - 2 * lh) src.scrollTop = Math.max(0, top - src.clientHeight / 3);
 }
@@ -388,7 +420,7 @@ const charWidth = (() => {
   s.remove();
   return w || 7.8;
 })();
-const lineHeight = () => parseFloat(getComputedStyle(src).lineHeight) || 19.5;
+const lineHeight = () => parseFloat(getComputedStyle(src).lineHeight) || 20;
 
 // indexAt returns the index of the character at a mouse position (-1: none)
 function indexAt(x, y) {
@@ -705,19 +737,69 @@ drag($("divider"), (p) => $("split").style.setProperty("--left", Math.min(85, Ma
 drag($("divider2"), (p) => $("split").style.setProperty("--doc", Math.min(70, Math.max(15, 100 - p)) + "%"));
 
 // the documentation view: doc.html (README.md, built by make web) with the
-// anchors of the help
+// anchors of the help, or the documentation of a library entry used by the
+// description (lib/<name>/README.html beside its description, built by make
+// web from lib/<name>/README.md)
 const docStore = "picture-editor-doc";
-const docURL = () => (help && help.url) || "https://github.com/mandelsoft/picture/blob/main/README.md";
+const repository = "https://github.com/mandelsoft/picture/blob/main/";
+const docURL = () => (help && help.url) || repository + "README.md";
+const libBase = new URL("lib/", document.baseURI).href;
 let docAnchor = "";
-function openDoc(anchor, title) {
+let docPage = ""; // "" for doc.html, else the URL of the page of an entry
+function openDoc(anchor, title, page) {
   docAnchor = anchor || "";
+  docPage = page || "";
   $("split").classList.add("doc");
   $("docs").classList.add("on");
-  $("docframe").src = "doc.html" + (docAnchor ? "#" + docAnchor : "");
+  const hash = docAnchor ? "#" + docAnchor : "";
+  $("docframe").src = (docPage || "doc.html") + hash;
   $("doctitle").textContent = title || "Documentation";
-  $("docext").href = docURL() + (docAnchor ? "#" + docAnchor : "");
+  // on GitHub: the README.md of the entries of this library, else the page
+  $("docext").href = !docPage ? docURL() + hash
+    : docPage.startsWith(libBase) ? repository + "lib/" + docPage.slice(libBase.length).replace(/\.html$/, ".md") + hash
+    : docPage + hash;
+  updateDocPages();
   saveDoc();
 }
+
+// the library entries used by the last description rendered: their pages
+// (README.html in the directory of an entry .../lib/<name>/, if there is
+// one) by name
+const docPageExists = {};
+let usedEntries = {};
+async function updateUsedEntries(loaded) {
+  const entries = {};
+  for (const u of loaded || []) {
+    const m = /^(.*\/lib\/([^/]+)\/)[^/]+\.(ya?ml|pic)$/.exec(u);
+    if (!m || entries[m[2]]) continue;
+    const page = m[1] + "README.html";
+    if (!(page in docPageExists)) {
+      docPageExists[page] = fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false);
+    }
+    if (await docPageExists[page]) entries[m[2]] = page;
+  }
+  usedEntries = entries;
+  updateDocPages();
+}
+function updateDocPages() {
+  const sel = $("docpage");
+  const names = Object.keys(usedEntries).sort();
+  if (docPage && !Object.values(usedEntries).includes(docPage)) {
+    // the shown page stays selectable
+    const m = /\/lib\/([^/]+)\/README\.html$/.exec(docPage);
+    if (m && !names.includes(m[1])) names.push(m[1]);
+  }
+  const page = (n) => usedEntries[n] || docPage;
+  sel.innerHTML = "";
+  sel.add(new Option("picture", ""));
+  for (const n of names) sel.add(new Option("library: " + n, page(n)));
+  sel.value = docPage;
+  sel.classList.toggle("on", names.length > 0);
+}
+$("docpage").onchange = (e) => {
+  const v = e.target.value;
+  openDoc("", v ? e.target.selectedOptions[0].text.replace(/^library: /, "Library: ") : "Documentation", v);
+};
 function closeDoc() {
   $("split").classList.remove("doc");
   $("docs").classList.remove("on");
@@ -725,10 +807,10 @@ function closeDoc() {
 }
 function saveDoc() {
   const s = $("split").style;
-  localStorage.setItem(docStore, JSON.stringify({ open: $("split").classList.contains("doc"), anchor: docAnchor,
+  localStorage.setItem(docStore, JSON.stringify({ open: $("split").classList.contains("doc"), anchor: docAnchor, page: docPage,
     title: $("doctitle").textContent, left: s.getPropertyValue("--left"), doc: s.getPropertyValue("--doc") }));
 }
-$("docs").onclick = () => $("split").classList.contains("doc") ? closeDoc() : openDoc(docAnchor, $("doctitle").textContent);
+$("docs").onclick = () => $("split").classList.contains("doc") ? closeDoc() : openDoc(docAnchor, $("doctitle").textContent, docPage);
 $("docclose").onclick = closeDoc;
 $("tip").addEventListener("click", (e) => {
   const a = e.target.closest("a[data-anchor]");
@@ -743,12 +825,13 @@ $("tip").addEventListener("click", (e) => {
   if (d) {
     if (d.left) $("split").style.setProperty("--left", d.left);
     if (d.doc) $("split").style.setProperty("--doc", d.doc);
-    if (d.open) openDoc(d.anchor, d.title);
+    if (d.open) openDoc(d.anchor, d.title, d.page);
   }
 }
 
 src.oninput = () => { updateGutter(); clearTimeout(timer); timer = setTimeout(render, 300); };
-src.onscroll = () => { gutter.scrollTop = src.scrollTop; };
+src.onscroll = syncGutter;
+new ResizeObserver(syncGutter).observe(src);
 src.onkeydown = (e) => {
   if (e.key === "Tab") {
     e.preventDefault();

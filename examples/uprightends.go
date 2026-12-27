@@ -22,8 +22,10 @@ func Uprightends() *composer.Document {
 	// component spokes
 	c1 := d.Component("spokes")
 	c1.Param("upright", "bool", false)
-	c1.AddStyles(composer.NewStyle("hub").Type("circle").Radius(6).Fill("gold").Stroke("1.2 darkgoldenrod"))
-	c1.Element("o").Style("hub")
+	t1 := composer.NewTypeOf[*composer.Circle]("hub")
+	t1.Spec().Radius(6).Fill("gold").Stroke("1.2 darkgoldenrod")
+	c1.AddTypes(t1)
+	t1.In(c1, "o")
 	r1 := c1.Repeat(composer.Each([]any{0, 40, 80, 120, 160, 200, 240, 280, 320}).As("a"))
 	r1.Line().From(d.Pt("o.*")).To(d.Pt("o.c + polar(55, ${a})")).Stroke("1.2 darkslategray").Arrow(map[string]any{"size": 9, "end": map[string]any{"type": "square", "fill": "royalblue", "upright": d.Ex("upright")}})
 

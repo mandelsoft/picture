@@ -10,7 +10,7 @@ defaults: {fill: lightsteelblue, stroke: "1 steelblue"}
 let shapes = ["square", "circle", "triangle", "hexagon", "star"]
 let sizes = [30, 60, 45, 70, 40]
 
-style label: text with w text: {bold}
+type label: text with w text: {bold}
 
 table [
   [
@@ -20,14 +20,14 @@ table [
     }
   ]
   [
-    "shape" style label
+    label "shape"
     repeat s in shapes {
       "${s}"
     }
   ]
   repeat f in [1, 2] {
     [
-      "radius × ${f}" style label
+      label "radius × ${f}"
       repeat v in sizes {
         circle radius: v / 10 * f fill: gold stroke: "1 darkgoldenrod"
       }

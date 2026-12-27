@@ -48,6 +48,7 @@ browser.
   - [Smooth outlines]({{smooth-outlines}})
   - [Sectors]({{sectors}})
   - [Warped shapes]({{warped-shapes}})
+    - [Texts of warped and distorted shapes]({{texts-of-warped-shapes}})
   - [Distorted shapes]({{distorted-shapes}})
     - [Anchors of warped and distorted elements]({{anchor-base}})
   - [Upright elements]({{upright-elements}})
@@ -98,7 +99,8 @@ browser.
     - [Library: flags]({{library-flags}})
   - [Styles]({{styles}})
     - [Style scopes]({{style-scopes}})
-      - [Static and dynamic scope of components]({{static-and-dynamic-scope-of-components}})
+    - [Restyle]({{restyle}})
+    - [Types]({{types}})
   - [Variables and expressions]({{variables-and-expressions}})
     - [Variables]({{variables}})
     - [Expressions]({{expressions}})
@@ -369,7 +371,12 @@ percentages of the full circle.
 
 Because the percentage is resolved where the length is used, it can be
 passed as parameter of a component and applies to each use with its own
-reference (here 50% of the font size of each label):
+reference. This holds for arguments as for defaults of parameters: the
+caller evaluates what it knows (variables, `${...}`), the percentage stays
+open and refers to the field the parameter is used for in the component,
+so the description of a parameter should name the reference. Scaled by a
+number it stays a percentage (`${gap * 2}` with `gap: 30%` is `60%`). Here
+50% of the font size of each label:
 
 ![lengths](examples/lengths.png)
 
@@ -396,11 +403,12 @@ notation of a fraction (`opacity: 50%` is `0.5`, see
 | `gap`        | distance between elements placed by flow (default 0), a [length]({{lengths}})            |
 | `defaults`   | element settings for all shapes and lines (text elements take only `text`) |
 | `styles`     | named element settings, see [Styles]({{styles}})                             |
+| `types`      | named element types: a type with settings and styles, see [Types]({{types}}) |
 | `components` | parameterized graphics, see [Components]({{components}})         |
 | `fonts`, `systemFonts`, `fontDirs`, `fontCheck` | font files, font lookup and check, see [Fonts]({{fonts}}) |
 | `include`    | descriptions whose definitions are used, see [Include and library]({{include-and-library}}) |
 | `vars`, `functions` | variables and functions for `${...}` expressions, see [Variables and expressions]({{variables-and-expressions}}) |
-| `styleScope` | default style scope of components: `static` (default) or `dynamic`, see [Style scopes]({{static-and-dynamic-scope-of-components}}) |
+| `restyle` | changes styles, types and elements for all elements, see [Restyle]({{restyle}}) |
 | `elements`   | the elements, drawn in this order                                         |
 
 {{elements}}
@@ -455,13 +463,16 @@ Common fields of all elements:
 | `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements]({{enclosing-other-elements}}) |
 | `stroke`, `fill` | outline and filling, see [Stroke]({{stroke}}) and [Fill]({{fill}}) |
 | `corners` | cut or rounded corners, see [Corners]({{corners}}) |
-| `warp`, `warpTexts` | lay a shape, group or component instance over a path, see [Warped shapes]({{warped-shapes}}) |
+| `warp` | lay a shape, group or component instance over a path, see [Warped shapes]({{warped-shapes}}) |
+| `warpTexts` | how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see [Texts of warped and distorted shapes]({{texts-of-warped-shapes}}) |
 | `skew`, `pull`, `anchorBase` | shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see [Distorted shapes]({{distorted-shapes}}) |
 | `shadow`, `opacity` | see [Shadow and opacity]({{shadow-and-opacity}}) |
 | `text` | label, see [Text]({{text}}) |
 | `caption` | text outside of the element, see [Captions]({{captions}}) |
 | `labels` | further texts, see [Text]({{text}}) and [Texts of lines]({{texts-of-lines}}) |
 | `styles` | named styles for the element and its nested elements, see [Style scopes]({{style-scopes}}) |
+| `restyle` | changes styles, types and nested elements, also inside of instances, see [Restyle]({{restyle}}) |
+| `types` | named types for the element and its nested elements, see [Types]({{types}}) |
 | `layer`, `above`, `below`, `group` | drawing order, see [Drawing order]({{drawing-order}}) |
 
 {{placement}}
@@ -538,7 +549,7 @@ outwards, and a text style may itself refer to another one:
 
 ```yaml
 styles:
-  note: {type: text, text: {size: 9, color: gray, italic: true}}
+  note: {text: {size: 9, color: gray, italic: true}}
   warn: {text: {style: note, color: crimson}}
 elements:
   - {type: box, caption: {value: Server, style: note}}
@@ -605,6 +616,19 @@ layer: {parent: -1}     # inside a component: layer in the enclosing context
 - `layer: {parent: n}` lets an element of a component (for example a
   background) take layer `n` in the context enclosing the instance. It is
   ignored if the instance is closed.
+
+The three squares are drawn in document order, with layers (`1` on top,
+`3` at the bottom) and with `above: 2` (`1` directly above `2`, still below
+`3`). The bar is put between the parts of the open card (`below:
+k1.front`, the shadow has `layer: {parent: -1}`), the closed card is one
+unit above it; the badges are declared before the closed card and drawn
+above it:
+
+![order](examples/order.png)
+
+```yaml
+{{include}{../examples/order.yaml}}
+```
 
 
 {{element-types}}
@@ -945,13 +969,23 @@ path:
 ### Image
 
 Type `image`, also `picture`: a bitmap or SVG image given by `src`, a file
-(relative to the description), a URL (`https://...`, loaded when rendered;
-the web editor loads it by JavaScript, `-resolve` keeps it) or a data URI
-(`data:image/png;base64,...`).
+or URL relative to the description that names it (also an included one or
+a library entry: `svg/de.svg` in `lib/flags/flags.yaml` is
+`lib/flags/svg/de.svg`, loaded by URL when the library is; a value
+starting with an expression, `${img}`, is kept as given), a URL
+(`https://...`, loaded when rendered; the web editor loads it by
+JavaScript, `-resolve` keeps it) or a data URI (`data:image/png;base64,...`).
 PNG, JPEG, GIF and SVG are possible. Without `width` and `height` the image
 has its natural size; with only one of them it keeps its aspect ratio.
 `fit` selects how it fills the box: `contain` (default: complete, centered),
-`cover` (filling the box, clipped) or `fill` (stretched). Images are
+`cover` (filling the box, clipped) or `fill` (stretched). With `vector:
+true` an SVG image is drawn as paths instead of an image: they can be
+warped, pulled and skewed like shapes (the cloth of a waving
+[flag](lib/flag/README.md)). Converted are paths, the basic shapes, groups
+with transforms, `use` and `symbol`, markers, clip paths (convex: else
+their convex hull) and the crop to the visible part; gradients get the
+average color of their stops, texts, embedded images, masks, patterns and
+filters are omitted. Images are
 clipped by `corners` and `sector`; `stroke` draws a frame, `fill` the
 background, and they rotate, scale and cast shadows like shapes.
 
@@ -1082,8 +1116,11 @@ included; anchors, clipping and the size refer to the warped outline
 (centered again). The text is warped with the shape: set character by
 character along the warped center line of the text, like a [curved
 text]({{curved-text}}) (no `position`, `anchor`, `offset`, `rotate` or
-markup). With `warpTexts: false` it keeps its form and is only moved to
-the warped center. Labels are placed at the anchors of the warped shape.
+markup). With `warpTexts: outline` the outlines of the characters are
+warped point by point instead, like the outline of the shape ([texts of
+warped and distorted shapes]({{texts-of-warped-shapes}})). With
+`warpTexts: keep` it keeps its form and is only moved: to the mapped
+point where it stands in the original. Labels are placed at the anchors of the warped shape.
 Of groups and component instances all parts are warped: shapes, their
 texts, nested groups and instances, lines with their line ends; the
 outline of the element is its warped box. Images cannot be warped (in
@@ -1109,6 +1146,34 @@ More warped shapes and component instances, each next to its original with the s
 {{include}{../examples/warp.yaml}}
 ```
 
+{{texts-of-warped-shapes}}
+#### Texts of warped and distorted shapes
+
+| `warpTexts` | texts of warped and distorted elements |
+|---|---|
+| `chars` (default, `true`) | character by character along the mapped center line: the positions and directions of the characters are mapped, their form is kept |
+| `outline` | the outlines of the characters mapped point by point like the outline of the shape: they are bent and stretched with it (drawn as paths, also in PPTX) |
+| `keep` (`false`) | unchanged, only the point it is placed at is mapped like the shape (with a `position` it is placed at the anchor of the result) |
+
+The parts of groups and component instances inherit the setting of the
+warped element, unless they set their own. Labels given by elements
+(`text: {element: …}`, `labels`) are mapped the same way: placed at the
+element before the deformation, then moved and turned with the mapped
+center line (`chars`), warped with their parts and texts (`outline`) or
+only moved (`keep`); with a `position` they are placed at the anchor of
+the result.
+
+With `outline` the outlines come from the font file; texts with fonts without a file
+(the built-in metrics, for example the default `sans-serif`) are drawn
+with the Go font (Go Regular or Go Bold, italic slanted). Texts with
+markup cannot be warped as outline.
+
+![warptexts](examples/warptexts.png)
+
+```yaml
+{{include}{../examples/warptexts.yaml}}
+```
+
 {{distorted-shapes}}
 ### Distorted shapes
 
@@ -1125,7 +1190,9 @@ order, each at the position of its anchor moved by the previous ones.
 The outline, the parts of groups and component instances (with their
 lines and line ends) and the texts are mapped as for [warped
 shapes]({{warped-shapes}}) (`warpTexts`), also together with `warp` (after
-it). Anchors, clipping and the size refer to the distorted outline.
+it). With `warpTexts: outline` the characters are also sheared (`skew`)
+or deformed (`pull`) with the shape, see [texts of warped and distorted
+shapes]({{texts-of-warped-shapes}}). Anchors, clipping and the size refer to the distorted outline.
 Images cannot be distorted, parts with `warpable: false` keep their form
 (see [Not warpable elements]({{warpable-elements}})).
 
@@ -1169,7 +1236,10 @@ Rotating a group or an instance rotates its elements with it. With
 `upright: true` an element keeps its orientation relative to the canvas:
 only its position (its center) is rotated with the enclosing elements, for
 example a text in a rotated sign. A `rotate` of an upright element is the
-rotation relative to the canvas.
+rotation relative to the canvas. At an instance or group `upright` applies to it
+as a whole (its parts keep their places in it); it is given where the
+element is used, for elements of components from outside with
+[`restyle`]({{restyle}}) (`restyle: {.c: {upright: true}}`).
 
 `upright` only affects drawing: the layout always refers to the
 orientation of the component. Anchors (`l.n`, `l.e`, …), the outline used
@@ -1201,7 +1271,8 @@ and keep their size, so a text stays readable in a smaller or larger
 instance. `resizable` selects this for any element: with `resizable: false`
 an element keeps its size relative to the canvas, only its position (its
 center) is scaled with the enclosing elements; `resizable: true` lets a
-text element scale. An own `scale` of the element still applies. Like
+text element scale. An own `scale` of the element still applies. Like all settings,
+`resizable` can be given from outside with [`restyle`]({{restyle}}). Like
 `upright`, `resizable` only affects drawing, the layout refers to the size
 of the component. Lines follow their points, `resizable: false` is not
 possible for them; labels and captions scale with their element.
@@ -1229,7 +1300,7 @@ parts. Unlike `upright` and `resizable`, its anchors and its outline for
 clipping are those of the drawn, not distorted form. Lines of the
 distorted element are mapped with it (they follow their points), so
 `warpable: false` is not possible for them; for the text of a warped
-shape there is `warpTexts: false`.
+shape there is `warpTexts: keep`.
 
 ![warpable](examples/warpable.png)
 
@@ -1842,9 +1913,9 @@ most 45% of the length of the line. Manhattan routes keep the last
 segments long enough for the heads, the heads point in the direction of
 the end of the line. `corners` rounds or cuts the corners of the route,
 `bend` moves the cross bar of z and u forms. With `stroke: 0` (or `none`) a block
-arrow has no outline, only its fill. With a style setting `type` and
-`block` the block arrow is a connector type of its own (see
-[Styles]({{styles}})).
+arrow has no outline, only its fill. With a type based on a line
+and `block` the block arrow is a connector type of its own (see
+[Types]({{types}})).
 
 With clip anchors (`a.*`) the ends of a block arrow are fitted to the
 outlines of the elements: a flat end follows the outline (at a box
@@ -2003,8 +2074,7 @@ drawn, it keeps its texts and anchors. The ends of every lane are clipped
 at the outlines of the elements separately (clip mode `a.*`), so every
 lane ends at the border, also for offset elements, circles or ellipses, and
 the line end symbols of every lane sit at its end. A typical use is a
-style for an equilibrium arrow, used as a type of its own (see
-[Styles]({{styles}})): `{type: equilibrium, from: a.*, to: b.*, stroke: crimson}`.
+[type]({{types}}) for an equilibrium arrow: `{type: equilibrium, from: a.*, to: b.*, stroke: crimson}`.
 The default distance of the lanes grows with the width of the stroke
 (at least 6, 4 times the width).
 
@@ -2158,7 +2228,9 @@ The fields of a component definition:
 | `outline` | the element whose outline is the outline of the instances (default: the bounding box) |
 | `flow`, `gap` | direction and distance for elements without `at` (like the [document]({{placement}})) |
 | `vars`, `functions` | [variables]({{variables-and-expressions}}) and [functions]({{user-defined-functions}}) evaluated per instance |
-| `styles`, `styleScope` | styles for the elements and the scope of further styles, see [Style scopes]({{style-scopes}}) |
+| `styles` | styles for the elements, see [Style scopes]({{style-scopes}}) |
+| `restyle` | changes styles, types and elements for the elements, see [Restyle]({{restyle}}) |
+| `types` | types for the elements, see [Types]({{types}}) |
 
 An instance is an element with the name of the component as `type`, its
 parameter values in `params`.
@@ -2172,13 +2244,14 @@ parameter values in `params`.
   use the parameters. Parameter defaults may use the variables of the
   document and the preceding parameters.
 - Styles are passed to a component as parameters of type `style` (a
-  style name or settings given in place, see [Styles]({{styles}})) or, with
-  `styleScope: dynamic`, as `styles` of the instance; the example
-  [styles](examples/styles.yaml) shows both.
-- `styles` of a component are styles for its elements, see
-  [Style scopes]({{style-scopes}}). `styleScope` selects whether further styles
-  are searched at the instance (`dynamic`) or only in the document
-  (`static`, default), see [Static and dynamic scope]({{static-and-dynamic-scope-of-components}}).
+  style name or settings given in place, see [Styles]({{styles}})), or
+  `restyle` of the instance changes the styles and types the component
+  uses, and its elements given by their paths (see [Restyle]({{restyle}}));
+  the example [styles](examples/styles.yaml) shows both.
+- `styles` and `types` of a component are styles and types for its
+  elements, see [Style scopes]({{style-scopes}}). A component only uses
+  its own styles and types and those of the document, never those of the
+  place of an instance.
 - Element names only have to be unique inside their component. Nested
   elements are addressed by paths: `s1.box.ne`, `rack.top.disk.*`. If a
   name of the path is not the name of a nested element, it is taken as anchor.
@@ -2350,7 +2423,7 @@ components:
 ### Include and library
 
 `include` lists descriptions whose definitions (`vars`, `functions`,
-`styles`, `components` and `fonts`) are used by the document. Definitions of
+`styles`, `types`, `components` and `fonts`) are used by the document. Definitions of
 the document override included ones, later includes override earlier ones;
 included descriptions may include further ones (cycles are reported). Their
 elements are not drawn.
@@ -2360,11 +2433,11 @@ include: [cloud, ./shapes.yaml, ../common/styles.pic]
 ```
 
 An entry can be **named**: `{name: net, ref: cloud}` qualifies the
-names of the styles, components and fonts of the description with the
+names of the styles, types, components and fonts of the description with the
 prefix `net:`, so its component `cloud` is used as `type: net:cloud`.
 Inside the description the definitions keep using their local names (the
 references by `type`, `style` and `font` are renamed with them, local
-styles of components hide them). A description included with a name by a
+styles and types of components hide them). A description included with a name by a
 named include gets both prefixes (`outer:inner:name`). Styles named like
 built-in element types stay the defaults of these types, variables and
 functions keep their names. The same description can be included under
@@ -2394,7 +2467,7 @@ An include is searched like this:
   (`include: [shapes/box.yaml]` with `PICTURE_LIB=~/pics:/opt/pics`:
   `./shapes/box.yaml`, `~/pics/shapes/box.yaml`, `/opt/pics/shapes/box.yaml`),
 - a library entry (a name without extension and directory, or
-  `entry/part`: `cloud`, `flags/icons`) is searched the other way round:
+  `entry/part`: `cloud`, `shapes/more`) is searched the other way round:
   in the search path first, then relative to the including description
   (a description `actor.yaml` can include the library entry `actor`),
 - at last a library entry beside the including description in a library: `lib/flags/flags.yaml`
@@ -2406,8 +2479,8 @@ The extension can be omitted: then `.yaml`, `.yml` and the extensions of
 the other input formats (`.pic`, ...) are tried, each as `name<ext>` and
 as `name/<last element of name><ext>` in its own directory: `cloud` is
 `cloud.yaml` or `cloud/cloud.yaml` (or `cloud.pic`, ...), like the entries
-of [lib](lib) (each with its documentation `cloud/README.md`), `flags/icons`
-is `flags/icons.yaml` (a further description of the entry `flags`). With
+of [lib](lib) (each with its documentation `cloud/README.md`), `shapes/more`
+is `shapes/more.yaml` (a further description of an entry `shapes`). With
 an extension only the file with that extension is taken. Nothing can be
 tried by URL (a base URL of the search path or a description loaded by
 URL): there the first URL is taken, without extension `name.yaml`, for a
@@ -2428,7 +2501,7 @@ The library (each entry has its own description in [lib](lib)):
 | [`chevron`](lib/chevron/README.md) | an arrow shaped process step |
 | [`heart`](lib/heart/README.md) | a heart |
 | [`flag`](lib/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
-| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones in `flags/icons` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
+| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
 | [`hierarchy`](lib/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
 
 All of them take a `label` (a text or an [element]({{elements-as-labels}})) and
@@ -2574,7 +2647,7 @@ The national flags of the library ([all names](lib/flags/README.md#national-flag
 
 ![nationalflags](examples/lib/nationalflags.png)
 
-The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (`flags/icons`, converted into paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
+The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
 
 ![flagicons](examples/lib/flagicons.png)
 
@@ -2583,7 +2656,9 @@ The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (`flags/
 
 Styles are named element settings, defined in `styles` and applied with
 `style` (a name or a list of names). They keep elements of the same kind
-formatted the same way:
+formatted the same way. A style only sets the look of an element, never
+its type: `style` does not change what an element is. Named kinds of
+elements are [types]({{types}}).
 
 ```yaml
 defaults:                                    # for all elements
@@ -2591,22 +2666,24 @@ defaults:                                    # for all elements
   caption: {size: 9}
 styles:
   line: {arrow: end}                         # applied to all lines (also arrow, connector, untyped)
-  node:
-    type: box                                # a style may also set the type
+  look:
     fill: {gradient: [lightsteelblue, white]}
     shadow: true
   important:
-    style: node                              # styles may be based on other styles
+    style: look                              # styles may be based on other styles
     stroke: "2 red"
     caption: {color: red}
 elements:
-  - {style: node, text: A}                   # a box with the node format
-  - {type: rect, style: [node, important], caption: critical}
+  - {type: box, style: look, text: A}        # a box with the look
+  - {type: rect, style: [look, important], caption: critical}
 ```
 
 Settings are merged in this order: `defaults`, the style named like the
-element type, the styles listed in `style` (in this order, each after the
-styles it is based on), the element itself. Nested settings (like `stroke`,
+element type (for [types]({{types}}): their definitions, each with its type
+style), the styles listed in `style` (in this order, each after the
+styles it is based on), the element itself; [restyles]({{restyle}}) are
+applied after the style or the type they change, those of element paths
+after the element. Nested settings (like `stroke`,
 `fill`, `text` or `caption`) are merged field by field, so an element can
 change single settings of its style, and a style based on another style
 extends it and overrides single settings. The paint of a fill or a stroke
@@ -2617,9 +2694,9 @@ and `caption` from `defaults`.
 
 The style named like the element type (a **type style**) gives defaults per
 element type. It is looked up for the effective type of the element: the
-`type` of the element, otherwise the type set by its styles, otherwise the
-type inferred from its fields (`from`/`to`: line, `elements`: group,
-else rect). Aliases of a type share their type styles: a style `rect`
+`type` of the element, otherwise the type inferred from its fields
+(`from`/`to`: line, `elements`: group, else rect). Types defined in
+[`types`]({{types}}) have type styles too. Aliases of a type share their type styles: a style `rect`
 applies also to `box` and `rectangle`, `line` also to `arrow` and
 `connector`, `ellipse` to `oval`, `diamond` to `rhombus`, `polygon` to
 `ngon`, `point` to `coordinate`. In each scope a style with the name used
@@ -2627,34 +2704,9 @@ for the type is preferred to the aliases; a type style of an inner scope
 wins over those of outer scopes. Instances of a component take the style
 named like the component.
 
-A style that sets a type defines a **type of its own**: an element with
-the name of the style as `type` gets the type of the style and its
-settings (after the type style of that type), the settings of the element
-override them. So a connector style is used like a line type, and a
-single setting like the color or the width is given at the element. The
-names of the built-in types (line, arrow, connector, box, ...) stay the
-built-in types; a style with such a name only sets the defaults of that
-type:
-
-```yaml
-styles:
-  equilibrium:
-    type: line
-    gap: 4
-    lanes: [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
-elements:
-  - {type: equilibrium, from: a.*, to: b.*, stroke: "2 crimson"}
-```
-
-Such types may be based on each other (a style with `type: equilibrium`);
-built-in types and components are not replaced by styles.
-In the [PIC like format]({{pic-like-format}}) such a type is used like a
-built-in one:
-
-```
-style equilibrium: line gap: 4 lanes: [{arrow: {end: "half-left"}}, {arrow: {end: "half-left"}, reverse}]
-equilibrium from a.* to b.* stroke: "2 crimson"
-```
+A style must not set `type`: a style with `type` (also a style
+specification given in place) is an error that names the type definition
+to use instead.
 
 `style` also takes style specifications: element settings given in place,
 like the definition of a style (`style: [node, {fill: gold}]`). This is
@@ -2683,66 +2735,192 @@ elements:
 {{style-scopes}}
 #### Style scopes
 
-Not only the document, also every element (typically a group or a
-component instance) and every component can define `styles`. Style names
-are scoped: a name is searched from the inside out:
+Not only the document, also every element (typically a group) and every
+component can define `styles` (and [`types`]({{types}}), which are
+scoped the same way). A name is searched where it is written, from the
+inside out (the static chain):
 
 1. the styles of the element itself,
-2. the styles of the component, for elements of a component,
-3. the styles of the enclosing elements (groups, instances), from the inner
-   to the outer ones (for elements of a component only with
-   [`styleScope: dynamic`]({{static-and-dynamic-scope-of-components}})),
+2. the styles of the enclosing elements written around it (groups),
+3. the styles of the component, for elements of a component,
 4. the styles of the document.
 
-An inner style hides an outer one with the same name. If it is based on a
-style with its own name (`node: {style: node, …}`), it extends the outer
-style: the base is searched further outside. The style named like the
-element type is searched the same way, so a group can, for example, give
-all its arrows another color with `styles: {arrow: {stroke: red}}`.
+The place of an instance does not count: a component uses its own styles
+and those of the document, so all instances find the same definitions.
+An inner style or type hides an outer one of the same name: inside, the
+inner one is found, outside still the outer one. So a component can be
+composed of other components without knowing the names they use inside.
+A definition based on a style or a type of its own name
+(`node: {style: node, …}`, `node: {type: node, …}`) is based on the one
+of the enclosing scope: it is a new definition, the outer one is not
+changed. To change the look of a style or a type for some elements,
+[restyle]({{restyle}}) them.
+
+A style named like a type is the type style of the type: it is no new
+name, and an inner type style wins over the outer ones. So a group can,
+for example, give all arrows written in it another color with
+`styles: {arrow: {stroke: red}}` (`restyle: {arrow: {stroke: red}}` also
+those inside of instances).
 
 ```yaml
 styles:
-  node: {type: box, fill: lightsteelblue}
+  node: {fill: lightsteelblue}
 elements:
-  - {style: node, text: outer}               # lightsteelblue
+  - {type: box, style: node, text: outer}    # lightsteelblue
   - name: g
     styles:
-      node: {style: node, fill: palegreen}   # extends the outer node
-      box: {corners: 5}                      # all boxes of the group
+      node: {style: node, fill: palegreen}   # hides node, based on the outer one
+      box: {corners: 5}                      # all boxes written in the group
     elements:
-      - {style: node, text: inner}           # box, palegreen, corners 5
+      - {type: box, style: node, text: inner} # palegreen, corners 5
 ```
 
-{{static-and-dynamic-scope-of-components}}
-##### Static and dynamic scope of components
+{{restyle}}
+#### Restyle
 
-For groups, the place where they are written and the place where they are
-used are the same. Components are written in `components` but used by
-instances anywhere; `styleScope` selects where the styles are searched that
-the component does not define itself:
+`restyle` changes the look of existing styles and types, and of single
+elements, for the nested elements of an element, also inside of
+instances (the dynamic chain). It is given at the document, at
+components and at elements (groups, instances, ...):
 
-| `styleScope` | styles searched after the component's own styles |
-|--------------|---------------------------------------------------|
-| `dynamic` | the instance and its enclosing elements, then the document: instances can be formatted differently (themes) |
-| `static` (default) | only the document: all instances look the same, wherever they are used |
+```yaml
+elements:
+  - name: g
+    restyle:
+      node: {fill: palegreen}       # the style or type node, also in instances
+      arrow: {stroke: "2 red"}      # all arrows (a built-in type)
+      card: {shadow: true}          # all instances of the component card
+      .c1.box: {fill: gold}         # the element box of the instance c1
+    elements:
+      - {name: c1, type: card}
+      - {name: c2, type: card}
+```
+
+A key is
+
+- the name of a style or a type (built-in, a component or a type of
+  `types`), searched like a style where the restyle is written: the
+  restyle changes this definition wherever it is used by a nested element,
+  also by the elements of components. A component with a style or a type
+  of its own of the same name is not changed, a component using the style
+  or type of the document is (themes). Styles and types of
+  [included descriptions]({{include-and-library}}) are restyled with their
+  qualified names (`fl:wave`).
+- a path of a nested element, starting with a dot: `.c1` is the element
+  `c1` written in the element, `.c1.box` the element `box` of the
+  instance (or group) `c1`. A path that matches no element is an error.
+  A `restyle` in the settings of a path is written as if it were inside
+  of the element: its names are those of the element's content, for an
+  instance those of the component. So the inner definitions of a
+  component are changed from outside, also those hiding outer ones:
+  `restyle: {.c1: {restyle: {node: {fill: gold}}}}` changes the `node`
+  the component of `c1` uses.
+
+The values are element settings without `type` (types are never
+changed), and may use styles (`style`, searched where the restyle is
+written). The settings for a style or a type are applied after the style
+or the type, before the settings of the element; the settings for a path
+are applied after the settings of the element, they override them, and
+may themselves have a `restyle` for the content of the element. Restyles
+of outer elements are applied first, inner ones win.
+
+The look of a component is thus changed in three ways: by parameters (of
+type `style` for a whole look), by restyles of the styles and types it
+uses, and by restyles of its elements given by their paths.
 
 ```yaml
 components:
-  server:                     # static (default): looks the same everywhere
+  server:                     # a type of its own: looks the same everywhere
+    types: {serverNode: {type: box, fill: lightsteelblue}}
     elements:
-      - {name: box, style: node, text: server}
-  themed:
-    styleScope: dynamic       # can be styled by its instances
+      - {name: box, type: serverNode, text: server}
+  themed:                     # uses the type node of the document
     elements:
-      - {name: box, style: node, text: themed}
+      - {name: box, type: node, text: themed}
 elements:
-  - {type: server, styles: {node: {style: node, fill: palegreen}}}   # no effect
-  - {type: themed, styles: {node: {style: node, fill: palegreen}}}   # green
+  - {type: server, restyle: {node: {fill: palegreen}}}   # no effect
+  - {type: themed, restyle: {node: {fill: palegreen}}}   # green
+  - {type: themed, restyle: {.box: {fill: gold}}}        # gold
 ```
 
-`styleScope: dynamic` in the document makes dynamic the default for all
-components; a component with `styleScope: static`
-always uses the styles where it is written.
+Restyles are not limited to the look: any setting of an element can be
+given, also those that change how it is drawn, like `upright`,
+`resizable`, `warpable`, `scale` or `rotate`. A path names an element
+as a whole, so the element of a component that is not written by the user
+of the component, for example one given by a parameter of type `element`
+(`use: "${content}"`), is changed as a whole from outside; longer paths
+(`.c.t`) or types (`text`) reach its parts:
+
+```yaml
+components:
+  post:                       # a pole with any element at its top
+    params: {content: {type: element}}
+    elements:
+      - {name: pole, type: box, size: [6, 80], fill: gray}
+      - {use: "${content}", name: c, at: pole.n}
+elements:
+  - {type: post, rotate: 40, params: {content: {type: sign}},
+     restyle: {.c: {upright: true, scale: 0.5}}}           # the sign upright and smaller
+  - {type: post, rotate: 40, params: {content: {type: sign}},
+     restyle: {text: {upright: true}}}                     # only its texts upright
+```
+
+{{types}}
+#### Types
+
+Types are named kinds of elements, defined in `types`: an existing type
+(a built-in type, a [component]({{components}}) or another type) given by
+`type`, with settings and styles. An element uses a type with
+`type: <name>`; it gets the settings of the type, and its own settings
+override them. So a connector type is used like a line type, and a single
+setting like the color or the width is given at the element:
+
+```yaml
+styles:
+  look: {fill: {gradient: [lightsteelblue, white]}, shadow: true}
+types:
+  node: {type: box, style: look, corners: 6}   # a box with the look
+  warn: {type: node, stroke: "2 red"}          # based on another type
+  equilibrium:
+    type: line
+    gap: 4
+    lanes: [{arrow: {end: half-left}}, {arrow: {end: half-left}, reverse: true}]
+elements:
+  - {name: a, type: node, text: A}
+  - {name: b, type: warn, text: B, at: a.e + (80;0)}
+  - {type: equilibrium, from: a.*, to: b.*, stroke: "2 crimson"}
+```
+
+The settings of an element of a type are merged in this order: `defaults`
+(those of the built-in type the types are based on, for texts only `text`
+and `caption`), the type style of the built-in type, the definitions of
+the types from the innermost base outwards, each followed by its type
+style (a style named like the type), the styles of the element, the
+element itself. The element takes the built-in type (or the component) at
+the end of the chain.
+
+Rules:
+
+- A type needs `type`; a definition without it is an error.
+- A type must not be named like a built-in type (box, line, text, ...) or a
+  component; to change the defaults of a built-in type, use its type
+  style. Types that refer to each other are an error.
+- Types are scoped like styles: the document, components and groups
+  define `types`, searched where an element is written; an inner type
+  hides an outer one of the same name. A definition based on a type of its
+  own name (`node: {type: node, …}`) is based on the type of the
+  enclosing scope, which is not changed. To change the look of a type for
+  some elements, [restyle]({{restyle}}) it.
+- Types of [included descriptions]({{include-and-library}}) are
+  qualified like components and styles (`fl:wave`).
+
+In the [PIC like format]({{pic-like-format}}) a type is declared with
+`type` and used like a built-in type:
+
+```
+type equilibrium: line gap: 4 lanes: [{arrow: {end: "half-left"}}, {arrow: {end: "half-left"}, reverse}]
+equilibrium from a.* to b.* stroke: "2 crimson"
+```
 
 ![styles](examples/styles.png)
 
@@ -2821,21 +2999,75 @@ Numeric values have a kind, numbers with a unit are typed:
 | kind | literals | stored as | a plain number with `+`, `-`, comparisons |
 |------|----------|-----------|-------------------------------------------|
 | number | `12`, `0.5` | | |
-| ratio | `30%` | the fraction (0.3) | percent points: `30% + 5` is `35%` |
+| ratio | `30%` | the fraction (0.3) | in the unit of the base: `30% + 5` is 30% of the base and 5 (it depends on the base, see below), percent points are written as ratio: `30% + 5%` is `35%` |
 | length | `2px`, `12pt`, `1pc`, `5mm`, `2cm`, `1in` | px (the unit of the picture, 96 per inch) | px: `2cm + 3` is 2cm and 3px |
 | angle | `45deg`, `45°`, `0.5rad`, `0.25turn` | degrees | degrees: `0.5turn + 10` is 190 degrees |
 
-The operators keep or refine the kind; combinations without a meaning are
-errors:
+For the operators a value is one of five sorts, a value with a ratio
+depends on the base of the place it is used (see below):
 
-| operation | result |
-|-----------|--------|
-| `x + n`, `x - n` (n a number) | the kind of x |
-| `r * r` (ratios) | ratio: `30% * 50%` is `15%` |
-| `n * x`, `r * x`, `x / n`, `x / r` | the kind of x: `50% * 2cm` is `1cm`, `2cm / 50%` is `4cm` |
-| `l / l`, `a / a` (same kind) | number: `1turn / 90deg` is 4 |
-| `l + a`, `l * l`, `l * a`, `a * a`, `n / l`, ... | error |
-| `r + l`, `min(l, r)`, `l > r ? ...` (a ratio with a length or angle) | depends on the base: see below |
+| sort | example | |
+|------|---------|-|
+| `n` number | `5` | a scale for `*` and `/`, else a value in the unit of the base (px, degrees) |
+| `r` ratio | `10%` | the fraction of the base, with `n` scaled |
+| `a` absolute | `2cm`, `90deg` | a length or an angle |
+| `u` relative with unit | `2cm + 10%` | a length or an angle depending on the base |
+| `z` relative without unit | `10 + 10%`, `2cm / (2cm + 10%)` | a value in the unit of the base depending on it |
+
+The operators keep or refine the sort; `+` and `*` are commutative, the
+order of the operands does not matter. Combinations without a meaning are
+errors (`✗`), also when the value depends on the base: `(2cm + 10%) *
+2cm` is an error where it is written. `+`, `-`, comparisons, `min`, `max`
+and `clamp` (`a` with `a` of the same kind: length or angle):
+
+| `+` | `n` | `r` | `a` | `u` | `z` |
+|-----|-----|-----|-----|-----|-----|
+| `n` | `n` | `z` | `a` | `u` | `z` |
+| `r` | `z` | `r` | `u` | `u` | `z` |
+| `a` | `a` | `u` | `a` | `u` | `u` |
+| `u` | `u` | `u` | `u` | `u` | `u` |
+| `z` | `z` | `z` | `u` | `u` | `z` |
+
+`*`: a ratio as factor of a value with unit is the fraction, a number
+scales:
+
+| `*` | `n` | `r` | `a` | `u` | `z` |
+|-----|-----|-----|-----|-----|-----|
+| `n` | `n` | `r` | `a` | `u` | `z` |
+| `r` | `r` | `r` | `a` | `u` | `z` |
+| `a` | `a` | `a` | ✗ | ✗ | `a` |
+| `u` | `u` | `u` | ✗ | ✗ | `u` |
+| `z` | `z` | `z` | `a` | `u` | `z`¹ |
+
+`/` (the dividend in the rows, the divisor in the columns) is analogous to
+`*`: a ratio and a value without unit next to a value with unit are a
+fraction (`(1 + 10%) / 2cm` is `1.1 / 2cm`, an error like `5 / 2cm`),
+values of the same unit give a number:
+
+| `/` | `n` | `r` | `a` | `u` | `z` |
+|-----|-----|-----|-----|-----|-----|
+| `n` | `n` | `n` | ✗ | ✗ | `z`¹ |
+| `r` | `r` | `r` | ✗ | ✗ | `z`¹ |
+| `a` | `a` | `a` | `n` | `z` | `a` |
+| `u` | `u` | `u` | `z` | `z` | `u` |
+| `z` | `z` | `z` | ✗ | ✗ | `z` |
+
+¹ only in number fields (the base is 1): for a length `(10 + 10%) * (10 +
+10%)` would be a length multiplied by a length.
+
+Examples (a length field with the base 200px):
+
+| expression | value |
+|------------|-------|
+| `2cm + 3`, `0.5turn + 10` | 2cm and 3px, 190 degrees |
+| `10 + 10%`, `50% - 5` | 30px, 95px (`50% + 0.1` in a number field: 0.6) |
+| `30% + 5%`, `30% * 2`, `30% * 50%`, `30% / 50%` | `35%`, `60%`, `15%`, `60%` (percent points are ratios) |
+| `50% * 2cm`, `2cm / 50%` | `1cm`, `4cm` |
+| `1turn / 90deg` | 4 |
+| `2cm * (1 + 10%)`, `2cm / (1 + 25%)` | `2.2cm`, `1.6cm`: closed with the base 1 |
+| `(2cm + 10%) * 10%`, `(2cm + 10%) * (1 + 10%)` | `(2cm + 10%)` times 0.1 and 1.1 |
+| `2 * (1 + 10%)` | 42px (in a number field: 2.2) |
+| `(10%, 20%) * 2`, `(2cm, 1cm) * (1 + 10%, 2)` | `(20%, 40%)`, `(2.2cm, 2cm)`: dimensions componentwise |
 
 The functions `abs`, `floor`, `ceil`, `round`, `min`, `max`, `clamp`,
 `mod` and `hypot` keep the kind (rounding in the unit of the value:
@@ -2850,7 +3082,15 @@ its kind (a length), but its value depends on the base: it stays an
 expression (of literals only) and is evaluated where it is used, for
 example as width relative to the enclosing element. So such values can be
 passed as parameters of components and are written unchanged by the
-conversions (PIC, JSON, Go).
+conversions (PIC, JSON, Go). Its kinds are checked where it is formed:
+a combination that fits no base is an error at once (`(2cm + 10%) * 2cm`:
+a length cannot be multiplied by a length), also in a parameter.
+
+A ratio is closed by a value with unit only: as its factor or divisor it
+is the fraction (`2cm * 10%` is `0.2cm`). A factor of ratios and numbers
+(`z`) is closed the same way, it is evaluated with the base 1 (`2cm * (1 +
+10%)` is `2.2cm`). A number only scales, the result keeps depending on the
+base (`2 * 30%` is `60%`).
 
 The result must fit the field: a plain number fits everywhere,
 
@@ -3001,7 +3241,7 @@ A point is an expression: a sum of terms combined with `+` and `-`.
 | term | meaning |
 |------|---------|
 | `(100;50)` or `100;50` | vector: the components are separated by `;` |
-| `20@45` | polar vector: length 20 in direction 45° |
+| `20@45` | polar vector: length 20 in direction 45° (0° east, counterclockwise), the same as `polar(20, 45)`; before `@` a length (a number is px: `2cm@0.1turn`), after it an angle (a number is degrees); no percentage, a vector has no base (`10%@45` is an error). A vector like `(x;y)`: an offset added to a point (`a.e + 20@45`), multiplied by numbers (`2 * 20@45`), alone a point relative to the origin |
 | `a` | reference point of element `a`: its `centroid` (the center for symmetric shapes and instances) |
 | `a.<anchor>` | anchor of element `a`, see [Anchors]({{anchors}}) |
 | `s.box.<anchor>` | anchor of element `box` inside the component instance `s` (any depth) |
@@ -3053,7 +3293,8 @@ Point expressions are evaluated during the layout and can use element
 positions and sizes (`mid`, `between`, `polar`, `rotate`, `dist`, `angle`,
 `length`, `x`, `y`, `width`, `height`, `border`), and the numeric functions of
 [expressions]({{built-in-functions}}): `(sqrt(2) * width(a); 0)`. In contrast,
-`${...}` expressions are evaluated before the layout and know no positions.
+`${...}` expressions are evaluated before the layout and know no positions
+and no vectors (`(x;y)`, `20@45`; their pairs `(a, b)` are dimensions).
 
 > **Note:** in YAML flow collections (`[...]`, `{...}`) commas and braces have
 > a meaning, so expressions containing function calls with several arguments
@@ -3643,6 +3884,7 @@ The packages:
 | package | content |
 |---------|---------|
 | [pkg/spec](pkg/spec) | the model of a description and its YAML parsing |
+| [pkg/svgpath](pkg/svgpath) | SVG images as paths (images with `vector: true`) |
 | [pkg/renderer](pkg/renderer) | layout and rendering of a description to SVG |
 | [pkg/frontends](pkg/frontends/frontends.go) | the registry of the frontends (description formats): parsing, translation to YAML and back, conversion |
 | [pkg/frontends/yaml](pkg/frontends/yaml) | the YAML format: parsing, encoding, rendering |
@@ -3668,6 +3910,5 @@ picture is licensed under the [Apache License 2.0](LICENSE).
 Third party content: the flags of
 [flag-icons](https://github.com/lipis/flag-icons) (version 7.10.0, by
 Panayiotis Lipiridis, MIT license, see [lib/flags/svg/LICENSE](lib/flags/svg/LICENSE)):
-the SVG files in [lib/flags/svg](lib/flags/svg) and the flags of the
-library `flags/icons` converted from them; the component `icon` of
-[flags](lib/flags/README.md) loads them by URL.
+the SVG files in [lib/flags/svg](lib/flags/svg), drawn by the component
+`icon` of [flags](lib/flags/README.md).

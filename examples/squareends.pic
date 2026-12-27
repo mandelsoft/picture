@@ -7,14 +7,14 @@ background: white
 gap: 50
 
 component pair(from: string = "a.*", to: string = "b.*", clip: bool = true, hotspot: string = "") {
-  style shape: triangle 60x52 fill: gold stroke: "1.2 darkgoldenrod" opacity: 0.85
-  style center: circle radius: 2 fill: dimgray stroke: none
-  a: style shape
+  type shape: triangle 60x52 fill: gold stroke: "1.2 darkgoldenrod" opacity: 0.85
+  type center: circle radius: 2 fill: dimgray stroke: none
+  a: shape
   # offset so that the line through the centroids passes through the
   # lower left corner of b (slope 26/45 for this triangle)
-  b: style shape at a + (80,80 * 26 / 45)
-  style center at a.centroid
-  style center at b.centroid
+  b: shape at a + (80,80 * 26 / 45)
+  center at a.centroid
+  center at b.centroid
   line from from to to stroke: "1.4 darkslategray" arrow: {size: 10, start: {type: "square", \
       fill: none, clip: clip, hotspot: hotspot}, end: {type: "square", fill: royalblue, \
       clip: clip, hotspot: hotspot}}

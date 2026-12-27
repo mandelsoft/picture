@@ -2,7 +2,7 @@
 # the frame of a group (an element with around) is drawn behind its nodes
 # and kept free of the other nodes
 background: white
-styles:
+types:
   n: {type: circle, radius: 16, fill: aliceblue, stroke: "1 steelblue"}
 elements:
   - name: g
@@ -13,14 +13,14 @@ elements:
       - {members: [a, b, c, d], fill: lavender, stroke: "1 slateblue", corners: {size: 12, style: round}, caption: {value: team A, position: n, anchor: s}}
       - {members: [e, f, g2], fill: honeydew, stroke: "1 seagreen", corners: {size: 12, style: round}, caption: {value: team B, position: n, anchor: s}}
     nodes:
-      - {name: a, style: n, text: a}
-      - {name: e, style: n, text: e}
-      - {name: b, style: n, text: b}
-      - {name: f, style: n, text: f}
-      - {name: c, style: n, text: c}
-      - {name: g2, style: n, text: g}
-      - {name: d, style: n, text: d}
-      - {name: h, style: n, text: h}
+      - {name: a, type: n, text: a}
+      - {name: e, type: n, text: e}
+      - {name: b, type: n, text: b}
+      - {name: f, type: n, text: f}
+      - {name: c, type: n, text: c}
+      - {name: g2, type: n, text: g}
+      - {name: d, type: n, text: d}
+      - {name: h, type: n, text: h}
     edges:
       - {from: a.*, to: b.*}
       - {from: b.*, to: c.*}

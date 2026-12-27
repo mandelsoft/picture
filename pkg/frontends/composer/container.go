@@ -25,14 +25,6 @@ func (c *Container) Typed(typ string, name ...string) *Generic {
 	return addElem(c, NewTyped(typ, name...))
 }
 
-// Styled adds an element using a style, of the Go type of the type of the
-// style (see NewStyled).
-func (c *Container) Styled(s *Style, name ...string) Element {
-	e := NewStyled(s, name...)
-	c.items = append(c.items, e)
-	return e
-}
-
 // Rect adds a rectangle.
 func (c *Container) Rect(name ...string) *Rect { return addElem(c, NewRect(name...)) }
 

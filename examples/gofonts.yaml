@@ -18,7 +18,7 @@ fonts:
   Go: {embed: true}
   Go Mono: {embed: true}
 
-styles:
+types:
   sample:
     type: text
     anchor: w
@@ -30,25 +30,25 @@ styles:
 
 elements:
   - {name: p1, type: point, at: 0;0}
-  - {style: name, at: p1 - (10;0), text: "Go (embedded)"}
-  - {style: sample, at: p1, text: {value: "The quick brown fox jumps over the lazy dog", font: Go}}
+  - {type: name, at: p1 - (10;0), text: "Go (embedded)"}
+  - {type: sample, at: p1, text: {value: "The quick brown fox jumps over the lazy dog", font: Go}}
 
   - {name: p2, type: point, at: p1 - (0;30)}
-  - {style: name, at: p2 - (10;0), text: "Go bold"}
-  - {style: sample, at: p2, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, bold: true}}
+  - {type: name, at: p2 - (10;0), text: "Go bold"}
+  - {type: sample, at: p2, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, bold: true}}
 
   - {name: p3, type: point, at: p2 - (0;30)}
-  - {style: name, at: p3 - (10;0), text: "Go italic"}
-  - {style: sample, at: p3, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, italic: true}}
+  - {type: name, at: p3 - (10;0), text: "Go italic"}
+  - {type: sample, at: p3, text: {value: "The quick brown fox jumps over the lazy dog", font: Go, italic: true}}
 
   - {name: p4, type: point, at: p3 - (0;30)}
-  - {style: name, at: p4 - (10;0), text: "GoText outline bold italic"}
-  - {style: sample, at: p4, text: {value: "The quick brown fox jumps over the lazy dog", font: GoText, bold: true, italic: true, underline: true}}
+  - {type: name, at: p4 - (10;0), text: "GoText outline bold italic"}
+  - {type: sample, at: p4, text: {value: "The quick brown fox jumps over the lazy dog", font: GoText, bold: true, italic: true, underline: true}}
 
   - {name: p5, type: point, at: p4 - (0;30)}
-  - {style: name, at: p5 - (10;0), text: "GoText outline, right aligned"}
-  - {style: sample, at: p5, text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: GoText, align: right}}
+  - {type: name, at: p5 - (10;0), text: "GoText outline, right aligned"}
+  - {type: sample, at: p5, text: {value: "Kerning: AVATAR WAVE Ty.\nsecond line", font: GoText, align: right}}
 
   - {name: p6, type: point, at: p5 - (0;46)}
-  - {style: name, at: p6 - (10;0), text: "Go Mono (embedded)"}
-  - {style: sample, at: p6, text: {value: "The quick brown fox jumps over the lazy dog", font: Go Mono}}
+  - {type: name, at: p6 - (10;0), text: "Go Mono (embedded)"}
+  - {type: sample, at: p6, text: {value: "The quick brown fox jumps over the lazy dog", font: Go Mono}}

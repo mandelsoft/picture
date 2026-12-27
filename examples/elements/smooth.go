@@ -17,9 +17,9 @@ func Smooth() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 
-	d.Triangle().Size(70, 60).Set("smooth", true).Fill("lightcoral").Caption("triangle")
-	d.Hexagon().Size(70, 70).Set("smooth", true).Fill("skyblue").Caption("hexagon")
-	d.Star().Size(80, 80).Set("smooth", true).Fill("gold").Caption("star")
-	d.Polygon().Points([2]any{0, 0}, [2]any{60, 10}, [2]any{80, 50}, [2]any{30, 40}, [2]any{10, 60}).Set("smooth", true).Fill("plum").Caption("points")
+	d.Triangle().Size(70, 60).Set(composer.FieldSmooth, true).Fill("lightcoral").Caption("triangle")
+	d.Hexagon().Size(70, 70).Set(composer.FieldSmooth, true).Fill("skyblue").Caption("hexagon")
+	d.Star().Size(80, 80).Set(composer.FieldSmooth, true).Fill("gold").Caption("star")
+	d.Polygon().Points([2]any{0, 0}, [2]any{60, 10}, [2]any{80, 50}, [2]any{30, 40}, [2]any{10, 60}).Set(composer.FieldSmooth, true).Fill("plum").Caption("points")
 	return d
 }

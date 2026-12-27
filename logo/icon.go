@@ -17,16 +17,16 @@ func Icon() *composer.Document {
 	d.Margin(4)
 	s1 := d.Style("shape")
 	s1.Stroke("none").Shadow(composer.Shadow().DX(0).DY(-1.5).Blur(1.5).Opacity(0.35))
-	s2 := composer.StyleOf[*composer.Line](d, "link")
-	s2.Spec().Stroke("2.4 #9fb0c4").Arrow(map[string]any{"start": map[string]any{"type": "dot", "width": 6, "color": "#cfd8e3"}, "end": map[string]any{"type": "dot", "width": 6, "color": "#cfd8e3"}})
+	t1 := composer.TypeOf[*composer.Line](d, "link")
+	t1.Spec().Stroke("2.4 #9fb0c4").Arrow(map[string]any{"start": map[string]any{"type": "dot", "width": 6, "color": "#cfd8e3"}, "end": map[string]any{"type": "dot", "width": 6, "color": "#cfd8e3"}})
 
 	g1 := d.Group("icon")
 	g1.Square("tile").Side(100).Corners(map[string]any{"size": 24, "style": "round"}).At(d.Pt("0;0")).Stroke("none").Fill(composer.Fill().Gradient(composer.Gradient("#1b2533", "#34465c").Angle(90)))
 	g1.Triangle("tr").Style("shape").Size(34, 30).Corners(map[string]any{"size": 3, "style": "round"}).At(d.Pt("tile.c + (0;21)")).With("c").Fill("gold")
 	g1.Circle("ci").Style("shape").Radius(15).At(d.Pt("tile.c + (-23;-20)")).Fill("tomato")
 	g1.Square("sq").Style("shape").Side(28).Corners(map[string]any{"size": 6, "style": "round"}).At(d.Pt("tile.c + (23;-20)")).Fill("#4f9be0")
-	s2.In(g1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
-	s2.In(g1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
-	s2.In(g1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
+	t1.In(g1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
+	t1.In(g1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
+	t1.In(g1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
 	return d
 }

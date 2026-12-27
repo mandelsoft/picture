@@ -10,18 +10,18 @@
 background: white
 gap: 40
 
-style node: box 70x36 fill: aliceblue stroke: "1.2 steelblue" corners: {size: 6, round}
-style equilibrium: line stroke: "1.3 darkslategray" gap: 4 lanes [
+type node: box 70x36 fill: aliceblue stroke: "1.2 steelblue" corners: {size: 6, round}
+type equilibrium: line stroke: "1.3 darkslategray" gap: 4 lanes [
   arrow: {end: "half-left", size: 10}
   arrow: {end: "half-left", size: 10} reverse
 ]
 
 # an equilibrium between a box and a circle at different heights
-a: "A" style node
+a: node "A"
 b: circle "B" radius: 24 fill: honeydew stroke: "1.2 seagreen" at a.e + (110,-30) with w
 equilibrium from a.* to b.*
 # three lanes on a curved route: arrow, dashed line, reversed arrow
-c: "C" style node at a.s + (0,-70) with n
+c: node "C" at a.s + (0,-70) with n
 d: ellipse "D" 80x40 fill: lavenderblush stroke: "1.2 palevioletred" at c.e + (120,-20) with w
 from c.* to d.* curved via (x(c.e) + 60,y(c.n) + 30) laneGap: 8 lanes [
   arrow stroke: steelblue
@@ -29,8 +29,8 @@ from c.* to d.* curved via (x(c.e) + 60,y(c.n) + 30) laneGap: 8 lanes [
   arrow reverse stroke: crimson
 ]
 # lanes on a manhattan route, a wider gap before the last lane
-e: "E" style node at c.s + (0,-70) with n
-f: "F" style node at e.e + (130,-60) with w
+e: node "E" at c.s + (0,-70) with n
+f: node "F" at e.e + (130,-60) with w
 from e.e to f.n manhattan lanes [
   stroke: "2 seagreen"
   stroke: "2 goldenrod"

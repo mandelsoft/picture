@@ -9,9 +9,10 @@
 # users is placed relative to the frame of the group platform
 background: white
 styles:
-  n: {type: box, size: [56, 26], corners: {size: 6, style: round}, fill: white, stroke: "1 steelblue"}
   outer: {stroke: "1 slategray", fill: whitesmoke, corners: {size: 14, style: round}}
   inner: {stroke: {width: 1, dash: dashed}}
+types:
+  n: {type: box, size: [56, 26], corners: {size: 6, style: round}, fill: white, stroke: "1 steelblue"}
 elements:
   - name: g
     type: graph
@@ -31,17 +32,17 @@ elements:
       - {name: worker, style: inner, fill: lightyellow, members: [queue, jobs], caption: {value: worker}}
     nodes:
       # placed after the layout next to the group platform, at the height of lb
-      - {name: users, style: n, text: users, fill: mistyrose, anchor: e, at: "(x(platform.w) - 50; y(lb))"}
-      - {name: ops, style: n, text: ops, fill: mistyrose}
-      - {name: lb, style: n, text: lb}
-      - {name: gw, style: n, text: gateway}
-      - {name: db, style: n, text: db}
-      - {name: cache, style: n, text: cache}
-      - {name: blob, style: n, text: blob}
-      - {name: ui, style: n, text: ui}
-      - {name: api, style: n, text: api}
-      - {name: queue, style: n, text: queue}
-      - {name: jobs, style: n, text: jobs}
+      - {name: users, type: n, text: users, fill: mistyrose, anchor: e, at: "(x(platform.w) - 50; y(lb))"}
+      - {name: ops, type: n, text: ops, fill: mistyrose}
+      - {name: lb, type: n, text: lb}
+      - {name: gw, type: n, text: gateway}
+      - {name: db, type: n, text: db}
+      - {name: cache, type: n, text: cache}
+      - {name: blob, type: n, text: blob}
+      - {name: ui, type: n, text: ui}
+      - {name: api, type: n, text: api}
+      - {name: queue, type: n, text: queue}
+      - {name: jobs, type: n, text: jobs}
     edges:
       - {from: users.*, to: lb.*}
       - {from: lb.*, to: gw.*}

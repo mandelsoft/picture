@@ -41,18 +41,19 @@ func (n *node) buildInstance(name string, def *spec.Component) error {
 		e.SetOuter(append(append(n.contentFrames(), n.repeats()...), n.scope.nesting()...))
 		return e
 	}
-	mode := strings.ToLower(body.StyleScope)
-	if mode == "" {
-		mode = strings.ToLower(l.doc.StyleScope)
+	// the static chain of the component (its styles and types, those of
+	// the document), the restyles of the instance and the component
+	styles, err := l.rootStyles.WithRestylesOf(n.styles).With(body.Styles, body.Types)
+	if err == nil {
+		styles, err = styles.Restyled(body.Restyle)
 	}
-	var outer *spec.Styles
-	switch mode {
-	case "dynamic":
-		outer = n.styles
-	case "", "static":
-		outer = l.doc.RootStyles()
-	default:
-		return fmt.Errorf("%s: component %q: invalid styleScope %q (use dynamic or static)", n, name, body.StyleScope)
+	if err == nil {
+		// restyles given for the instance by a path, with the names of
+		// the component
+		styles, err = styles.Pending(n.styles)
+	}
+	if err != nil {
+		return fmt.Errorf("%s: component %q: %w", n, name, err)
 	}
 	if len(body.Exports) > 0 {
 		n.exports = map[string]expr.Value{}
@@ -67,7 +68,7 @@ func (n *node) buildInstance(name string, def *spec.Component) error {
 	for alias, path := range body.Refs {
 		refs[alias] = byPath[path]
 	}
-	if err := n.buildContent(fmt.Sprintf("component %q", name), body, outer.With(body.Styles), refs); err != nil {
+	if err := n.buildContent(fmt.Sprintf("component %q", name), body, styles, refs); err != nil {
 		return err
 	}
 	for k := range n.exports {

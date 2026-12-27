@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"html"
 	"os"
+	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"unicode"
@@ -22,10 +24,14 @@ import (
 
 const raw = "https://github.com/mandelsoft/picture/raw/main/"
 
-// writeDoc renders the documentation (README.md) as HTML page for the
-// documentation view of the editor: the headings get the anchors of GitHub
-// (the anchors of the help), relative links refer to the repository.
-func writeDoc(from, to string) error {
+// writeDoc renders the documentation (README.md, or the README.md of a
+// library entry) as HTML page for the documentation view of the editor: the
+// headings get the anchors of GitHub (the anchors of the help), relative
+// links refer to the repository, links to the documentation shown in the
+// view (README.md, lib/<name>/README.md) stay in the view; from is the
+// path in the repository, page the path of the page in the web directory
+// dir.
+func writeDoc(from, dir, page string) error {
 	src, err := os.ReadFile(from)
 	if err != nil {
 		return err
@@ -35,7 +41,7 @@ func writeDoc(from, to string) error {
 		// the explicit anchors of mdref (<a id="name"></a>) are kept, the
 		// headings get the anchors of GitHub (for headings without explicit
 		// anchor)
-		goldmark.WithParserOptions(parser.WithAutoHeadingID(), parser.WithASTTransformers(util.Prioritized(links{}, 100))),
+		goldmark.WithParserOptions(parser.WithAutoHeadingID(), parser.WithASTTransformers(util.Prioritized(links{dir: path.Dir(from), page: path.Dir(page)}, 100))),
 		goldmark.WithRendererOptions(gmhtml.WithUnsafe()),
 	)
 	var body bytes.Buffer
@@ -43,8 +49,12 @@ func writeDoc(from, to string) error {
 	if err := md.Convert(src, &body, parser.WithContext(ctx)); err != nil {
 		return err
 	}
-	page := fmt.Sprintf(docPage, html.EscapeString(help.URL), body.String())
-	return os.WriteFile(to, []byte(page), 0o644)
+	doc := fmt.Sprintf(docPage, html.EscapeString(help.Repository+from), body.String())
+	to := filepath.Join(dir, filepath.FromSlash(page))
+	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(to, []byte(doc), 0o644)
 }
 
 // githubIDs generates the anchors of headings like GitHub.
@@ -77,10 +87,51 @@ func (g *githubIDs) Generate(value []byte, _ ast.NodeKind) []byte {
 func (g *githubIDs) Put(value []byte) { g.seen[string(value)]++ }
 
 // links lets relative links refer to the repository (images to the raw
-// files), and opens other documents in a new window.
-type links struct{}
+// files), and opens other documents in a new window; links to the pages of
+// the documentation view stay in it. dir is the directory of the document
+// in the repository, page the one of the page in the web directory.
+type links struct {
+	dir, page string
+}
 
-func (links) Transform(doc *ast.Document, _ text.Reader, _ parser.Context) {
+// docPages are the pages of the documentation view by the paths of their
+// documents in the repository (path.Match patterns).
+var docPages = []struct{ doc, page string }{
+	{"README.md", "doc.html"},
+	{"lib/*/README.md", ""}, // README.html beside the library entry
+}
+
+// inView returns the URL of the page of a repository document relative to
+// the page of the view, "" for other documents.
+func (t links) inView(doc string) string {
+	for _, p := range docPages {
+		if ok, _ := path.Match(p.doc, doc); ok {
+			target := p.page
+			if target == "" {
+				target = strings.TrimSuffix(doc, ".md") + ".html"
+			}
+			return relPath(t.page, target)
+		}
+	}
+	return ""
+}
+
+// relPath returns the path of target relative to the directory from (both
+// slash separated, relative to the same root).
+func relPath(from, target string) string {
+	f := strings.Split(path.Clean(from), "/")
+	g := strings.Split(target, "/")
+	if path.Clean(from) == "." {
+		f = nil
+	}
+	i := 0
+	for i < len(f) && i < len(g)-1 && f[i] == g[i] {
+		i++
+	}
+	return strings.Repeat("../", len(f)-i) + strings.Join(g[i:], "/")
+}
+
+func (t links) Transform(doc *ast.Document, _ text.Reader, _ parser.Context) {
 	relative := func(d string) bool {
 		return d != "" && !strings.HasPrefix(d, "#") && !strings.Contains(d, "://") && !strings.HasPrefix(d, "mailto:")
 	}
@@ -92,7 +143,16 @@ func (links) Transform(doc *ast.Document, _ text.Reader, _ parser.Context) {
 		case *ast.Link:
 			d := string(l.Destination)
 			if relative(d) {
-				l.Destination = []byte(help.Repository + d)
+				p, anchor, _ := strings.Cut(d, "#")
+				p = path.Join(t.dir, p)
+				if v := t.inView(p); v != "" {
+					if anchor != "" {
+						v += "#" + anchor
+					}
+					l.Destination = []byte(v)
+					break
+				}
+				l.Destination = []byte(help.Repository + path.Join(t.dir, d))
 			}
 			if !strings.HasPrefix(d, "#") {
 				l.SetAttributeString("target", []byte("_blank"))
@@ -100,7 +160,7 @@ func (links) Transform(doc *ast.Document, _ text.Reader, _ parser.Context) {
 			}
 		case *ast.Image:
 			if d := string(l.Destination); relative(d) {
-				l.Destination = []byte(raw + d)
+				l.Destination = []byte(raw + path.Join(t.dir, d))
 			}
 		}
 		return ast.WalkContinue, nil
@@ -122,9 +182,12 @@ const docPage = `<!DOCTYPE html>
   a { color: #2f6fb3; text-decoration: none; }
   a:hover { text-decoration: underline; }
   code { font: 12.5px ui-monospace, SFMono-Regular, Consolas, monospace; background: #f3f4f6; padding: .1em .35em; border-radius: 4px; }
-  pre { background: #f6f8fa; padding: 10px 12px; border-radius: 6px; overflow: auto; }
+  /* wide code blocks and tables widen the page: it scrolls horizontally
+     as a whole (a scroll bar of the block itself is at its end, often
+     out of view) */
+  pre { background: #f6f8fa; padding: 10px 12px; border-radius: 6px; width: max-content; min-width: calc(100%% - 24px); }
   pre code { background: none; padding: 0; }
-  table { border-collapse: collapse; margin: .6em 0; display: block; overflow: auto; }
+  table { border-collapse: collapse; margin: .6em 0; }
   th, td { border: 1px solid #d8dde3; padding: 4px 9px; vertical-align: top; }
   th { background: #f6f8fa; text-align: left; }
   img { max-width: 100%%; }

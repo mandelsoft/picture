@@ -1,21 +1,21 @@
 # Circles and their anchors
 background: white
-styles:
+types:
   dot: {type: circle, radius: 2, fill: crimson, stroke: none}
   name: {type: text, text: {size: 9, color: crimson, padding: 1}}
 
 elements:
   - {name: c, type: circle, radius: 50, fill: {gradient: {type: radial, focus: [0.35, 0.65], stops: [white, lightskyblue]}}, text: c}
-  - {style: dot, at: c.n}
-  - {style: name, at: c.n, anchor: s, text: n}
-  - {style: dot, at: c.ne}
-  - {style: name, at: c.ne, anchor: sw, text: ne}
-  - {style: dot, at: c.e}
-  - {style: name, at: c.e, anchor: w, text: e}
-  - {style: dot, at: c.s}
-  - {style: name, at: c.s, anchor: n, text: s}
-  - {style: dot, at: c.@200}
-  - {style: name, at: c.@200, anchor: e, text: "@200"}
+  - {type: dot, at: c.n}
+  - {type: name, at: c.n, anchor: s, text: n}
+  - {type: dot, at: c.ne}
+  - {type: name, at: c.ne, anchor: sw, text: ne}
+  - {type: dot, at: c.e}
+  - {type: name, at: c.e, anchor: w, text: e}
+  - {type: dot, at: c.s}
+  - {type: name, at: c.s, anchor: n, text: s}
+  - {type: dot, at: c.@200}
+  - {type: name, at: c.@200, anchor: e, text: "@200"}
 
   - {name: d, type: circle, size: 30, at: c.e + (90;80), fill: orange}
   - {type: arrow, from: c.*, to: d.*, text: {value: "c.* -> d.*", size: 9}}

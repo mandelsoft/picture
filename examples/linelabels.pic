@@ -3,14 +3,15 @@
 # centered on the line, at start, middle, end or a percentage of the length.
 background: white
 
-style node: box 56x30 fill: aliceblue stroke: "1.2 steelblue"
-style note: text text: {size: 9, color: dimgray, along}
+style note: text: {size: 9, color: dimgray, along}
 style line: stroke: "1.2 darkslategray" ->
 
-a: "A" style node
-b: "B" style node at a.c + (200,90)
-c: "C" style node at a.c + (200,-60)
-d: "D" style node at a.c + (0,-130)
+type node: box 56x30 fill: aliceblue stroke: "1.2 steelblue"
+
+a: node "A"
+b: node "B" at a.c + (200,90)
+c: node "C" at a.c + (200,-60)
+d: node "D" at a.c + (0,-130)
 # diagonal: start and end labels like multiplicities, a role in the middle
 line from a.* to b.* text: {value: "owns", style: "note"} labels: [{value: 1, style: "note", \
     position: "start"}, {value: "0..*", style: "note", position: "end", below}]

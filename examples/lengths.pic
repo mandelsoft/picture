@@ -9,7 +9,7 @@
 # their default.
 background: white
 
-style hint: text text: {size: 10, color: gray}
+type hint: text text: {size: 10, color: gray}
 
 component tagged(gap = 0, size = 10) {
   r: box 90x30 fill: lightyellow text: {value: "gap ${gap}", size: 10} labels: [{value: "tag", \
@@ -19,9 +19,9 @@ component tagged(gap = 0, size = 10) {
 a: tagged gap: 50% size: 10
 b: tagged gap: 50% size: 24 at a.c + (130,0)
 c: tagged gap: 5 size: 24 at b.c + (130,0)
-"size 10" style hint at a.s + (0,-12)
-"size 24" style hint at b.s + (0,-12)
-"size 24" style hint at c.s + (0,-12)
+hint "size 10" at a.s + (0,-12)
+hint "size 24" at b.s + (0,-12)
+hint "size 24" at c.s + (0,-12)
 # the radius of a pull
 p1: circle "radius 40%" radius: 35 fill: aliceblue pull: [{at: "ne", by: [25, 25], radius: 40%}] \
     at a.c + (0,-120)
@@ -33,7 +33,7 @@ w: box "gap 50%" 100x30 fill: lightblue warp: {points: [[0, 0], [50, 30], [100, 
 # sizes relative to the enclosing group (its size dashed), font sizes
 # relative to the inherited one
 frame: box 180x70 fill: none stroke: {color: silver, dash: [4, 3]} at a.c + (40,-210)
-"group of size [180, 70]" style hint at frame.s + (0,-10)
+hint "group of size [180, 70]" at frame.s + (0,-10)
 g: [
   x: box "50% x 50%" size: (50%, 50%) fill: lightyellow at "-40;0"
   y: circle radius: 50% fill: aliceblue text: {value: "r 50%", size: 80%} at "50;0"

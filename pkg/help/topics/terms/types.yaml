@@ -4,3 +4,15 @@ entries:
     - text: the types with fields (`element`, `stroke`, `fill`, ...)
       section: Help and browser
       anchor: help-and-browser
+    - text: 'named element types: a type with settings and styles, see Types'
+      section: Types
+      anchor: types
+      more: 'Types are named kinds of elements, defined in `types`: an existing type (a built-in type, a component or another type) given by `type`, with settings and styles. An element uses a type with `type: <name>`; it gets the settings of the type, and its own settings override them. So a connector type is used like a line type, and a single setting like the color or the width is given at the element:'
+    - text: named types for the element and its nested elements, see Types
+      section: Types
+      anchor: types
+      more: 'Types are named kinds of elements, defined in `types`: an existing type (a built-in type, a component or another type) given by `type`, with settings and styles. An element uses a type with `type: <name>`; it gets the settings of the type, and its own settings override them. So a connector type is used like a line type, and a single setting like the color or the width is given at the element:'
+    - text: types for the elements, see Types
+      section: Types
+      anchor: types
+      more: 'Types are named kinds of elements, defined in `types`: an existing type (a built-in type, a component or another type) given by `type`, with settings and styles. An element uses a type with `type: <name>`; it gets the settings of the type, and its own settings override them. So a connector type is used like a line type, and a single setting like the color or the width is given at the element:'

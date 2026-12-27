@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/mandelsoft/picture/pkg/font"
 	"github.com/mandelsoft/picture/pkg/geom"
 	"github.com/mandelsoft/picture/pkg/spec"
 )
@@ -177,6 +178,9 @@ func (n *node) applyWarp() error {
 		}
 		return nil
 	}
+	if n.outline != nil {
+		n.pre = &origGeom{outline: n.outline, shape: n.shape, w: n.w, h: n.h, lc: n.lc, verts: append([]geom.Vec(nil), n.verts...)}
+	}
 	switch strings.ToLower(el.AnchorBase) {
 	case "", "result":
 	case "original":
@@ -230,22 +234,22 @@ func (n *node) layOver() error {
 		return fmt.Errorf("%s: warp: %w", n, err)
 	}
 	m.mirror = wp.Mirror
-	warpTexts := n.el.WarpTexts == nil || *n.el.WarpTexts
+	tm := textsOf(n.el, textsAlong)
 	n.warpPath = m.base
 	n.recordMap(m.apply)
 	if n.kind == instKind {
-		return n.warpContent(m.apply, warpTexts)
+		return n.warpContent(m.apply, tm)
 	}
-	if warpTexts && hasText(n.el.Text) {
+	if tm != textsKept && hasText(n.el.Text) {
 		t := n.el.Text
 		if err := n.checkFollow(t); err != nil {
-			return fmt.Errorf("%s: warp: the text is warped (warpTexts: false keeps it): %w", n, err)
+			return fmt.Errorf("%s: warp: the text is warped (warpTexts: keep keeps it): %w", n, err)
 		}
 		if t.Position != "" {
-			return fmt.Errorf("%s: warp: the warped text is centered (position is possible with warpTexts: false)", n)
+			return fmt.Errorf("%s: warp: the warped text is centered (position is possible with warpTexts: keep)", n)
 		}
 	}
-	if err := n.warpShape(m.apply, warpTexts); err != nil {
+	if err := n.warpShape(m.apply, tm); err != nil {
 		return err
 	}
 	// centered at the origin
@@ -258,7 +262,7 @@ func (n *node) layOver() error {
 	n.warpPath = path
 	shift := func(p geom.Vec) geom.Vec { return p.Sub(c) }
 	n.recordMap(shift)
-	return n.warpShape(shift, false)
+	return n.warpShape(shift, textsMoved)
 }
 
 // origGeom is the geometry of a warped or distorted element before, for
@@ -273,15 +277,28 @@ type origGeom struct {
 
 // recordMap records a map of the geometry for the anchors of the original.
 func (n *node) recordMap(f func(geom.Vec) geom.Vec) {
-	o := n.orig
-	if o == nil {
-		return
+	for _, o := range []*origGeom{n.orig, n.pre} {
+		if o == nil {
+			continue
+		}
+		if prev := o.deform; prev != nil {
+			o.deform = func(p geom.Vec) geom.Vec { return f(prev(p)) }
+		} else {
+			o.deform = f
+		}
 	}
-	if prev := o.deform; prev != nil {
-		o.deform = func(p geom.Vec) geom.Vec { return f(prev(p)) }
-	} else {
-		o.deform = f
-	}
+}
+
+// withPre calls f with the geometry before the deformation.
+func (n *node) withPre(f func() error) error {
+	o := n.pre
+	cur := origGeom{outline: n.outline, shape: n.shape, w: n.w, h: n.h, lc: n.lc, verts: n.verts}
+	orig := n.orig
+	n.outline, n.shape, n.w, n.h, n.lc, n.verts, n.orig = o.outline, o.shape, o.w, o.h, o.lc, o.verts, nil
+	defer func() {
+		n.outline, n.shape, n.w, n.h, n.lc, n.verts, n.orig = cur.outline, cur.shape, cur.w, cur.h, cur.lc, cur.verts, orig
+	}()
+	return f()
 }
 
 // originalAnchor returns a geometric anchor (compass, angle, vertex) of
@@ -323,11 +340,40 @@ func (n *node) warpXform() (geom.Xform, bool) {
 // warpShape maps the local geometry of a shape: the outline, the vertices,
 // the center, and the text (if warped: character by character along the
 // mapped center line of the text).
-func (n *node) warpShape(f func(geom.Vec) geom.Vec, warpText bool) error {
+func (n *node) warpShape(f func(geom.Vec) geom.Vec, tm textMap) error {
 	if n.image != nil {
 		return nil
 	}
-	if warpText && hasText(n.el.Text) && n.curvedBlock == nil {
+	if tm == textsKept && n.keptAt == nil && hasText(n.el.Text) && n.el.Text.Position == "" && n.typ != "text" {
+		// the point the text is placed at in the original
+		p, err := n.localAnchor("centroid")
+		if err != nil {
+			return err
+		}
+		n.keptAt = &p
+	}
+	if n.keptAt != nil {
+		p := f(*n.keptAt)
+		n.keptAt = &p
+	}
+	if tm <= textsKept {
+		tm = textsKept
+	}
+	if n.wholeText == nil && tm == textsOutline && hasText(n.el.Text) && n.el.Text.Position == "" {
+		// the text as a whole: its outlines mapped point by point
+		wt, err := n.outlineText()
+		if err != nil {
+			return err
+		}
+		n.wholeText = wt
+	}
+	if n.wholeText != nil {
+		for _, poly := range n.wholeText.polys {
+			for k, p := range poly {
+				poly[k] = f(p)
+			}
+		}
+	} else if tm >= textsAlong && hasText(n.el.Text) && n.curvedBlock == nil {
 		t := n.el.Text
 		if n.checkFollow(t) == nil && t.Position == "" {
 			b, err := n.scope.l.layoutText(t, false, n.styles, n.w)
@@ -342,7 +388,11 @@ func (n *node) warpShape(f func(geom.Vec) geom.Vec, warpText bool) error {
 		}
 	} else {
 		for i := range n.curved {
-			n.curved[i].p = f(n.curved[i].p)
+			if tm >= textsAlong {
+				n.curved[i].mapGlyph(f)
+			} else {
+				n.curved[i].p = f(n.curved[i].p)
+			}
 		}
 	}
 	n.outline = mapPath(n.outline, f)
@@ -361,13 +411,108 @@ func (n *node) warpShape(f func(geom.Vec) geom.Vec, warpText bool) error {
 	return nil
 }
 
+// wholeText is a text mapped as a whole (warpTexts: outline): the
+// outlines of its characters (local coordinates), mapped point by point
+// like the outline of the element.
+type wholeText struct {
+	b     *textBlock
+	polys [][]geom.Vec
+	// bold is the stroke of a synthesized bold
+	bold bool
+}
+
+// outlineText returns the text of the element as outlines for warping it
+// as a whole. Texts of fonts without outlines (the built-in metrics) are
+// drawn with a Go font.
+func (n *node) outlineText() (*wholeText, error) {
+	b, err := n.scope.l.layoutText(n.el.Text, false, n.styles, n.w)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", n, err)
+	}
+	if b.rich != nil {
+		return nil, fmt.Errorf("%s: a text with markup cannot be warped as outline (warpTexts: outline)", n)
+	}
+	fs := b.fs
+	file, italic, bold := fs.font.File, fs.font.SyntheticItalic, fs.font.SyntheticBold
+	if file == nil {
+		file, italic, bold = font.Fallback(fs.bold), fs.italic, false
+	}
+	tl, err := b.topLeft("")
+	if err != nil {
+		return nil, err
+	}
+	res := &wholeText{b: b, bold: bold}
+	// the center of the line box corresponds to dominant-baseline central
+	shift := (file.Ascent() - file.Descent()) / 2 * fs.size
+	maxSeg := math.Max(0.3, fs.size/12)
+	for i, line := range b.lines {
+		w := file.Width(line) * fs.size
+		x0 := tl.X + b.pad
+		switch fs.align {
+		case "middle":
+			x0 = tl.X + b.bw/2 - w/2
+		case "end":
+			x0 = tl.X + b.bw - b.pad - w
+		}
+		base := tl.Y + b.pad + (float64(i)+0.5)*fs.lh + shift
+		cs, err := file.Contours(line, fs.size, x0, base, maxSeg)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", n, err)
+		}
+		for _, c := range cs {
+			poly := make([]geom.Vec, len(c))
+			for k, p := range c {
+				x := p[0]
+				if italic {
+					x -= 0.2 * (p[1] - base)
+				}
+				poly[k] = n.lc.Add(geom.Vec{X: x * fs.sx, Y: p[1] * fs.sy})
+			}
+			res.polys = append(res.polys, poly)
+		}
+	}
+	return res, nil
+}
+
+// textMap selects how the texts of a warped or distorted element are
+// mapped.
+type textMap int
+
+const (
+	// textsMoved: only the geometry is moved (not a warp of the element)
+	textsMoved textMap = iota
+	// textsKept: the texts keep their form, only the point they are
+	// placed at is mapped (warpTexts: keep)
+	textsKept
+	// textsAlong: the characters are set along the mapped center line
+	// (their positions and directions are mapped, not their form)
+	textsAlong
+	// textsOutline: the outlines of the characters are mapped
+	textsOutline
+)
+
+// textsOf returns the mapping of the texts of an element: its own
+// warpTexts, else inherited (def).
+func textsOf(el *spec.Element, def textMap) textMap {
+	if el.WarpTexts == nil {
+		return def
+	}
+	switch *el.WarpTexts {
+	case spec.WarpKeep:
+		return textsKept
+	case spec.WarpOutline:
+		return textsOutline
+	}
+	return textsAlong
+}
+
 // warpContent warps the parts of a group or component instance (inner
 // coordinates); the outline of the element is the warped box of its
 // content.
-func (n *node) warpContent(f func(geom.Vec) geom.Vec, warpTexts bool) error {
+func (n *node) warpContent(f func(geom.Vec) geom.Vec, tm textMap) error {
 	// drawn as a whole (with the path)
 	n.open = false
-	if err := warpScope(n.inner, geom.Identity(), f, warpTexts); err != nil {
+	if err := warpScope(n.inner, geom.Identity(), f, tm); err != nil {
 		return err
 	}
 	n.outline = mapPath(n.outline, f)
@@ -392,40 +537,54 @@ func (n *node) warpContent(f func(geom.Vec) geom.Vec, warpTexts bool) error {
 
 // warpScope warps the elements of a scope; x maps the scope coordinates to
 // the coordinates of the warped element, f warps them.
-func warpScope(s *scope, x geom.Xform, f func(geom.Vec) geom.Vec, warpTexts bool) error {
+// inherited returns the mapping of the texts of a part: its own
+// warpTexts, else that of the warped element (internal moves stay).
+func inherited(c *node, tm textMap) textMap {
+	if tm == textsMoved {
+		return tm
+	}
+	return textsOf(c.el, tm)
+}
+
+func warpScope(s *scope, x geom.Xform, f func(geom.Vec) geom.Vec, tm textMap) error {
 	for _, c := range s.nodes {
 		if c.state == deferred {
 			continue // lines to elements outside of the component
 		}
-		if c.kind != lineKind && c.el.Warpable != nil && !*c.el.Warpable {
-			// not warpable: moved with its center, its form is kept
-			fx := x.Compose(c.frame())
-			d := fx.Invert(f(fx.Apply(c.lc))).Sub(c.lc)
-			if err := c.translate(d); err != nil {
-				return err
-			}
-			continue
+		if err := warpPart(c, x, f, tm); err != nil {
+			return err
 		}
-		switch c.kind {
-		case lineKind:
-			c.warpLine(x, f)
-		case shapeKind:
-			fx := x.Compose(c.frame())
-			if err := c.warpShape(func(p geom.Vec) geom.Vec { return fx.Invert(f(fx.Apply(p))) }, warpTexts); err != nil {
-				return err
-			}
-		case instKind:
-			fx := x.Compose(c.frame())
-			if err := warpScope(c.inner, fx, f, warpTexts); err != nil {
-				return err
-			}
-			local := func(p geom.Vec) geom.Vec { return fx.Invert(f(fx.Apply(p))) }
-			c.outline = mapPath(c.outline, local)
-			c.lc = local(c.lc)
-			c.verts = nil
-			ob := pathBox(c.outline.Flat)
-			c.w, c.h = ob.Width(), ob.Height()
+	}
+	return nil
+}
+
+// warpPart warps an element by f given in the coordinates x maps from.
+func warpPart(c *node, x geom.Xform, f func(geom.Vec) geom.Vec, tm textMap) error {
+	if c.kind != lineKind && c.el.Warpable != nil && !*c.el.Warpable {
+		// not warpable: moved with its center, its form is kept
+		fx := x.Compose(c.frame())
+		d := fx.Invert(f(fx.Apply(c.lc))).Sub(c.lc)
+		return c.translate(d)
+	}
+	switch c.kind {
+	case lineKind:
+		c.warpLine(x, f)
+	case shapeKind:
+		fx := x.Compose(c.frame())
+		if err := c.warpShape(func(p geom.Vec) geom.Vec { return fx.Invert(f(fx.Apply(p))) }, inherited(c, tm)); err != nil {
+			return err
 		}
+	case instKind:
+		fx := x.Compose(c.frame())
+		if err := warpScope(c.inner, fx, f, inherited(c, tm)); err != nil {
+			return err
+		}
+		local := func(p geom.Vec) geom.Vec { return fx.Invert(f(fx.Apply(p))) }
+		c.outline = mapPath(c.outline, local)
+		c.lc = local(c.lc)
+		c.verts = nil
+		ob := pathBox(c.outline.Flat)
+		c.w, c.h = ob.Width(), ob.Height()
 	}
 	return nil
 }
@@ -531,12 +690,12 @@ func (n *node) distort() error {
 			return p.Add(by.Mul(w * w))
 		})
 	}
-	warpTexts := el.WarpTexts == nil || *el.WarpTexts
+	tm := textsOf(el, textsAlong)
 	n.recordMap(apply)
 	if n.kind == instKind {
-		return n.warpContent(apply, warpTexts)
+		return n.warpContent(apply, tm)
 	}
-	return n.warpShape(apply, warpTexts)
+	return n.warpShape(apply, tm)
 }
 
 // translate moves the local geometry of an element (and the parts of a
@@ -545,10 +704,10 @@ func (n *node) translate(d geom.Vec) error {
 	move := func(p geom.Vec) geom.Vec { return p.Add(d) }
 	switch n.kind {
 	case shapeKind:
-		return n.warpShape(move, false)
+		return n.warpShape(move, textsMoved)
 	case instKind:
 		fx := n.frame()
-		if err := warpScope(n.inner, fx, func(q geom.Vec) geom.Vec { return fx.Apply(fx.Invert(q).Add(d)) }, false); err != nil {
+		if err := warpScope(n.inner, fx, func(q geom.Vec) geom.Vec { return fx.Apply(fx.Invert(q).Add(d)) }, textsMoved); err != nil {
 			return err
 		}
 		n.outline = mapPath(n.outline, move)

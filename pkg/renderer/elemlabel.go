@@ -71,11 +71,42 @@ func (s *scope) placeLabel(n *node) error {
 	}
 	// the box center in text coordinates (y down)
 	p := lb.x.Apply(lb.tl.Add(geom.Vec{X: b.bw / 2, Y: b.bh / 2}))
+	// a label of a warped or distorted element (without position): placed
+	// at the element before the deformation and mapped like a text
+	var warp func(geom.Vec) geom.Vec
+	if pre := host.pre; pre != nil && pre.deform != nil && t.Position == "" {
+		var lo *label
+		if err := host.withPre(func() error {
+			var err error
+			lo, err = host.placeBlock(&t, b, geom.Identity(), false)
+			return err
+		}); err != nil {
+			return err
+		}
+		po := lo.x.Apply(lo.tl.Add(geom.Vec{X: b.bw / 2, Y: b.bh / 2}))
+		hf := host.frame()
+		g := func(v geom.Vec) geom.Vec { return hf.Apply(pre.deform(hf.Invert(v))) }
+		switch textsOf(host.el, textsAlong) {
+		case textsKept:
+			p = g(po)
+		case textsAlong:
+			// moved and turned with the direction of the mapped center line
+			p = g(po)
+			if jx, _ := jacobian(pre.deform, hf.Invert(po)); jx.Len() > 1e-9 {
+				n.rot += jx.Angle()
+			}
+		case textsOutline:
+			p, warp = po, g
+		}
+	}
 	n.rot += lb.x.Rot
 	n.scale *= lb.x.S
 	if t.Upright != nil && *t.Upright {
 		n.upright = true
 	}
 	n.center = p.Sub(c0.Mul(n.scale).Rotate(n.rot))
+	if warp != nil {
+		return warpPart(n, geom.Identity(), warp, inherited(n, textsOutline))
+	}
 	return nil
 }
