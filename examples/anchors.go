@@ -27,7 +27,7 @@ func Anchors() *composer.Document {
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
 	t1.Spec().Radius(3).Fill("crimson").Stroke("none")
 	t2 := composer.TypeOf[*composer.TextBox](d, "tag")
-	t2.Spec().Text(composer.Text(nil).Size(8).Color("crimson"))
+	t2.Spec().Text(map[string]any{"size": 8, "color": "crimson"})
 
 	// compass anchors and the center of a box
 	d.Box("box").Style("shape").Size(100, 50).Caption(composer.Text("compass anchors").Gap(14))

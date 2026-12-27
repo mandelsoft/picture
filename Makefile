@@ -18,7 +18,7 @@
 GO  ?= go
 EXE := $(shell $(GO) env GOEXE)
 
-.PHONY: all build test vet generate check web web-test serve clean
+.PHONY: all build test vet generate check web web-test serve edit goland clean
 
 all: build test generate
 
@@ -44,6 +44,20 @@ web:
 # serve the web pages at http://localhost:8080/ (the library is loaded by URL)
 serve: web
 	$(GO) run ./hack/serve
+
+# edit a local description file in the browser: make edit FILE=diagram.yaml
+# (saves into the file, opens the other files of its directory)
+edit: web
+	$(GO) run ./hack/serve -edit $(FILE)
+
+# the GoLand plugin (ide/goland/build/distributions), see ide/goland/README.md;
+# Gradle needs a JDK 17 or later: by default the runtime of the GoLand given
+# by localPlatform in ide/goland/gradle.properties, else JAVA_HOME, or
+# make goland JDK=<dir>
+GOLAND_HOME ?= $(shell sed -n s/^localPlatform=//p ide/goland/gradle.properties)
+JDK ?= $(shell test -x "$(GOLAND_HOME)/jbr/bin/java" -o -x "$(GOLAND_HOME)/jbr/bin/java.exe" && echo "$(GOLAND_HOME)/jbr")
+goland: web
+	cd ide/goland && $(if $(JDK),JAVA_HOME="$(JDK)" )./gradlew buildPlugin
 
 web-test: web
 	node web/test/render.test.js

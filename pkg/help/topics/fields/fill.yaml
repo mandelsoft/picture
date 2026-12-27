@@ -15,7 +15,11 @@ fields:
       doc: ""
     - name: pattern
       doc: is a named pattern (see the pattern list); Color is its foreground and Background its background color.
+    - name: rotate
+      doc: rotates a pattern or bitmap (an angle).
     - name: rule
       doc: 'decides which parts of a path with several or intersecting subpaths are inside: nonzero (default) or evenodd (rings inside rings alternate, holes without reversed direction).'
     - name: scale
       doc: ""
+    - name: tile
+      doc: 'is a pattern of an element repeated over the area (also given as pattern: {element: ...}).'

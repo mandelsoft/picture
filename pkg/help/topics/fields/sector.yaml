@@ -3,6 +3,8 @@ type: Sector
 fields:
     - name: center
       doc: ""
+    - name: chord
+      doc: closes the arc with the chord between its ends instead of the rays to the center (a circular segment).
     - name: from
       doc: ""
     - name: inner

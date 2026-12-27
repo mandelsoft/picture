@@ -17,7 +17,7 @@ func Linelabels() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	s1 := d.Style("note")
-	s1.Text(composer.Text(nil).Size(9).Color("dimgray").Along())
+	s1.Text(map[string]any{"size": 9, "color": "dimgray", "along": true})
 	s2 := d.Style("line")
 	s2.Stroke("1.2 darkslategray").Arrow("end")
 	t1 := composer.TypeOf[*composer.Rect](d, "node", "box")

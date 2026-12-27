@@ -35,6 +35,23 @@ elements:
 		Expect(svg).NotTo(ContainSubstring("data-src-in"))
 	})
 
+	It("give the positions of the elements of styles and types, in the stack of the element using them", func() {
+		doc := Must(spec.Parse([]byte(`styles:
+  shapes:
+    elements: [{type: box}]
+types:
+  pair:
+    type: align
+    elements: [{type: circle}]
+elements:
+  - {type: align, style: shapes}
+  - {type: pair, at: (0;80)}
+`)))
+		svg := string(Must(renderer.Render(doc, renderer.Options{SourcePositions: true})))
+		Expect(svg).To(ContainSubstring(`data-src="3:16" data-type="box" data-stack="[{&#34;src&#34;:&#34;9:5&#34;,&#34;type&#34;:&#34;align&#34;}]"`))
+		Expect(svg).To(ContainSubstring(`data-src="7:16" data-type="circle" data-stack="[{&#34;src&#34;:&#34;10:5&#34;,&#34;type&#34;:&#34;align&#34;}]"`))
+	})
+
 	It("list the components, also those of named includes, for the completion", func() {
 		svg := string(Must(renderer.Render(Must(spec.Parse([]byte(`
 include: [{name: flags, ref: flags}]

@@ -39,6 +39,14 @@ func (a *Align) Shadow(v ...any) *Align {
 	return a.set(FieldShadow, v[0])
 }
 
+// Glow enables the default glow, or sets a color or a GlowSpec.
+func (a *Align) Glow(v ...any) *Align {
+	if len(v) == 0 {
+		return a.set(FieldGlow, true)
+	}
+	return a.set(FieldGlow, v[0])
+}
+
 func init() {
 	RegisterElementType("align", NewAlign)
 }

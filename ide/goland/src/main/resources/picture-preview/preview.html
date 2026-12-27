@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>picture preview</title>
+<!-- the preview of the GoLand plugin: the picture, the nesting stack of a
+     clicked element and the errors; files are read by the IDE (ideQuery) -->
+<style>
+  :root { --line: #d8dde3; --muted: #656d76; --accent: #2f6fb3; --error: #b42318; --ok: #1a7f37;
+          --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; display: flex; flex-direction: column; }
+  #pic { flex: 1; min-height: 40px; overflow: auto; display: grid; place-items: center; padding: 16px;
+         background: repeating-conic-gradient(#eef0f3 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  #pic.stale svg { opacity: 0.45; }
+  #pic [data-src] { cursor: pointer; }
+  #pic .hover { outline: 1px dashed #2f6fb3; }
+  #pic .current { filter: drop-shadow(0 0 2px #e8590c) drop-shadow(0 0 4px #e8590c); }
+  #stack { border-top: 1px solid var(--line); background: #fff; padding: 4px 8px; font-size: 12px; min-height: 28px;
+           display: flex; flex-wrap: wrap; align-items: center; gap: 2px; color: var(--muted); }
+  #stack .frame { border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; background: #fff; color: #1f2328; cursor: pointer; }
+  #stack .frame:hover { border-color: var(--accent); color: var(--accent); }
+  #stack .frame.on { background: #fff1e6; border-color: #e8590c; color: #b8440a; }
+  #stack .frame.ext { color: var(--muted); background: #f6f7f9; border-style: dashed; }
+  #stack .frame.none { cursor: default; }
+  #stack .frame small { color: var(--muted); margin-left: 4px; }
+  #stack .hint { font-style: italic; }
+  #divider { height: 5px; cursor: row-resize; background: var(--line); }
+  #divider:hover, #divider.drag { background: var(--accent); }
+  #messages { height: var(--msg, 110px); overflow: auto; background: #fff; font: 12px/1.5 var(--mono); }
+  #messages .row { padding: 2px 10px; border-bottom: 1px solid #f0f2f4; white-space: pre-wrap; }
+  #messages .error { color: var(--error); }
+  #messages .ok { color: var(--ok); }
+  #messages .error[data-line] { cursor: pointer; }
+  #messages .error[data-line]:hover { background: #fdecea; }
+</style>
+</head>
+<body>
+<div id="pic"></div>
+<div id="stack"><span class="hint">click an element of the picture: its nesting is shown here</span></div>
+<div id="divider" title="drag to resize"></div>
+<div id="messages"><div class="row ok">loading the renderer …</div></div>
+
+<script src="wasm_exec.js"></script>
+<script src="picture.wasm.js"></script>
+<script src="picture.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let picture = null, last = null, stack = [], loadedURLs = [], renderCount = 0;
+
+// the files of the descriptions (file:// URLs) are read by the IDE
+const browserFetch = window.fetch ? window.fetch.bind(window) : null;
+window.fetch = async (url, opts) => {
+  if (typeof url === "string" && url.startsWith("file:") && window.ideQuery) {
+    const r = JSON.parse(await window.ideQuery(JSON.stringify({ op: "read", url })));
+    if (!r.ok) return { ok: false, status: 404, statusText: r.error || "not found", headers: { get: () => null } };
+    const bytes = () => {
+      const s = atob(r.data);
+      const u = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      return u.buffer;
+    };
+    return {
+      ok: true, status: 200,
+      headers: { get: (h) => (h.toLowerCase() === "content-type" ? r.type || "" : null) },
+      text: async () => (r.text !== undefined ? r.text : atob(r.data)),
+      arrayBuffer: async () => (r.data !== undefined ? bytes() : new TextEncoder().encode(r.text).buffer),
+    };
+  }
+  return browserFetch(url, opts);
+};
+const ask = (o) => window.ideQuery ? window.ideQuery(JSON.stringify(o)) : Promise.resolve("{}");
+
+function message(cls, text, line, col) {
+  const row = document.createElement("div");
+  row.className = "row " + cls;
+  row.textContent = text;
+  if (line && last) {
+    row.dataset.line = line;
+    row.title = "go to line " + line;
+    row.onclick = () => ask({ op: "open", url: last.base, line, col: col || 1 });
+  }
+  $("messages").appendChild(row);
+}
+
+// the API of the IDE
+window.ide = {
+  // render renders a description: {text, format, base, library}
+  async render(req) {
+    last = req;
+    if (!picture) return;
+    const n = ++renderCount;
+    const t0 = performance.now();
+    const opts = { input: req.format, sourcePositions: true, base: req.base };
+    if (req.library) opts.library = req.library;
+    try {
+      const svg = await picture.renderAsync(req.text, opts);
+      if (n !== renderCount) return;
+      $("messages").innerHTML = "";
+      $("pic").innerHTML = svg;
+      $("pic").classList.remove("stale");
+      message("ok", "rendered in " + Math.round(performance.now() - t0) + " ms");
+      loadedURLs = picture.loaded.filter((u) => u.startsWith("file:"));
+      ask({ op: "loaded", urls: loadedURLs });
+      ask({ op: "errors", stamp: req.stamp, errors: [] });
+    } catch (e) {
+      if (n !== renderCount) return;
+      $("messages").innerHTML = "";
+      $("pic").classList.add("stale");
+      // the errors of the description itself are marked in the editor
+      const errors = [];
+      for (const l of e.message.split("\n")) {
+        const m = /line (\d+)(?::(\d+))?/.exec(l);
+        message("error", l, m && +m[1], m && m[2] && +m[2]);
+        const own = /^line (\d+)(?::(\d+))?: (.*)$/.exec(l);
+        if (own) errors.push({ line: +own[1], col: own[2] ? +own[2] : 0, message: own[3] });
+        else if (l.trim() && !m) errors.push({ line: 0, col: 0, message: l });
+      }
+      ask({ op: "errors", stamp: req.stamp, errors });
+    }
+  },
+  // notice shows a message of the IDE (a file cannot be opened)
+  notice(text) {
+    message("error", text);
+  },
+  // drop forgets a loaded file (changed)
+  drop(url) {
+    if (picture) delete picture.includes[url];
+  },
+  // caret highlights the elements of a line of the description or of an
+  // included one (url)
+  caret(c) {
+    for (const el of $("pic").querySelectorAll(".current")) el.classList.remove("current");
+    // an element of the line, also an instance (a frame of the stack of its parts)
+    const at = (f) => f.line === c.line && (c.url ? f.in && urlOfEntry(f.in) === c.url : !f.in);
+    for (const el of $("pic").querySelectorAll("[data-src]")) {
+      if (Picture.stackOf(el).some(at)) el.classList.add("current");
+    }
+  },
+};
+
+// urlOfEntry returns the URL of the included description of an entry of
+// include (flags, lib/cloud.yaml, ../x) among the loaded ones, or ""
+function urlOfEntry(entry) {
+  const e = entry.replace(/\.(ya?ml|pic|json)$/i, "").replace(/^(\.\.?\/)+/, "");
+  const lastName = e.split("/").pop();
+  for (const u of loadedURLs) {
+    const p = u.split("?")[0].replace(/\.(ya?ml|pic|json)$/i, "");
+    if (p.endsWith("/" + e) || p.endsWith("/" + e + "/" + lastName)) return u;
+  }
+  return "";
+}
+
+// picture -> description: a click selects the description of the element
+// (the innermost one written in the description), the stack shows the nesting
+$("pic").onclick = (e) => {
+  const s = Picture.sourceOf(e.target);
+  if (!s) return;
+  stack = Picture.stackOf(s.element);
+  let i = stack.length - 1;
+  while (i > 0 && stack[i].in) i--;
+  showStack(i);
+};
+$("pic").onmouseover = (e) => {
+  for (const el of $("pic").querySelectorAll(".hover")) el.classList.remove("hover");
+  const s = Picture.sourceOf(e.target);
+  if (s) s.element.classList.add("hover");
+};
+
+function showStack(i) {
+  const bar = $("stack");
+  bar.innerHTML = "";
+  stack.forEach((f, k) => {
+    if (k > 0) bar.appendChild(Object.assign(document.createElement("span"), { textContent: "›" }));
+    const b = document.createElement("span");
+    const url = f.in ? urlOfEntry(f.in) : "";
+    b.className = "frame" + (f.in ? " ext" : "") + (k === i ? " on" : "") + (f.in && !url ? " none" : "");
+    b.textContent = f.id ? f.id.split(".").pop() : f.type || "element";
+    const info = document.createElement("small");
+    info.textContent = (f.component ? f.component : f.type || "") + (f.in ? " · in " + f.in : " · line " + f.line);
+    b.appendChild(info);
+    b.title = f.in ? "defined in " + f.in + ", line " + f.line + " (click to open)" : "go to line " + f.line;
+    b.onclick = () => showStack(k);
+    bar.appendChild(b);
+  });
+  const f = stack[i];
+  if (!f || !last) return;
+  const url = f.in ? urlOfEntry(f.in) : last.base;
+  if (url) ask({ op: "open", url, line: f.line, col: f.column });
+  else message("error", "the file of the included description " + f.in + " is unknown");
+  highlightFrame(i);
+}
+
+// highlightFrame highlights the elements of the frame i of the stack, only
+// in the same enclosing instances
+function highlightFrame(i) {
+  for (const el of $("pic").querySelectorAll(".current")) el.classList.remove("current");
+  const same = (a, b) => a.src === b.src && a.id === b.id;
+  for (const el of $("pic").querySelectorAll("[data-src]")) {
+    const st = Picture.stackOf(el);
+    if (st.length > i && stack.slice(0, i + 1).every((f, k) => same(st[k], f))) el.classList.add("current");
+  }
+}
+
+// the divider between the picture and the messages
+$("divider").onmousedown = (e) => {
+  e.preventDefault();
+  $("divider").classList.add("drag");
+  const move = (ev) => document.body.style.setProperty("--msg", Math.max(30, window.innerHeight - ev.clientY - 3) + "px");
+  const up = () => {
+    $("divider").classList.remove("drag");
+    window.removeEventListener("mousemove", move);
+    window.removeEventListener("mouseup", up);
+  };
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", up);
+};
+
+Picture.load().then((p) => {
+  picture = p;
+  $("messages").innerHTML = "";
+  if (last) window.ide.render(last);
+}).catch((e) => {
+  $("messages").innerHTML = "";
+  message("error", "cannot load the renderer: " + e.message);
+});
+</script>
+</body>
+</html>

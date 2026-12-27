@@ -165,6 +165,32 @@ func (nd *node) bbox(x geom.Xform, shadow bool, draw ...bool) (geom.Rect, error)
 			bb.Add(fx.Apply(p))
 		}
 	}
+	clips, err := nd.clips()
+	if err != nil {
+		return bb, err
+	}
+	for _, c := range clips {
+		if c.invert || c.mask {
+			continue
+		}
+		// the drawing is clipped: at most the box of the clip path
+		var cb geom.Rect
+		cx := x.Compose(c.x)
+		for _, p := range c.path.Flat {
+			cb.Add(cx.Apply(p))
+		}
+		if !bb.Valid {
+			continue
+		}
+		bb = geom.Rect{
+			Min:   geom.Vec{X: math.Max(bb.Min.X, cb.Min.X), Y: math.Max(bb.Min.Y, cb.Min.Y)},
+			Max:   geom.Vec{X: math.Min(bb.Max.X, cb.Max.X), Y: math.Min(bb.Max.Y, cb.Max.Y)},
+			Valid: true,
+		}
+		if bb.Max.X < bb.Min.X || bb.Max.Y < bb.Min.Y {
+			bb = geom.Rect{}
+		}
+	}
 	lbs, err := nd.labels(x, dr)
 	if err != nil {
 		return bb, err
@@ -180,6 +206,13 @@ func (nd *node) bbox(x geom.Xform, shadow bool, draw ...bool) (geom.Rect, error)
 			return bb, fmt.Errorf("%s: %w", nd, err)
 		}
 		bb.Union(bb.Shift(geom.Vec{X: sh.dx, Y: sh.dy}).Expand(2 * sh.blur))
+	}
+	if shadow && nd.el.Glow.IsEnabled() {
+		gl, err := glowOf(nd.el.Glow)
+		if err != nil {
+			return bb, fmt.Errorf("%s: %w", nd, err)
+		}
+		bb = bb.Expand(gl.radius)
 	}
 	return bb, nil
 }
@@ -230,7 +263,13 @@ func (r *renderer) element(nd *node) error {
 	if el.Opacity != nil {
 		b.WriteString(opacityAttr("opacity", *el.Opacity))
 	}
-	if el.Shadow.IsEnabled() {
+	if el.Glow.IsEnabled() {
+		id, err := r.glowFilter(el.Glow, el.Shadow)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(b, ` filter="url(#%s)"`, id)
+	} else if el.Shadow.IsEnabled() {
 		id, err := r.shadowFilter(el.Shadow)
 		if err != nil {
 			return err
@@ -238,6 +277,58 @@ func (r *renderer) element(nd *node) error {
 		fmt.Fprintf(b, ` filter="url(#%s)"`, id)
 	}
 	b.WriteString(">\n")
+	fadeAll := false
+	fade := ""
+	if el.Fade != nil {
+		var err error
+		if fade, fadeAll, err = r.fadeMask(nd); err != nil {
+			return fmt.Errorf("%s: %w", nd, err)
+		}
+		fmt.Fprintf(b, `<g mask="url(#%s)">`+"\n", fade)
+	}
+	clips, err := nd.clips()
+	if err != nil {
+		return err
+	}
+	for _, c := range clips {
+		x := nd.scope.drawXform().Compose(c.x)
+		blur := ""
+		if c.blur > 0 {
+			erode := ""
+			if c.erode > 0 {
+				erode = fmt.Sprintf(`<feMorphology operator="erode" radius="%s"/>`, n(c.erode))
+			}
+			blur = fmt.Sprintf(` filter="url(#%s)"`, r.def("blur", fmt.Sprintf(`<filter id="@ID@" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">%s<feGaussianBlur stdDeviation="%s"/></filter>`+"\n", erode, n(c.blur))))
+		}
+		if c.mask || blur != "" {
+			// the cut off part dimmed: the outside (or with invert the
+			// region) with the opacity
+			const big = ` x="-100000" y="-100000" width="200000" height="200000"`
+			var m string
+			switch {
+			case !c.mask:
+				// a clip with a soft edge
+				rule := ""
+				if c.invert {
+					rule = ` fill-rule="evenodd"`
+				}
+				m = `<path d="` + c.path.D() + `"` + attr("transform", x.SVG()) + ` fill="white"` + rule + blur + `/>`
+			case c.invert:
+				m = `<rect` + big + ` fill="white"/><path d="` + c.path.D() + `"` + attr("transform", x.SVG()) + ` fill="black"` + opacityAttr("fill-opacity", 1-c.opacity) + blur + `/>`
+			default:
+				m = `<rect` + big + ` fill="white"` + opacityAttr("fill-opacity", c.opacity) + `/><path d="` + c.path.D() + `"` + attr("transform", x.SVG()) + ` fill="white"` + blur + `/>`
+			}
+			mid := r.def("mask", `<mask id="@ID@" maskUnits="userSpaceOnUse"`+big+`>`+m+`</mask>`+"\n")
+			fmt.Fprintf(b, `<g mask="url(#%s)">`+"\n", mid)
+			continue
+		}
+		rule := ""
+		if c.invert {
+			rule = ` clip-rule="evenodd"`
+		}
+		cid := r.def("clip", `<clipPath id="@ID@"><path d="`+c.path.D()+`"`+attr("transform", x.SVG())+rule+`/></clipPath>`+"\n")
+		fmt.Fprintf(b, `<g clip-path="url(#%s)">`+"\n", cid)
+	}
 
 	switch nd.kind {
 	case shapeKind:
@@ -300,10 +391,18 @@ func (r *renderer) element(nd *node) error {
 					ls.width = par.widths[i]
 					fmt.Fprintf(b, `<path d="%s" fill="none"%s/>`+"\n", polyD(pts, nd.path.Closed), ls.attrs())
 				}
+				r.heads(nd, st)
+			} else if g := strokeAlong(st); g != nil {
+				if fill != ` fill="none"` {
+					fmt.Fprintf(b, `<path d="%s"%s stroke="none"/>`+"\n", d, fill)
+				}
+				if err := r.alongLine(nd, st, g); err != nil {
+					return err
+				}
 			} else {
 				fmt.Fprintf(b, `<path d="%s"%s%s/>`+"\n", d, fill, st.attrs())
+				r.heads(nd, st)
 			}
-			r.heads(nd, st)
 			b.WriteString("</g>\n")
 		}
 		for _, h := range nd.heads {
@@ -322,8 +421,29 @@ func (r *renderer) element(nd *node) error {
 		}
 		fmt.Fprintf(b, `<path d="%s"%s fill="none"%s/>`+"\n", polyD(nd.warpPath, false), attr("transform", x.SVG()), st.attrs())
 	}
+	for range clips {
+		b.WriteString("</g>\n")
+	}
+	for _, c := range clips {
+		if c.border == nil {
+			continue
+		}
+		// the edge of the crop region
+		st, err := strokeOf(el.Crop.Border, true)
+		if err != nil {
+			return fmt.Errorf("%s: crop: border: %w", nd, err)
+		}
+		x := nd.scope.drawXform().Compose(c.x)
+		fmt.Fprintf(b, `<path d="%s"%s fill="none"%s/>`+"\n", c.border.D(), attr("transform", x.SVG()), st.attrs())
+	}
+	if fade != "" && !fadeAll {
+		b.WriteString("</g>\n")
+	}
 	if err := r.labels(nd); err != nil {
 		return err
+	}
+	if fade != "" && fadeAll {
+		b.WriteString("</g>\n")
 	}
 	b.WriteString("</g>\n")
 	return nil
@@ -351,7 +471,33 @@ func (r *renderer) heads(nd *node, st strokeStyle) {
 		if h.symbol != nil {
 			continue
 		}
+		r.head(b, h, st, "", 0, false)
+	}
+}
+
+// head draws a head of a line; paint replaces the paint of the line (for
+// gradients along a line), extra widens outlined heads, with mask the head
+// is drawn filled and stroked (masks).
+func (r *renderer) head(b *strings.Builder, h *head, st strokeStyle, with string, extra float64, mask bool) {
+	{
+		if mask {
+			for _, pl := range h.polys {
+				fmt.Fprintf(b, `<path d="%s" fill="%s" stroke="%[2]s" stroke-width="%s" stroke-linejoin="round"/>`+"\n", polyD(pl.pts, pl.closed), with, n(st.width+extra))
+			}
+			if h.circle {
+				fmt.Fprintf(b, `<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%[4]s" stroke-width="%s"/>`+"\n", n(h.c.X), n(h.c.Y), n(h.r), with, n(st.width+extra))
+			}
+			return
+		}
 		col, op := st.color, st.opacity
+		if strings.HasPrefix(with, "url(#") && h.color == nil {
+			// a paint server
+			st.url, op = strings.TrimSuffix(strings.TrimPrefix(with, "url(#"), ")"), 1
+		} else if with != "" && h.color == nil {
+			c, _ := color.Parse(with)
+			col, op = c, 1
+			st.url = ""
+		}
 		if h.color != nil {
 			col, op = *h.color, h.color.A
 		}
@@ -416,6 +562,12 @@ func (r *renderer) fillPaint(fl *spec.Fill) (string, error) {
 			return "", err
 		}
 		return fmt.Sprintf(` fill="url(#%s)"%s`, id, opacityAttr("fill-opacity", op)), nil
+	case fl.Tile != nil:
+		id, err := r.tile(fl)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf(` fill="url(#%s)"%s`, id, opacityAttr("fill-opacity", op)), nil
 	case fl.Pattern != "" || len(fl.Bitmap) > 0:
 		id, err := r.pattern(fl)
 		if err != nil {
@@ -461,6 +613,9 @@ func (r *renderer) gradientIn(g *spec.Gradient, box *geom.Rect) (string, error) 
 	typ, err := gradientType(g)
 	if err != nil {
 		return "", err
+	}
+	if pathMode(typ) != "" {
+		return "", fmt.Errorf("gradient: %s is only possible for strokes", typ)
 	}
 	if typ == "conic" {
 		if box == nil {
@@ -519,7 +674,11 @@ func (r *renderer) pattern(fl *spec.Fill) (string, error) {
 	}
 	w, h := float64(len(bits[0]))*s, float64(len(bits))*s
 	var b strings.Builder
-	fmt.Fprintf(&b, `<pattern id="@ID@" patternUnits="userSpaceOnUse" width="%s" height="%s">`, n(w), n(h))
+	tr := ""
+	if rot := spec.AngleOf(fl.Rotate, 0); rot != 0 {
+		tr = attr("patternTransform", geom.Xform{Rot: rot, S: 1}.SVG())
+	}
+	fmt.Fprintf(&b, `<pattern id="@ID@" patternUnits="userSpaceOnUse" width="%s" height="%s"%s>`, n(w), n(h), tr)
 	if !bg.None {
 		fmt.Fprintf(&b, `<rect width="%s" height="%s" fill="%s"%s/>`, n(w), n(h), bg.Hex(), opacityAttr("fill-opacity", bg.A))
 	}
@@ -566,6 +725,47 @@ func (r *renderer) shadowFilter(s *spec.Shadow) (string, error) {
 	return r.def("shadow", b.String()), nil
 }
 
+// glowFilter returns the filter of a glow, together with the shadow of the
+// element if it has one: the glow is a widened and blurred copy of the
+// element in the color of the glow behind it (and behind the shadow).
+func (r *renderer) glowFilter(g *spec.Glow, s *spec.Shadow) (string, error) {
+	gl, err := glowOf(g)
+	if err != nil {
+		return "", err
+	}
+	var sh *shadowStyle
+	if s.IsEnabled() {
+		v, err := shadowOf(s)
+		if err != nil {
+			return "", err
+		}
+		sh = &v
+	}
+	ext := 2*gl.radius + 10
+	if sh != nil {
+		ext += math.Abs(sh.dx) + math.Abs(sh.dy) + 3*sh.blur
+	}
+	region := r.canvas.Expand(ext)
+	var b strings.Builder
+	fmt.Fprintf(&b, `<filter id="@ID@" filterUnits="userSpaceOnUse" x="%s" y="%s" width="%s" height="%s" color-interpolation-filters="sRGB">`,
+		n(region.Min.X), n(region.Min.Y), n(region.Width()), n(region.Height()))
+	// widened by a third of the radius, blurred over the rest
+	fmt.Fprintf(&b, `<feMorphology in="SourceAlpha" operator="dilate" radius="%s"/><feGaussianBlur stdDeviation="%s" result="glowa"/>`, n(gl.radius/3), n(gl.radius/3))
+	fmt.Fprintf(&b, `<feFlood flood-color="%s" flood-opacity="%s"/><feComposite in2="glowa" operator="in" result="glow"/>`, gl.color.Hex(), n(gl.opacity))
+	if sh != nil {
+		if sh.blur > 0 {
+			fmt.Fprintf(&b, `<feGaussianBlur in="SourceAlpha" stdDeviation="%s"/><feOffset dx="%s" dy="%s" result="off"/>`, n(sh.blur), n(sh.dx), n(sh.dy))
+		} else {
+			fmt.Fprintf(&b, `<feOffset in="SourceAlpha" dx="%s" dy="%s" result="off"/>`, n(sh.dx), n(sh.dy))
+		}
+		fmt.Fprintf(&b, `<feFlood flood-color="%s" flood-opacity="%s"/><feComposite in2="off" operator="in" result="shadow"/>`, sh.color.Hex(), n(sh.opacity))
+		b.WriteString(`<feMerge><feMergeNode in="glow"/><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` + "\n")
+	} else {
+		b.WriteString(`<feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` + "\n")
+	}
+	return r.def("glow", b.String()), nil
+}
+
 // shape draws the outline of a closed shape. SVG strokes are centered on
 // the outline: inner and outer strokes are drawn with doubled width and
 // clipped to the inside or masked to the outside of the outline.
@@ -576,6 +776,12 @@ func (r *renderer) shape(nd *node, fill string, st strokeStyle) error {
 	b := &r.body
 	d := nd.drawn().D()
 	tr := attr("transform", nd.drawXform().SVG())
+	if g := strokeAlong(st); g != nil && nd.image == nil {
+		if fill != ` fill="none"` {
+			fmt.Fprintf(b, `<path d="%s"%s%s stroke="none"/>`+"\n", d, tr, fill)
+		}
+		return r.alongShape(nd, st, g, tr)
+	}
 	if par := multiLines(nd.el.Stroke, st.align); par != nil && !st.none && nd.image == nil && nd.strokeRuns == nil {
 		// the outline drawn as parallel lines
 		if fill != ` fill="none"` {
@@ -597,12 +803,17 @@ func (r *renderer) shape(nd *node, fill string, st strokeStyle) error {
 		}
 		if img := nd.image; img != nil {
 			rect, par := nd.imageRect()
-			clip := ""
+			clip, mx := "", ""
+			if iw := nd.imgWarp; iw != nil {
+				// the clip in the coordinates of the deformed image
+				mx = attr("transform", iw.m.SVG())
+				rect, par = nd.imageRectOf(pathBox(iw.outline.Flat))
+			}
 			if len(nd.el.Corners) > 0 || nd.el.Sector != nil || strings.EqualFold(nd.el.Fit, "cover") {
 				clip = fmt.Sprintf(` clip-path="url(#%s)"`, r.def("clip", `<clipPath id="@ID@"><path d="`+d+`"/></clipPath>`+"\n"))
 			}
-			fmt.Fprintf(b, `<g%s><image href="%s" x="%s" y="%s" width="%s" height="%s" preserveAspectRatio="%s"%s/></g>`+"\n",
-				tr, img.uri(), n(rect.Min.X), n(rect.Min.Y), n(rect.Width()), n(rect.Height()), par, clip)
+			fmt.Fprintf(b, `<g%s%s><image href="%s" x="%s" y="%s" width="%s" height="%s" preserveAspectRatio="%s"%s/></g>`+"\n",
+				tr, clip, img.uri(), n(rect.Min.X), n(rect.Min.Y), n(rect.Width()), n(rect.Height()), par, mx)
 		}
 		if !st.none {
 			sd := d
@@ -642,12 +853,14 @@ func (r *renderer) shape(nd *node, fill string, st strokeStyle) error {
 // or a gradient. box is the extent of the stroked geometry in the user
 // space of the painted element.
 func (r *renderer) strokePaint(st *strokeStyle, box geom.Rect) error {
-	if st.none || st.paint == nil {
+	if st.none || st.paint == nil || strokeAlong(*st) != nil {
 		return nil
 	}
 	var id string
 	var err error
-	if st.paint.Gradient != nil {
+	if st.paint.Tile != nil {
+		id, err = r.tile(st.paint)
+	} else if st.paint.Gradient != nil {
 		box = box.Expand(st.width / 2)
 		id, err = r.gradientIn(st.paint.Gradient, &box)
 	} else {

@@ -21,7 +21,7 @@ func Flagicons() *composer.Document {
 	d.Background("white")
 	d.IncludeAs("flags", "flags")
 	s1 := d.Style("label")
-	s1.Caption(composer.Text(nil).Size(8).Gap(3))
+	s1.Caption(map[string]any{"size": 8, "gap": 3})
 
 	g1 := d.Group().Flow("down").FlowGap(14)
 	g2 := g1.Group().Flow("right").FlowGap(12)

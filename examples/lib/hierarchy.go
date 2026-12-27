@@ -21,7 +21,7 @@ func Hierarchy() *composer.Document {
 	t1 := composer.TypeOf[*composer.Rect](d, "n", "box")
 	t1.Spec().Size(70, 30).Fill("aliceblue").Stroke("1 steelblue")
 	t2 := composer.TypeOf[*composer.TextBox](d, "lv")
-	t2.Spec().Text(composer.Text(nil).Italic().Color("gray"))
+	t2.Spec().Text(map[string]any{"italic": true, "color": "gray"})
 
 	library.Hierarchy(d, "t").Node(map[string]any{"type": "n", "text": "Root"}).Edges(map[string]any{"stroke": "steelblue"}).Children([]any{map[string]any{"type": "hierarchy", "params": map[string]any{"node": map[string]any{"type": "n", "text": "A"}, "children": []any{map[string]any{"type": "n", "text": "A1"}, map[string]any{"type": "n", "text": "A2", "height": 50}}}}, map[string]any{"type": "hierarchy", "params": map[string]any{"flow": "right", "gap": 10, "node": map[string]any{"type": "n", "text": "R (right)", "fill": "honeydew"}, "children": []any{map[string]any{"type": "n", "text": "R1"}, map[string]any{"type": "n", "text": "R2"}, map[string]any{"type": "n", "text": "R3"}}}}, map[string]any{"type": "n", "text": "B", "height": 60}, map[string]any{"type": "hierarchy", "params": map[string]any{"node": map[string]any{"type": "n", "text": "C"}, "children": []any{map[string]any{"type": "n", "text": "C1"}}}}})
 	// the exported lines of the levels: t.lines.0, t.lines.1, ...

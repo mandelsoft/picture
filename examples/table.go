@@ -23,7 +23,7 @@ func Table() *composer.Document {
 	d.Var("sizes", []any{30, 60, 45, 70, 40})
 	d.Defaults(map[string]any{"fill": "lightsteelblue", "stroke": "1 steelblue"})
 	t1 := composer.TypeOf[*composer.TextBox](d, "label")
-	t1.Spec().With("w").Text(composer.Text(nil).Bold())
+	t1.Spec().With("w").Text(map[string]any{"bold": true})
 
 	t2 := d.Table().Gap(composer.Gap().X(20).Y(10))
 	row1 := t2.Row()

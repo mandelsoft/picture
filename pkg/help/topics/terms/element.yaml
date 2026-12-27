@@ -4,6 +4,9 @@ entries:
     - text: element specification (a mapping like an entry of `elements`, or the name of an element type or component)
       section: Typed parameters
       anchor: typed-parameters
+    - text: the element of a tile, centered in it
+      section: Element patterns
+      anchor: element-patterns
     - text: 'types: the types with fields (`element`, `stroke`, `fill`, ...)'
       section: Help and browser
       anchor: help-and-browser

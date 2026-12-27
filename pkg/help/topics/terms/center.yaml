@@ -10,19 +10,19 @@ entries:
     - text: middle of the line
       section: Anchors of lines
       anchor: line-anchors
-    - text: anchor of the shape the rays start from (`c`, `sw`, `@30`, …)  ·  the center
+    - text: anchor of the shape the rays start from (`c`, `sw`, `@30`, …) · the center
       section: Sectors
       anchor: sectors
     - text: 'centered on the outline (default): the drawn shape is larger by half the width on each side'
-      section: Stroke
+      section: Gradients along lines and fades
       anchor: stroke-align
     - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
       section: Curved text
       anchor: curved-text
-    - text: 'side: `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it)  ·  `center`'
+    - text: 'side: `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it) · `center`'
       section: Warped shapes
       anchor: warped-shapes
-    - text: 'side: `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it)  ·  `center`'
+    - text: 'side: `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it) · `center`'
       section: Warped shapes
       anchor: warped-shapes
     - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'

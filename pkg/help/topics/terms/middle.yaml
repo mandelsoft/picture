@@ -2,5 +2,5 @@
 term: middle
 entries:
     - text: 'centered on the outline (default): the drawn shape is larger by half the width on each side'
-      section: Stroke
+      section: Gradients along lines and fades
       anchor: stroke-align

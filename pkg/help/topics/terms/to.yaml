@@ -10,7 +10,7 @@ entries:
     - text: the points the spots lie on
       section: Shapes between two points
       anchor: shapes-between
-    - text: degrees  ·  of the full circle (`25%` is 90 degrees)  ·  error  ·  ✓
+    - text: degrees · of the full circle (`25%` is 90 degrees) · error · ✓
       section: Expressions
       anchor: value-types
       example: sector

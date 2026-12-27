@@ -4,9 +4,9 @@ entries:
     - text: the front of the symbol, see the table above (the default hotspot of arrow heads)
       section: Hotspot and clipping
       anchor: hotspot-and-clipping
-    - text: 'arrow: `tip`  ·  the point of the head  ·  ends at the symbol'
+    - text: 'arrow: `tip` · the point of the head · ends at the symbol'
       section: Arrow
       anchor: arrow
-    - text: 'vee: `tip`  ·  the point of the head  ·  ends at the hotspot'
+    - text: 'vee: `tip` · the point of the head · ends at the hotspot'
       section: Arrow
       anchor: arrow

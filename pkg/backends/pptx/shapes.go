@@ -43,9 +43,9 @@ func (d drawing) shapes(p *ooxml.Package, part string, rels *ooxml.Relationships
 	if bg := d.scene.Background; bg != nil {
 		c := d.scene.Canvas
 		w.shape("background", rectPath(c.Min, c.Max), "rect", geom.Identity(), 0, c,
-			renderer.Paint{Color: *bg, Opacity: bg.A}, renderer.Stroke{None: true}, nil, nil, 1)
+			renderer.Paint{Color: *bg, Opacity: bg.A}, renderer.Stroke{None: true}, effects{}, nil, 1)
 	}
-	if err := w.items(d.scene.Items, 1, nil); err != nil {
+	if err := w.items(d.scene.Items, 1, effects{}); err != nil {
 		return nil, err
 	}
 	if w.err != nil {
@@ -96,7 +96,7 @@ func (w *shapeWriter) nextID() int {
 	return w.id - 1
 }
 
-func (w *shapeWriter) items(items []renderer.Item, opacity float64, shadow *renderer.Shadow) error {
+func (w *shapeWriter) items(items []renderer.Item, opacity float64, shadow effects) error {
 	for _, it := range items {
 		if err := w.item(it, opacity, shadow); err != nil {
 			return err
@@ -108,7 +108,7 @@ func (w *shapeWriter) items(items []renderer.Item, opacity float64, shadow *rend
 // item writes the shapes of an item; the shapes of an element with more
 // than one shape (components, groups, shapes and lines with separate
 // texts, texts following lines or outlines) are grouped.
-func (w *shapeWriter) item(it renderer.Item, opacity float64, shadow *renderer.Shadow) error {
+func (w *shapeWriter) item(it renderer.Item, opacity float64, shadow effects) error {
 	start, id := w.b.Len(), w.id
 	if err := w.element(it, opacity, shadow); err != nil {
 		return err
@@ -162,13 +162,10 @@ func (w *shapeWriter) group(start int, name string) {
 	w.b.WriteString(`</p:grpSp>`)
 }
 
-func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow *renderer.Shadow) error {
+func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow effects) error {
 	switch v := it.(type) {
 	case *renderer.Group:
-		sh := shadow
-		if v.Shadow != nil {
-			sh = v.Shadow
-		}
+		sh := shadow.with(v.Shadow, v.Glow)
 		if err := w.items(v.Items, opacity*v.Opacity, sh); err != nil {
 			return err
 		}
@@ -176,10 +173,7 @@ func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow *rendere
 			w.textBox(v.Name, t, opacity*v.Opacity, sh)
 		}
 	case *renderer.Shape:
-		sh := shadow
-		if v.Shadow != nil {
-			sh = v.Shadow
-		}
+		sh := shadow.with(v.Shadow, v.Glow)
 		op := opacity * v.Opacity
 		var inner *renderer.Text
 		for _, t := range v.Labels {
@@ -204,10 +198,7 @@ func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow *rendere
 			}
 		}
 	case *renderer.Line:
-		sh := shadow
-		if v.Shadow != nil {
-			sh = v.Shadow
-		}
+		sh := shadow.with(v.Shadow, v.Glow)
 		op := opacity * v.Opacity
 		w.line(v, op, sh)
 		if err := w.items(v.Symbols, op, sh); err != nil {
@@ -285,7 +276,7 @@ func (w *shapeWriter) box(frame geom.Xform, rot float64, outline renderer.Path, 
 
 // shape writes a closed shape with an optional inner text.
 func (w *shapeWriter) shape(name string, outline renderer.Path, geometry string, frame geom.Xform, rot float64, local geom.Rect,
-	fill renderer.Paint, st renderer.Stroke, sh *renderer.Shadow, text *renderer.Text, opacity float64) {
+	fill renderer.Paint, st renderer.Stroke, sh effects, text *renderer.Text, opacity float64) {
 	bx := w.box(frame, rot, outline, local)
 	if name == "" {
 		name = "shape"
@@ -370,7 +361,7 @@ func (w *shapeWriter) pathPart(part geomPart, bx box) {
 // texts
 
 // textBox writes a text as text box.
-func (w *shapeWriter) textBox(owner string, t *renderer.Text, opacity float64, sh *renderer.Shadow) {
+func (w *shapeWriter) textBox(owner string, t *renderer.Text, opacity float64, sh effects) {
 	if len(t.Band) > 0 {
 		// the background of a text set along a curve: a shape of its own
 		name := "text band"
@@ -445,7 +436,7 @@ func (w *shapeWriter) textBody(t *renderer.Text, bx box, frame geom.Xform, rot f
 			ins[3] = int64(-2 * d.Y)
 		}
 	}
-	w.paragraphs(t, opacity, ins, 1, nil)
+	w.paragraphs(t, opacity, ins, 1, effects{})
 }
 
 var fontNames = map[string]string{
@@ -466,7 +457,7 @@ func fontName(family string) string {
 	return first
 }
 
-func (w *shapeWriter) paragraphs(t *renderer.Text, opacity float64, ins [4]int64, sy float64, sh *renderer.Shadow) {
+func (w *shapeWriter) paragraphs(t *renderer.Text, opacity float64, ins [4]int64, sy float64, sh effects) {
 	b := &w.b
 	fmt.Fprintf(b, `<p:txBody><a:bodyPr wrap="none" lIns="%d" tIns="%d" rIns="%d" bIns="%d" anchor="ctr" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>`,
 		ins[0], ins[1], ins[2], ins[3])
@@ -489,7 +480,7 @@ func (w *shapeWriter) paragraphs(t *renderer.Text, opacity float64, ins [4]int64
 			rpr.WriteString(` baseline="-25000"`)
 		}
 		rpr.WriteString(` dirty="0">` + solid(c, op*opacity))
-		if sh != nil {
+		if !sh.empty() {
 			rpr.WriteString(w.shadow(sh, opacity))
 		}
 		fmt.Fprintf(&rpr, `<a:latin typeface="%s"/><a:cs typeface="%[1]s"/>`, esc(fontName(family)))
@@ -536,7 +527,7 @@ var lineEnds = map[string]string{
 	"diamond": "diamond", "circle": "oval", "dot": "oval",
 }
 
-func (w *shapeWriter) line(l *renderer.Line, opacity float64, sh *renderer.Shadow) {
+func (w *shapeWriter) line(l *renderer.Line, opacity float64, sh effects) {
 	if len(l.Path) == 0 {
 		w.heads(l, l.Heads, opacity)
 		return
@@ -679,7 +670,7 @@ func (w *shapeWriter) heads(l *renderer.Line, heads []*renderer.Head, opacity fl
 		}
 		if h.Circle {
 			c, r := h.Center, h.Radius
-			w.shape("line end", rectPath(c.Sub(geom.Vec{X: r, Y: r}), c.Add(geom.Vec{X: r, Y: r})), "ellipse", geom.Identity(), 0, geom.Rect{}, fill, st, nil, nil, opacity)
+			w.shape("line end", rectPath(c.Sub(geom.Vec{X: r, Y: r}), c.Add(geom.Vec{X: r, Y: r})), "ellipse", geom.Identity(), 0, geom.Rect{}, fill, st, effects{}, nil, opacity)
 		}
 		for _, pl := range h.Polys {
 			var p renderer.Path
@@ -692,7 +683,7 @@ func (w *shapeWriter) heads(l *renderer.Line, heads []*renderer.Head, opacity fl
 			}
 			if pl.Closed {
 				p = append(p, renderer.Segment{Op: 'Z'})
-				w.shape("line end", p, "path", geom.Identity(), 0, geom.Rect{}, fill, st, nil, nil, opacity)
+				w.shape("line end", p, "path", geom.Identity(), 0, geom.Rect{}, fill, st, effects{}, nil, opacity)
 			} else {
 				st.None = false
 				bx := w.box(geom.Identity(), 0, p, geom.Rect{})
@@ -822,12 +813,42 @@ func (w *shapeWriter) stroke(st renderer.Stroke, opacity float64, head, tail str
 	return b.String()
 }
 
-func (w *shapeWriter) shadow(sh *renderer.Shadow, opacity float64) string {
-	if sh == nil {
+// effects are the shadow and the glow of an element, also given to its
+// parts.
+type effects struct {
+	shadow *renderer.Shadow
+	glow   *renderer.Glow
+}
+
+// with returns the effects with those of an element.
+func (fx effects) with(sh *renderer.Shadow, gl *renderer.Glow) effects {
+	if sh != nil {
+		fx.shadow = sh
+	}
+	if gl != nil {
+		fx.glow = gl
+	}
+	return fx
+}
+
+func (fx effects) empty() bool { return fx.shadow == nil && fx.glow == nil }
+
+// shadow returns the effect list of the shadow and the glow.
+func (w *shapeWriter) shadow(fx effects, opacity float64) string {
+	if fx.empty() {
 		return ""
 	}
-	dist := w.len(math.Hypot(sh.DX, sh.DY))
-	dir := int64(math.Round(math.Mod(math.Atan2(sh.DY, sh.DX)*180/math.Pi+360, 360) * 60000))
-	return fmt.Sprintf(`<a:effectLst><a:outerShdw blurRad="%d" dist="%d" dir="%d" algn="ctr" rotWithShape="0">%s</a:outerShdw></a:effectLst>`,
-		w.len(2*sh.Blur), dist, dir, clr(sh.Color, sh.Opacity*opacity))
+	var b strings.Builder
+	b.WriteString("<a:effectLst>")
+	if gl := fx.glow; gl != nil {
+		fmt.Fprintf(&b, `<a:glow rad="%d">%s</a:glow>`, w.len(gl.Radius), clr(gl.Color, gl.Opacity*opacity))
+	}
+	if sh := fx.shadow; sh != nil {
+		dist := w.len(math.Hypot(sh.DX, sh.DY))
+		dir := int64(math.Round(math.Mod(math.Atan2(sh.DY, sh.DX)*180/math.Pi+360, 360) * 60000))
+		fmt.Fprintf(&b, `<a:outerShdw blurRad="%d" dist="%d" dir="%d" algn="ctr" rotWithShape="0">%s</a:outerShdw>`,
+			w.len(2*sh.Blur), dist, dir, clr(sh.Color, sh.Opacity*opacity))
+	}
+	b.WriteString("</a:effectLst>")
+	return b.String()
 }

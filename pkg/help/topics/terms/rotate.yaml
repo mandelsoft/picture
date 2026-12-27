@@ -4,7 +4,13 @@ entries:
     - text: rotation in degrees (counterclockwise) around the center
       section: Elements
       anchor: elements
-    - text: degrees  ·  of the full circle (`25%` is 90 degrees)  ·  error  ·  ✓
+    - text: degrees · of the full circle (`25%` is 90 degrees) · error · ✓
       section: Expressions
       anchor: value-types
       example: sector
+    - text: rotates the pattern or bitmap, an angle (counterclockwise); it turns with a rotated shape, too (PowerPoint shapes, `-O shapes=true`, have only unrotated patterns)
+      section: Fill
+      anchor: fill
+    - text: rotates the whole pattern (an angle)
+      section: Element patterns
+      anchor: element-patterns

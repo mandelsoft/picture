@@ -206,6 +206,9 @@ func (d *Component) Instantiate(params map[string]yaml.Node, env *expr.Env, reso
 		return nil, err
 	}
 	annotate(mapGet(n, "elements"), res.Elements)
+	annotateDefs(mapGet(n, "styles"), res.Styles)
+	annotateDefs(mapGet(n, "types"), res.Types)
+	annotateDefs(mapGet(n, "restyle"), res.Restyle)
 	res.Refs = refs
 	return &res, nil
 }

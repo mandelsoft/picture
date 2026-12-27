@@ -1,0 +1,20 @@
+# Element patterns: fill: {pattern: {element: ...}} repeats an element (a
+# text, a shape, a group or an instance) in tiles: size (default: the size
+# of the element plus gap), scale and rotate of the whole pattern, offset
+# shifts every second row (50%: a brick pattern), background fills the
+# tiles; strokes can have element patterns, too.
+background: white
+gap: 30
+components:
+  logo:
+    elements:
+      - {name: c, type: circle, radius: 6, fill: tomato, stroke: none}
+      - {type: square, size: 8, fill: steelblue, stroke: none, at: c.c + (10;0)}
+elements:
+  - {type: box, size: [200, 120], fill: {pattern: {element: {type: text, text: {value: demo, color: gray, size: 10}}, gap: 8}}, stroke: "1 gray", caption: "demo"}
+  - {type: box, size: [200, 120], fill: {pattern: {element: {type: text, text: {value: demo, color: gray, size: 10}}, gap: 8, rotate: 30, scale: 1.5, offset: 50%}}, stroke: "1 gray", caption: "rotate 30, scale 1.5, offset 50%"}
+  - {type: ellipse, size: [160, 120], fill: {pattern: {element: {type: logo}, size: [30, 20]}, background: lightyellow}, stroke: "1 goldenrod", caption: "a component"}
+
+  # strokes with element patterns
+  - {type: circle, radius: 50, fill: none, stroke: {width: 18, pattern: {element: {type: star, size: 8, fill: goldenrod, stroke: none}, gap: 2}, background: navy}, caption: {value: "a stroke", gap: 14}}
+  - {type: arrow, from: (0;-150), to: +260@0, bend: 40, route: arc, stroke: {width: 12, pattern: {element: {type: text, text: {value: ">", color: white, size: 9, bold: true}}, gap: 1}, background: seagreen}, caption: "a line"}

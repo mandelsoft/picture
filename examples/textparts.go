@@ -18,7 +18,7 @@ func Textparts() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 	s1 := d.Style("warn")
-	s1.Stroke("none").Text(composer.Text(nil).Color("crimson").Bold())
+	s1.Stroke("none").Text(map[string]any{"color": "crimson", "bold": true})
 
 	d.Rect().Size(200, 70).Fill("lavenderblush").Text(composer.Text([]any{map[string]any{"text": "Warning:", "style": "warn"}, " a text of parts\nwith a named style and ", map[string]any{"text": "colors", "color": "seagreen"}}).Align("left")).Caption("settings and styles")
 	d.Rect().Size(200, 70).Fill("honeydew").Text([]any{map[string]any{"text": []any{"italic with ", map[string]any{"text": "bold", "bold": true}, " inside"}, "italic": true}, "\n", map[string]any{"text": []any{"bold with ", map[string]any{"text": "red", "color": "red"}}, "bold": true}}).Caption("nested parts")

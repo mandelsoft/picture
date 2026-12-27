@@ -6,7 +6,7 @@ entries:
       anchor: triangle
       more: 'Type `triangle`: base at the bottom, tip at the top.'
       example: triangle
-    - text: '`tip`  ·  the point of the head  ·  ends at the symbol'
+    - text: '`tip` · the point of the head · ends at the symbol'
       section: Arrow
       anchor: arrow
       example: arrow

@@ -18,7 +18,7 @@ func Circle() *composer.Document {
 	t1 := composer.TypeOf[*composer.Circle](d, "dot")
 	t1.Spec().Radius(2).Fill("crimson").Stroke("none")
 	t2 := composer.TypeOf[*composer.TextBox](d, "name")
-	t2.Spec().Text(composer.Text(nil).Size(9).Color("crimson").Padding(1))
+	t2.Spec().Text(map[string]any{"size": 9, "color": "crimson", "padding": 1})
 
 	d.Circle("c").Radius(50).Fill(composer.Fill().Gradient(composer.RadialGradient("white", "lightskyblue").Focus(0.35, 0.65))).Text("c")
 	t1.In(d).At(d.Pt("c.n"))

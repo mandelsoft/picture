@@ -6,7 +6,7 @@ entries:
       anchor: diamond
       more: Type `diamond`, also `rhombus`.
       example: diamond
-    - text: center  ·  the front vertex  ·  ends at the symbol
+    - text: center · the front vertex · ends at the symbol
       section: Arrow
       anchor: arrow
       example: diamond

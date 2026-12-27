@@ -1,0 +1,39 @@
+<idea-plugin>
+    <id>org.mandelsoft.picture</id>
+    <name>Picture Preview</name>
+    <vendor url="https://github.com/mandelsoft/picture">mandelsoft</vendor>
+    <description><![CDATA[
+    A split editor for the descriptions of <a href="https://github.com/mandelsoft/picture">picture</a>
+    (<code>.pic</code>, and YAML or JSON files with the top level keys <code>elements</code>, <code>include</code>, <code>components</code> or <code>types</code>; Kubernetes resources and OpenAPI, AsyncAPI and Swagger specifications are not taken):
+    the rendered picture beside the text, updated while typing, with the errors below it.
+    <ul>
+      <li>A click on an element of the picture selects its description; the nesting is shown
+          below the picture, its entries select the instance or the part in the component.</li>
+      <li>Parts defined in included descriptions (the library, relative includes) open those
+          files in editor tabs at their elements.</li>
+      <li>The caret in the description, or in an included description, highlights the elements
+          of its line.</li>
+      <li>A click on an error goes to its line; the errors are also marked in the text.</li>
+      <li>PIC files are highlighted (comments, strings, templates, numbers, keywords,
+          element types, attributes and names).</li>
+    </ul>
+    The library is taken from the environment variable PICTURE_LIB (a search path) or the
+    directory lib of the project.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <!-- the errors of the renderer in YAML and JSON descriptions -->
+    <depends optional="true" config-file="picture-yaml.xml">org.jetbrains.plugins.yaml</depends>
+    <depends optional="true" config-file="picture-json.xml">com.intellij.modules.json</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="Picture PIC" implementationClass="org.mandelsoft.picture.ide.PicFileType" fieldName="INSTANCE" extensions="pic"/>
+        <lang.parserDefinition language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicSyntaxHighlighterFactory"/>
+        <lang.commenter language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicCommenter"/>
+        <lang.braceMatcher language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicBraceMatcher"/>
+        <externalAnnotator language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.PictureErrorAnnotator"/>
+        <fileIconProvider implementation="org.mandelsoft.picture.ide.PictureIconProvider"/>
+        <fileEditorProvider implementation="org.mandelsoft.picture.ide.PictureEditorProvider"/>
+    </extensions>
+</idea-plugin>

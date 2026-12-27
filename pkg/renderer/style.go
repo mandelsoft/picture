@@ -151,6 +151,25 @@ func shadowOf(s *spec.Shadow) (shadowStyle, error) {
 	return sh, nil
 }
 
+type glowStyle struct {
+	radius  float64
+	color   color.Color
+	opacity float64
+}
+
+func glowOf(g *spec.Glow) (glowStyle, error) {
+	gl := glowStyle{radius: spec.LengthOf(g.Radius, 8, 8), color: color.Color{R: 255, G: 215, B: 0, A: 1}}
+	if g.Color != "" {
+		c, err := color.Parse(g.Color)
+		if err != nil {
+			return gl, fmt.Errorf("glow: %w", err)
+		}
+		gl.color = c
+	}
+	gl.opacity = gl.color.A * f(g.Opacity, 0.8)
+	return gl, nil
+}
+
 // extent returns how far the stroke reaches beyond the outline of a closed
 // shape.
 func (st strokeStyle) extent() float64 {

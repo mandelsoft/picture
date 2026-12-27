@@ -6,7 +6,7 @@ entries:
       anchor: square
       more: 'Type `square`: a rectangle with equal sides.'
       example: square
-    - text: center  ·  the middle of the front side  ·  ends at the symbol
+    - text: center · the middle of the front side · ends at the symbol
       section: Arrow
       anchor: arrow
       example: square

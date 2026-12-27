@@ -11,7 +11,7 @@ entries:
       anchor: drawing-order
       more: 'Elements are drawn in document order, later elements cover earlier ones. The order can be changed per *ordering context*:'
       example: group
-    - text: 'ordering context: `open` or `closed`  ·  open, closed with `opacity`/`shadow`'
+    - text: 'ordering context: `open` or `closed` · open, closed with `opacity`/`shadow`/`glow`'
       section: Group
       anchor: group
       example: group

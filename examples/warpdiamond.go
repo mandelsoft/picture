@@ -31,22 +31,22 @@ func Warpdiamond() *composer.Document {
 	// side center
 	t1.In(d, "original").Text("center")
 	d.Line().Style("path").From(d.Pt("original.w")).To(d.Pt("original.e"))
-	t1.In(d, "center").Text("center").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}, "route": "arc", "stroke": map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}}}).At(d.Pt("original.c + (220;0)"))
+	t1.In(d, "center").Text("center").Warp(composer.Warp([]any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}).Route("arc").Stroke(map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}})).At(d.Pt("original.c + (220;0)"))
 	// side above
 	t1.In(d, "original2").Text("above").At(d.Pt("original.c + (0;-230)"))
 	d.Line().Style("path").From(d.Pt("original2.s + (-65;0)")).To(d.Pt("original2.s + (65;0)"))
-	t1.In(d, "above").Text("above").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}, "route": "arc", "side": "above", "stroke": map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}}}).At(d.Pt("original2.c + (220;0)"))
+	t1.In(d, "above").Text("above").Warp(composer.Warp([]any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}).Route("arc").Side("above").Stroke(map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}})).At(d.Pt("original2.c + (220;0)"))
 	// side below
 	t1.In(d, "original3").Text("below").At(d.Pt("original2.c + (0;-270)"))
 	d.Line().Style("path").From(d.Pt("original3.n + (-65;0)")).To(d.Pt("original3.n + (65;0)"))
-	t1.In(d, "below").Text("below").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{65, -45}, []any{130, 0}}, "route": "arc", "side": "below", "stroke": map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}}}).At(d.Pt("original3.c + (220;0)"))
+	t1.In(d, "below").Text("below").Warp(composer.Warp([]any{[]any{0, 0}, []any{65, -45}, []any{130, 0}}).Route("arc").Side("below").Stroke(map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}})).At(d.Pt("original3.c + (220;0)"))
 	// side above with a gap: the diamond 30 above the path
 	t1.In(d, "original4").Text("gap 30").At(d.Pt("original.c + (540;0)"))
 	d.Line().Style("path").From(d.Pt("original4.s + (-65;-30)")).To(d.Pt("original4.s + (65;-30)"))
-	t1.In(d, "gap").Text("gap 30").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}, "route": "arc", "side": "above", "gap": 30, "stroke": map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}}}).At(d.Pt("original4.c + (220;0)"))
+	t1.In(d, "gap").Text("gap 30").Warp(composer.Warp([]any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}).Route("arc").Side("above").Gap(30).Stroke(map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}})).At(d.Pt("original4.c + (220;0)"))
 	// a negative gap: the path runs 30 inside of the diamond
 	t1.In(d, "original5").Text("gap -30").At(d.Pt("original4.c + (0;-260)"))
 	d.Line().Style("path").From(d.Pt("original5.s + (-65;30)")).To(d.Pt("original5.s + (65;30)"))
-	t1.In(d, "negative").Text("gap -30").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}, "route": "arc", "side": "above", "gap": -30, "stroke": map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}}}).At(d.Pt("original5.c + (220;0)"))
+	t1.In(d, "negative").Text("gap -30").Warp(composer.Warp([]any{[]any{0, 0}, []any{65, 45}, []any{130, 0}}).Route("arc").Side("above").Gap(-30).Stroke(map[string]any{"width": 1, "color": "gray", "dash": []any{4, 3}})).At(d.Pt("original5.c + (220;0)"))
 	return d
 }

@@ -19,11 +19,11 @@ func Order() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	t1 := composer.TypeOf[*composer.TextBox](d, "title")
-	t1.Spec().With("w").Text(composer.Text(nil).Size(12).Bold())
+	t1.Spec().With("w").Text(map[string]any{"size": 12, "bold": true})
 	t2 := composer.TypeOf[*composer.TextBox](d, "note")
-	t2.Spec().With("n").Text(composer.Text(nil).Size(10))
+	t2.Spec().With("n").Text(map[string]any{"size": 10})
 	t3 := composer.TypeOf[*composer.Rect](d, "sq")
-	t3.Spec().Size(50, 50).Stroke("1 black").Text(composer.Text(nil).Position("sw").Anchor("sw").Offset(4, 3).Size(10).Bold())
+	t3.Spec().Size(50, 50).Stroke("1 black").Text(map[string]any{"position": "sw", "anchor": "sw", "offset": []any{4, 3}, "size": 10, "bold": true})
 	t4 := t3.Sub("red")
 	d.AddTypes(t4)
 	t4.Spec().Fill("tomato")
@@ -34,7 +34,7 @@ func Order() *composer.Document {
 	d.AddTypes(t6)
 	t6.Spec().Fill("steelblue")
 	t7 := composer.TypeOf[*composer.Circle](d, "badge")
-	t7.Spec().Radius(9).Fill("gold").Stroke("1 darkgoldenrod").Text(composer.Text(nil).Size(10))
+	t7.Spec().Radius(9).Fill("gold").Stroke("1 darkgoldenrod").Text(map[string]any{"size": 10})
 
 	// component card
 	c1 := d.Component("card")

@@ -2,9 +2,12 @@
 term: warpTexts
 entries:
     - text: 'how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see Texts of warped and distorted shapes'
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes
-      more: 'The parts of groups and component instances inherit the setting of the warped element, unless they set their own. Labels given by elements (`text: {element: …}`, `labels`) are mapped the same way: placed at the element before the deformation, then moved and turned with the mapped center line (`chars`), warped with their parts and texts (`outline`) or only moved (`keep`); with a `position` they are placed at the anchor of the result.'
+      more: '##### Texts of warped and distorted shapes'
     - text: texts of warped and distorted elements
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes
+    - text: how its texts follow a warp or distortion (`chars`, `outline`, `keep`)
+      section: Modifying nested elements
+      anchor: modifying-nested-elements

@@ -28,6 +28,14 @@ func (i *Instance) Shadow(v ...any) *Instance {
 	return i.set(FieldShadow, v[0])
 }
 
+// Glow enables the default glow, or sets a color or a GlowSpec.
+func (i *Instance) Glow(v ...any) *Instance {
+	if len(v) == 0 {
+		return i.set(FieldGlow, true)
+	}
+	return i.set(FieldGlow, v[0])
+}
+
 // Around makes the instance enclose the given elements or points (scaled).
 func (i *Instance) Around(p ...Point) *Instance { return i.set(FieldAround, p) }
 

@@ -7,7 +7,7 @@ entries:
     - text: shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see Distorted shapes
       section: Distorted shapes
       anchor: distorted-shapes
-      more: '`skew` shears a shape, a group or a component instance, `pull` pulls anchors of it in a direction, the outline around them follows smoothly.'
+      more: '`skew` shears an element, `pull` pulls anchors of it in a direction, the outline around them follows smoothly.'
     - text: 'list of pulls: `at` (a point of the element: an anchor `ne`, `s`, `v2`, `@30`, …, a point expression `c + (30;0)` or an anchor of a part `d.c`), `by` (the vector `[x, y]`, y up) and `radius` (a length, `%` of the distance of the farthest point: the points within it follow, the less the farther they are; default the distance of the farthest point of the outline: the whole shape follows, only that point stays)'
       section: Distorted shapes
       anchor: distorted-shapes

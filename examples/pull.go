@@ -38,37 +38,37 @@ func Pull() *composer.Document {
 
 	// skew
 	d.Box("box").Size(120, 50).Fill("lightblue").Text("skew 20")
-	d.Box("skewed").Size(120, 50).Fill("lightblue").Text("skew 20").Set(composer.FieldSkew, []any{20, 0}).At(d.Pt("box.c + (180;0)"))
-	d.Box("rising").Size(120, 50).Fill("lightblue").Text("skew [0, 15]").Set(composer.FieldSkew, []any{0, 15}).At(d.Pt("skewed.c + (160;0)"))
+	d.Box("skewed").Size(120, 50).Fill("lightblue").Text("skew 20").Skew(20, 0).At(d.Pt("box.c + (180;0)"))
+	d.Box("rising").Size(120, 50).Fill("lightblue").Text("skew [0, 15]").Skew(0, 15).At(d.Pt("skewed.c + (160;0)"))
 	// a pull at an anchor
 	d.Circle("circle").Radius(40).Fill("aliceblue").Text("pull ne").At(d.Pt("box.c + (0;-130)"))
 	t1.In(d).From(d.Pt("circle.ne")).To(d.Pt("circle.ne + (30;30)")).Text(composer.Text("pull").Size(10).Color("gray").Position("end").Anchor("sw").Gap(3))
-	d.Circle("pulled").Radius(40).Fill("aliceblue").Text("pull ne").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{30, 30}}}).At(d.Pt("circle.c + (180;0)"))
+	d.Circle("pulled").Radius(40).Fill("aliceblue").Text("pull ne").Pull(composer.Pull("ne").By(30, 30)).At(d.Pt("circle.c + (180;0)"))
 	// a small radius: only the tip is pulled, a drop
 	d.Diamond("diamond").Size(100, 80).Fill("mistyrose").Text("pull s").At(d.Pt("box.c + (420;-240)"))
 	// the radius (in the units of the description) around the anchor
 	d.Circle().Radius(50).Fill("none").Stroke(composer.Stroke().Width(1).Color("gray").Dash([]any{2, 3})).At(d.Pt("diamond.s")).Labels(composer.Text("radius 50").Position("e").Anchor("w").Gap(3).Size(10).Color("gray"))
 	t1.In(d).From(d.Pt("diamond.s")).To(d.Pt("diamond.s + (0;-40)")).Text(composer.Text("pull").Size(10).Color("gray").Position("end").Anchor("w").Gap(3))
-	d.Diamond("drop").Size(100, 80).Fill("mistyrose").Text("pull s").Set(composer.FieldPull, []any{map[string]any{"at": "s", "by": []any{0, -40}, "radius": 50}}).At(d.Pt("diamond.c + (160;0)"))
+	d.Diamond("drop").Size(100, 80).Fill("mistyrose").Text("pull s").Pull(composer.Pull("s").By(0, -40).Radius(50)).At(d.Pt("diamond.c + (160;0)"))
 	// a component instance pulled at two anchors
 	d.Instance("card", "card").Param("label", "two pulls").At(d.Pt("box.c + (420;-125)"))
 	t1.In(d).From(d.Pt("card.ne")).To(d.Pt("card.ne + (20;25)")).Text(composer.Text("pull").Size(10).Color("gray").Position("end").Anchor("sw").Gap(3))
 	t1.In(d).From(d.Pt("card.sw")).To(d.Pt("card.sw + (-20;-15)")).Text(composer.Text("pull").Size(10).Color("gray").Position("end").Anchor("ne").Gap(3))
-	d.Instance("card", "pulledcard").Param("label", "two pulls").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{20, 25}}, map[string]any{"at": "sw", "by": []any{-20, -15}}}).At(d.Pt("card.c + (190;0)"))
+	d.Instance("card", "pulledcard").Param("label", "two pulls").Pull(composer.Pull("ne").By(20, 25), composer.Pull("sw").By(-20, -15)).At(d.Pt("card.c + (190;0)"))
 	// a pull at an angle anchor (the border point in the direction 135°)
 	d.Ellipse("ellipse").Size(120, 60).Fill("honeydew").Text("pull @135").At(d.Pt("circle.c + (0;-130)"))
 	t1.In(d).From(d.Pt("ellipse.@135")).To(d.Pt("ellipse.@135 + (-25;25)")).Text(composer.Text("pull").Size(10).Color("gray").Position("end").Anchor("se").Gap(3))
-	d.Ellipse("pulledellipse").Size(120, 60).Fill("honeydew").Text("pull @135").Set(composer.FieldPull, []any{map[string]any{"at": "@135", "by": []any{-25, 25}}}).At(d.Pt("ellipse.c + (180;0)"))
+	d.Ellipse("pulledellipse").Size(120, 60).Fill("honeydew").Text("pull @135").Pull(composer.Pull("@135").By(-25, 25)).At(d.Pt("ellipse.c + (180;0)"))
 	// a pull at a point inside the shape (a point expression of its anchors):
 	// the outline within the radius around it follows, the top bulges, the
 	// bottom dents
 	d.Box("inner").Size(140, 50).Fill("lavender").Text("pull c + (30;0)").At(d.Pt("ellipse.c + (0;-120)"))
 	d.Circle().Radius(45).Fill("none").Stroke(composer.Stroke().Width(1).Color("gray").Dash([]any{2, 3})).At(d.Pt("inner.c + (30;0)"))
 	t1.In(d).From(d.Pt("inner.c + (30;0)")).To(d.Pt("inner.c + (30;20)"))
-	d.Box("pulledinner").Size(140, 50).Fill("lavender").Text("pull c + (30;0)").Set(composer.FieldPull, []any{map[string]any{"at": "c + (30;0)", "by": []any{0, 20}, "radius": 45}}).At(d.Pt("inner.c + (180;0)"))
+	d.Box("pulledinner").Size(140, 50).Fill("lavender").Text("pull c + (30;0)").Pull(composer.Pull("c + (30;0)").By(0, 20).Radius(45)).At(d.Pt("inner.c + (180;0)"))
 	// a pull at an anchor of a part of a component instance (d.c: the dot)
 	d.Instance("card", "dotcard").Param("label", "pull d.c").At(d.Pt("inner.c + (420;0)"))
 	t1.In(d).From(d.Pt("dotcard.d.c")).To(d.Pt("dotcard.d.c + (-25;0)"))
-	d.Instance("card", "pulleddot").Param("label", "pull d.c").Set(composer.FieldPull, []any{map[string]any{"at": "d.c", "by": []any{-25, 0}, "radius": 45}}).At(d.Pt("dotcard.c + (190;0)"))
+	d.Instance("card", "pulleddot").Param("label", "pull d.c").Pull(composer.Pull("d.c").By(-25, 0).Radius(45)).At(d.Pt("dotcard.c + (190;0)"))
 	return d
 }

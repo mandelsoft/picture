@@ -26,7 +26,7 @@ func Lineends() *composer.Document {
 	s1 := d.Style("line")
 	s1.Stroke(composer.Stroke().Width(1.5).Color("darkslategray"))
 	t1 := composer.TypeOf[*composer.TextBox](d, "name")
-	t1.Spec().With("e").Text(composer.Text(nil).Font("monospace").Size(11))
+	t1.Spec().With("e").Text(map[string]any{"font": "monospace", "size": 11})
 
 	d.Point("p0").At(d.Pt("0;0"))
 	t1.In(d).At(d.Pt("p0 - (10;0)")).Text("arrow")

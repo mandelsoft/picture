@@ -2,8 +2,11 @@
 term: chars
 entries:
     - text: 'character by character along the mapped center line: the positions and directions of the characters are mapped, their form is kept'
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes
     - text: 'warpTexts: how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see Texts of warped and distorted shapes'
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes
+    - text: 'warpTexts: how its texts follow a warp or distortion (`chars`, `outline`, `keep`)'
+      section: Modifying nested elements
+      anchor: modifying-nested-elements

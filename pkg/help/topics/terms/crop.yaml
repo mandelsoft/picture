@@ -4,3 +4,7 @@ entries:
     - text: 'crop the picture to its elements (default: the size of the slide)'
       section: picture
       anchor: pptx-import-options
+    - text: cut an element to a region (insets, a shape, its own outline, points), with a soft edge, a border, transparency or inverted, see Crop
+      section: Crop
+      anchor: crop
+      more: '`crop` clips the drawing of any element (shapes, images, texts, lines, groups and instances), not its labels and captions. The visible part is the outline of the element then: its anchors (`n`, `e`, `@30`, the center and the centroid, the default reference point for `at`), the clipping of lines at its outline (`a.*`), its size for the layout and the place of its labels refer to it. The vertices (`v1`, ...) stay those of the element. With `adjustAnchors: false` all of them refer to the uncropped element. Lines keep their anchors (their points).'

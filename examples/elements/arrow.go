@@ -19,7 +19,7 @@ func Arrow() *composer.Document {
 	t1 := composer.TypeOf[*composer.Line](d, "a", "arrow")
 	t1.Spec().Stroke(1.2)
 	t2 := composer.TypeOf[*composer.TextBox](d, "name")
-	t2.Spec().With("e").Text(composer.Text(nil).Size(10).Color("dimgray"))
+	t2.Spec().With("e").Text(map[string]any{"size": 10, "color": "dimgray"})
 	t3 := composer.TypeOf[*composer.Circle](d, "end")
 	t3.Spec().Radius(1.6).Fill("crimson").Stroke("none")
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="503.5" height="101.5" viewBox="-50.75 -50.75 503.5 101.5">
+<defs>
+<filter id="pic-glow-1" filterUnits="userSpaceOnUse" x="-76.75" y="-76.75" width="555.5" height="153.5" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2.667"/><feGaussianBlur stdDeviation="2.667" result="glowa"/><feFlood flood-color="#ffd700" flood-opacity="0.8"/><feComposite in2="glowa" operator="in" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="pic-shadow-2" filterUnits="userSpaceOnUse" x="-72.75" y="-72.75" width="547.5" height="145.5" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="pic-grad-3" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
+<linearGradient id="pic-grad-4" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#b0c4de"/><stop offset="0.5" stop-color="#f0f8ff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
+</defs>
+<rect x="-50.75" y="-50.75" width="503.5" height="101.5" fill="#ffffff"/>
+<g id="idea" filter="url(#pic-glow-1)">
+<path d="M 32 0 A 32 32 0 1 1 -32 0 A 32 32 0 1 1 32 0 Z" fill="#ffd700" stroke="#b8860b" stroke-width="1.5"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Idea</tspan></text></g>
+</g>
+<g id="yaml" filter="url(#pic-shadow-2)">
+<path d="M -35 -25 L 35 -25 A 10 10 0 0 1 45 -15 L 45 15 A 10 10 0 0 1 35 25 L -35 25 A 10 10 0 0 1 -45 15 L -45 -15 A 10 10 0 0 1 -35 -25 Z" transform="translate(127 0)" fill="url(#pic-grad-3)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(127 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">YAML</tspan></text></g>
+</g>
+<g id="pic" filter="url(#pic-shadow-2)">
+<path d="M -35 -25 L 35 -25 A 10 10 0 0 1 45 -15 L 45 15 A 10 10 0 0 1 35 25 L -35 25 A 10 10 0 0 1 -45 15 L -45 -15 A 10 10 0 0 1 -35 -25 Z" transform="translate(267 0)" fill="url(#pic-grad-3)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(267 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">picture</tspan></text></g>
+</g>
+<g id="out.body">
+<path d="M -40 -30.8 L -40 30.8 C -40 33.12 -22.091 35 0 35 C 22.091 35 40 33.12 40 30.8 L 40 -30.8 C 40 -33.12 22.091 -35 0 -35 C -22.091 -35 -40 -33.12 -40 -30.8 Z" transform="translate(402 0)" fill="url(#pic-grad-4)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(402 4.2)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-14.4">SVG</tspan><tspan x="0" y="0">PNG</tspan><tspan x="0" y="14.4">PPTX</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 4.2 0 1 1 -40 0 A 40 4.2 0 1 1 40 0 Z" transform="translate(402 -30.8)" fill="url(#pic-grad-4)" stroke="#4682b4" stroke-width="1.5"/>
+</g>
+<g>
+<g><path d="M 32 0 L 71 0" fill="none" stroke="#708090" stroke-width="2"/>
+<path d="M 82 0 L 70 -4.2 L 70 4.2 Z" fill="#708090"/>
+</g>
+</g>
+<g>
+<g><path d="M 172 0 L 211 0" fill="none" stroke="#708090" stroke-width="2"/>
+<path d="M 222 0 L 210 -4.2 L 210 4.2 Z" fill="#708090"/>
+</g>
+</g>
+<g>
+<g><path d="M 312 0 L 351 0" fill="none" stroke="#708090" stroke-width="2"/>
+<path d="M 362 0 L 350 -4.2 L 350 4.2 Z" fill="#708090"/>
+</g>
+</g>
+</svg>

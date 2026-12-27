@@ -31,7 +31,7 @@ func Warptexts() *composer.Document {
 	c1.Box("r").Size(90, 26).Corners(map[string]any{"size": 8, "style": "round"}).Fill("gold").Text(composer.Text("tag").Size(14).Bold())
 	c1.Circle().Radius(5).Fill("tomato").At(d.Pt("r.e + (-12;0)"))
 	t1 := composer.TypeOf[*composer.TextBox](d, "head")
-	t1.Spec().Text(composer.Text(nil).Size(11).Color("dimgray").Bold())
+	t1.Spec().Text(map[string]any{"size": 11, "color": "dimgray", "bold": true})
 	t2 := composer.TypeOf[*composer.Rect](d, "band", "box")
 	t2.Spec().Size(160, 56).Fill("lightblue").Text(composer.Text("warped").Size(34).Bold())
 	t3 := composer.TypeOf[*composer.Rect](d, "slanted", "box")
@@ -39,7 +39,7 @@ func Warptexts() *composer.Document {
 	t4 := composer.TypeOf[*composer.Rect](d, "wavy", "box")
 	t4.Spec().Size(160, 56).Fill("lavender").Text(composer.Text("pulled").Size(34).Bold())
 	t5 := composer.TypeOf[*composer.Rect](d, "tagged", "box")
-	t5.Spec().Size(160, 56).Fill("mistyrose").Text(composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "tag"}))
+	t5.Spec().Size(160, 56).Fill("mistyrose").Text(map[string]any{"element": map[string]any{"type": "tag"}})
 
 	t1.In(d, "h0").Text("original")
 	r1 := d.Repeat(composer.Each([]any{"chars", "outline", "keep"}).As("m", "i"))
@@ -47,18 +47,18 @@ func Warptexts() *composer.Document {
 	// warp: along an arc
 	t2.In(d, "w0").At(d.Pt("h0.c + (0;-70)"))
 	r2 := d.Repeat(composer.Each([]any{"chars", "outline", "keep"}).As("m", "i"))
-	t2.In(r2).Set(composer.FieldWarpTexts, d.Ex("m")).Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{80, 50}, []any{160, 0}}, "route": "arc"}).At(d.Pt("w0.c + (${215 * (i + 1)};0)"))
+	t2.In(r2).WarpTexts(d.Ex("m")).Warp(composer.Warp([]any{[]any{0, 0}, []any{80, 50}, []any{160, 0}}).Route("arc")).At(d.Pt("w0.c + (${215 * (i + 1)};0)"))
 	// skew
 	t3.In(d, "s0").At(d.Pt("w0.c + (0;-110)"))
 	r3 := d.Repeat(composer.Each([]any{"chars", "outline", "keep"}).As("m", "i"))
-	t3.In(r3).Set(composer.FieldWarpTexts, d.Ex("m")).Set(composer.FieldSkew, []any{25, 10}).At(d.Pt("s0.c + (${215 * (i + 1)};0)"))
+	t3.In(r3).WarpTexts(d.Ex("m")).Skew(25, 10).At(d.Pt("s0.c + (${215 * (i + 1)};0)"))
 	// pull: a point inside, the top bulges
 	t4.In(d, "p0").At(d.Pt("s0.c + (0;-110)"))
 	r4 := d.Repeat(composer.Each([]any{"chars", "outline", "keep"}).As("m", "i"))
-	t4.In(r4).Set(composer.FieldWarpTexts, d.Ex("m")).Set(composer.FieldPull, []any{map[string]any{"at": "c + (25;0)", "by": []any{0, 28}, "radius": 55}}).At(d.Pt("p0.c + (${215 * (i + 1)};0)"))
+	t4.In(r4).WarpTexts(d.Ex("m")).Pull(composer.Pull("c + (25;0)").By(0, 28).Radius(55)).At(d.Pt("p0.c + (${215 * (i + 1)};0)"))
 	// an element label (a component instance), pulled
 	t5.In(d, "e0").At(d.Pt("p0.c + (0;-110)"))
 	r5 := d.Repeat(composer.Each([]any{"chars", "outline", "keep"}).As("m", "i"))
-	t5.In(r5).Set(composer.FieldWarpTexts, d.Ex("m")).Set(composer.FieldPull, []any{map[string]any{"at": "c + (25;0)", "by": []any{0, 28}, "radius": 55}}).At(d.Pt("e0.c + (${215 * (i + 1)};0)"))
+	t5.In(r5).WarpTexts(d.Ex("m")).Pull(composer.Pull("c + (25;0)").By(0, 28).Radius(55)).At(d.Pt("e0.c + (${215 * (i + 1)};0)"))
 	return d
 }

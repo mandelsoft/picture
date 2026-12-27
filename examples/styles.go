@@ -31,7 +31,7 @@ func Styles() *composer.Document {
 	s2 := d.Style("shape")
 	s2.Size(90, 40).Fill(composer.Fill().Gradient(composer.Gradient("white", "lightsteelblue").Angle(90))).Shadow(composer.Shadow().DX(2).DY(-2).Opacity(0.3))
 	s3 := d.Style("important")
-	s3.Stroke("2 crimson").Caption(composer.Text(nil).Color("crimson").Bold())
+	s3.Stroke("2 crimson").Caption(map[string]any{"color": "crimson", "bold": true})
 	t1 := composer.TypeOf[*composer.Rect](d, "node", "box")
 	t1.Spec().Style("shape").Corners(map[string]any{"size": 6, "style": "round"})
 	t2 := composer.TypeOf[*composer.Ellipse](d, "store")
@@ -52,7 +52,7 @@ func Styles() *composer.Document {
 	c3 := d.Component("badge")
 	c3.Param("label", "", "")
 	c3.ParamSpec("look", map[string]any{"type": "style", "default": []any{}, "description": "the look of the badge"})
-	c3.AddStyles(composer.NewStyle("badgeLook").Fill("lightsteelblue").Corners(map[string]any{"size": 8, "style": "round"}).Text(composer.Text(nil).Bold()))
+	c3.AddStyles(composer.NewStyle("badgeLook").Fill("lightsteelblue").Corners(map[string]any{"size": 8, "style": "round"}).Text(map[string]any{"bold": true}))
 	c3.Rect().Size(70, 28).Style("badgeLook", "${look}").Text(d.Ex("label"))
 
 	t1.In(d, "ui").Text("UI").Caption(composer.Text("browser").Position("n"))

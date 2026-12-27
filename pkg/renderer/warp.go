@@ -172,7 +172,7 @@ func mapPart(flat []geom.Vec, closed bool, f func(geom.Vec) geom.Vec) *geom.Path
 // default true). Warped shapes are centered at the origin again.
 func (n *node) applyWarp() error {
 	el := n.el
-	if el.Warp == nil && len(el.Pull) == 0 && el.Skew == nil {
+	if el.Warp == nil && len(el.Pull) == 0 && el.Skew == nil && el.Project == nil {
 		if el.AnchorBase != "" {
 			return fmt.Errorf("%s: anchorBase is only possible for warped or distorted elements", n)
 		}
@@ -204,12 +204,8 @@ func (n *node) layOver() error {
 		return nil
 	}
 	switch {
-	case n.kind == lineKind || n.kind == pointKind || n.outline == nil:
-		return fmt.Errorf("%s: warp is only possible for shapes, groups and component instances", n)
-	case n.image != nil:
-		return fmt.Errorf("%s: warp is not possible for images", n)
-	case n.typ == "text" || n.typ == "curvedtext":
-		return fmt.Errorf("%s: warp is not possible for a %s (use curvedtext)", n, n.typ)
+	case n.kind == pointKind || (n.outline == nil && n.kind != lineKind):
+		return fmt.Errorf("%s: warp is not possible for a point", n)
 	case len(wp.Points) < 2:
 		return fmt.Errorf("%s: warp: at least 2 points (the path) expected", n)
 	}
@@ -225,7 +221,7 @@ func (n *node) layOver() error {
 	if geom.PolylineLength(curve) < 1e-9 {
 		return fmt.Errorf("%s: warp: the path has no length", n)
 	}
-	box := pathBox(n.drawn().Flat)
+	box := pathBox(n.deformFlat())
 	if box.Width() < 1e-9 {
 		return fmt.Errorf("%s: warp: the element has no width", n)
 	}
@@ -234,6 +230,14 @@ func (n *node) layOver() error {
 		return fmt.Errorf("%s: warp: %w", n, err)
 	}
 	m.mirror = wp.Mirror
+	if n.kind == lineKind {
+		// the line keeps its center
+		n.warpLine(geom.Identity(), m.apply)
+		c, bb := box.Min.Lerp(box.Max, 0.5), pathBox(n.deformFlat())
+		d := c.Sub(bb.Min.Lerp(bb.Max, 0.5))
+		n.warpLine(geom.Identity(), func(p geom.Vec) geom.Vec { return p.Add(d) })
+		return nil
+	}
 	tm := textsOf(n.el, textsAlong)
 	n.warpPath = m.base
 	n.recordMap(m.apply)
@@ -342,7 +346,7 @@ func (n *node) warpXform() (geom.Xform, bool) {
 // mapped center line of the text).
 func (n *node) warpShape(f func(geom.Vec) geom.Vec, tm textMap) error {
 	if n.image != nil {
-		return nil
+		return n.warpImage(f)
 	}
 	if tm == textsKept && n.keptAt == nil && hasText(n.el.Text) && n.el.Text.Position == "" && n.typ != "text" {
 		// the point the text is placed at in the original
@@ -615,6 +619,7 @@ func (n *node) warpLine(x geom.Xform, f func(geom.Vec) geom.Vec) {
 		h.c, h.tip = g(h.c), g(h.tip)
 	}
 	n.starts, n.ends = mapAll(n.starts), mapAll(n.ends)
+	n.center = g(n.center)
 	if n.junction != nil {
 		j := g(*n.junction)
 		n.junction = &j
@@ -630,16 +635,17 @@ func (n *node) warpLine(x geom.Xform, f func(geom.Vec) geom.Vec) {
 // component instances and the texts (warpTexts) are mapped.
 func (n *node) distort() error {
 	el := n.el
-	if len(el.Pull) == 0 && el.Skew == nil {
+	if len(el.Pull) == 0 && el.Skew == nil && el.Project == nil {
 		return nil
 	}
-	switch {
-	case n.kind == lineKind || n.kind == pointKind || n.outline == nil:
-		return fmt.Errorf("%s: pull and skew are only possible for shapes, groups and component instances", n)
-	case n.image != nil:
-		return fmt.Errorf("%s: pull and skew are not possible for images", n)
-	case n.typ == "text" || n.typ == "curvedtext":
-		return fmt.Errorf("%s: pull and skew are not possible for a %s", n, n.typ)
+	if n.kind == pointKind || (n.outline == nil && n.kind != lineKind) {
+		return fmt.Errorf("%s: pull, skew and project are not possible for a point", n)
+	}
+	flat := n.deformFlat()
+	center := n.lc
+	if n.kind == lineKind {
+		b := pathBox(flat)
+		center = b.Min.Lerp(b.Max, 0.5)
 	}
 	var maps []func(geom.Vec) geom.Vec
 	apply := func(p geom.Vec) geom.Vec {
@@ -653,14 +659,13 @@ func (n *node) distort() error {
 			return fmt.Errorf("%s: skew: the angles must be less than 80 degrees", n)
 		}
 		tx, ty := math.Tan(sk.X*math.Pi/180), math.Tan(sk.Y*math.Pi/180)
-		c := n.lc
+		c := center
 		maps = append(maps, func(p geom.Vec) geom.Vec {
 			// y points down: the top moves right, the right side up
 			d := p.Sub(c)
 			return c.Add(geom.Vec{X: d.X - d.Y*tx, Y: d.Y - d.X*ty})
 		})
 	}
-	flat := n.drawn().Flat
 	for i, pl := range el.Pull {
 		if pl == nil || strings.TrimSpace(pl.At) == "" {
 			return fmt.Errorf("%s: pull[%d]: the anchor (at) is missing", n, i+1)
@@ -690,7 +695,28 @@ func (n *node) distort() error {
 			return p.Add(by.Mul(w * w))
 		})
 	}
-	tm := textsOf(el, textsAlong)
+	if pr := el.Project; pr != nil {
+		// the box after skew and pulls
+		var box geom.Rect
+		for _, p := range flat {
+			box.Add(apply(p))
+		}
+		g, err := projectMap(pr, box)
+		if err != nil {
+			return fmt.Errorf("%s: project: %w", n, err)
+		}
+		maps = append(maps, g)
+	}
+	def := textsAlong
+	if el.Project != nil {
+		// projected texts are mapped as a whole by default
+		def = textsOutline
+	}
+	tm := textsOf(el, def)
+	if n.kind == lineKind {
+		n.warpLine(geom.Identity(), apply)
+		return nil
+	}
 	n.recordMap(apply)
 	if n.kind == instKind {
 		return n.warpContent(apply, tm)
@@ -723,6 +749,9 @@ func (n *node) translate(d geom.Vec) error {
 // anchors of their parts (core.c, core.ne + (0;5)): any point, also inside
 // the element.
 func (n *node) pullPoint(at string) (geom.Vec, error) {
+	if n.kind == lineKind {
+		return n.lineAnchor(at)
+	}
 	p, err := n.localAnchor(at)
 	if err == nil {
 		return p, nil
@@ -747,4 +776,78 @@ func (n *node) pullPoint(at string) (geom.Vec, error) {
 		}
 		return geom.Vec{}, fmt.Errorf("%s: unknown anchor %q", n, t.Ref)
 	})
+}
+
+// deformFlat returns the points of the drawing of an element for the box
+// of a deformation: the outline, for lines the path and the heads.
+func (n *node) deformFlat() []geom.Vec {
+	if n.kind != lineKind {
+		return n.drawn().Flat
+	}
+	var res []geom.Vec
+	var add func(l *node)
+	add = func(l *node) {
+		if l.path != nil {
+			res = append(res, l.path.Flat...)
+		}
+		res = append(res, l.track...)
+		for _, h := range l.heads {
+			for _, p := range h.polys {
+				res = append(res, p.pts...)
+			}
+		}
+		for _, a := range l.arms {
+			add(a)
+		}
+	}
+	add(n)
+	return res
+}
+
+// imageWarp is the geometry of an image before deformations: images are
+// drawn with the affine map fitting the deformation best (SVG cannot
+// bend raster images), the samples follow the deformations.
+type imageWarp struct {
+	outline, shape *geom.Path
+	lc             geom.Vec
+	verts          []geom.Vec
+	src, dst       []geom.Vec
+	m              geom.Affine
+}
+
+// warpImage maps an image with the affine map fitting f best.
+func (n *node) warpImage(f func(geom.Vec) geom.Vec) error {
+	iw := n.imgWarp
+	if iw == nil {
+		iw = &imageWarp{outline: n.outline, shape: n.shape, lc: n.lc, verts: append([]geom.Vec(nil), n.verts...)}
+		b := pathBox(n.drawn().Flat)
+		for i := 0; i <= 4; i++ {
+			for j := 0; j <= 4; j++ {
+				p := geom.Vec{X: b.Min.X + b.Width()*float64(i)/4, Y: b.Min.Y + b.Height()*float64(j)/4}
+				iw.src = append(iw.src, p)
+				iw.dst = append(iw.dst, p)
+			}
+		}
+		n.imgWarp = iw
+	}
+	for i, p := range iw.dst {
+		iw.dst[i] = f(p)
+	}
+	m, ok := geom.FitAffine(iw.src, iw.dst)
+	if !ok {
+		return fmt.Errorf("%s: the deformation of the image is degenerate", n)
+	}
+	iw.m = m
+	n.outline = mapPath(iw.outline, m.Apply)
+	n.shape = mapPath(iw.shape, m.Apply)
+	n.lc = m.Apply(iw.lc)
+	if n.verts != nil {
+		n.verts = make([]geom.Vec, len(iw.verts))
+		for i, v := range iw.verts {
+			n.verts[i] = m.Apply(v)
+		}
+	}
+	ob := pathBox(n.outline.Flat)
+	n.w, n.h = ob.Width(), ob.Height()
+	return nil
 }

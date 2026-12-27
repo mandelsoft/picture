@@ -7,7 +7,7 @@ entries:
     - text: lay a shape, group or component instance over a path, see Warped shapes
       section: Warped shapes
       anchor: warped-shapes
-      more: '`warp` lays a shape, a group or a component instance over a path: the width of the element runs along the path (stretched to its length), the height across it, so that the horizontal center line of the element becomes the path (for example bent arrows, banners, crescents).'
+      more: '`warp` lays an element (a shape, a text, a line, an image, a group or a component instance) over a path: the width of the element runs along the path (stretched to its length), the height across it, so that the horizontal center line of the element becomes the path (for example bent arrows, banners, crescents).'
     - text: 'warpable: warp and distort with enclosing groups or instances (`warp`, `skew`, `pull`; default true), see Not warpable elements'
       section: Not warpable elements
       anchor: warpable-elements

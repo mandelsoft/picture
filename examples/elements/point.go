@@ -18,7 +18,7 @@ func Point() *composer.Document {
 	t1 := composer.TypeOf[*composer.Circle](d, "dot")
 	t1.Spec().Radius(2.5).Fill("black")
 	t2 := composer.TypeOf[*composer.TextBox](d, "name")
-	t2.Spec().With("sw").Text(composer.Text(nil).Size(10).Italic().Padding(1))
+	t2.Spec().With("sw").Text(map[string]any{"size": 10, "italic": true, "padding": 1})
 
 	d.Point("a").At(d.Pt("0;0"))
 	d.Point("b").At(d.Pt("a + 120@0"))

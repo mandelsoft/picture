@@ -7,7 +7,7 @@ entries:
     - text: 'center: center of the bounding box (for triangles not the visual center, see `centroid`)'
       section: Anchors of shapes
       anchor: shape-anchors
-    - text: 'cellAnchor: default anchor of the elements  ·  `centroid`'
+    - text: 'cellAnchor: default anchor of the elements · `centroid`'
       section: Align
       anchor: align
     - text: 'a: reference point of element `a`: its `centroid` (the center for symmetric shapes and instances)'

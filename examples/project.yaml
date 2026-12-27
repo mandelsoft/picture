@@ -1,0 +1,43 @@
+# Projections: project wraps an element around a sphere, a cylinder or a
+# cone seen from the front. The middle of the element stays in front, its
+# width (axis: horizontal: its height) covers the angle wrap of the surface
+# (default 120). tilt looks at cylinders and cones from above (positive) or
+# below, top is the radius at the narrow end of a cone relative to the wide
+# one (default 0.4). The outline, the parts of groups and component
+# instances and the texts are mapped (warpTexts, default outline: the
+# characters are mapped as a whole); fill patterns and gradients stay
+# unmapped.
+background: white
+gap: 40
+components:
+  panel:
+    elements:
+      - {name: p, type: box, size: [160, 100], fill: aliceblue, stroke: "1.5 navy"}
+      - repeat: {var: i, values: [1, 2, 3, 4, 5, 6, 7]}
+        elements:
+          - {type: line, from: "p.sw + (${i * 20};0)", to: "+(0;100)", stroke: "0.8 lightsteelblue"}
+      - repeat: {var: i, values: [1, 2, 3, 4]}
+        elements:
+          - {type: line, from: "p.sw + (0;${i * 20})", to: "+(160;0)", stroke: "0.8 lightsteelblue"}
+      - {type: text, at: p.c, text: {value: PROJECT, size: 26, bold: true, color: crimson}}
+types:
+  note: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {name: a, type: panel}
+  - {name: b, type: panel, at: a.c + (220;0), project: sphere}
+  - {name: c, type: panel, at: b.c + (220;0), project: {shape: sphere, wrap: 180}}
+  - {name: d, type: panel, at: a.c + (0;-170), project: cylinder}
+  - {name: e, type: panel, at: d.c + (220;0), project: {shape: cylinder, tilt: 25}}
+  - {name: f, type: panel, at: e.c + (220;0), project: {shape: cylinder, axis: horizontal, wrap: 150, tilt: 25}}
+  - {name: g, type: panel, at: d.c + (0;-180), project: cone}
+  - {name: h, type: panel, at: g.c + (220;0), project: {shape: cone, tilt: 20}}
+  - {name: i, type: panel, at: h.c + (220;0), project: {shape: cone, axis: horizontal, top: 0.6}}
+  - {type: note, at: a.c + (0;-65), text: "original"}
+  - {type: note, at: b.c + (0;-65), text: "sphere"}
+  - {type: note, at: c.c + (0;-65), text: "sphere, wrap 180"}
+  - {type: note, at: d.c + (0;-70), text: "cylinder"}
+  - {type: note, at: e.c + (0;-75), text: "cylinder, tilt 25"}
+  - {type: note, at: f.c + (0;-70), text: "cylinder, horizontal, wrap 150, tilt 25"}
+  - {type: note, at: g.c + (0;-70), text: "cone"}
+  - {type: note, at: h.c + (0;-75), text: "cone, tilt 20"}
+  - {type: note, at: i.c + (0;-70), text: "cone, horizontal, top 0.6"}

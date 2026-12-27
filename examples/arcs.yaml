@@ -1,0 +1,15 @@
+# Arcs: lines and arrows with route arc are circular arcs, between the ends
+# with the height bend (default 25% of the distance, positive to the left,
+# negative to the right) or through a via point. Closed, the arc is closed
+# by its chord and filled: a circular segment.
+background: white
+
+elements:
+  - {name: a, type: box, size: [50, 30], at: (0;0), text: A, fill: lightblue}
+  - {name: b, type: box, size: [50, 30], at: a.c + (220;0), text: B, fill: gold}
+  - {type: arrow, from: a.*, to: b.*, route: arc, labels: [{value: "route: arc", side: above}]}
+  - {type: arrow, from: b.*, to: a.*, route: arc, bend: 50, stroke: "1.5 tomato", gap: 4, labels: [{value: "bend: 50, gap: 4", side: below}]}
+  - {type: arrow, from: a.s, via: [a.s + (110;-115)], to: b.s, route: arc, arrow: both, stroke: "1.5 steelblue", labels: [{value: through a via point, side: below}]}
+
+  # a closed arc: a circular segment
+  - {name: s1, type: line, from: b.c + (90;-20), via: [b.c + (130;20)], to: b.c + (170;-20), route: arc, closed: true, fill: plum, stroke: purple, caption: "closed: true"}

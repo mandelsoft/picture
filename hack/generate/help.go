@@ -364,7 +364,14 @@ func readmeTerms(h *helpIndex, file string) error {
 		if len(cells) < 2 {
 			continue
 		}
-		desc := strings.Join(cells[1:], " · ")
+		// the cells of the row (empty ones left out)
+		var parts []string
+		for _, c := range cells[1:] {
+			if c = strings.TrimSpace(c); c != "" {
+				parts = append(parts, c)
+			}
+		}
+		desc := strings.Join(parts, " · ")
 		t := helpTerm{Text: plain(desc), Section: section, Anchor: anchor}
 		// a description linking a section of this document: its anchor
 		// and first paragraph

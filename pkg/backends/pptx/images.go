@@ -25,7 +25,7 @@ func (w *shapeWriter) media(data []byte, mime string) string {
 
 // image writes an image element as picture: an SVG image with a blank
 // PNG for viewers without SVG support.
-func (w *shapeWriter) image(s *renderer.Shape, sh *renderer.Shadow, opacity float64) {
+func (w *shapeWriter) image(s *renderer.Shape, sh effects, opacity float64) {
 	img := s.Image
 	if w.pkg == nil {
 		return
@@ -95,7 +95,7 @@ func blipAlpha(opacity float64) string {
 
 // openShape writes a shape with open edges: the outline filled without
 // stroke, the stroked edges as path without fill.
-func (w *shapeWriter) openShape(s *renderer.Shape, sh *renderer.Shadow, text *renderer.Text, opacity float64) {
+func (w *shapeWriter) openShape(s *renderer.Shape, sh effects, text *renderer.Text, opacity float64) {
 	bx := w.box(s.Frame, s.Frame.Rot, s.Outline, s.Box)
 	name := s.Name
 	if name == "" {

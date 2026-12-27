@@ -41,6 +41,14 @@ func (t *Tree) Shadow(v ...any) *Tree {
 	return t.set(FieldShadow, v[0])
 }
 
+// Glow enables the default glow, or sets a color or a GlowSpec.
+func (t *Tree) Glow(v ...any) *Tree {
+	if len(v) == 0 {
+		return t.set(FieldGlow, true)
+	}
+	return t.set(FieldGlow, v[0])
+}
+
 func init() {
 	RegisterElementType("tree", NewTree)
 }

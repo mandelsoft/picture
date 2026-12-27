@@ -33,6 +33,14 @@ func (g *Group) Shadow(v ...any) *Group {
 	return g.set(FieldShadow, v[0])
 }
 
+// Glow enables the default glow, or sets a color or a GlowSpec.
+func (g *Group) Glow(v ...any) *Group {
+	if len(v) == 0 {
+		return g.set(FieldGlow, true)
+	}
+	return g.set(FieldGlow, v[0])
+}
+
 // Around makes the group enclose the given elements or points (scaled).
 func (g *Group) Around(p ...Point) *Group { return g.set(FieldAround, p) }
 

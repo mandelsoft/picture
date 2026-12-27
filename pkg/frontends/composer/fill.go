@@ -33,6 +33,12 @@ func (f *FillSpec) Background(c any) *FillSpec { return f.set(FieldBackground, c
 // Scale sets the scale of a pattern.
 func (f *FillSpec) Scale(s any) *FillSpec { return f.set(FieldScale, s) }
 
+// Rotate rotates the pattern or bitmap (an angle).
+func (f *FillSpec) Rotate(a any) *FillSpec { return f.set(FieldRotate, a) }
+
+// Tile sets an element pattern.
+func (f *FillSpec) Tile(t *TileSpec) *FillSpec { return f.set(FieldTile, t) }
+
 // Gradient fills with a gradient.
 func (f *FillSpec) Gradient(g *GradientSpec) *FillSpec { return f.set(FieldGradient, g) }
 
@@ -61,6 +67,21 @@ func RadialGradient(stops ...any) *GradientSpec {
 func ConicGradient(stops ...any) *GradientSpec {
 	return Gradient(stops...).set(FieldType, "conic")
 }
+
+// AlongGradient returns a gradient of a stroke along the line (from the
+// start to the end, following bends) with the given colors.
+func AlongGradient(stops ...any) *GradientSpec {
+	return Gradient(stops...).set(FieldType, "along")
+}
+
+// AcrossGradient returns a gradient of a stroke across the line (from the
+// middle to the edges) with the given colors.
+func AcrossGradient(stops ...any) *GradientSpec {
+	return Gradient(stops...).set(FieldType, "across")
+}
+
+// Centered measures a gradient along a line from the middle to both ends.
+func (g *GradientSpec) Centered(b any) *GradientSpec { return g.set(FieldCentered, b) }
 
 // Steps divides the gradient into bands of plain colors.
 func (g *GradientSpec) Steps(n any) *GradientSpec { return g.set("steps", n) }

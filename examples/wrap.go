@@ -17,8 +17,8 @@ func Wrap() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 
-	d.Rect().Size(160, 80).Fill("azure").Text(composer.Text("A longer text wrapped at the width of the rectangle").Set("wrap", true)).Caption("wrap: true")
-	d.Ellipse().Size(160, 90).Fill("honeydew").Text(composer.Text("Texts in ellipses wrap at a given width").Set("wrap", 100)).Caption("wrap: 100")
-	d.TextBox().Text(composer.Text("A text element with a maximal line width of 120 units").Set("wrap", 120).Align("left")).Stroke("1 lightgray").Caption("text element")
+	d.Rect().Size(160, 80).Fill("azure").Text(composer.Text("A longer text wrapped at the width of the rectangle").Set(composer.FieldWrap, true)).Caption("wrap: true")
+	d.Ellipse().Size(160, 90).Fill("honeydew").Text(composer.Text("Texts in ellipses wrap at a given width").Set(composer.FieldWrap, 100)).Caption("wrap: 100")
+	d.TextBox().Text(composer.Text("A text element with a maximal line width of 120 units").Set(composer.FieldWrap, 120).Align("left")).Stroke("1 lightgray").Caption("text element")
 	return d
 }

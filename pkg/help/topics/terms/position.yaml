@@ -5,5 +5,5 @@ entries:
       section: Curved text
       anchor: curved-text
     - text: 'keep: unchanged, only the point it is placed at is mapped like the shape (with a `position` it is placed at the anchor of the result)'
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes

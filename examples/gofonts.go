@@ -21,9 +21,9 @@ func Gofonts() *composer.Document {
 	d.Set(composer.FieldFontDirs, []any{"fonts"})
 	d.Fonts(map[string]any{"GoText": map[string]any{"regular": "fonts/Go-Regular.ttf", "bold": "fonts/Go-Bold.ttf", "italic": "fonts/Go-Italic.ttf", "boldItalic": "fonts/Go-Bold-Italic.ttf", "outline": true}, "Go": map[string]any{"embed": true}, "Go Mono": map[string]any{"embed": true}})
 	t1 := composer.TypeOf[*composer.TextBox](d, "sample")
-	t1.Spec().With("w").Text(composer.Text(nil).Align("left").Size(16).Background("lightyellow").Padding(0))
+	t1.Spec().With("w").Text(map[string]any{"align": "left", "size": 16, "background": "lightyellow", "padding": 0})
 	t2 := composer.TypeOf[*composer.TextBox](d, "name")
-	t2.Spec().With("e").Text(composer.Text(nil).Font("Go Mono").Size(10).Color("gray"))
+	t2.Spec().With("e").Text(map[string]any{"font": "Go Mono", "size": 10, "color": "gray"})
 
 	d.Point("p1").At(d.Pt("0;0"))
 	t2.In(d).At(d.Pt("p1 - (10;0)")).Text("Go (embedded)")

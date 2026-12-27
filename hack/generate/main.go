@@ -120,6 +120,11 @@ func main() {
 			fmt.Printf("table of the examples of %s updated\n", t.file)
 		}
 	}
+	if changed, err := writeIDEWords("ide/goland/src/main/resources/picture-pic/words.txt"); err != nil {
+		fail(err)
+	} else if changed {
+		fmt.Println("words of the PIC format for the GoLand plugin written")
+	}
 	for _, f := range []string{"docsrc/README.md", "docsrc/pkg/frontends/pic/README.md", "docsrc/pkg/README.md"} {
 		changed, err := toc(f)
 		if err != nil {

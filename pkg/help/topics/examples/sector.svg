@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="461.642" height="116.5" viewBox="-45.408 -50.5 461.642 116.5">
-<rect x="-45.408" y="-50.5" width="461.642" height="116.5" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="560.457" height="116.5" viewBox="-45.408 -50.5 560.457 116.5">
+<rect x="-45.408" y="-50.5" width="560.457" height="116.5" fill="#ffffff"/>
 <g>
 <path d="M 34.641 -20 A 40 40 0 1 0 34.641 20 L 0 0 Z" transform="translate(5.092 0)" fill="#ffd700" stroke="#000000" stroke-width="1"/>
 <g transform="translate(2.412 44)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">from: 30, to: 330</tspan></text></g>
@@ -20,5 +20,9 @@
 <g>
 <path d="M 0 0 L 17.321 30 L 18.368 29.395 L 19.418 28.789 L 20.474 28.18 L 21.537 27.566 L 22.61 26.946 L 23.697 26.318 L 24.8 25.682 L 25.923 25.033 L 27.068 24.372 L 28.24 23.696 L 29.441 23.002 L 30.677 22.288 L 31.952 21.552 L 33.272 20.791 L 34.641 20 L 34.641 18.419 L 34.641 16.896 L 34.641 15.423 L 34.641 13.996 L 34.641 12.608 L 34.641 11.256 L 34.641 9.933 L 34.641 8.637 L 34.641 7.363 L 34.641 6.108 L 34.641 4.868 L 34.641 3.641 L 34.641 2.422 L 34.641 1.21 L 34.641 0 L 34.641 -1.21 L 34.641 -2.422 L 34.641 -3.641 L 34.641 -4.868 L 34.641 -6.108 L 34.641 -7.363 L 34.641 -8.637 L 34.641 -9.933 L 34.641 -11.256 L 34.641 -12.608 L 34.641 -13.996 L 34.641 -15.423 L 34.641 -16.896 L 34.641 -18.419 L 34.641 -20 L 33.272 -20.791 L 31.952 -21.552 L 30.677 -22.288 L 29.441 -23.002 L 28.24 -23.696 L 27.068 -24.372 L 25.923 -25.033 L 24.8 -25.682 L 23.697 -26.318 L 22.61 -26.946 L 21.537 -27.566 L 20.474 -28.18 L 19.418 -28.789 L 18.368 -29.395 L 17.321 -30 L 0 0 Z" transform="translate(369.733 0)" fill="#4682b4" stroke="#000000" stroke-width="1"/>
 <g transform="translate(387.053 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">hexagon</tspan></text></g>
+</g>
+<g>
+<path d="M 37.588 -13.681 A 40 40 0 0 0 -37.588 -13.681 Z" transform="translate(466.962 26.834)" fill="#f0e68c" stroke="#000000" stroke-width="1"/>
+<g transform="translate(466.962 17.153)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">chord: true</tspan></text></g>
 </g>
 </svg>

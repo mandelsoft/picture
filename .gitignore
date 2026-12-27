@@ -1,6 +1,6 @@
 /.idea
 *.sw[pqo]
-main
+/main
 /tmp
 local
 .vscode

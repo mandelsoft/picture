@@ -165,6 +165,36 @@ func (c common[T]) Style(names ...string) T {
 // Opacity sets the opacity (0..1).
 func (c common[T]) Opacity(o any) T { return c.set(FieldOpacity, o) }
 
+// Crop cuts the drawing of the element: a distance or a CropSpec.
+func (c common[T]) Crop(v any) T { return c.set(FieldCrop, v) }
+
+// Fade fades the element: opacities or a FadeSpec.
+func (c common[T]) Fade(v ...any) T {
+	if len(v) == 1 {
+		return c.set(FieldFade, v[0])
+	}
+	return c.set(FieldFade, v)
+}
+
+// Project projects the element onto a sphere, cylinder or cone: a shape
+// name or a ProjectSpec.
+func (c common[T]) Project(v any) T { return c.set(FieldProject, v) }
+
+// Warp lays the element over a path (a WarpSpec).
+func (c common[T]) Warp(v any) T { return c.set(FieldWarp, v) }
+
+// Pull pulls anchors of the element (PullSpecs).
+func (c common[T]) Pull(v ...any) T { return c.set(FieldPull, v) }
+
+// Skew skews the element by two angles.
+func (c common[T]) Skew(x, y any) T { return c.set(FieldSkew, []any{x, y}) }
+
+// Sector restricts the element to a sector (a SectorSpec).
+func (c common[T]) Sector(v any) T { return c.set(FieldSector, v) }
+
+// WarpTexts sets how texts are deformed: chars, outline or keep.
+func (c common[T]) WarpTexts(v any) T { return c.set(FieldWarpTexts, v) }
+
 // Text sets the text: a string, an Expr or a TextSpec.
 func (c common[T]) Text(v any) T { return c.set(FieldText, v) }
 
@@ -281,6 +311,14 @@ func (s shape[T]) Shadow(v ...any) T {
 		return s.set(FieldShadow, true)
 	}
 	return s.set(FieldShadow, v[0])
+}
+
+// Glow enables the default glow, or sets a color or a GlowSpec.
+func (s shape[T]) Glow(v ...any) T {
+	if len(v) == 0 {
+		return s.set(FieldGlow, true)
+	}
+	return s.set(FieldGlow, v[0])
 }
 
 // Around makes the element enclose the given elements or points.

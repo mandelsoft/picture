@@ -77,6 +77,9 @@ type Point struct {
 	// List are the points of a list of points (from and to of branched
 	// lines), Terms is empty then.
 	List []*Point
+	// Relative is set for points relative to the previous point of a line
+	// (a leading +: via: [+40@0], to: +(30;0)): Terms is the offset.
+	Relative bool
 }
 
 // Points returns the points of a point: the points of a list, else the
@@ -169,12 +172,19 @@ func (p *Point) UnmarshalYAML(n *yaml.Node) error {
 
 // ParsePoint parses a point expression.
 func ParsePoint(s string) (*Point, error) {
+	src := s
+	rel := false
+	if t := strings.TrimLeft(s, " \t"); strings.HasPrefix(t, "+") && len(strings.TrimSpace(t[1:])) > 0 {
+		// relative to the previous point of a line
+		rel = true
+		s = t[1:]
+	}
 	p := &parser{s: s}
 	terms, err := p.expr()
 	if err != nil {
-		return nil, fmt.Errorf("invalid point %q: %w", s, err)
+		return nil, fmt.Errorf("invalid point %q: %w", src, err)
 	}
-	return &Point{Src: s, Terms: terms}, nil
+	return &Point{Src: src, Terms: terms, Relative: rel}, nil
 }
 
 type parser struct {

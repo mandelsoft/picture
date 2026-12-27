@@ -26,13 +26,13 @@ entries:
       section: Enclosing other elements
       anchor: enclosing-other-elements
       more: '`around` positions and sizes an element so that it encloses other elements (their bounding boxes including labels) or points, with distance `gap` (a length per axis, `%` of the size of the enclosed elements):'
-    - text: distance of the element from the path (`above` and `below`), negative values move the path into the element; a length, `%` of the height  ·  0
+    - text: distance of the element from the path (`above` and `below`), negative values move the path into the element; a length, `%` of the height · 0
       section: Warped shapes
       anchor: warped-shapes
-    - text: 'distance per axis: a length (both axes, `%` of the largest element), `[x, y]` or `{x: 10}`, `{y: 10}`  ·  no gap'
+    - text: 'distance per axis: a length (both axes, `%` of the largest element), `[x, y]` or `{x: 10}`, `{y: 10}` · no gap'
       section: Align
       anchor: align
-    - text: 'distance between columns and rows: a length (`%` of the largest element), `[x, y]` or `{x: .., y: ..}`  ·  0'
+    - text: 'distance between columns and rows: a length (`%` of the largest element), `[x, y]` or `{x: .., y: ..}` · 0'
       section: Table
       anchor: table
     - text: the horizontal and vertical distance of the nodes (lengths `[x, y]`, `%` of the largest node, default `[20, 40]`, for `right` and `left` `[40, 12]`)
@@ -53,6 +53,9 @@ entries:
     - text: direction and distance for elements without `at` (like the document)
       section: Components
       anchor: components
+    - text: 'the distance of the elements, a length (relative: of the larger side of the element)'
+      section: Element patterns
+      anchor: element-patterns
     - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
       section: Curved text
       anchor: curved-text
@@ -62,3 +65,6 @@ entries:
     - text: 'fitEnds: block arrows: `true` (default) fits flat ends to the form of the outline (also around corners, at the distance of `gap`) and moves heads back until they only touch it; `false` ends them straight at the clip points, see Block arrows'
       section: Block arrows
       anchor: block-arrows
+    - text: 'size: the size of a tile (default: the size of the element plus `gap`)'
+      section: Element patterns
+      anchor: element-patterns

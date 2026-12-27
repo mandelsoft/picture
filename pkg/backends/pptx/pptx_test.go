@@ -184,6 +184,17 @@ elements:
 		Expect(ok).To(BeFalse())
 	})
 
+	It("writes glows as effects", func() {
+		doc := Must(pic.Parse([]byte(`
+a: box "glowing" glow: {color: red, radius: 6} shadow
+g: [ circle; box ] glow at a.e + (80, 0)
+`)))
+		slide := part(Must(ooxml.Open(Must(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true"}})))), "ppt/slides/slide1.xml")
+		Expect(slide).To(MatchRegexp(`name="a"/>.*?<a:effectLst><a:glow rad="\d+"><a:srgbClr val="FF0000"><a:alpha val="80000"/></a:srgbClr></a:glow><a:outerShdw `))
+		// the parts of a group with a glow
+		Expect(strings.Count(slide, "<a:glow ")).To(BeNumerically(">=", 3))
+	})
+
 	It("groups the shapes of an element", func() {
 		doc := Must(pic.Parse([]byte(`
 c: circle "hub" labels: [{value: "around", follow}]

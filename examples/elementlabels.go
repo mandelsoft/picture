@@ -19,11 +19,11 @@ func Elementlabels() *composer.Document {
 	d.Gap(60)
 	d.Include("cloud")
 	t1 := composer.TypeOf[*composer.TextBox](d, "note")
-	t1.Spec().Fill("lightyellow").Stroke("1 goldenrod").Corners(map[string]any{"size": 4, "style": "round"}).Text(composer.Text(nil).Size(10).Bold())
+	t1.Spec().Fill("lightyellow").Stroke("1 goldenrod").Corners(map[string]any{"size": 4, "style": "round"}).Text(map[string]any{"size": 10, "bold": true})
 
-	d.Rect("a").Size(100, 60).Fill("aliceblue").Text(composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "note", "text": "note"}).Position("n").Anchor("s").Offset(0, 4)).Labels(composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "star", "size": 18, "fill": "gold"}).Position("ne"), composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "circle", "radius": 6, "fill": "crimson", "stroke": "none"}).Position("sw"))
-	d.Rect("b").Size(100, 60).Rotate(30).Fill("honeydew").Labels(composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "star", "size": 18, "fill": "gold"}).Position("ne"), composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "note", "text": "upright"}).Position("s").Anchor("n").Upright())
+	d.Rect("a").Size(100, 60).Fill("aliceblue").Text(map[string]any{"element": map[string]any{"type": "note", "text": "note"}, "position": "n", "anchor": "s", "offset": []any{0, 4}}).Labels(map[string]any{"element": map[string]any{"type": "star", "size": 18, "fill": "gold"}, "position": "ne"}, map[string]any{"element": map[string]any{"type": "circle", "radius": 6, "fill": "crimson", "stroke": "none"}, "position": "sw"})
+	d.Rect("b").Size(100, 60).Rotate(30).Fill("honeydew").Labels(map[string]any{"element": map[string]any{"type": "star", "size": 18, "fill": "gold"}, "position": "ne"}, map[string]any{"element": map[string]any{"type": "note", "text": "upright"}, "position": "s", "anchor": "n", "upright": true})
 	library.Cloud(d, "c").Label(map[string]any{"type": "star", "size": 26, "fill": "gold"}).W(110).H(65)
-	d.ArrowLine().From(d.Pt("a.s - (0;40)")).To(d.Pt("c.s - (0;60)")).Labels(composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "circle", "radius": 8, "fill": "tomato", "text": map[string]any{"value": "1", "size": 9, "color": "white"}}).Position("30%").Side("center"), composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "note", "text": "along"}).Position("70%").Along())
+	d.ArrowLine().From(d.Pt("a.s - (0;40)")).To(d.Pt("c.s - (0;60)")).Labels(map[string]any{"element": map[string]any{"type": "circle", "radius": 8, "fill": "tomato", "text": map[string]any{"value": "1", "size": 9, "color": "white"}}, "position": "30%", "side": "center"}, map[string]any{"element": map[string]any{"type": "note", "text": "along"}, "position": "70%", "along": true})
 	return d
 }

@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <externalAnnotator language="JSON" implementationClass="org.mandelsoft.picture.ide.PictureErrorAnnotator"/>
+    </extensions>
+</idea-plugin>

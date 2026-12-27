@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="570.5" height="208.5" viewBox="-55.5 -40.5 570.5 208.5">
+<defs>
+<pattern id="pic-pattern-1" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h8v1h-8zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1zM0 7h8v1h-8z" fill="#b22222" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-2" patternUnits="userSpaceOnUse" width="16" height="16"><path d="M0 0h2v2h-2zM0 2h2v2h-2zM0 4h2v2h-2zM0 6h16v2h-16zM8 8h2v2h-2zM8 10h2v2h-2zM8 12h2v2h-2zM0 14h16v2h-16z" fill="#b22222" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-3" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(-30)"><path d="M0 0h2v2h-2zM0 2h2v2h-2zM0 4h2v2h-2zM0 6h16v2h-16zM8 8h2v2h-2zM8 10h2v2h-2zM8 12h2v2h-2zM0 14h16v2h-16z" fill="#b22222" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-4" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(20)"><path d="M0 0h6v3h-6zM3 3h6v3h-6zM6 6h6v3h-6zM0 9h3v3h-3zM9 9h3v3h-3z" fill="#008080" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-5" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(-45)"><path d="M0 0h3v1h-3zM0 1h3v1h-3zM0 2h3v1h-3zM0 3h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM0 6h3v1h-3zM0 7h3v1h-3z" fill="#ff8c00" shape-rendering="crispEdges"/></pattern>
+<clipPath id="pic-clip-6"><path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z"/></clipPath>
+<pattern id="pic-pattern-7" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M0 0h6v3h-6zM12 0h6v3h-6zM0 3h6v3h-6zM12 3h6v3h-6zM6 6h6v3h-6zM18 6h6v3h-6zM6 9h6v3h-6zM18 9h6v3h-6zM0 12h6v3h-6zM12 12h6v3h-6zM0 15h6v3h-6zM12 15h6v3h-6zM6 18h6v3h-6zM18 18h6v3h-6zM6 21h6v3h-6zM18 21h6v3h-6z" fill="#000080" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-8" patternUnits="userSpaceOnUse" width="24" height="24" patternTransform="rotate(-45)"><path d="M0 0h6v3h-6zM12 0h6v3h-6zM0 3h6v3h-6zM12 3h6v3h-6zM6 6h6v3h-6zM18 6h6v3h-6zM6 9h6v3h-6zM18 9h6v3h-6zM0 12h6v3h-6zM12 12h6v3h-6zM0 15h6v3h-6zM12 15h6v3h-6zM6 18h6v3h-6zM18 18h6v3h-6zM6 21h6v3h-6zM18 21h6v3h-6z" fill="#000080" shape-rendering="crispEdges"/></pattern>
+<pattern id="pic-pattern-9" patternUnits="userSpaceOnUse" width="32" height="32" patternTransform="rotate(-20)"><rect width="32" height="32" fill="#ffd700"/><path d="M0 0h8v4h-8zM16 0h8v4h-8zM0 4h8v4h-8zM16 4h8v4h-8zM8 8h8v4h-8zM24 8h8v4h-8zM8 12h8v4h-8zM24 12h8v4h-8zM0 16h8v4h-8zM16 16h8v4h-8zM0 20h8v4h-8zM16 20h8v4h-8zM8 24h8v4h-8zM24 24h8v4h-8zM8 28h8v4h-8zM24 28h8v4h-8z" fill="#000080" shape-rendering="crispEdges"/></pattern>
+</defs>
+<rect x="-55.5" y="-40.5" width="570.5" height="208.5" fill="#ffffff"/>
+<g id="a">
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" fill="url(#pic-pattern-1)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(0 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">horzbrick</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" transform="translate(115 0)" fill="url(#pic-pattern-2)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(115 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">scale: 2</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" transform="translate(230 0)" fill="url(#pic-pattern-3)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(230 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">scale: 2, rotate: 30</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" transform="translate(345 0)" fill="url(#pic-pattern-4)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(345 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">bitmap, rotate: -20</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" transform="translate(460 0)" fill="#ffffff" stroke="url(#pic-pattern-5)" stroke-width="24" clip-path="url(#pic-clip-6)"/>
+<g transform="translate(460 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">stroke, rotate: 45</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" transform="translate(0 110)" fill="url(#pic-pattern-7)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(0 144)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">checker, scale: 3</tspan></text></g>
+</g>
+<g>
+<path d="M -45 -30 L 45 -30 L 45 30 L -45 30 L -45 -30 Z" transform="translate(115 110)" fill="url(#pic-pattern-8)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(115 144)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">checker, rotate: 45</tspan></text></g>
+</g>
+<g>
+<path d="M 32 0 A 32 32 0 1 1 -32 0 A 32 32 0 1 1 32 0 Z" transform="translate(217 110)" fill="url(#pic-pattern-9)" stroke="#808080" stroke-width="1"/>
+<g transform="translate(217 146)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">checker, rotate: 20</tspan></text></g>
+</g>
+</svg>

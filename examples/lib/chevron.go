@@ -10,21 +10,29 @@ import (
 
 func init() { descriptions.Register("examples/lib", "Chevron", Chevron) }
 
-// Library component chevron: a row of process steps (gap -depth * h
-// lets them fit into each other)
+// Library component chevron: rows of process steps (gap -depth * h lets
+// them fit into each other). The chevrons of a row have the same depth:
+// the point of one fits into the notch of the next.
 //
 // Chevron composes chevron.yaml.
 func Chevron() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.Gap(-8)
 	d.Include("chevron")
 	s1 := d.Style("done")
 	s1.Fill(composer.Fill().Gradient(composer.Gradient("seagreen", "mediumseagreen").Angle(90))).Stroke("1.2 seagreen")
 
-	library.Chevron(d).Label("Plan").First(true).Look("done")
-	library.Chevron(d).Label("Build").Look("done")
-	library.Chevron(d).Label("Test")
-	library.Chevron(d).Label("Run").Depth(0.25)
+	// the default depth (0.4)
+	a1 := d.Align("row1").Cell("pack").Gap(composer.Gap().X(-8))
+	a1.Append(library.NewChevron(d).Label("Plan").First(true).Look("done"))
+	a1.Append(library.NewChevron(d).Label("Build").Look("done"))
+	a1.Append(library.NewChevron(d).Label("Test"))
+	a1.Append(library.NewChevron(d).Label("Run"))
+	// flatter chevrons: depth 0.25 for all of the row
+	a2 := d.Align("row2").Cell("pack").Gap(composer.Gap().X(-5)).At(d.Pt("row1.s + (0;-16)")).With("n")
+	a2.Append(library.NewChevron(d).Label("Plan").First(true).Depth(0.25).Look("done"))
+	a2.Append(library.NewChevron(d).Label("Build").Depth(0.25))
+	a2.Append(library.NewChevron(d).Label("Test").Depth(0.25))
+	a2.Append(library.NewChevron(d).Label("Run").Depth(0.25))
 	return d
 }

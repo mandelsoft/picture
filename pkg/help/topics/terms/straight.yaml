@@ -4,12 +4,12 @@ entries:
     - text: 'route: `straight` (default), `curved`: a spline through the points, or `arc`: the circular arc through three points (start, a point on the arc, end)'
       section: Curved text
       anchor: curved-text
-    - text: 'route: `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points)  ·  `straight`'
+    - text: 'route: `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points) · `straight`'
       section: Warped shapes
       anchor: warped-shapes
-    - text: 'route: `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points)  ·  `straight`'
+    - text: 'route: `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points) · `straight`'
       section: Warped shapes
       anchor: warped-shapes
-    - text: 'route: `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points, `flash` (also `lightning`): each segment as a zigzag like a lightning, see Flash lines'
+    - text: 'route: `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points, `flash` (also `lightning`): each segment as a zigzag like a lightning, see Flash lines, `arc`: a circular arc, see Arcs'
       section: Flash lines
       anchor: flash-lines

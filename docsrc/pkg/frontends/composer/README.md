@@ -433,6 +433,7 @@ The Go versions of the examples, with the sections of the
 | align | [align.go](../../../examples/align.go) | [align.yaml](../../../examples/align.yaml) | [align.png](../../../examples/align.png) | [Align]({{align}}) |
 | anchorbase | [anchorbase.go](../../../examples/anchorbase.go) | [anchorbase.yaml](../../../examples/anchorbase.yaml) | [anchorbase.png](../../../examples/anchorbase.png) | [Anchors of warped and distorted elements]({{anchor-base}}) |
 | anchors | [anchors.go](../../../examples/anchors.go) | [anchors.yaml](../../../examples/anchors.yaml) | [anchors.png](../../../examples/anchors.png) | [Anchors]({{anchors}}) |
+| arcs | [arcs.go](../../../examples/arcs.go) | [arcs.yaml](../../../examples/arcs.yaml) | [arcs.png](../../../examples/arcs.png) | [Arcs]({{arcs}}) |
 | between | [between.go](../../../examples/between.go) | [between.yaml](../../../examples/between.yaml) | [between.png](../../../examples/between.png) | [Shapes between two points]({{shapes-between}}) |
 | blockarrows | [blockarrows.go](../../../examples/blockarrows.go) | [blockarrows.yaml](../../../examples/blockarrows.yaml) | [blockarrows.png](../../../examples/blockarrows.png) | [Block arrows]({{block-arrows}}) |
 | blockclip | [blockclip.go](../../../examples/blockclip.go) | [blockclip.yaml](../../../examples/blockclip.yaml) | [blockclip.png](../../../examples/blockclip.png) | [Block arrows]({{block-arrows}}) |
@@ -443,6 +444,7 @@ The Go versions of the examples, with the sections of the
 | compass | [compass.go](../../../examples/compass.go) | [compass.yaml](../../../examples/compass.yaml) | [compass.png](../../../examples/compass.png) | [Anchors of rotated elements]({{anchors-of-rotated-elements}}) |
 | components | [components.go](../../../examples/components.go) | [components.yaml](../../../examples/components.yaml) | [components.png](../../../examples/components.png) |  |
 | connectors | [connectors.go](../../../examples/connectors.go) | [connectors.yaml](../../../examples/connectors.yaml) | [connectors.png](../../../examples/connectors.png) | [Block arrows]({{block-arrows}}) |
+| crop | [crop.go](../../../examples/crop.go) | [crop.yaml](../../../examples/crop.yaml) | [crop.png](../../../examples/crop.png) | [Crop]({{crop}}) |
 | curvedtext | [curvedtext.go](../../../examples/curvedtext.go) | [curvedtext.yaml](../../../examples/curvedtext.yaml) | [curvedtext.png](../../../examples/curvedtext.png) | [Curved text]({{curved-text}}) |
 | elementlabels | [elementlabels.go](../../../examples/elementlabels.go) | [elementlabels.yaml](../../../examples/elementlabels.yaml) | [elementlabels.png](../../../examples/elementlabels.png) | [Elements as labels]({{elements-as-labels}}) |
 | elements/arrow | [arrow.go](../../../examples/elements/arrow.go) | [arrow.yaml](../../../examples/elements/arrow.yaml) | [arrow.png](../../../examples/elements/arrow.png) | [Arrow]({{arrow}}) |
@@ -452,7 +454,7 @@ The Go versions of the examples, with the sections of the
 | elements/ellipse | [ellipse.go](../../../examples/elements/ellipse.go) | [ellipse.yaml](../../../examples/elements/ellipse.yaml) | [ellipse.png](../../../examples/elements/ellipse.png) | [Ellipse]({{ellipse}}) |
 | elements/group | [group.go](../../../examples/elements/group.go) | [group.yaml](../../../examples/elements/group.yaml) | [group.png](../../../examples/elements/group.png) | [Group]({{group}}) |
 | elements/image | [image.go](../../../examples/elements/image.go) | [image.yaml](../../../examples/elements/image.yaml) | [image.png](../../../examples/elements/image.png) | [Image]({{image}}) |
-| elements/line | [line.go](../../../examples/elements/line.go) | [line.yaml](../../../examples/elements/line.yaml) | [line.png](../../../examples/elements/line.png) | [Line]({{line}}) |
+| elements/line | [line.go](../../../examples/elements/line.go) | [line.yaml](../../../examples/elements/line.yaml) | [line.png](../../../examples/elements/line.png) | [Arcs]({{arcs}}) |
 | elements/path | [path.go](../../../examples/elements/path.go) | [path.yaml](../../../examples/elements/path.yaml) | [path.png](../../../examples/elements/path.png) | [Path]({{path}}) |
 | elements/point | [point.go](../../../examples/elements/point.go) | [point.yaml](../../../examples/elements/point.yaml) | [point.png](../../../examples/elements/point.png) | [Point]({{point}}) |
 | elements/polygon | [polygon.go](../../../examples/elements/polygon.go) | [polygon.yaml](../../../examples/elements/polygon.yaml) | [polygon.png](../../../examples/elements/polygon.png) | [Polygon]({{polygon}}) |
@@ -465,10 +467,12 @@ The Go versions of the examples, with the sections of the
 | elements/trapezoid | [trapezoid.go](../../../examples/elements/trapezoid.go) | [trapezoid.yaml](../../../examples/elements/trapezoid.yaml) | [trapezoid.png](../../../examples/elements/trapezoid.png) | [Trapezoid]({{trapezoid}}) |
 | elements/triangle | [triangle.go](../../../examples/elements/triangle.go) | [triangle.yaml](../../../examples/elements/triangle.yaml) | [triangle.png](../../../examples/elements/triangle.png) | [Triangle]({{triangle}}) |
 | expressions | [expressions.go](../../../examples/expressions.go) | [expressions.yaml](../../../examples/expressions.yaml) | [expressions.png](../../../examples/expressions.png) | [Repeat and conditions]({{repeat-and-conditions}}) |
+| fades | [fades.go](../../../examples/fades.go) | [fades.yaml](../../../examples/fades.yaml) | [fades.png](../../../examples/fades.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
 | flash | [flash.go](../../../examples/flash.go) | [flash.yaml](../../../examples/flash.yaml) | [flash.png](../../../examples/flash.png) | [Flash lines]({{flash-lines}}) |
 | follow | [follow.go](../../../examples/follow.go) | [follow.yaml](../../../examples/follow.yaml) | [follow.png](../../../examples/follow.png) | [Texts following lines]({{texts-following-lines}}) |
 | followlabels | [followlabels.go](../../../examples/followlabels.go) | [followlabels.yaml](../../../examples/followlabels.yaml) | [followlabels.png](../../../examples/followlabels.png) | [Texts following lines]({{texts-following-lines}}) |
 | fonts | [fonts.go](../../../examples/fonts.go) | [fonts.yaml](../../../examples/fonts.yaml) | [fonts.png](../../../examples/fonts.png) |  |
+| glow | [glow.go](../../../examples/glow.go) | [glow.yaml](../../../examples/glow.yaml) | [glow.png](../../../examples/glow.png) | [Shadow, glow and opacity]({{shadow-and-opacity}}) |
 | gofonts | [gofonts.go](../../../examples/gofonts.go) | [gofonts.yaml](../../../examples/gofonts.yaml) | [gofonts.png](../../../examples/gofonts.png) | [Fonts]({{fonts}}) |
 | gradients | [gradients.go](../../../examples/gradients.go) | [gradients.yaml](../../../examples/gradients.yaml) | [gradients.png](../../../examples/gradients.png) | [Fill]({{fill}}) |
 | graph | [graph.go](../../../examples/graph.go) | [graph.yaml](../../../examples/graph.yaml) | [graph.png](../../../examples/graph.png) | [Graph]({{graph}}) |
@@ -496,26 +500,30 @@ The Go versions of the examples, with the sections of the
 | lineends | [lineends.go](../../../examples/lineends.go) | [lineends.yaml](../../../examples/lineends.yaml) | [lineends.png](../../../examples/lineends.png) | [Hotspot and clipping]({{hotspot-and-clipping}}) |
 | linelabels | [linelabels.go](../../../examples/linelabels.go) | [linelabels.yaml](../../../examples/linelabels.yaml) | [linelabels.png](../../../examples/linelabels.png) | [Texts of lines]({{texts-of-lines}}) |
 | loops | [loops.go](../../../examples/loops.go) | [loops.yaml](../../../examples/loops.yaml) | [loops.png](../../../examples/loops.png) | [Loops]({{loops}}) |
-| multilines | [multilines.go](../../../examples/multilines.go) | [multilines.yaml](../../../examples/multilines.yaml) | [multilines.png](../../../examples/multilines.png) | [Stroke]({{stroke}}) |
+| multilines | [multilines.go](../../../examples/multilines.go) | [multilines.yaml](../../../examples/multilines.yaml) | [multilines.png](../../../examples/multilines.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
 | order | [order.go](../../../examples/order.go) | [order.yaml](../../../examples/order.yaml) | [order.png](../../../examples/order.png) | [Drawing order]({{drawing-order}}) |
-| outlines | [outlines.go](../../../examples/outlines.go) | [outlines.yaml](../../../examples/outlines.yaml) | [outlines.png](../../../examples/outlines.png) | [Stroke]({{stroke}}) |
+| outlines | [outlines.go](../../../examples/outlines.go) | [outlines.yaml](../../../examples/outlines.yaml) | [outlines.png](../../../examples/outlines.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
 | params | [params.go](../../../examples/params.go) | [params.yaml](../../../examples/params.yaml) | [params.png](../../../examples/params.png) | [Typed parameters]({{typed-parameters}}) |
+| patternrotate | [patternrotate.go](../../../examples/patternrotate.go) | [patternrotate.yaml](../../../examples/patternrotate.yaml) | [patternrotate.png](../../../examples/patternrotate.png) | [Fill]({{fill}}) |
 | patterns | [patterns.go](../../../examples/patterns.go) | [patterns.yaml](../../../examples/patterns.yaml) | [patterns.png](../../../examples/patterns.png) |  |
+| project | [project.go](../../../examples/project.go) | [project.yaml](../../../examples/project.yaml) | [project.png](../../../examples/project.png) | [Projections]({{projections}}) |
 | pull | [pull.go](../../../examples/pull.go) | [pull.yaml](../../../examples/pull.yaml) | [pull.png](../../../examples/pull.png) | [Distorted shapes]({{distorted-shapes}}) |
 | qualified | [qualified.go](../../../examples/qualified.go) | [qualified.yaml](../../../examples/qualified.yaml) | [qualified.png](../../../examples/qualified.png) | [Include and library]({{include-and-library}}) |
 | refs | [refs.go](../../../examples/refs.go) | [refs.yaml](../../../examples/refs.yaml) | [refs.png](../../../examples/refs.png) | [Element references]({{element-references}}) |
 | resizable | [resizable.go](../../../examples/resizable.go) | [resizable.yaml](../../../examples/resizable.yaml) | [resizable.png](../../../examples/resizable.png) | [Resizable elements]({{resizable-elements}}) |
 | richtext | [richtext.go](../../../examples/richtext.go) | [richtext.yaml](../../../examples/richtext.yaml) | [richtext.png](../../../examples/richtext.png) | [Formatted texts]({{formatted-texts}}) |
 | routes | [routes.go](../../../examples/routes.go) | [routes.yaml](../../../examples/routes.yaml) | [routes.png](../../../examples/routes.png) | [Line]({{line}}) |
+| sectoredges | [sectoredges.go](../../../examples/sectoredges.go) | [sectoredges.yaml](../../../examples/sectoredges.yaml) | [sectoredges.png](../../../examples/sectoredges.png) | [Sectors]({{sectors}}) |
 | showcase | [showcase.go](../../../examples/showcase.go) | [showcase.yaml](../../../examples/showcase.yaml) | [showcase.png](../../../examples/showcase.png) |  |
 | squareends | [squareends.go](../../../examples/squareends.go) | [squareends.yaml](../../../examples/squareends.yaml) | [squareends.png](../../../examples/squareends.png) | [Hotspot and clipping]({{hotspot-and-clipping}}) |
-| strokealign | [strokealign.go](../../../examples/strokealign.go) | [strokealign.yaml](../../../examples/strokealign.yaml) | [strokealign.png](../../../examples/strokealign.png) | [Stroke]({{stroke}}) |
+| strokealign | [strokealign.go](../../../examples/strokealign.go) | [strokealign.yaml](../../../examples/strokealign.yaml) | [strokealign.png](../../../examples/strokealign.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
 | strokepaint | [strokepaint.go](../../../examples/strokepaint.go) | [strokepaint.yaml](../../../examples/strokepaint.yaml) | [strokepaint.png](../../../examples/strokepaint.png) | [Stroke]({{stroke}}) |
 | styles | [styles.go](../../../examples/styles.go) | [styles.yaml](../../../examples/styles.yaml) | [styles.png](../../../examples/styles.png) | [Types]({{types}}) |
 | table | [table.go](../../../examples/table.go) | [table.yaml](../../../examples/table.yaml) | [table.png](../../../examples/table.png) | [Table]({{table}}) |
 | taper | [taper.go](../../../examples/taper.go) | [taper.yaml](../../../examples/taper.yaml) | [taper.png](../../../examples/taper.png) | [Tapered lines]({{tapered-lines}}) |
 | text | [text.go](../../../examples/text.go) | [text.yaml](../../../examples/text.yaml) | [text.png](../../../examples/text.png) |  |
 | textparts | [textparts.go](../../../examples/textparts.go) | [textparts.yaml](../../../examples/textparts.yaml) | [textparts.png](../../../examples/textparts.png) | [Formatted texts]({{formatted-texts}}) |
+| tiles | [tiles.go](../../../examples/tiles.go) | [tiles.yaml](../../../examples/tiles.yaml) | [tiles.png](../../../examples/tiles.png) | [Element patterns]({{element-patterns}}) |
 | tree | [tree.go](../../../examples/tree.go) | [tree.yaml](../../../examples/tree.yaml) | [tree.png](../../../examples/tree.png) | [Tree]({{tree}}) |
 | units | [units.go](../../../examples/units.go) | [units.yaml](../../../examples/units.yaml) | [units.png](../../../examples/units.png) | [Numbers, ratios, lengths and angles]({{value-types}}) |
 | upright | [upright.go](../../../examples/upright.go) | [upright.yaml](../../../examples/upright.yaml) | [upright.png](../../../examples/upright.png) | [Upright elements]({{upright-elements}}) |

@@ -621,9 +621,32 @@ func project(pts []geom.Vec, cum []float64, p geom.Vec, s0, s1 float64) (float64
 // arcThrough returns the circular arc from a through b to c as polyline
 // (nil if the points are on a line).
 func arcThrough(a, b, c geom.Vec) []geom.Vec {
+	m, r, a0, sweep, ok := circleThrough(a, b, c)
+	if !ok {
+		return nil
+	}
+	return arcPoints(m, r, a0, sweep)
+}
+
+// arcPoints samples the arc of the circle m, r from the angle a0 (radians)
+// by sweep.
+func arcPoints(m geom.Vec, r, a0, sweep float64) []geom.Vec {
+	k := max(8, int(math.Ceil(math.Abs(sweep)*r/2)))
+	res := make([]geom.Vec, 0, k+1)
+	for i := 0; i <= k; i++ {
+		t := a0 + sweep*float64(i)/float64(k)
+		res = append(res, geom.Vec{X: m.X + r*math.Cos(t), Y: m.Y + r*math.Sin(t)})
+	}
+	return res
+}
+
+// circleThrough returns the circle through three points (center, radius)
+// and the arc from a through b to c: the angle of a and the sweep
+// (radians), false if the points are on a line.
+func circleThrough(a, b, c geom.Vec) (geom.Vec, float64, float64, float64, bool) {
 	d := 2 * (a.X*(b.Y-c.Y) + b.X*(c.Y-a.Y) + c.X*(a.Y-b.Y))
 	if math.Abs(d) < 1e-9 {
-		return nil
+		return geom.Vec{}, 0, 0, 0, false
 	}
 	sq := func(p geom.Vec) float64 { return p.Dot(p) }
 	m := geom.Vec{
@@ -647,13 +670,7 @@ func arcThrough(a, b, c geom.Vec) []geom.Vec {
 	if norm(a1-a0) > sweep {
 		sweep -= 2 * math.Pi
 	}
-	k := max(8, int(math.Ceil(math.Abs(sweep)*r/2)))
-	res := make([]geom.Vec, 0, k+1)
-	for i := 0; i <= k; i++ {
-		t := a0 + sweep*float64(i)/float64(k)
-		res = append(res, geom.Vec{X: m.X + r*math.Cos(t), Y: m.Y + r*math.Sin(t)})
-	}
-	return res
+	return m, r, a0, sweep, true
 }
 
 // bandOf returns the band around a text set along a curve: the upper and

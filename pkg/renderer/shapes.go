@@ -30,12 +30,8 @@ func (n *node) stroked() bool {
 func (n *node) finishOutline(ellipse bool) error {
 	el := n.el
 	if el.Sector != nil {
-		if len(el.OpenEdges) > 0 {
-			return fmt.Errorf("%s: openEdges is not possible for sectors", n)
-		}
-		if err := n.sector(ellipse); err != nil {
-			return err
-		}
+		// open edges of sectors are its parts (arc, inner, rays, chord)
+		return n.sector(ellipse)
 	}
 	if len(el.OpenEdges) > 0 {
 		return n.openEdges()
@@ -69,6 +65,14 @@ func (n *node) sector(ellipse bool) error {
 		}
 	}
 	full := a1-a0 >= 360-1e-9
+	chord := sec.Chord != nil && *sec.Chord
+	if chord && inner > 0 {
+		return fmt.Errorf("%s: sector: chord is not possible with inner", n)
+	}
+	open, err := n.sectorOpen(inner, chord, full)
+	if err != nil {
+		return err
+	}
 	if full && inner == 0 {
 		return nil
 	}
@@ -81,17 +85,24 @@ func (n *node) sector(ellipse bool) error {
 		}
 		p.MoveTo(at(a0, 1))
 		p.EllipseArc(c, rx, ry, a0, a1)
-		if inner > 0 {
+		switch {
+		case inner > 0:
 			p.LineTo(at(a1, inner))
 			p.EllipseArc(c, rx*inner, ry*inner, a1, a0)
-		} else {
+		case !chord:
 			p.LineTo(c)
 		}
 		p.Close()
 		n.outline = p
 		n.verts = []geom.Vec{at(a0, 1), at(a1, 1)}
-		if inner == 0 {
+		if inner == 0 && !chord {
 			n.verts = append(n.verts, c)
+		}
+		if open != nil {
+			n.strokeRuns = sectorRuns(open, inner, chord,
+				func(q *geom.Path) { q.EllipseArc(c, rx, ry, a0, a1) },
+				func(q *geom.Path) { q.EllipseArc(c, rx*inner, ry*inner, a1, a0) },
+				at(a0, 1), at(a1, 1), at(a1, inner), at(a0, inner), c)
 		}
 		return nil
 	}
@@ -124,6 +135,29 @@ func (n *node) sector(ellipse bool) error {
 		return fmt.Errorf("%s: sector: the center is outside of the shape", n)
 	}
 	var pts []geom.Vec
+	polyline := func(ps []geom.Vec) func(*geom.Path) {
+		return func(q *geom.Path) {
+			for _, v := range ps[1:] {
+				q.LineTo(v)
+			}
+		}
+	}
+	innerPts := func() []geom.Vec {
+		in := make([]geom.Vec, len(outer))
+		for i, q := range outer {
+			in[len(outer)-1-i] = c.Add(q.Sub(c).Mul(inner))
+		}
+		return in
+	}
+	if open != nil && !full {
+		in := innerPts()
+		var inStart, inEnd geom.Vec
+		if inner > 0 {
+			inStart, inEnd = in[0], in[len(in)-1]
+		}
+		n.strokeRuns = sectorRuns(open, inner, chord, polyline(outer), polyline(in),
+			outer[0], outer[len(outer)-1], inStart, inEnd, c)
+	}
 	switch {
 	case full:
 		// ring: outer and inner outline
@@ -140,12 +174,93 @@ func (n *node) sector(ellipse bool) error {
 			pts = append(pts, c.Add(outer[i].Sub(c).Mul(inner)))
 		}
 		n.verts = []geom.Vec{outer[0], outer[len(outer)-1], c.Add(outer[len(outer)-1].Sub(c).Mul(inner)), c.Add(outer[0].Sub(c).Mul(inner))}
+	case chord:
+		pts = outer
+		n.verts = []geom.Vec{outer[0], outer[len(outer)-1]}
 	default:
 		pts = append([]geom.Vec{c}, outer...)
 		n.verts = []geom.Vec{c, outer[0], outer[len(outer)-1]}
 	}
 	n.outline = geom.Polygon(pts, true, nil)
 	return nil
+}
+
+// sectorOpen returns the open parts of a sector (openEdges: arc, inner,
+// rays, chord), nil without open edges.
+func (n *node) sectorOpen(inner float64, chord, full bool) (map[string]bool, error) {
+	if len(n.el.OpenEdges) == 0 {
+		return nil, nil
+	}
+	if full {
+		return nil, fmt.Errorf("%s: openEdges: not possible for full sectors (rings)", n)
+	}
+	res := map[string]bool{}
+	for _, e := range n.el.OpenEdges {
+		e = strings.ToLower(strings.TrimSpace(e))
+		switch {
+		case e == "arc":
+		case e == "inner" && inner > 0:
+		case e == "rays" && !chord:
+		case e == "chord" && chord:
+		default:
+			return nil, fmt.Errorf("%s: openEdges: invalid part %q of the sector (use arc, rays, chord with chord: true, inner with inner)", n, e)
+		}
+		res[e] = true
+	}
+	return res, nil
+}
+
+// sectorRuns returns the stroked parts of a sector with open parts: the
+// parts around the outline (the arc from p0 to p1, then the rays and the
+// inner arc from i1 to i0, or the chord, or the rays through the center c),
+// consecutive ones joined.
+func sectorRuns(open map[string]bool, inner float64, chord bool, arc, innerArc func(*geom.Path), p0, p1, i1, i0, c geom.Vec) *geom.Path {
+	type part struct {
+		name     string
+		from, to geom.Vec
+		draw     func(*geom.Path)
+	}
+	line := func(v geom.Vec) func(*geom.Path) { return func(q *geom.Path) { q.LineTo(v) } }
+	parts := []part{{"arc", p0, p1, arc}}
+	switch {
+	case inner > 0:
+		parts = append(parts, part{"rays", p1, i1, line(i1)}, part{"inner", i1, i0, innerArc}, part{"rays", i0, p0, line(p0)})
+	case chord:
+		parts = append(parts, part{"chord", p1, p0, line(p0)})
+	default:
+		parts = append(parts, part{"rays", p1, c, line(c)}, part{"rays", c, p0, line(p0)})
+	}
+	first := -1
+	for i, p := range parts {
+		if open[p.name] {
+			first = i
+			break
+		}
+	}
+	if first < 0 {
+		return nil
+	}
+	var runs []*geom.Path
+	var cur *geom.Path
+	for k := 1; k <= len(parts); k++ {
+		p := parts[(first+k)%len(parts)]
+		if open[p.name] {
+			if cur != nil {
+				runs = append(runs, cur)
+				cur = nil
+			}
+			continue
+		}
+		if cur == nil {
+			cur = &geom.Path{}
+			cur.MoveTo(p.from)
+		}
+		p.draw(cur)
+	}
+	if cur != nil {
+		runs = append(runs, cur)
+	}
+	return geom.Join(runs...)
 }
 
 // openEdges computes the stroked edges of a polygonal shape with open
@@ -338,7 +453,12 @@ func (n *node) buildImage() error {
 // imageRect returns the local rectangle of the drawn image and the
 // preserveAspectRatio of SVG.
 func (n *node) imageRect() (geom.Rect, string) {
-	r := geom.Rect{Min: geom.Vec{X: -n.w / 2, Y: -n.h / 2}, Max: geom.Vec{X: n.w / 2, Y: n.h / 2}, Valid: true}
+	return n.imageRectOf(geom.Rect{Min: geom.Vec{X: -n.w / 2, Y: -n.h / 2}, Max: geom.Vec{X: n.w / 2, Y: n.h / 2}, Valid: true})
+}
+
+// imageRectOf returns the rectangle and the aspect mode of an image drawn
+// into a box.
+func (n *node) imageRectOf(r geom.Rect) (geom.Rect, string) {
 	switch strings.ToLower(n.el.Fit) {
 	case "cover":
 		return r, "xMidYMid slice"

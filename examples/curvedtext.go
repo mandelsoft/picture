@@ -24,7 +24,7 @@ func Curvedtext() *composer.Document {
 	d.Typed("curvedtext", "t").Set(composer.FieldPoints, []any{[]any{0, 0}, []any{130, 60}, []any{260, 0}}).Set(composer.FieldRoute, "curved").Text(composer.Text("a curved text\nwith a band").Size(22).Color("darkslateblue")).Fill("lightyellow").Stroke("1 orange").Corners(map[string]any{"size": 8, "style": "round"})
 	// a curved text as label: an arch above a circle (route arc: a circular
 	// arc, here with radius 52 around the circle)
-	d.Circle("c").Radius(40).Text("hub").Fill("aliceblue").At(d.Pt("t.w + (-110;-40)")).Labels(composer.Text(nil).Set(composer.FieldElement, map[string]any{"type": "curvedtext", "points": []any{[]any{-45, 0}, []any{0, 26}, []any{45, 0}}, "route": "arc", "text": map[string]any{"value": "central service", "color": "steelblue"}}).Position("n").Anchor("s"))
+	d.Circle("c").Radius(40).Text("hub").Fill("aliceblue").At(d.Pt("t.w + (-110;-40)")).Labels(map[string]any{"element": map[string]any{"type": "curvedtext", "points": []any{[]any{-45, 0}, []any{0, 26}, []any{45, 0}}, "route": "arc", "text": map[string]any{"value": "central service", "color": "steelblue"}}, "position": "n", "anchor": "s"})
 	// lines end at the band
 	d.ArrowLine().From(d.Pt("c.*")).To(d.Pt("t.*"))
 	// a text above a wave

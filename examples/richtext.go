@@ -17,11 +17,11 @@ func Richtext() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 	s1 := d.Style("warn")
-	s1.Stroke("none").Text(composer.Text(nil).Color("crimson").Bold())
+	s1.Stroke("none").Text(map[string]any{"color": "crimson", "bold": true})
 
 	d.Rect().Size(190, 80).Fill("azure").Text(composer.Text("**bold**, *italic* and __underlined__\n***bold italic*** and [colored]{color: seagreen}").Set("markup", true)).Caption("inline formatting")
 	d.Rect().Size(170, 80).Fill("lightyellow").Text(composer.Text("H_{2}O, CO_{2}, E = mc^{2}\ne^{-x^{2}} and a_{i_{k}}").Set("markup", true).Size(14)).Caption("super- and subscripts")
 	d.TextBox().Text(composer.Text("[Large]{size: 22, color: navy} and [small]{size: 9}\n[Warning:]{style: warn} a named style\nescaped: \\*, \\_ and \\[x\\]").Set("markup", true).Align("left")).Caption("settings and styles")
-	d.Rect().Size(170, 90).Fill("honeydew").Text(composer.Text("A **wrapped** text with CO_{2} and *italic* words, aligned right").Set("markup", true).Set("wrap", true).Align("right")).Caption("wrapped and aligned")
+	d.Rect().Size(170, 90).Fill("honeydew").Text(composer.Text("A **wrapped** text with CO_{2} and *italic* words, aligned right").Set("markup", true).Set(composer.FieldWrap, true).Align("right")).Caption("wrapped and aligned")
 	return d
 }

@@ -7,3 +7,6 @@ entries:
     - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'
       section: Texts of lines
       anchor: texts-of-lines
+    - text: 'pattern: a predefined pattern or an own bitmap (rows of `0` and `1`), `color` is the foreground, `background` the background'
+      section: Fill
+      anchor: fill

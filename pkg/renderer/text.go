@@ -249,7 +249,11 @@ func (n *node) labelFor(t *spec.Text, target geom.Xform, draw bool) (*label, err
 		}
 	}
 	isText := n.typ == "text"
-	b, err := n.scope.l.layoutText(t, isText, n.styles, n.w)
+	w := n.w
+	if n.crop != nil && isText {
+		w = n.crop.w // the text of a text element is laid out uncropped
+	}
+	b, err := n.scope.l.layoutText(t, isText, n.styles, w)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", n, err)
 	}

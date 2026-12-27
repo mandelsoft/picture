@@ -195,20 +195,44 @@ func annotate(seq *yaml.Node, elems []*Element) {
 			o.Fields[n.Content[j].Value] = PosOf(n.Content[j+1])
 		}
 		e.Origin = o
-		annotate(mapGet(n, "elements"), e.Elements)
-		// the nodes, edges and groups of graphs, the children of trees and the
-		// lanes of lines
-		annotate(mapGet(n, "nodes"), e.Nodes)
-		annotate(mapGet(n, "groups"), e.Groups)
-		annotate(mapGet(n, "children"), e.Children)
-		annotate(mapGet(n, "lanes"), e.Lanes)
-		if e.Edges != nil {
-			annotate(mapGet(n, "edges"), e.Edges.List)
+		annotateParts(n, e)
+	}
+}
+
+// annotateParts sets the origins of the nested elements of an element (or
+// of a style or type definition) from its node.
+func annotateParts(n *yaml.Node, e *Element) {
+	annotate(mapGet(n, "elements"), e.Elements)
+	// the nodes, edges and groups of graphs, the children of trees and the
+	// lanes of lines
+	annotate(mapGet(n, "nodes"), e.Nodes)
+	annotate(mapGet(n, "groups"), e.Groups)
+	annotate(mapGet(n, "children"), e.Children)
+	annotate(mapGet(n, "lanes"), e.Lanes)
+	if e.Edges != nil {
+		annotate(mapGet(n, "edges"), e.Edges.List)
+	}
+	if rows := mapGet(n, "rows"); rows != nil && rows.Kind == yaml.SequenceNode && len(rows.Content) == len(e.Rows) {
+		for k, r := range rows.Content {
+			annotate(r, e.Rows[k])
 		}
-		if rows := mapGet(n, "rows"); rows != nil && rows.Kind == yaml.SequenceNode && len(rows.Content) == len(e.Rows) {
-			for k, r := range rows.Content {
-				annotate(r, e.Rows[k])
-			}
+	}
+	// the elements given by local styles, types and restyles
+	annotateDefs(mapGet(n, "styles"), e.Styles)
+	annotateDefs(mapGet(n, "types"), e.Types)
+	annotateDefs(mapGet(n, "restyle"), e.Restyle)
+}
+
+// annotateDefs sets the origins of the elements given by definitions
+// (styles, types, restyles): the definitions themselves keep no origin,
+// an element using one has its own.
+func annotateDefs(n *yaml.Node, defs map[string]*Element) {
+	if n == nil || n.Kind != yaml.MappingNode {
+		return
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		if d := defs[n.Content[i].Value]; d != nil && n.Content[i+1].Kind == yaml.MappingNode {
+			annotateParts(n.Content[i+1], d)
 		}
 	}
 }

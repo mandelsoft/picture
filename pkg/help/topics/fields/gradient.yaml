@@ -5,8 +5,12 @@ fields:
       doc: ""
     - name: blend
       doc: 'is the fraction of each step used for a smooth transition into the next one (0: plain bands, default; 1: no plain parts).'
+    - name: caps
+      doc: solid draws the caps of a gradient along a line in the plain colors of its ends (the gradient covers the line itself).
     - name: center
       doc: ""
+    - name: centered
+      doc: measures along gradients from the middle of the line to both ends.
     - name: cyclic
       doc: returns to the first color at the end of the gradient.
     - name: focus

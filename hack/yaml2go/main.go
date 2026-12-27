@@ -600,23 +600,34 @@ func (g *gen) spec(e *yaml.Node) string {
 }
 
 // structured values: the constructor and the setters (a: any argument,
-// f: flag, p: pair of arguments)
+// f: flag, p: pair of arguments, s: structured value); arg is the field
+// given to a constructor with %s (default value)
 var structures = map[string]struct {
 	ctor    string
 	setters map[string]byte
+	arg     string
 }{
 	"text": {"composer.Text(%s)", map[string]byte{"font": 'a', "size": 'a', "color": 'a', "lineHeight": 'a',
 		"align": 'a', "position": 'a', "anchor": 'a', "rotate": 'a', "gap": 'a', "side": 'a',
 		"background": 'a', "border": 'a', "padding": 'a', "style": 'a', "radius": 'a', "scale": 'a',
 		"opacity": 'a', "offset": 'p',
-		"bold": 'f', "italic": 'f', "underline": 'f', "upright": 'f', "along": 'f', "fit": 'f'}},
+		"bold": 'f', "italic": 'f', "underline": 'f', "upright": 'f', "along": 'f', "fit": 'f'}, ""},
 	"stroke": {"composer.Stroke()", map[string]byte{"color": 'a', "width": 'a', "opacity": 'a', "dash": 'a',
-		"cap": 'a', "join": 'a', "align": 'a', "pattern": 'a', "background": 'a', "scale": 'a'}},
+		"cap": 'a', "join": 'a', "align": 'a', "pattern": 'a', "background": 'a', "scale": 'a', "rotate": 'a', "tile": 's'}, ""},
 	"fill": {"composer.Fill()", map[string]byte{"color": 'a', "opacity": 'a', "pattern": 'a',
-		"background": 'a', "scale": 'a'}},
-	"shadow": {"composer.Shadow()", map[string]byte{"blur": 'a', "color": 'a', "opacity": 'a', "dx": 'a', "dy": 'a'}},
-	"gap":    {"composer.Gap()", map[string]byte{"x": 'a', "y": 'a'}},
-	"cell":   {"composer.Cell()", map[string]byte{"x": 'a', "y": 'a'}},
+		"background": 'a', "scale": 'a', "rotate": 'a', "tile": 's'}, ""},
+	"tile": {"composer.Tile(%s)", map[string]byte{"size": 'p', "gap": 'a', "scale": 'a', "rotate": 'a', "offset": 'a', "background": 'a'}, "element"},
+	"crop": {"composer.Crop()", map[string]byte{"inset": 'a', "n": 'a', "e": 'a', "s": 'a', "w": 'a', "corners": 'a', "shape": 'a',
+		"route": 'a', "transparency": 'a', "fade": 'a', "border": 'a', "adjustAnchors": 'a', "invert": 'f'}, ""},
+	"fade":    {"composer.Fade()", map[string]byte{"type": 'a', "angle": 'a', "centered": 'f'}, ""},
+	"project": {"composer.Project(%s)", map[string]byte{"axis": 'a', "wrap": 'a', "tilt": 'a', "top": 'a'}, "shape"},
+	"warp":    {"composer.Warp(%s)", map[string]byte{"route": 'a', "side": 'a', "gap": 'a', "stroke": 'a', "mirror": 'f'}, "points"},
+	"pull":    {"composer.Pull(%s)", map[string]byte{"by": 'p', "radius": 'a'}, "at"},
+	"sector":  {"composer.Sector()", map[string]byte{"from": 'a', "to": 'a', "center": 'a', "inner": 'a', "chord": 'f'}, ""},
+	"shadow":  {"composer.Shadow()", map[string]byte{"blur": 'a', "color": 'a', "opacity": 'a', "dx": 'a', "dy": 'a'}, ""},
+	"glow":    {"composer.Glow()", map[string]byte{"radius": 'a', "color": 'a', "opacity": 'a'}, ""},
+	"gap":     {"composer.Gap()", map[string]byte{"x": 'a', "y": 'a'}, ""},
+	"cell":    {"composer.Cell()", map[string]byte{"x": 'a', "y": 'a'}, ""},
 }
 
 var methodNames = map[string]string{"dx": "DX", "dy": "DY"}
@@ -633,14 +644,21 @@ func structured(k string, v *yaml.Node) string {
 		return valK(k, v)
 	}
 	var b strings.Builder
+	arg := s.arg
+	if arg == "" {
+		arg = "value"
+	}
 	if strings.Contains(s.ctor, "%s") {
-		fmt.Fprintf(&b, s.ctor, val(mapGet(v, "value")))
+		if mapGet(v, arg) == nil {
+			return valK(k, v)
+		}
+		fmt.Fprintf(&b, s.ctor, val(mapGet(v, arg)))
 	} else {
 		b.WriteString(s.ctor)
 	}
 	for i := 0; i+1 < len(v.Content); i += 2 {
 		fk, fv := v.Content[i].Value, v.Content[i+1]
-		if fk == "value" && strings.Contains(s.ctor, "%s") {
+		if fk == arg && strings.Contains(s.ctor, "%s") {
 			continue
 		}
 		m := methodNames[fk]
@@ -663,6 +681,11 @@ func structured(k string, v *yaml.Node) string {
 		case 'a':
 			fmt.Fprintf(&b, ".%s(%s)", m, valK(fk, fv))
 			continue
+		case 's':
+			if fv.Kind == yaml.MappingNode {
+				fmt.Fprintf(&b, ".%s(%s)", m, structured(fk, fv))
+				continue
+			}
 		}
 		if fk == "gradient" {
 			if gr := gradient(fv); gr != "" {
@@ -698,6 +721,10 @@ func gradient(v *yaml.Node) string {
 			ctor = "composer.RadialGradient"
 		case "conic":
 			ctor = "composer.ConicGradient"
+		case "along":
+			ctor = "composer.AlongGradient"
+		case "across":
+			ctor = "composer.AcrossGradient"
 		}
 	}
 	var b strings.Builder
@@ -707,7 +734,7 @@ func gradient(v *yaml.Node) string {
 			fk, fv := v.Content[i].Value, v.Content[i+1]
 			switch fk {
 			case "stops", "type":
-			case "angle", "radius", "steps", "cyclic", "blend":
+			case "angle", "radius", "steps", "cyclic", "blend", "centered":
 				fmt.Fprintf(&b, ".%s(%s)", title(fk), val(fv))
 			case "focus", "center":
 				if fv.Kind == yaml.SequenceNode && len(fv.Content) == 2 {
@@ -742,6 +769,7 @@ var (
 		"around": append(shapes, kindGroup, kindInstance), "gap": append(shapes, kindGroup, kindInstance, kindAlign, kindTable, kindTree),
 		"minSize": shapes, "resizable": shapes, "warpable": shapes, "fitEnds": {kindLine},
 		"shadow": append(shapes, kindGroup, kindAlign, kindTree, kindGraph, kindInstance),
+		"glow":   append(shapes, kindGroup, kindAlign, kindTree, kindGraph, kindInstance),
 		"stroke": append(shapes, kindLine),
 		"radius": {kindAny, kindCircle, kindPolygon, kindStar},
 		"sides":  {kindAny, kindPolygon, kindStar}, "startAngle": {kindPolygon, kindStar}, "inner": {kindStar},
@@ -864,7 +892,7 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			default:
 				set(k, v)
 			}
-		case "shadow", "upright", "resizable", "warpable", "fitEnds":
+		case "shadow", "glow", "upright", "resizable", "warpable", "fitEnds":
 			if v.ShortTag() == "!!bool" && v.Value == "true" {
 				call(title(k))
 			} else {
@@ -926,6 +954,24 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 		case "functions":
 			for j := 0; j+1 < len(v.Content); j += 2 {
 				call("Func", funcArgs(v.Content[j].Value, v.Content[j+1]))
+			}
+		case "crop", "fade", "project", "warp", "sector", "warpTexts":
+			call(title(k), structured(k, v))
+		case "skew":
+			if v.Kind == yaml.SequenceNode && len(v.Content) == 2 {
+				call("Skew", val(v.Content[0]), val(v.Content[1]))
+			} else {
+				set(k, v)
+			}
+		case "pull":
+			if v.Kind == yaml.SequenceNode {
+				var args []string
+				for _, x := range v.Content {
+					args = append(args, structured(k, x))
+				}
+				call("Pull", args...)
+			} else {
+				set(k, v)
 			}
 		case "radius", "text", "caption", "fill", "stroke", "arrow", "gap", "cell", "corners",
 			"rotate", "scale", "opacity", "flowGap", "width", "height", "sides", "startAngle",

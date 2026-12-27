@@ -71,14 +71,14 @@ type painter interface {
 }
 
 func (f *Fill) replacePaint(src painter) {
-	if s := src.(*Fill); s.Color != "" || s.Pattern != "" || s.Bitmap != nil || s.Gradient != nil || s.None != nil {
-		f.Color, f.Pattern, f.Bitmap, f.Gradient, f.None = "", "", nil, nil, nil
+	if s := src.(*Fill); s.Color != "" || s.Pattern != "" || s.Bitmap != nil || s.Gradient != nil || s.None != nil || s.Tile != nil {
+		f.Color, f.Pattern, f.Bitmap, f.Gradient, f.None, f.Tile = "", "", nil, nil, nil, nil
 	}
 }
 
 func (st *Stroke) replacePaint(src painter) {
-	if s := src.(*Stroke); s.Color != "" || s.Pattern != "" || s.Bitmap != nil || s.Gradient != nil {
-		st.Color, st.Pattern, st.Bitmap, st.Gradient = "", "", nil, nil
+	if s := src.(*Stroke); s.Color != "" || s.Pattern != "" || s.Bitmap != nil || s.Gradient != nil || s.Tile != nil {
+		st.Color, st.Pattern, st.Bitmap, st.Gradient, st.Tile = "", "", nil, nil, nil
 	}
 }
 

@@ -211,8 +211,8 @@ elements:
 `)).To(MatchError(ContainSubstring("warpTexts: keep")))
 		Expect(renderError(`
 elements:
-  - {type: line, from: 0;0, to: 10;0, warp: {points: [[0, 0], [10, 0]]}}
-`)).To(MatchError(ContainSubstring("only possible for shapes")))
+  - {type: point, warp: {points: [[0, 0], [10, 0]]}}
+`)).To(MatchError(ContainSubstring("not possible for a point")))
 	})
 })
 
@@ -284,8 +284,8 @@ elements:
 `)).To(MatchError(ContainSubstring("less than 80")))
 		Expect(renderError(`
 elements:
-  - {type: line, from: 0;0, to: 1;0, skew: [10, 0]}
-`)).To(MatchError(ContainSubstring("only possible for shapes")))
+  - {type: point, skew: [10, 0]}
+`)).To(MatchError(ContainSubstring("not possible for a point")))
 	})
 
 	It("keeps the anchors of the original with anchorBase original", func() {

@@ -11,7 +11,7 @@ entries:
       anchor: arrow
       more: 'Type `arrow`: a line with an arrow head at the end by default. Every line can get symbols at its start and end with `arrow`:'
       example: arrow
-    - text: '`tip`  ·  the point of the head  ·  ends at the symbol'
+    - text: '`tip` · the point of the head · ends at the symbol'
       section: Arrow
       anchor: arrow
       example: arrow

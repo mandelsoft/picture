@@ -4,19 +4,22 @@ entries:
     - text: 'border point in direction of the corresponding point of the bounding box (rect: edge midpoints and corners; ellipse: points on the ellipse)'
       section: Anchors of shapes
       anchor: shape-anchors
+    - text: the inset of a side (default `inset`)
+      section: Crop
+      anchor: crop
     - text: 'anchors of the symbol''s bounding box (for the horizontal line: `n` is the top, so the symbol is below the line)'
       section: Hotspot and clipping
       anchor: hotspot-and-clipping
-    - text: '`5`  ·  a scale for `*` and `/`, else a value in the unit of the base (px, degrees)'
+    - text: '`5` · a scale for `*` and `/`, else a value in the unit of the base (px, degrees)'
       section: Expressions
       anchor: value-types
-    - text: '`n`  ·  `z`  ·  `a`  ·  `u`  ·  `z`'
+    - text: '`n` · `z` · `a` · `u` · `z`'
       section: Expressions
       anchor: value-types
-    - text: '`n`  ·  `r`  ·  `a`  ·  `u`  ·  `z`'
+    - text: '`n` · `r` · `a` · `u` · `z`'
       section: Expressions
       anchor: value-types
-    - text: '`n`  ·  `n`  ·  ✗  ·  ✗  ·  `z`¹'
+    - text: '`n` · `n` · ✗ · ✗ · `z`¹'
       section: Expressions
       anchor: value-types
     - text: 'loop: the loop of a line from an element to itself (`from: a.*, to: a.*`): its position, a compass direction (default `n`), or `{at: e, size: 12}` with the radius, see Loops'
@@ -25,9 +28,9 @@ entries:
     - text: 'c: anchors of the symbol''s bounding box (for the horizontal line: `n` is the top, so the symbol is below the line)'
       section: Hotspot and clipping
       anchor: hotspot-and-clipping
-    - text: 'r: `10%`  ·  the fraction of the base, with `n` scaled'
+    - text: 'r: `10%` · the fraction of the base, with `n` scaled'
       section: Expressions
       anchor: value-types
-    - text: 'a: `a`  ·  `a`  ·  `n`  ·  `z`  ·  `a`'
+    - text: 'a: `a` · `a` · `n` · `z` · `a`'
       section: Expressions
       anchor: value-types

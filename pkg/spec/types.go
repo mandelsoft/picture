@@ -2,6 +2,7 @@
 package spec
 
 import (
+	"fmt"
 	"reflect"
 	"strconv"
 	"strings"
@@ -103,6 +104,9 @@ type Element struct {
 	// edges lean to the right (x) and the horizontal edges rise to the
 	// right (y).
 	Skew *Skew `yaml:"skew"`
+	// Project wraps the element around a sphere, a cylinder or a cone
+	// seen from the front.
+	Project *Project `yaml:"project"`
 	// AnchorBase selects the geometry the anchors (compass, angle and
 	// vertex anchors) of a warped or distorted element refer to: result
 	// (default, the warped outline) or original (the anchors of the
@@ -120,8 +124,15 @@ type Element struct {
 	// triangle, ...) as closed spline through its vertices.
 	Smooth *bool `yaml:"smooth"`
 	// Sector cuts the shape to the sector between two angles seen from its
-	// center (pie slices of circles and ellipses, or of any other shape).
+	// center (pie slices of circles and ellipses, or of any other shape);
+	// groups and instances are clipped to the sector of their box.
 	Sector *Sector `yaml:"sector"`
+	// Crop clips the drawing of an element (not its labels): to its box
+	// reduced by insets, to the circle or ellipse in it, or to a polyline
+	// or curve through points.
+	Crop *Crop `yaml:"crop"`
+	// Fade is an opacity gradient of the element.
+	Fade *Fade `yaml:"fade"`
 	// OpenEdges are the edges of a polygonal shape without stroke (the fill is
 	// kept): compass directions (the edges facing them) or edge numbers
 	// (edge i from vertex i to vertex i+1).
@@ -278,10 +289,12 @@ type Element struct {
 	CellAnchor string `yaml:"cellAnchor" values:"c,center,n,ne,e,se,s,sw,w,nw"`
 
 	// appearance
-	Corners Corners  `yaml:"corners"`
-	Stroke  *Stroke  `yaml:"stroke"`
-	Fill    *Fill    `yaml:"fill"`
-	Shadow  *Shadow  `yaml:"shadow" flag:"true"`
+	Corners Corners `yaml:"corners"`
+	Stroke  *Stroke `yaml:"stroke"`
+	Fill    *Fill   `yaml:"fill"`
+	Shadow  *Shadow `yaml:"shadow" flag:"true"`
+	// Glow is a soft colored light around the element.
+	Glow    *Glow    `yaml:"glow" flag:"true"`
 	Opacity *float64 `yaml:"opacity"`
 	Text    *Text    `yaml:"text"`
 	// Caption is a text outside of the element, by default below its
@@ -450,6 +463,9 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 		return nil, err
 	}
 	annotate(mapGet(&c, "elements"), doc.Elements)
+	annotateDefs(mapGet(&c, "styles"), doc.Styles)
+	annotateDefs(mapGet(&c, "types"), doc.Types)
+	annotateDefs(mapGet(&c, "restyle"), doc.Restyle)
 	if defs := mapGet(&c, "components"); defs != nil && defs.Kind == yaml.MappingNode {
 		for i := 0; i+1 < len(defs.Content); i += 2 {
 			if name := defs.Content[i].Value; IsElementType(name) {
@@ -823,11 +839,15 @@ type Stroke struct {
 	Align string `yaml:"align" values:"center,inner,outer"`
 	// Pattern, Bitmap, Background, Scale and Gradient paint the stroke like a
 	// fill (see Fill), Color is the foreground of patterns.
-	Pattern    string    `yaml:"pattern"`
-	Bitmap     []string  `yaml:"bitmap"`
-	Background string    `yaml:"background"`
-	Scale      *float64  `yaml:"scale"`
-	Gradient   *Gradient `yaml:"gradient"`
+	Pattern    string   `yaml:"pattern"`
+	Bitmap     []string `yaml:"bitmap"`
+	Background string   `yaml:"background"`
+	Scale      *float64 `yaml:"scale"`
+	// Rotate rotates a pattern or bitmap (an angle).
+	Rotate   *Angle    `yaml:"rotate"`
+	Gradient *Gradient `yaml:"gradient"`
+	// Tile is a pattern of an element (also pattern: {element: ...}).
+	Tile *Tile `yaml:"tile"`
 	// Lines draws the stroke as parallel lines: a number of lines of the
 	// stroke width (2: double, 3: triple) or the list of their widths as
 	// factors of the stroke width (for example [3, 1]: a thick and a thin
@@ -858,6 +878,7 @@ func (s *Stroke) UnmarshalYAML(n *yaml.Node) error {
 		}
 		return nil
 	}
+	n = tilePattern(n)
 	type plain Stroke
 	return decodeStrict(n, (*plain)(s))
 }
@@ -870,11 +891,16 @@ type Fill struct {
 	Opacity *float64 `yaml:"opacity"`
 	// Pattern is a named pattern (see the pattern list); Color is its
 	// foreground and Background its background color.
-	Pattern    string    `yaml:"pattern"`
-	Bitmap     []string  `yaml:"bitmap"`
-	Background string    `yaml:"background"`
-	Scale      *float64  `yaml:"scale"`
-	Gradient   *Gradient `yaml:"gradient"`
+	Pattern    string   `yaml:"pattern"`
+	Bitmap     []string `yaml:"bitmap"`
+	Background string   `yaml:"background"`
+	Scale      *float64 `yaml:"scale"`
+	// Rotate rotates a pattern or bitmap (an angle).
+	Rotate   *Angle    `yaml:"rotate"`
+	Gradient *Gradient `yaml:"gradient"`
+	// Tile is a pattern of an element repeated over the area (also given
+	// as pattern: {element: ...}).
+	Tile *Tile `yaml:"tile"`
 	// Rule decides which parts of a path with several or intersecting
 	// subpaths are inside: nonzero (default) or evenodd (rings inside rings
 	// alternate, holes without reversed direction).
@@ -890,8 +916,42 @@ func (f *Fill) UnmarshalYAML(n *yaml.Node) error {
 		}
 		return nil
 	}
+	n = tilePattern(n)
 	type plain Fill
 	return decodeStrict(n, (*plain)(f))
+}
+
+// tilePattern returns a paint node with pattern: {element: ...} given as
+// tile pattern.
+func tilePattern(n *yaml.Node) *yaml.Node {
+	if n.Kind != yaml.MappingNode {
+		return n
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		if n.Content[i].Value == "pattern" && n.Content[i+1].Kind == yaml.MappingNode {
+			c := *n
+			c.Content = append([]*yaml.Node{}, n.Content...)
+			k := *n.Content[i]
+			k.Value = "tile"
+			c.Content[i] = &k
+			return &c
+		}
+	}
+	return n
+}
+
+// Tile is a pattern of an element: the element is drawn once and
+// repeated over the area in tiles of Size (default: the size of the
+// element plus Gap), centered in its tile. Scale and Rotate transform the
+// whole pattern, Offset shifts every second row (relative: of the width of
+// a tile, 50% gives a brick pattern).
+type Tile struct {
+	Element *Element `yaml:"element"`
+	Size    *Vec2    `yaml:"size"`
+	Gap     *Length  `yaml:"gap"`
+	Scale   *float64 `yaml:"scale"`
+	Rotate  *Angle   `yaml:"rotate"`
+	Offset  *Length  `yaml:"offset"`
 }
 
 // Gradient is a linear or radial color gradient. A plain list is
@@ -900,7 +960,7 @@ func (f *Fill) UnmarshalYAML(n *yaml.Node) error {
 type Gradient struct {
 	// Type is linear, radial or conic (a circular gradient around the center,
 	// starting in direction angle, counterclockwise).
-	Type  string `yaml:"type" values:"linear,radial,conic"`
+	Type  string `yaml:"type" values:"linear,radial,conic,along,across"`
 	Angle Angle  `yaml:"angle"`
 	Stops []Stop `yaml:"stops"`
 	// Steps divides the gradient into bands of plain colors: a number (at
@@ -914,6 +974,12 @@ type Gradient struct {
 	Center *Vec2    `yaml:"center"`
 	Radius *float64 `yaml:"radius"`
 	Focus  *Vec2    `yaml:"focus"`
+	// Centered measures along gradients from the middle of the line to
+	// both ends.
+	Centered *bool `yaml:"centered"`
+	// Caps solid draws the caps of a gradient along a line in the plain
+	// colors of its ends (the gradient covers the line itself).
+	Caps string `yaml:"caps" values:"gradient,solid"`
 }
 
 func (g *Gradient) UnmarshalYAML(n *yaml.Node) error {
@@ -983,6 +1049,37 @@ func (s *Shadow) UnmarshalYAML(n *yaml.Node) error {
 	}
 	type plain Shadow
 	return decodeStrict(n, (*plain)(s))
+}
+
+// Glow is a soft colored light around an element (behind it); true enables
+// the default glow, a color the default glow in this color.
+type Glow struct {
+	Enabled *bool `yaml:"enabled"`
+	// Radius is how far the glow reaches beyond the outline (a length,
+	// relative: of the default 8).
+	Radius  *Length  `yaml:"radius"`
+	Color   string   `yaml:"color"`
+	Opacity *float64 `yaml:"opacity"`
+}
+
+func (g *Glow) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		var b bool
+		if err := decodeScalar(n, &b); err == nil {
+			g.Enabled = &b
+			return nil
+		}
+		// a color
+		g.Color = n.Value
+		return nil
+	}
+	type plain Glow
+	return decodeStrict(n, (*plain)(g))
+}
+
+// IsEnabled reports whether a glow should be drawn.
+func (g *Glow) IsEnabled() bool {
+	return g != nil && (g.Enabled == nil || *g.Enabled)
 }
 
 // IsEnabled reports whether a shadow should be drawn.
@@ -1090,6 +1187,56 @@ type Sector struct {
 	To     Angle    `yaml:"to"`
 	Center string   `yaml:"center"`
 	Inner  *float64 `yaml:"inner"`
+	// Chord closes the arc with the chord between its ends instead of
+	// the rays to the center (a circular segment).
+	Chord *bool `yaml:"chord"`
+}
+
+// Crop clips the drawing of an element: to its bounding box reduced by
+// Inset (or the insets N, E, S, W of the sides; relative: of the width or
+// height), with Shape rect (default, optionally with rounded Corners),
+// circle or ellipse (in the reduced box); or to the closed polyline through
+// Points (point expressions like via of lines; Route curved: a closed
+// spline, Points are vectors relative to the center of the element). A
+// scalar is the inset of all sides.
+type Crop struct {
+	Inset   *Length  `yaml:"inset"`
+	N       *Length  `yaml:"n"`
+	E       *Length  `yaml:"e"`
+	S       *Length  `yaml:"s"`
+	W       *Length  `yaml:"w"`
+	Shape   string   `yaml:"shape" values:"rect,circle,ellipse,outline"`
+	Corners *Length  `yaml:"corners"`
+	Points  []*Point `yaml:"points"`
+	Route   string   `yaml:"route" values:"straight,curved"`
+	// AdjustAnchors makes the visible part the outline of the element
+	// (default): anchors, the clipping of lines, the size and the labels
+	// refer to it; false keeps those of the uncropped element.
+	AdjustAnchors *bool `yaml:"adjustAnchors"`
+	// Invert keeps everything except the region (a hole); the anchors stay
+	// those of the element.
+	Invert *bool `yaml:"invert"`
+	// Transparency makes the region (with Invert the rest) transparent
+	// instead of cutting: 100% removes it, 70% keeps it 30% visible; the
+	// anchors stay those of the element.
+	Transparency *float64 `yaml:"transparency"`
+	// Fade is the width of a soft edge of the region.
+	Fade *Length `yaml:"fade"`
+	// Border draws the edge of the region with this stroke.
+	Border *Stroke `yaml:"border"`
+}
+
+func (c *Crop) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		var l Length
+		if err := l.UnmarshalYAML(n); err != nil {
+			return err
+		}
+		c.Inset = &l
+		return nil
+	}
+	type plain Crop
+	return decodeStrict(n, (*plain)(c))
 }
 
 // WarpTexts is the mapping of the texts of a warped or distorted element.
@@ -1477,10 +1624,10 @@ func IsStrokeAlign(name string) bool {
 // Paint returns the fill-like paint of a stroke (a pattern or a gradient),
 // or nil for a plain color.
 func (s *Stroke) Paint() *Fill {
-	if s == nil || (s.Pattern == "" && len(s.Bitmap) == 0 && s.Gradient == nil) {
+	if s == nil || (s.Pattern == "" && len(s.Bitmap) == 0 && s.Gradient == nil && s.Tile == nil) {
 		return nil
 	}
-	return &Fill{Color: s.Color, Pattern: s.Pattern, Bitmap: s.Bitmap, Background: s.Background, Scale: s.Scale, Gradient: s.Gradient}
+	return &Fill{Color: s.Color, Pattern: s.Pattern, Bitmap: s.Bitmap, Background: s.Background, Scale: s.Scale, Rotate: s.Rotate, Gradient: s.Gradient, Tile: s.Tile}
 }
 
 // typeAliases are groups of names of the same built-in element type.
@@ -1706,4 +1853,87 @@ func (l StyleRefs) Names() []string {
 		}
 	}
 	return res
+}
+
+// Fade is an opacity gradient of an element: linear (default, in
+// direction angle), radial (from the center), along (lines: from the
+// start to the end, following bends) or across (lines: from the middle to
+// the edges of the stroke). Centered measures linear and along fades from
+// the middle to both ends. The short forms are a list of stops or a
+// single opacity (fading from 1 to it).
+type Fade struct {
+	Type     string     `yaml:"type" values:"linear,radial,along,across"`
+	Angle    *Angle     `yaml:"angle"`
+	Stops    []FadeStop `yaml:"stops"`
+	Centered *bool      `yaml:"centered"`
+}
+
+func (f *Fade) UnmarshalYAML(n *yaml.Node) error {
+	switch n.Kind {
+	case yaml.ScalarNode:
+		var s FadeStop
+		if err := n.Decode(&s); err != nil {
+			return err
+		}
+		f.Stops = []FadeStop{{Opacity: 1}, s}
+		return nil
+	case yaml.SequenceNode:
+		return n.Decode(&f.Stops)
+	}
+	type plain Fade
+	return decodeStrict(n, (*plain)(f))
+}
+
+// FadeStop is a stop of a fade: an opacity (0.5 or 50%) with an optional
+// offset ("0.5 30%").
+type FadeStop struct {
+	Opacity float64  `yaml:"opacity"`
+	Offset  *float64 `yaml:"offset"`
+}
+
+func (s *FadeStop) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		f := strings.Fields(n.Value)
+		if len(f) == 0 || len(f) > 2 {
+			return fmt.Errorf("fade stop %q: an opacity and an optional offset expected", n.Value)
+		}
+		v, err := ParseOffset(f[0])
+		if err != nil {
+			return fmt.Errorf("fade stop %q: invalid opacity", n.Value)
+		}
+		s.Opacity = v
+		if len(f) == 2 {
+			o, err := ParseOffset(f[1])
+			if err != nil {
+				return fmt.Errorf("fade stop %q: invalid offset", n.Value)
+			}
+			s.Offset = &o
+		}
+		return nil
+	}
+	type plain FadeStop
+	return decodeStrict(n, (*plain)(s))
+}
+
+// Project wraps an element around a surface seen from the front (an
+// orthographic view): the middle of the element is in front, its width
+// covers the angle Wrap of the surface. Axis is the direction of the axis
+// of cylinders and cones, Tilt looks at them from above (positive) or
+// below, Top is the radius at the narrow end of a cone relative to the
+// wide one. The short form is the shape.
+type Project struct {
+	Shape string   `yaml:"shape" values:"sphere,cylinder,cone"`
+	Axis  string   `yaml:"axis" values:"vertical,horizontal"`
+	Wrap  *Angle   `yaml:"wrap"`
+	Tilt  *Angle   `yaml:"tilt"`
+	Top   *float64 `yaml:"top"`
+}
+
+func (p *Project) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		p.Shape = n.Value
+		return nil
+	}
+	type plain Project
+	return decodeStrict(n, (*plain)(p))
 }

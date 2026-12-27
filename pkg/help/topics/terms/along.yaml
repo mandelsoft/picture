@@ -4,3 +4,15 @@ entries:
     - text: '`true`: the text is rotated in the direction of the line at its position; it is turned by 180° where needed so that it never stands on its head (lines from right to left, vertical lines read from bottom to top). `above` is the side above the readable text'
       section: Texts of lines
       anchor: texts-of-lines
+    - text: 'from the outer edge of the start of the line (cap or tip of the head) · to the outer edge of its end, measured along the line through all bends, arcs and curves · centered: from the middle of the line (half its length) to both ends · strokes of lines and outlines, fades of lines'
+      section: Gradients along lines and fades
+      anchor: gradients-along-lines
+    - text: 'type: `linear` (default), `radial`, `along` or `across` (lines only), see the table above'
+      section: Gradients along lines and fades
+      anchor: gradients-along-lines
+    - text: 'centered: `along` gradients: from the middle of the line to both ends (see Gradients along lines and fades)'
+      section: Gradients along lines and fades
+      anchor: gradients-along-lines
+    - text: 'caps: `along` gradients: `gradient` (default, the caps are graded) or `solid` (the gradient covers the line itself, the caps get the plain colors of the ends)'
+      section: Fill
+      anchor: fill

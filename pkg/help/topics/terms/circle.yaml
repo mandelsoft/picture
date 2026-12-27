@@ -6,7 +6,10 @@ entries:
       anchor: circle
       more: Type `circle`.
       example: circle
-    - text: center  ·  the front point of the circle  ·  ends at the symbol
+    - text: center · the front point of the circle · ends at the symbol
       section: Arrow
       anchor: arrow
       example: circle
+    - text: 'shape: `rect` (default), `circle` or `ellipse`: the shape in the reduced box; `outline`: the outline of the element itself (with `fade` a soft edge inside it, fading out towards the outline, for example of a component instance)'
+      section: Crop
+      anchor: crop

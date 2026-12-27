@@ -9,10 +9,10 @@ entries:
     - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
       section: Curved text
       anchor: curved-text
-    - text: 'side: `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it)  ·  `center`'
+    - text: 'side: `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it) · `center`'
       section: Warped shapes
       anchor: warped-shapes
-    - text: 'gap: distance of the element from the path (`above` and `below`), negative values move the path into the element; a length, `%` of the height  ·  0'
+    - text: 'gap: distance of the element from the path (`above` and `below`), negative values move the path into the element; a length, `%` of the height · 0'
       section: Warped shapes
       anchor: warped-shapes
     - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'

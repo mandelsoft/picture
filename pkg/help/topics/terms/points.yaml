@@ -7,6 +7,9 @@ entries:
     - text: the path, at least two points
       section: Curved text
       anchor: curved-text
+    - text: 'the points of a closed polyline (at least three): vectors relative to the center of the element (`(-20;10)`, `30@45`), not with the insets and the shape'
+      section: Crop
+      anchor: crop
     - text: the points of the path, relative to the shape (y up)
       section: Warped shapes
       anchor: warped-shapes

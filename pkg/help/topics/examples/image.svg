@@ -15,7 +15,7 @@
 <g transform="translate(135 64)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">width: keeps the ratio</tspan></text></g>
 </g>
 <g>
-<g transform="translate(250 0)"><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MCcgaGVpZ2h0PSc1MCc+PHJlY3Qgd2lkdGg9JzgwJyBoZWlnaHQ9JzUwJyBmaWxsPScjZmZlMDhhJy8+PGNpcmNsZSBjeD0nMjUnIGN5PScyNScgcj0nMTgnIGZpbGw9JyNlODc0M2InLz48cGF0aCBkPSdNNDUgNDAgTDYwIDEwIEw3NSA0MCBaJyBmaWxsPScjNGE3YWI4Jy8+PC9zdmc+" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid slice" clip-path="url(#pic-clip-1)"/></g>
+<g transform="translate(250 0)" clip-path="url(#pic-clip-1)"><image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4MCcgaGVpZ2h0PSc1MCc+PHJlY3Qgd2lkdGg9JzgwJyBoZWlnaHQ9JzUwJyBmaWxsPScjZmZlMDhhJy8+PGNpcmNsZSBjeD0nMjUnIGN5PScyNScgcj0nMTgnIGZpbGw9JyNlODc0M2InLz48cGF0aCBkPSdNNDUgNDAgTDYwIDEwIEw3NSA0MCBaJyBmaWxsPScjNGE3YWI4Jy8+PC9zdmc+" x="-30" y="-30" width="60" height="60" preserveAspectRatio="xMidYMid slice"/></g>
 <g transform="translate(250 34)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">fit: cover, round</tspan></text></g>
 </g>
 <g filter="url(#pic-shadow-2)">

@@ -33,6 +33,7 @@ type Group struct {
 	Type    string
 	Opacity float64
 	Shadow  *Shadow
+	Glow    *Glow
 	Items   []Item
 	Labels  []*Text
 }
@@ -54,6 +55,7 @@ type Shape struct {
 	Stroke  Stroke
 	Opacity float64
 	Shadow  *Shadow
+	Glow    *Glow
 	// StrokePath is the stroked part of the outline (shapes with open
 	// edges), nil if the whole outline is stroked.
 	StrokePath Path
@@ -80,6 +82,7 @@ type Line struct {
 	Stroke  Stroke
 	Opacity float64
 	Shadow  *Shadow
+	Glow    *Glow
 	Heads   []*Head
 	// Symbols are the elements used as line end symbols.
 	Symbols []Item
@@ -227,6 +230,13 @@ type Stroke struct {
 	Paint   *Paint // gradient or pattern
 }
 
+// Glow is a soft colored light around an element.
+type Glow struct {
+	Radius  float64
+	Color   color.Color
+	Opacity float64
+}
+
 // Shadow is a drop shadow.
 type Shadow struct {
 	DX, DY, Blur float64
@@ -325,6 +335,59 @@ func (l *layout) sceneContext(s *scope) ([]Item, error) {
 }
 
 func (l *layout) sceneNode(nd *node) (Item, error) {
+	if fd := nd.el.Fade; fd != nil {
+		// PowerPoint shapes have no masks: the mean opacity of the fade
+		stops, err := fadeStops(fd)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", nd, err)
+		}
+		var mean float64
+		for i := 1; i < len(stops); i++ {
+			mean += (stops[i].Offset - stops[i-1].Offset) * (stops[i].Opacity + stops[i-1].Opacity) / 2
+		}
+		if span := stops[len(stops)-1].Offset - stops[0].Offset; span > 1e-9 {
+			mean /= span
+		} else {
+			mean = stops[0].Opacity
+		}
+		el := *nd.el
+		o := f(el.Opacity, 1) * mean
+		el.Opacity, el.Fade = &o, nil
+		orig := nd.el
+		nd.el = &el
+		defer func() { nd.el = orig }()
+	}
+	if cs, err := nd.clips(); err != nil || len(cs) > 0 {
+		if err != nil {
+			return nil, err
+		}
+		what := "crop"
+		if nd.el.Crop == nil {
+			what = "the sector of a group or an instance"
+		}
+		return nil, fmt.Errorf("%s is not possible for PowerPoint shapes", what)
+	}
+	it, err := l.sceneItem(nd)
+	if err != nil || it == nil || !nd.el.Glow.IsEnabled() {
+		return it, err
+	}
+	gl, err := glowOf(nd.el.Glow)
+	if err != nil {
+		return nil, err
+	}
+	g := &Glow{Radius: gl.radius, Color: gl.color, Opacity: gl.opacity}
+	switch v := it.(type) {
+	case *Group:
+		v.Glow = g
+	case *Shape:
+		v.Glow = g
+	case *Line:
+		v.Glow = g
+	}
+	return it, nil
+}
+
+func (l *layout) sceneItem(nd *node) (Item, error) {
 	el := nd.el
 	opacity := f(el.Opacity, 1)
 	var shadow *Shadow
@@ -591,6 +654,21 @@ func scenePaint(fl *spec.Fill) (Paint, error) {
 		p.Color, p.Opacity, p.None = c, c.A*op, c.None
 	}
 	switch {
+	case fl.Tile != nil:
+		// PowerPoint has no element patterns: the color, else the
+		// background, else light gray
+		c, _ := color.Parse("lightgray")
+		for _, s := range []string{fl.Color, fl.Background} {
+			if s != "" {
+				v, err := color.Parse(s)
+				if err != nil {
+					return p, fmt.Errorf("fill: %w", err)
+				}
+				c = v
+				break
+			}
+		}
+		p.Color, p.Opacity, p.None = c, c.A*op, c.None
 	case fl.Gradient != nil:
 		g, err := sceneGradient(fl.Gradient)
 		if err != nil {
@@ -629,7 +707,8 @@ func sceneGradient(g *spec.Gradient) (*Gradient, error) {
 	}
 	res := &Gradient{Angle: g.Angle.Degrees(), Center: geom.Vec{X: 0.5, Y: 0.5}, Radius: f(g.Radius, 0.5), Stops: stops}
 	switch typ {
-	case "linear":
+	case "linear", modeAlong, modeAcross:
+		// PowerPoint: gradients along and across lines are linear
 	case "radial", "conic":
 		res.Radial = typ == "radial"
 		res.Conic = typ == "conic"

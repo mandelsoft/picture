@@ -2,11 +2,17 @@
 term: outline
 entries:
     - text: 'the outlines of the characters mapped point by point like the outline of the shape: they are bent and stretched with it (drawn as paths, also in PPTX)'
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes
     - text: 'the element whose outline is the outline of the instances (default: the bounding box)'
       section: Components
       anchor: components
     - text: 'warpTexts: how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see Texts of warped and distorted shapes'
-      section: Texts of warped and distorted shapes
+      section: Warped shapes
       anchor: texts-of-warped-shapes
+    - text: 'shape: `rect` (default), `circle` or `ellipse`: the shape in the reduced box; `outline`: the outline of the element itself (with `fade` a soft edge inside it, fading out towards the outline, for example of a component instance)'
+      section: Crop
+      anchor: crop
+    - text: 'warpTexts: how its texts follow a warp or distortion (`chars`, `outline`, `keep`)'
+      section: Modifying nested elements
+      anchor: modifying-nested-elements

@@ -307,12 +307,33 @@ func (s *scope) eval(p *spec.Point, self *node) (geom.Vec, error) {
 	if len(p.List) > 0 {
 		return geom.Vec{}, errList(self, p)
 	}
+	if p.Relative {
+		return geom.Vec{}, fmt.Errorf("%s: the relative point %q (+...) is only possible for via and to of lines", self, p.Src)
+	}
 	cs, acc, caller, err := s.pointScope(p, self)
 	if err != nil {
 		return geom.Vec{}, err
 	}
 	v, err := cs.evalTerms(p.Terms, caller)
 	return acc.Apply(v), err
+}
+
+// offset evaluates a relative point (+...): its offset, the point minus the
+// origin of the scope it is evaluated in.
+func (s *scope) offset(p *spec.Point, self *node) (geom.Vec, error) {
+	local := *p
+	local.Relative = false
+	v, err := s.eval(&local, self)
+	if err != nil {
+		return v, err
+	}
+	zero, err := spec.ParsePoint("(0;0)")
+	if err != nil {
+		return v, err
+	}
+	zero.Outer = p.Outer
+	o, err := s.eval(zero, self)
+	return v.Sub(o), err
 }
 
 // pointScope returns the scope a point is evaluated in, the transformation
@@ -526,6 +547,13 @@ func (s *scope) endpoint(e *spec.Point, n *node) (endpoint, error) {
 }
 
 func (s *scope) resolveLine(n *node) error {
+	if err := s.resolveLinePoints(n); err != nil {
+		return err
+	}
+	return n.applyWarp()
+}
+
+func (s *scope) resolveLinePoints(n *node) error {
 	el := n.el
 	if branched(el) {
 		return s.resolveBranched(n)
@@ -569,7 +597,7 @@ func (s *scope) resolveLine(n *node) error {
 		n.el = &c
 		el = n.el
 	}
-	if g := el.Gap; g != nil && !closed && len(pts) >= 2 {
+	if g := el.Gap; g != nil && !closed && len(pts) >= 2 && route != "arc" {
 		// the distance of the ends from their points (the outlines)
 		pts = append([]geom.Vec(nil), pts...)
 		c := len(pts)
@@ -703,9 +731,18 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 			field = "to"
 		}
 		err := n.withField(field, func() (err error) {
-			if i == 0 || i == cnt-1 {
+			switch {
+			case e.Relative:
+				// relative to the previous point (of an element end: its
+				// point before the clipping, the anchor or the center)
+				if i == 0 {
+					return fmt.Errorf("%s: the start of a line cannot be relative (+...)", n)
+				}
+				eps[i].p, err = s.offset(e, n)
+				eps[i].p = eps[i].p.Add(eps[i-1].p)
+			case i == 0 || i == cnt-1:
 				eps[i], err = s.endpoint(e, n)
-			} else {
+			default:
 				eps[i].p, err = s.eval(e, n)
 			}
 			return err
@@ -826,6 +863,67 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 				return fail(n.withField("bend", func() error { return fmt.Errorf("%s: %w", n, err) }))
 			}
 		}
+	case "arc":
+		// a circular arc: through the via point, or between the ends with
+		// the height bend (default 25% of the distance, positive: to the
+		// left)
+		if el.Corners != nil {
+			return fail(n.withField("corners", func() error { return fmt.Errorf("%s: corners are not possible for arc routes", n) }))
+		}
+		var mid func([]geom.Vec) geom.Vec
+		switch cnt {
+		case 2:
+			bend := spec.Percent(25)
+			if el.Bend != nil {
+				bend = *el.Bend
+			}
+			mid = func(p []geom.Vec) geom.Vec {
+				d := p[1].Sub(p[0])
+				l := d.Len()
+				if l < 1e-9 {
+					return p[0]
+				}
+				// the left normal in the internal coordinates (y down)
+				return p[0].Lerp(p[1], 0.5).Add(geom.Vec{X: d.Y, Y: -d.X}.Mul(bend.Apply(l) / l))
+			}
+			// the ends of elements are clipped toward the middle of the arc
+			c := []geom.Vec{eps[0].p, eps[1].p}
+			m := mid(c)
+			if eps[0].clip != nil {
+				pts[0] = eps[0].clip(m)
+			}
+			if eps[1].clip != nil {
+				pts[1] = eps[1].clip(m)
+			}
+		case 3:
+			if el.Bend != nil {
+				return fail(n.withField("bend", func() error {
+					return fmt.Errorf("%s: bend is not possible with via for arc routes (the arc runs through the via point)", n)
+				}))
+			}
+			mid = func(p []geom.Vec) geom.Vec { return p[1] }
+		default:
+			return fail(n.withField("via", func() error {
+				return fmt.Errorf("%s: an arc route has at most one via point (a point on the arc)", n)
+			}))
+		}
+		a, b := pts[0], pts[len(pts)-1]
+		m, r, a0, sweep, ok := circleThrough(a, mid(pts), b)
+		if !ok {
+			// on a line (bend 0): a straight line
+			pts = []geom.Vec{a, b}
+			route = ""
+			break
+		}
+		if el.Gap != nil && !closed {
+			// the gaps along the arc
+			gs, ge := lineGaps(el.Gap, a.Dist(b))
+			dir := math.Copysign(1, sweep)
+			a0 += dir * gs / r
+			sweep -= dir * (gs + ge) / r
+		}
+		pts = arcPoints(m, r, a0, sweep)
+		route = "arc"
 	case "flash", "lightning":
 		// a zigzag per segment, bend is the amplitude
 		route = "flash"
@@ -863,7 +961,7 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 		}
 	default:
 		return fail(n.withField("route", func() error {
-			return fmt.Errorf("%s: invalid route %q (use straight, manhattan, curved or flash)", n, el.Route)
+			return fmt.Errorf("%s: invalid route %q (use straight, manhattan, curved, arc or flash)", n, el.Route)
 		}))
 	}
 	return pts, eps, route, closed, d0, dn, nil

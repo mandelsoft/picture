@@ -1,0 +1,13 @@
+# Open edges of sectors: openEdges leaves parts of the border of a sector
+# without stroke: arc (the outer arc), inner (the inner arc of ring
+# segments), rays (the edges to the center or to the inner arc) and chord
+# (with chord: true). The fill is not changed.
+background: white
+gap: 25
+elements:
+  - {type: circle, radius: 40, sector: {from: 20, to: 160, chord: true}, fill: khaki, stroke: "2 darkgoldenrod", openEdges: [chord], caption: "chord"}
+  - {type: circle, radius: 40, sector: {from: 30, to: 150}, fill: lightsteelblue, stroke: "2 steelblue", openEdges: [rays], caption: "rays"}
+  - {type: circle, radius: 40, sector: {from: 30, to: 150}, fill: lightsteelblue, stroke: "2 steelblue", openEdges: [arc], caption: "arc"}
+  - {type: circle, radius: 40, sector: {from: 0, to: 180, inner: 0.6}, fill: mistyrose, stroke: "2 tomato", openEdges: [rays], caption: "ring: rays"}
+  - {type: circle, radius: 40, sector: {from: 0, to: 180, inner: 0.6}, fill: mistyrose, stroke: "2 tomato", openEdges: [arc, inner], caption: "ring: arc, inner"}
+  - {type: rect, size: [80, 60], sector: {from: 0, to: 120, chord: true}, fill: palegreen, stroke: "2 seagreen", openEdges: [chord], caption: "rect: chord"}

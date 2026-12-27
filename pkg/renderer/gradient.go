@@ -19,8 +19,10 @@ func gradientType(g *spec.Gradient) (string, error) {
 		return t, nil
 	case "conic", "angular", "circular":
 		return "conic", nil
+	case modeAlong, modeAcross:
+		return t, nil
 	default:
-		return "", fmt.Errorf("gradient: invalid type %q (use linear, radial or conic)", g.Type)
+		return "", fmt.Errorf("gradient: invalid type %q (use linear, radial, conic, along or across)", g.Type)
 	}
 }
 

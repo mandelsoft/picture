@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="-8 -8 16 16">
+<g id="icon.tile">
+<path d="M -4.5 -7.5 L 4.5 -7.5 A 3 3 0 0 1 7.5 -4.5 L 7.5 4.5 A 3 3 0 0 1 4.5 7.5 L -4.5 7.5 A 3 3 0 0 1 -7.5 4.5 L -7.5 -4.5 A 3 3 0 0 1 -4.5 -7.5 Z" fill="#f4f6f9" stroke="#6e7f94" stroke-width="1"/>
+</g>
+<g>
+<g><path d="M 0 -3.6 L -3.8 3.4" fill="none" stroke="#7d8ea3" stroke-width="1.4"/>
+</g>
+</g>
+<g>
+<g><path d="M 0 -3.6 L 3.8 3.4" fill="none" stroke="#7d8ea3" stroke-width="1.4"/>
+</g>
+</g>
+<g>
+<g><path d="M -3.8 3.4 L 3.8 3.4" fill="none" stroke="#7d8ea3" stroke-width="1.4"/>
+</g>
+</g>
+<g id="icon.tr">
+<path d="M 0 -3 L 3.5 3 L -3.5 3 L 0 -3 Z" transform="translate(0 -3.6)" fill="#f2b705" stroke="none"/>
+</g>
+<g id="icon.ci">
+<path d="M 2.9 0 A 2.9 2.9 0 1 1 -2.9 0 A 2.9 2.9 0 1 1 2.9 0 Z" transform="translate(-3.8 3.4)" fill="#ff6347" stroke="none"/>
+</g>
+<g id="icon.sq">
+<path d="M -1.4 -2.6 L 1.4 -2.6 A 1.2 1.2 0 0 1 2.6 -1.4 L 2.6 1.4 A 1.2 1.2 0 0 1 1.4 2.6 L -1.4 2.6 A 1.2 1.2 0 0 1 -2.6 1.4 L -2.6 -1.4 A 1.2 1.2 0 0 1 -1.4 -2.6 Z" transform="translate(3.8 3.4)" fill="#4f9be0" stroke="none"/>
+</g>
+</svg>

@@ -4,6 +4,6 @@ entries:
     - text: the larger of the two neighbouring elements in flow direction
       section: Lengths
       anchor: lengths
-    - text: distance of elements placed by flow, a length  ·  enclosing gap
+    - text: distance of elements placed by flow, a length · enclosing gap
       section: Group
       anchor: group

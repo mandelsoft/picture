@@ -1,0 +1,16 @@
+# The icon of picture descriptions (icons/picture.svg, 16x16): the icon of
+# picture simplified for its small size: a light tile with a frame (no
+# shadows and gradients), thick links.
+margin: 0
+types:
+  link: {type: line, stroke: "1.4 #7d8ea3"}
+elements:
+  - name: icon
+    elements:
+      - {name: tile, type: square, size: 15, corners: {size: 3, style: round}, at: 0;0, stroke: "1 #6e7f94", fill: "#f4f6f9", layer: -2}
+      - {name: tr, type: triangle, size: [7, 6], at: tile.c + (0;3.6), anchor: c, fill: "#f2b705", stroke: none}
+      - {name: ci, type: circle, radius: 2.9, at: tile.c + (-3.8;-3.4), fill: tomato, stroke: none}
+      - {name: sq, type: square, size: 5.2, corners: {size: 1.2, style: round}, at: tile.c + (3.8;-3.4), fill: "#4f9be0", stroke: none}
+      - {type: link, from: tr.c, to: ci.c, layer: -1}
+      - {type: link, from: tr.c, to: sq.c, layer: -1}
+      - {type: link, from: ci.c, to: sq.c, layer: -1}

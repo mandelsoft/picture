@@ -43,6 +43,8 @@ fields:
       doc: 'selects the orientation of the compass anchors (n, ne, …, also @angle) of a rotated element: rotated (default, they rotate with the element) or fixed (directions of the enclosing coordinate system).'
     - name: corners
       doc: appearance
+    - name: crop
+      doc: 'clips the drawing of an element (not its labels): to its box reduced by insets, to the circle or ellipse in it, or to a polyline or curve through points.'
     - name: edgeDefaults
       doc: are the defaults of the edges of a graph.
     - name: edgeLength
@@ -51,6 +53,8 @@ fields:
       doc: are, for trees, the line specification (type, style, stroke, arrow, route, ...) of the edges from a node to its children (a mapping), for graphs the list of their edges (lines between nodes).
     - name: elements
       doc: are the elements of a group (type group).
+    - name: fade
+      doc: is an opacity gradient of the element.
     - name: fill
       doc: ""
     - name: fit
@@ -65,6 +69,8 @@ fields:
       doc: 'lines From and To are the start and the end of a line, also lists of points: the line branches at the junction, from each start to the junction and from there to each end. A shape with from and to is a connector: it is stretched and turned so that its spots lie on them.'
     - name: gap
       doc: is the distance for around, and the distance of the elements of align and table.
+    - name: glow
+      doc: is a soft colored light around the element.
     - name: group
       doc: 'is open or closed: the elements of an open component instance are ordered together with the elements around it.'
     - name: groupDefaults
@@ -119,6 +125,8 @@ fields:
       doc: 'is the outline of a path element: SVG like path data (M, L, H, V, C, S, Q, T, A and Z, upper case absolute, lower case relative) in user coordinates (y up), centered like the points of a polygon. A list of segments is possible, too: each a string ("L 10 20") or a list ([L, 10, 20]).'
     - name: points
       doc: ""
+    - name: project
+      doc: wraps the element around a sphere, a cylinder or a cone seen from the front.
     - name: pull
       doc: pulls points of the shape (anchors) in a direction, the surrounding outline follows smoothly.
     - name: radius
@@ -140,7 +148,7 @@ fields:
     - name: scaleTexts
       doc: 'makes the text elements of a group or component instance resizable (default for texts without resizable: false).'
     - name: sector
-      doc: cuts the shape to the sector between two angles seen from its center (pie slices of circles and ellipses, or of any other shape).
+      doc: cuts the shape to the sector between two angles seen from its center (pie slices of circles and ellipses, or of any other shape); groups and instances are clipped to the sector of their box.
     - name: shadow
       doc: ""
     - name: sides

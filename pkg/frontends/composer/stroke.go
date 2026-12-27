@@ -49,3 +49,9 @@ func (s *StrokeSpec) Gradient(g *GradientSpec) *StrokeSpec { return s.set(FieldG
 
 // Scale sets the scale of a pattern.
 func (s *StrokeSpec) Scale(f any) *StrokeSpec { return s.set(FieldScale, f) }
+
+// Rotate rotates the pattern or bitmap (an angle).
+func (s *StrokeSpec) Rotate(a any) *StrokeSpec { return s.set(FieldRotate, a) }
+
+// Tile sets an element pattern.
+func (s *StrokeSpec) Tile(t *TileSpec) *StrokeSpec { return s.set(FieldTile, t) }

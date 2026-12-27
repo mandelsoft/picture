@@ -13,31 +13,31 @@ entries:
     - text: 'fixed canvas (origin bottom left); default: bounding box of all elements'
       section: Document
       anchor: document
-    - text: size  ·  80, 50
+    - text: size · 80, 50
       section: Rectangle
       anchor: rectangle
-    - text: edge length  ·  50
+    - text: edge length · 50
       section: Square
       anchor: square
-    - text: diameter  ·  50
+    - text: diameter · 50
       section: Circle
       anchor: circle
-    - text: axes  ·  80, 50
+    - text: axes · 80, 50
       section: Ellipse
       anchor: ellipse
-    - text: size of the bounding box  ·  60, 50
+    - text: size of the bounding box · 60, 50
       section: Triangle
       anchor: triangle
-    - text: size of the bounding box  ·  80, 50
+    - text: size of the bounding box · 80, 50
       section: Trapezoid
       anchor: trapezoid
-    - text: diagonals  ·  60, 60
+    - text: diagonals · 60, 60
       section: Diamond
       anchor: diamond
-    - text: axes of the circumscribed ellipse  ·  60, 60
+    - text: axes of the circumscribed ellipse · 60, 60
       section: Polygon
       anchor: polygon
-    - text: outer circle or ellipse  ·  60, 60
+    - text: outer circle or ellipse · 60, 60
       section: Star
       anchor: star
     - text: 'size: the size given for the enclosing group or component instance, at the top level the canvas (`width`, `height` of the document); an error if it has no size'

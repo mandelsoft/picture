@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-54 -54 108 108">
+<defs>
+<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#1b2533"/><stop offset="1" stop-color="#34465c"/></linearGradient>
+<filter id="pic-shadow-2" filterUnits="userSpaceOnUse" x="-70" y="-70" width="140" height="140" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0" dy="1.5" result="off"/><feFlood flood-color="#000000" flood-opacity="0.35"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g id="icon.tile">
+<path d="M -26 -50 L 26 -50 A 24 24 0 0 1 50 -26 L 50 26 A 24 24 0 0 1 26 50 L -26 50 A 24 24 0 0 1 -50 26 L -50 -26 A 24 24 0 0 1 -26 -50 Z" fill="url(#pic-grad-1)" stroke="none"/>
+</g>
+<g id="icon.tr" filter="url(#pic-shadow-2)">
+<path d="M 1.479 -12.39 L 15.521 12.39 A 1.748 1.748 0 0 1 14 15 L -14 15 A 1.748 1.748 0 0 1 -15.521 12.39 L -1.479 -12.39 A 1.7 1.7 0 0 1 1.479 -12.39 Z" transform="translate(0 -21)" fill="#ffd700" stroke="none"/>
+</g>
+<g id="icon.ci" filter="url(#pic-shadow-2)">
+<path d="M 15 0 A 15 15 0 1 1 -15 0 A 15 15 0 1 1 15 0 Z" transform="translate(-23 20)" fill="#ff6347" stroke="none"/>
+</g>
+<g id="icon.sq" filter="url(#pic-shadow-2)">
+<path d="M -8 -14 L 8 -14 A 6 6 0 0 1 14 -8 L 14 8 A 6 6 0 0 1 8 14 L -8 14 A 6 6 0 0 1 -14 8 L -14 -8 A 6 6 0 0 1 -8 -14 Z" transform="translate(23 20)" fill="#4f9be0" stroke="none"/>
+</g>
+<g>
+<g><path d="M -7.358 -4.483 L -13.955 5.843" fill="none" stroke="#9fb0c4" stroke-width="2.4"/>
+<circle cx="-6.389" cy="-6" r="3" fill="#cfd8e3"/>
+<circle cx="-14.924" cy="7.36" r="3" fill="#cfd8e3"/>
+</g>
+</g>
+<g>
+<g><path d="M 7.358 -4.483 L 13.133 4.555" fill="none" stroke="#9fb0c4" stroke-width="2.4"/>
+<circle cx="6.389" cy="-6" r="3" fill="#cfd8e3"/>
+<circle cx="14.102" cy="6.072" r="3" fill="#cfd8e3"/>
+</g>
+</g>
+<g>
+<g><path d="M -6.2 20 L 7.2 20" fill="none" stroke="#9fb0c4" stroke-width="2.4"/>
+<circle cx="-8" cy="20" r="3" fill="#cfd8e3"/>
+<circle cx="9" cy="20" r="3" fill="#cfd8e3"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+# Scaled and rotated patterns: scale enlarges the bits of a pattern or a
+# bitmap, rotate turns it (an angle, counterclockwise), for fills and
+# strokes (checker turns into diamonds at 45 degrees). The pattern turns
+# with a rotated shape, too.
+background: white
+gap: 25
+types:
+  sample: {type: box, size: [90, 60], stroke: gray}
+elements:
+  - {name: a, type: sample, fill: {pattern: horzbrick, color: firebrick}, caption: "horzbrick"}
+  - {type: sample, fill: {pattern: horzbrick, color: firebrick, scale: 2}, caption: "scale: 2"}
+  - {type: sample, fill: {pattern: horzbrick, color: firebrick, scale: 2, rotate: 30}, caption: "scale: 2, rotate: 30"}
+  - {type: sample, fill: {bitmap: ["1100", "0110", "0011", "1001"], color: teal, scale: 3, rotate: -20}, caption: "bitmap, rotate: -20"}
+  - {type: sample, fill: white, stroke: {width: 12, pattern: wdvert, color: darkorange, background: none, rotate: 45, align: inner}, caption: "stroke, rotate: 45"}
+  - {type: sample, at: a.c + (0;-110), fill: {pattern: checker, color: navy, scale: 3}, caption: "checker, scale: 3"}
+  - {type: sample, fill: {pattern: checker, color: navy, scale: 3, rotate: 45}, caption: "checker, rotate: 45"}
+  - {type: circle, radius: 32, stroke: gray, fill: {pattern: checker, color: navy, background: gold, scale: 4, rotate: 20}, caption: "checker, rotate: 20"}

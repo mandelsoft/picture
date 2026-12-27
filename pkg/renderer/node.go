@@ -65,6 +65,12 @@ type node struct {
 	strokeRuns *geom.Path
 	// image is the image of an image element
 	image *imageData
+	// imgWarp is the deformation of an image
+	imgWarp *imageWarp
+	// crop is the clipping of a cropped shape or instance (crop, the
+	// sector of a group or an instance): outline, w, h and lc are those of
+	// the visible part then
+	crop *cropGeom
 
 	center geom.Vec
 	rot    float64
@@ -242,8 +248,14 @@ func (n *node) build() error {
 	if err := n.buildShape(); err != nil {
 		return err
 	}
-	if err := n.applyWarp(); err != nil {
+	if err := n.checkFields(); err != nil {
 		return err
+	}
+	if n.kind != lineKind {
+		// lines are deformed when their points are known
+		if err := n.applyWarp(); err != nil {
+			return err
+		}
 	}
 	if n.kind == lineKind && n.el.Resizable != nil && !*n.el.Resizable {
 		return fmt.Errorf("%s: resizable: false is not possible for lines (they follow their points)", n)
@@ -251,7 +263,10 @@ func (n *node) build() error {
 	if n.kind == lineKind && n.el.Warpable != nil && !*n.el.Warpable {
 		return fmt.Errorf("%s: warpable: false is not possible for lines (they follow their points)", n)
 	}
-	return n.alignStroke()
+	if err := n.alignStroke(); err != nil {
+		return err
+	}
+	return n.applyCrop()
 }
 
 // alignStroke makes the outer edge of an outer stroke the outline of the
@@ -842,4 +857,38 @@ func (s *scope) scalesTexts() bool {
 		}
 	}
 	return false
+}
+
+// checkFields reports fields without an effect for the kind of element.
+func (n *node) checkFields() error {
+	el := n.el
+	smooth := el.Smooth != nil && *el.Smooth
+	switch {
+	case n.kind == lineKind:
+		switch {
+		case el.Sector != nil:
+			return fmt.Errorf("%s: sector is not possible for lines", n)
+		case el.Rotate != nil:
+			return fmt.Errorf("%s: rotate is not possible for lines (they follow their points, use a group to rotate them)", n)
+		case el.Scale != nil:
+			return fmt.Errorf("%s: scale is not possible for lines (they follow their points, use a group to scale them)", n)
+		case smooth:
+			return fmt.Errorf("%s: smooth is not possible for lines (use route: curved)", n)
+		case len(el.OpenEdges) > 0:
+			return fmt.Errorf("%s: openEdges is not possible for lines", n)
+		}
+	case n.kind == instKind:
+		switch {
+		case smooth:
+			return fmt.Errorf("%s: smooth is not possible for groups and instances", n)
+		case len(el.OpenEdges) > 0:
+			return fmt.Errorf("%s: openEdges is not possible for groups and instances", n)
+		}
+	case smooth:
+		switch n.typ {
+		case "circle", "ellipse", "path", "curvedtext":
+			return fmt.Errorf("%s: smooth is not possible for a %s (only for polygonal shapes)", n, n.typ)
+		}
+	}
+	return nil
 }

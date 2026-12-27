@@ -8,6 +8,25 @@ documentation beside it, or browse the
 [examples](https://mandelsoft.github.io/picture/index.html), all in the
 browser.
 
+**[▶ GoLand plugin](ide/goland/README.md)**: the picture beside the
+description in the IDE, rendered while typing, errors marked in the text,
+a click on an element jumps to its description, also into included files
+and the library (build it with `make goland`, install the zip from
+`ide/goland/build/distributions`).
+
+**▶ Local editor**: `make edit FILE=diagram.yaml` opens a file in the
+browser editor and saves into it ([Local editor](web/README.md#web-local-editor)).
+
+A few lines of YAML describe a picture: elements placed relative to each
+other, arrows clipped at their borders, styles, types and components from
+the library.
+
+```yaml
+{{include}{../examples/intro.yaml}}
+```
+
+<p align="center"><img src="examples/intro.png" alt="intro"></p>
+
 > This project is developed and maintained with
 > [Claude Code](https://claude.com/claude-code), Anthropic's AI coding
 > assistant.
@@ -45,15 +64,19 @@ browser.
   - [Curved text]({{curved-text}})
   - [Point]({{point}})
 - [Modifications of elements]({{element-modifications}})
-  - [Smooth outlines]({{smooth-outlines}})
-  - [Sectors]({{sectors}})
-  - [Warped shapes]({{warped-shapes}})
-    - [Texts of warped and distorted shapes]({{texts-of-warped-shapes}})
-  - [Distorted shapes]({{distorted-shapes}})
-    - [Anchors of warped and distorted elements]({{anchor-base}})
-  - [Upright elements]({{upright-elements}})
-  - [Resizable elements]({{resizable-elements}})
-  - [Not warpable elements]({{warpable-elements}})
+  - [Rendering fields]({{rendering-fields}})
+    - [Smooth outlines]({{smooth-outlines}})
+    - [Sectors]({{sectors}})
+    - [Crop]({{crop}})
+    - [Warped shapes]({{warped-shapes}})
+      - [Texts of warped and distorted shapes]({{texts-of-warped-shapes}})
+    - [Distorted shapes]({{distorted-shapes}})
+    - [Projections]({{projections}})
+      - [Anchors of warped and distorted elements]({{anchor-base}})
+  - [Modifying nested elements]({{modifying-nested-elements}})
+    - [Upright elements]({{upright-elements}})
+    - [Resizable elements]({{resizable-elements}})
+    - [Not warpable elements]({{warpable-elements}})
 - [Grouping elements]({{grouping-elements}})
   - [Group]({{group}})
   - [Align]({{align}})
@@ -65,6 +88,7 @@ browser.
     - [Closed groups]({{closed-groups}})
 - [Lines, arrows and connectors]({{lines-arrows-connectors}})
   - [Line]({{line}})
+    - [Arcs]({{arcs}})
     - [Arrow]({{arrow}})
     - [Hotspot and clipping]({{hotspot-and-clipping}})
     - [Connectors]({{connectors}})
@@ -113,9 +137,11 @@ browser.
 - [Points]({{points}})
 - [Corners]({{corners}})
 - [Stroke]({{stroke}})
+  - [Gradients along lines and fades]({{gradients-along-lines}})
 - [Fill]({{fill}})
+  - [Element patterns]({{element-patterns}})
 - [Colors]({{colors}})
-- [Shadow and opacity]({{shadow-and-opacity}})
+- [Shadow, glow and opacity]({{shadow-and-opacity}})
 - [Text]({{text}})
   - [Elements as labels]({{elements-as-labels}})
   - [Formatted texts]({{formatted-texts}})
@@ -283,6 +309,11 @@ shows its description and its nesting, hovering a word shows its help,
 the library and included descriptions only when served: the library is
 copied to `gen/web/lib` and loaded by URL (`include: [cloud]` from
 `lib/cloud/cloud.yaml` relative to the page), see [web/README.md](web/README.md).
+Local files are edited in the browser with `make edit FILE=diagram.yaml`:
+the editor saves into the file and opens the other files of its directory,
+see [Local editor](web/README.md#web-local-editor).
+**GoLand:** the [GoLand plugin](ide/goland/README.md) shows the picture beside the
+description, with its errors and the same navigation (`make goland`).
 
 More examples: [layout](examples/layout.svg), [fonts](examples/fonts.svg),
 [components](examples/components.svg), [line ends](examples/lineends.svg),
@@ -363,10 +394,11 @@ percentages of the full circle.
 | `edgeLength` of graphs | the largest node |
 | `minLength` of graph edges | the `edgeLength` |
 | `dx`, `dy`, `blur` of shadows | their defaults (`3`, `-3`, `2`) |
+| `radius` of glows | its default (`8`) |
 | `radius` of text boxes | the smaller side of the box (`50%`: round ends; curved texts: the height of the band) |
 | `size`, `width` of line end symbols | their default: size `6` + 3 times the stroke width, width 70% of the size (block arrows: their default) |
 | `size` of `loop` | the default radius |
-| `bend` of lines | manhattan and curved routes: the distance of the ends along the first segment; flash routes: the length of a segment |
+| `bend` of lines | manhattan and curved routes: the distance of the ends along the first segment; arc routes: the distance of the ends; flash routes: the length of a segment |
 | `center` of `loop` | the radius of the loop |
 
 Because the percentage is resolved where the length is used, it can be
@@ -462,11 +494,17 @@ Common fields of all elements:
 | `scale` | scale factor (also scales strokes and texts) |
 | `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements]({{enclosing-other-elements}}) |
 | `stroke`, `fill` | outline and filling, see [Stroke]({{stroke}}) and [Fill]({{fill}}) |
+| `openEdges` | edges of the outline without stroke: compass directions, edge numbers, for sectors `arc`, `inner`, `rays` or `chord`, see [Stroke]({{stroke}}) and [Sectors]({{sectors}}) |
 | `corners` | cut or rounded corners, see [Corners]({{corners}}) |
+| `smooth` | a smooth outline through the vertices of a polygonal shape, see [Smooth outlines]({{smooth-outlines}}) |
+| `sector` | a pie slice, ring segment or circular segment (`chord`) of a shape, the sector of a group or component instance, see [Sectors]({{sectors}}) |
+| `crop` | cut an element to a region (insets, a shape, its own outline, points), with a soft edge, a border, transparency or inverted, see [Crop]({{crop}}) |
 | `warp` | lay a shape, group or component instance over a path, see [Warped shapes]({{warped-shapes}}) |
 | `warpTexts` | how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see [Texts of warped and distorted shapes]({{texts-of-warped-shapes}}) |
 | `skew`, `pull`, `anchorBase` | shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see [Distorted shapes]({{distorted-shapes}}) |
-| `shadow`, `opacity` | see [Shadow and opacity]({{shadow-and-opacity}}) |
+| `project` | wrap a shape, group or component instance around a sphere, cylinder or cone, see [Projections]({{projections}}) |
+| `shadow`, `glow`, `opacity` | a drop shadow, a soft colored light around the element, its opacity, see [Shadow, glow and opacity]({{shadow-and-opacity}}) |
+| `fade` | an opacity gradient of the element (linear, radial, along or across lines), see [Gradients along lines and fades]({{gradients-along-lines}}) |
 | `text` | label, see [Text]({{text}}) |
 | `caption` | text outside of the element, see [Captions]({{captions}}) |
 | `labels` | further texts, see [Text]({{text}}) and [Texts of lines]({{texts-of-lines}}) |
@@ -604,8 +642,8 @@ layer: {parent: -1}     # inside a component: layer in the enclosing context
 - The elements of an **open** instance are ordered together with the elements
   around it, so outside elements can be put between them (`below: s.front`).
   Inside the instance they keep their relative layers.
-- Instances are open by default. Instances with `opacity` or `shadow` are
-  closed, because these effects apply to the instance as a whole.
+- Instances are open by default. Instances with `opacity`, `shadow`, `glow`,
+  `fade`, `crop` or `sector` are closed, because these effects apply to the instance as a whole.
 - `above`/`below` reference elements by (nested) names like element
   references in points: in the element's scope, in enclosing scopes (an
   element of a group can be put below an element outside the group) and
@@ -1056,12 +1094,28 @@ once and use them several times. All anchors of a point are its position.
 {{element-modifications}}
 ## Modifications of elements
 
-Fields that modify an existing element: they smooth or cut its outline,
-warp, skew or pull it, or exclude parts of groups and component instances
-from the rotation, the scaling and the distortion of the whole.
+Modifications are no element types of their own, they are fields of the
+elements they modify. There are two kinds:
+
+- [Rendering fields]({{rendering-fields}}) change how an element itself is
+  drawn: they smooth, cut or crop its outline, warp, skew or pull it.
+- [Modifying nested elements]({{modifying-nested-elements}}): a group or
+  component instance with such a field (`rotate`, `scale`, `warp`,
+  `skew`, `pull`) modifies its parts as a whole; fields of the parts
+  exclude them from the rotation, the scaling or the distortion.
+
+{{rendering-fields}}
+### Rendering fields
+
+Fields of an element that change its own form. For a shape they change its
+outline, for a group or an instance the drawing of all of its parts.
+A field is never silently ignored: where it has no meaning for a kind of
+element it is reported as error (for example `smooth` for circles, paths,
+groups and instances, `sector`, `rotate`, `scale` and `openEdges` for lines,
+which follow their points: put them into a group to rotate or scale them).
 
 {{smooth-outlines}}
-### Smooth outlines
+#### Smooth outlines
 
 `smooth: true` replaces the outline of a polygonal shape (triangle, diamond,
 polygons, stars, `points`) by a closed spline through its vertices
@@ -1074,15 +1128,18 @@ polygons, stars, `points`) by a closed spline through its vertices
 ```
 
 {{sectors}}
-### Sectors
+#### Sectors
 
 `sector` cuts a sector out of a shape: pie slices, ring segments, rings.
+Groups and instances are clipped to the sector of their box (see
+[Crop]({{crop}})).
 
 | field | meaning | default |
 |-------|---------|---------|
 | `from`, `to` | angles in degrees (counterclockwise, 0 is east), the sector runs counterclockwise from `from` to `to` | |
 | `center` | anchor of the shape the rays start from (`c`, `sw`, `@30`, …) | the center |
 | `inner` | inner radius as fraction of the outer one (ring segments) | 0 |
+| `chord` | closes the arc with the chord between its ends instead of the rays to the center: a circular segment (not with `inner`) | `false` |
 
 The border of ellipses and circles is followed exactly, other shapes are
 cut along their outline. `from: 0, to: 360` with `inner` gives a ring. The
@@ -1094,13 +1151,89 @@ anchors of the element stay those of the complete shape.
 {{include}{../examples/elements/sector.yaml}}
 ```
 
-{{warped-shapes}}
-### Warped shapes
+`openEdges` (see [Stroke]({{stroke}})) leaves parts of the border of a
+sector without stroke: `arc` (the outer arc), `inner` (the inner arc of
+ring segments), `rays` (the edges to the center, or to the inner arc) and
+`chord` (with `chord: true`), for example a filled circular segment with a
+stroke only along its arc (`openEdges: [chord]`). Rings (`from: 0, to:
+360`) have no open edges.
 
-`warp` lays a shape, a group or a component instance over a path: the
+<p align="center"><img src="examples/sectoredges.png" alt="sectoredges"></p>
+
+```yaml
+{{include}{../examples/sectoredges.yaml}}
+```
+
+{{crop}}
+#### Crop
+
+`crop` clips the drawing of any element (shapes, images, texts, lines,
+groups and instances), not its labels and captions. The visible part is
+the outline of the element then: its anchors (`n`, `e`, `@30`, the
+center and the centroid, the default reference point for `at`), the
+clipping of lines at its outline (`a.*`), its size for the layout and the
+place of its labels refer to it. The vertices (`v1`, ...) stay those of
+the element. With `adjustAnchors: false` all of them refer to the uncropped
+element. Lines keep their anchors (their points).
+
+```yaml
+crop: 10                                    # 10 cut off on all sides
+crop: {n: 20%, e: 10}                       # single sides, % of the height or width
+crop: {inset: 5, corners: 8}                # the reduced box with rounded corners
+crop: {shape: circle}                       # the circle (ellipse) in the (reduced) box
+crop: {points: [(-40;0), (40;0), (0;40)], route: curved}   # a closed polyline or curve
+crop: {shape: circle, inset: 10, invert: true}             # everything except the circle
+crop: {shape: circle, transparency: 70%}                   # the circle 30% visible
+```
+
+| field | meaning |
+|-------|---------|
+| `inset` | the inset of all sides, a [length]({{lengths}}) (relative: of the width or height); a single value is the inset |
+| `n`, `e`, `s`, `w` | the inset of a side (default `inset`) |
+| `shape` | `rect` (default), `circle` or `ellipse`: the shape in the reduced box; `outline`: the outline of the element itself (with `fade` a soft edge inside it, fading out towards the outline, for example of a component instance) |
+| `corners` | the radius of the rounded corners of `rect` (relative: of the smaller side) |
+| `points` | the points of a closed polyline (at least three): vectors relative to the center of the element (`(-20;10)`, `30@45`), not with the insets and the shape |
+| `route` | `curved`: a closed spline through the points |
+| `adjustAnchors` | `true` (default): anchors, outline, size and labels of the visible part; `false`: of the uncropped element |
+| `invert` | `true`: keeps everything except the region (a hole), the anchors stay those of the element |
+| `fade` | a soft edge of the region, a [length]({{lengths}}) (relative: of the smaller side) |
+| `border` | draws the edge of the region (the border to the cut off or transparent part) with this [stroke]({{stroke}}), for example `border: "2 crimson"` |
+| `transparency` | instead of cutting: the transparency of the region (with `invert` of the rest), `100%` removes it, `70%` keeps it 30% visible; the anchors stay those of the element |
+
+A [sector]({{sectors}}) of a group or an instance clips it to the sector of
+its box in the same way, the sector is its outline then (with `crop`: the
+sector of the cropped box). Cropped groups and instances are closed (like
+with `opacity`). The example marks the anchors `n`, `e`, `s`, `w` and `c`
+of each element red, those of the uncropped element gray. PowerPoint shapes (`-O shapes=true`) cannot be clipped:
+there crop and sectors of groups are errors, the default picture slide
+supports them.
+
+With `shape: outline` the region is the outline of the element itself;
+`fade` then gives it a soft edge inside, fading out towards the outline:
+the white cloud in the example of the [cloud library]({{library-cloud}})
+has `crop: {shape: outline, fade: 18}`. `border` draws the edge of the
+region, in the example below for the transparent and the inverted crop.
+
+<p align="center"><img src="examples/crop.png" alt="crop"></p>
+
+```yaml
+{{include}{../examples/crop.yaml}}
+```
+
+{{warped-shapes}}
+#### Warped shapes
+
+`warp` lays an element (a shape, a text, a line, an image, a group or a
+component instance) over a path: the
 width of the element runs along the path (stretched to its length), the
 height across it, so that the horizontal center line of the element
 becomes the path (for example bent arrows, banners, crescents).
+
+All deformations (`warp`, `skew`, `pull`, `project`) work for every element
+but points. Lines are mapped point by point and keep their center (`warp`)
+or are deformed around it; texts follow `warpTexts`. Images are drawn with
+the affine map fitting the deformation best (moved, rotated, scaled and
+sheared, SVG cannot bend raster images), also as parts of deformed groups.
 
 | field | meaning | default |
 |-------|---------|---------|
@@ -1147,7 +1280,7 @@ More warped shapes and component instances, each next to its original with the s
 ```
 
 {{texts-of-warped-shapes}}
-#### Texts of warped and distorted shapes
+##### Texts of warped and distorted shapes
 
 | `warpTexts` | texts of warped and distorted elements |
 |---|---|
@@ -1175,9 +1308,9 @@ markup cannot be warped as outline.
 ```
 
 {{distorted-shapes}}
-### Distorted shapes
+#### Distorted shapes
 
-`skew` shears a shape, a group or a component instance, `pull` pulls
+`skew` shears an element, `pull` pulls
 anchors of it in a direction, the outline around them follows smoothly.
 
 | field | meaning |
@@ -1209,8 +1342,39 @@ parts (`d.c`).
 {{include}{../examples/pull.yaml}}
 ```
 
+{{projections}}
+#### Projections
+
+`project` wraps an element around a
+surface seen from the front: `project: sphere`, `cylinder` or `cone`, or
+
+```yaml
+project: {shape: cylinder, axis: vertical, wrap: 120, tilt: 25}
+project: {shape: cone, top: 0.4}
+```
+
+| field | meaning |
+|-------|---------|
+| `shape` | `sphere`, `cylinder` or `cone` |
+| `axis` | the direction of the axis of cylinders and cones: `vertical` (default) or `horizontal` |
+| `wrap` | the angle of the surface the width of the element (horizontal axes: its height) covers, default 120, at most 360 |
+| `tilt` | cylinders and cones seen from above (positive) or below, an angle less than 80 |
+| `top` | cones: the radius at the narrow end (top or left) relative to the wide one, default 0.4 (0: a pointed cone) |
+
+The middle of the element stays in front. The outline, the parts of
+groups and component instances and their texts are mapped (with
+`warpTexts`, default `outline` for projections: the characters are mapped
+as a whole); fill patterns and gradients stay unmapped, draw lines (like
+the grid below) to show the surface. A projection follows skew and pull.
+
+<p align="center"><img src="examples/project.png" alt="project"></p>
+
+```yaml
+{{include}{../examples/project.yaml}}
+```
+
 {{anchor-base}}
-#### Anchors of warped and distorted elements
+##### Anchors of warped and distorted elements
 
 `anchorBase` selects the geometry the compass, angle and vertex anchors of a
 warped or distorted element refer to (also those of `pull`, which always
@@ -1229,8 +1393,26 @@ Own anchors (`anchors`), the center and the centroid are not affected.
 {{include}{../examples/anchorbase.yaml}}
 ```
 
+{{modifying-nested-elements}}
+### Modifying nested elements
+
+To modify an element as a whole it is put into a group (or it is the part
+of a component instance, or an element given as a parameter, like the
+cloth of the library component `flags:flag`); the group carries the
+modification: `{type: group, warp: {...}, elements: [...]}`. Its parts are
+rotated, scaled, warped, skewed and pulled with it. Fields of the parts
+decide how they take part (they can also be set from outside with
+[`restyle`]({{restyle}})):
+
+| field | the part |
+|-------|----------|
+| `upright` | keeps its orientation, only its place is rotated |
+| `resizable` | `false`: keeps its size, only its place is scaled; `true`: a text is scaled, too (texts keep their size by default, `scaleTexts: true` at the group scales all) |
+| `warpable: false` | keeps its form, only its center is mapped by a warp or distortion |
+| `warpTexts` | how its texts follow a warp or distortion (`chars`, `outline`, `keep`) |
+
 {{upright-elements}}
-### Upright elements
+#### Upright elements
 
 Rotating a group or an instance rotates its elements with it. With
 `upright: true` an element keeps its orientation relative to the canvas:
@@ -1263,7 +1445,7 @@ for the label of an element only.
 ```
 
 {{resizable-elements}}
-### Resizable elements
+#### Resizable elements
 
 Scaling a group or an instance (`scale`, also by `around`) scales its
 elements with it, except text elements: they are not resizable by default
@@ -1289,7 +1471,7 @@ still wins.
 ```
 
 {{warpable-elements}}
-### Not warpable elements
+#### Not warpable elements
 
 Warping or distorting a group or an instance ([`warp`]({{warped-shapes}}),
 [`skew` and `pull`]({{distorted-shapes}})) maps its parts with it:
@@ -1328,7 +1510,7 @@ like an instance of a component without parameters.
 | `anchors` | additional named anchors: `{in: a.w}` | |
 | `flow` | flow direction of the elements without `at` | enclosing flow |
 | `flowGap` | distance of elements placed by flow, a [length]({{lengths}}) | enclosing gap |
-| `group` | ordering context: `open` or `closed` | open, closed with `opacity`/`shadow` |
+| `group` | ordering context: `open` or `closed` | open, closed with `opacity`/`shadow`/`glow` |
 
 - The elements are given with the same syntax as on the top level and may
   be groups or component instances themselves. Their names only have to
@@ -1355,8 +1537,8 @@ like an instance of a component without parameters.
 - The outline of a group is the bounding box of its content, so `g.ne`,
   `g.*`, `around: [g]` and `around` on a group itself work like for
   instances. `origin` is the origin of the group's coordinate system.
-- Groups are open ordering contexts, with `opacity` or `shadow` they are
-  closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
+- Groups are open ordering contexts, with `opacity`, `shadow`, `glow`, `fade`,
+  `crop` or `sector` they are closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
   default the gap of the enclosing context (`gap` is the gap for `around`).
 - `rotate` and `scale` of a single element are the short form of a group
   with one element.
@@ -1662,12 +1844,12 @@ Type `line`, also `connector`. A line is given by points, not by `at`:
 | `corners` | cut or rounded corners at the `via` points |
 | `arrow` | line end symbols, see [Arrow]({{arrow}}) |
 | `stroke` | line style |
-| `route` | `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points, `flash` (also `lightning`): each segment as a zigzag like a lightning, see [Flash lines]({{flash-lines}}) |
+| `route` | `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points, `flash` (also `lightning`): each segment as a zigzag like a lightning, see [Flash lines]({{flash-lines}}), `arc`: a circular arc, see [Arcs]({{arcs}}) |
 | `gap` | distance of the line ends from their points, for clip mode (`a.*`) from the outlines: one [length]({{lengths}}) for both ends or `[start, end]` (`%` of the distance of the ends); negative values extend the line beyond its points (into the elements) |
 | `lanes`, `laneGap` | parallel lanes, see [Lanes]({{lanes}}) |
 | `block` | width of a block arrow, a [length]({{lengths}}) (`%` of the distance of the ends, branched lines: of the longest arm): the line is drawn as a filled outline, see [Block arrows]({{block-arrows}}) |
 | `taper` | `true`: the line is a shape, thin at its ends and as wide as `block` in the middle, with the usual line ends, see [Tapered lines]({{tapered-lines}}) |
-| `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a [length]({{lengths}}): a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`) |
+| `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a [length]({{lengths}}): a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see [Arcs]({{arcs}}) |
 | `loop` | the loop of a line from an element to itself (`from: a.*, to: a.*`): its position, a compass direction (default `n`), or `{at: e, size: 12}` with the radius, see [Loops]({{loops}}) |
 | `closed` | closes the line chain (from the last point back to `from`): a closed line is filled with `fill` |
 
@@ -1683,6 +1865,14 @@ All points are [point expressions]({{points}}). The first term of `from` and
 `to` may use clip mode (`a.*`): the line is computed between the centers (or
 the neighboring `via` points), and ends where it crosses the border of the
 element.
+
+Points of `via` and `to` with a leading `+` are relative to the previous
+point of the line: `from` or the last `via` point. A line is drawn by
+steps (`from: a.s, via: [+(0;-30), +60@0], to: +30@90`) or with a
+direction and a length from its start (`from: a.*, to: +80@30`: 80 in the
+direction 30° from the center of `a`, the start is clipped at its outline
+as usual). The start itself cannot be relative, and relative points are
+only possible for lines.
 
 Lines have anchors: `start`, `end`, `mid`, `v<i>` (the points `from`, `via`
 …, `to`) and percentages of the length (`l.30%`), see
@@ -1700,6 +1890,26 @@ the tangent. Closed lines must not have arrow heads.
 
 ```yaml
 {{include}{../examples/routes.yaml}}
+```
+
+{{arcs}}
+#### Arcs
+
+`route: arc` draws a line or arrow as a circular arc: through the via
+point (one point on the arc), or between the ends with the height `bend`
+(the distance of the middle of the arc from the middle of the line between
+the ends, a [length]({{lengths}}): `bend: 40` or a percentage of the
+distance of the ends, default `25%`, positive to the left of the direction
+of the line, negative to the right). The ends at elements are clipped toward
+the middle of the arc, `gap` is measured along the arc. A closed arc
+(`closed: true`) is closed by its chord and filled: a circular segment,
+like a [sector]({{sectors}}) with `chord: true`. Rounded corners are not
+possible.
+
+<p align="center"><img src="examples/arcs.png" alt="arcs"></p>
+
+```yaml
+{{include}{../examples/arcs.yaml}}
 ```
 
 <p align="center"><img src="examples/elements/line.png" alt="line"></p>
@@ -3242,6 +3452,7 @@ A point is an expression: a sum of terms combined with `+` and `-`.
 |------|---------|
 | `(100;50)` or `100;50` | vector: the components are separated by `;` |
 | `20@45` | polar vector: length 20 in direction 45° (0° east, counterclockwise), the same as `polar(20, 45)`; before `@` a length (a number is px: `2cm@0.1turn`), after it an angle (a number is degrees); no percentage, a vector has no base (`10%@45` is an error). A vector like `(x;y)`: an offset added to a point (`a.e + 20@45`), multiplied by numbers (`2 * 20@45`), alone a point relative to the origin |
+| `+20@45`, `+(30;0)` | in `via` and `to` of lines: relative to the previous point of the line (`from` or the last `via` point; of an element end like `a.*` its point before the clipping, the center), see [Lines]({{line}}) |
 | `a` | reference point of element `a`: its `centroid` (the center for symmetric shapes and instances) |
 | `a.<anchor>` | anchor of element `a`, see [Anchors]({{anchors}}) |
 | `s.box.<anchor>` | anchor of element `box` inside the component instance `s` (any depth) |
@@ -3377,6 +3588,88 @@ stroke: {width: 4, gradient: [royalblue, seagreen, gold]}
 {{include}{../examples/strokepaint.yaml}}
 ```
 
+{{gradients-along-lines}}
+### Gradients along lines and fades
+
+Gradients (`gradient: {type: ..., stops: [...]}`) and fades (`fade:
+{type: ..., stops: [...]}`) run from offset 0 (the first stop) to offset 1
+(the last stop). The type decides where offset 0 and 1 are:
+
+| type | offset 0 | offset 1 | with `centered: true` | possible for |
+|------|----------|----------|------------------------|--------------|
+| `linear` (default) | from one side of the box (default the left, `angle` turns the direction counterclockwise) | to the opposite side | centered: from the middle line of the box to both sides (fades) | fills, strokes, fades |
+| `radial` | from the center of the box | to its edge (the ellipse touching the sides) | | fills, strokes, fades |
+| `conic` | from the direction `angle` | once around the center | | fills, strokes |
+| `along` | from the outer edge of the start of the line (cap or tip of the head) | to the outer edge of its end, measured along the line through all bends, arcs and curves | centered: from the middle of the line (half its length) to both ends | strokes of lines and outlines, fades of lines |
+| `across` | from the middle of the stroke (the line itself) | to both edges of the stroke (half the width beside the line) | | strokes of lines and outlines, fades of lines |
+
+`linear`, `radial` and `conic` refer to the box of the element: on a
+line they ignore its course (a vertical line with a left-to-right gradient
+gets one color across its narrow width). `along` and `across` follow
+the line instead:
+
+- **along** colors the line in the order it is drawn: an arrow from gold
+  to red is gold at its start and red at its tip, on a straight line as
+  on an arc. The gradient covers everything drawn, from the outer edge of
+  the start to the outer edge of the end: round and square caps (half the
+  stroke width beyond the end) and heads up to their tips are graded, too.
+  With `caps: solid` the gradient covers the line itself (from its start
+  point to its end point) and the caps beyond its ends get the plain colors
+  of the ends. For outlines of shapes the
+  start is the first point of the outline (closed: the end is again the
+  start), for open edges each stroked part runs on its own.
+- **along with centered** is symmetric: the first stop is in the middle,
+  the last at both ends (for a line fading out at both ends, or bright in
+  the middle).
+- **across** is the same at every point of the line: the first stop on the
+  line itself, the last at the edges of the stroke, like a tube or a
+  glowing wire, around round caps and joins, too. Heads are graded the
+  same way: the whole arrow, line and heads, from its outer edge (the last
+  stop) inward over half the stroke width to the first stop, also the
+  backs of the heads beside the line.
+
+```yaml
+stroke: {width: 8, gradient: {type: along, stops: [gold, red]}}                    # start to end
+stroke: {width: 20, cap: round, gradient: {type: along, caps: solid, stops: [gold, red]}}  # solid caps
+stroke: {width: 10, gradient: {type: along, centered: true, stops: [red, gold]}}   # middle to ends
+stroke: {width: 14, gradient: {type: across, stops: [white, steelblue]}}           # center to edges
+```
+
+Only centered strokes (not `align: inner` or `outer`) can have gradients
+along and across. SVG has no such gradients: the line is drawn in short
+pieces in their colors (along) or as nested strokes of decreasing width
+(across).
+
+`fade` is an opacity gradient of an element: its stops are opacities
+(`0.5` or `50%`, optionally with an offset: `"0.5 30%"`). The short
+forms are a list of stops, `fade: [1, 0]` (linear, left to right), or a
+single opacity, `fade: 0.2` (from 1 to 0.2).
+
+| field | meaning |
+|-------|---------|
+| `type` | `linear` (default), `radial`, `along` or `across` (lines only), see the table above |
+| `angle` | the direction of linear fades (default 0: left to right), in the frame of the element (it turns with it) |
+| `stops` | the opacities |
+| `centered` | linear and along fades: from the middle to both ends |
+
+Groups and instances with a fade are closed: the fade applies to them as
+a whole. A soft edge along the outline of an element is `crop: {shape:
+outline, fade: 20}`, see [Crop]({{crop}}).
+
+A fade applies to the drawing of the element (for text elements to their
+text), not to labels and captions; beyond the element the opacity of the
+nearest end continues. Fades and gradients combine: a line with a gradient
+along it can fade along it, too. `crop: {fade: 20}` gives a cropped
+region a soft edge of this width ([Crop]({{crop}})). PowerPoint shapes
+(`-O shapes=true`) have no fades: elements get the mean opacity of the
+fade there, gradients along and across are linear.
+
+<p align="center"><img src="examples/fades.png" alt="fades"></p>
+
+```yaml
+{{include}{../examples/fades.yaml}}
+```
+
 Parallel lines: `lines` draws a stroke as parallel lines, a number of
 lines of the stroke width (`2`: double, `3`: triple) or the list of their
 widths as factors of the stroke width (`[3, 1]`: a thick and a thin line).
@@ -3422,7 +3715,8 @@ example). `align` has no effect on lines.
 
 `openEdges` leaves edges of a polygonal shape without stroke: compass
 directions of rectangles (`n`, `e`, `s`, `w`) or edge numbers (edge `i`
-starts at vertex `i`, see the vertex numbering of the shape types). The
+starts at vertex `i`, see the vertex numbering of the shape types), for
+[sectors]({{sectors}}) the parts `arc`, `inner`, `rays` and `chord`. The
 fill is not changed. With `stroke: none` a shape has no border at all, it is
 only filled (color, pattern or gradient).
 
@@ -3442,6 +3736,7 @@ fill: lightblue
 fill: none
 fill: {color: gold, opacity: 0.5}
 fill: {pattern: dkupdiag, color: navy, background: white, scale: 2}
+fill: {pattern: horzbrick, color: firebrick, scale: 2, rotate: 30}
 fill: {bitmap: ["1100", "0110", "0011", "1001"], color: red}
 fill: {color: red, rule: evenodd}   # paths: rings inside rings alternate
 fill: {gradient: [red, "yellow 30%", blue]}                 # linear, left to right
@@ -3472,6 +3767,8 @@ Gradients have the `type` `linear` (default), `radial` or `conic` (also
 | `blend` | fraction of each band used for a smooth transition into the next one (0: plain bands, default; 1: a smooth gradient through the band colors); without `steps` one band per stop |
 | `cyclic` | returns to the first color at the end |
 | stop `angle` | position of a stop of a conic gradient in degrees (instead of `offset`) |
+| `centered` | `along` gradients: from the middle of the line to both ends (see [Gradients along lines and fades]({{gradients-along-lines}})) |
+| `caps` | `along` gradients: `gradient` (default, the caps are graded) or `solid` (the gradient covers the line itself, the caps get the plain colors of the ends) |
 
 Stops with the same position give hard color borders, so a gradient can mix hard borders and smooth transitions. Conic gradients are
 drawn as pattern of wedges in SVG and the raster formats; PowerPoint has no
@@ -3493,6 +3790,56 @@ applications (`picture -patterns` lists them, see [examples/patterns.svg](exampl
 `wave`, `weave`, `trellis`, `sphere`, `plaid`, `divot`, `shingle`, and aliases
 like `horizontal`, `vertical`, `diagonal`, `grid`, `checker`, `brick`.
 
+| field | meaning |
+|-------|---------|
+| `pattern`, `bitmap` | a predefined pattern or an own bitmap (rows of `0` and `1`), `color` is the foreground, `background` the background |
+| `scale` | the size of a bit of a pattern or bitmap (default 1) |
+| `rotate` | rotates the pattern or bitmap, an angle (counterclockwise); it turns with a rotated shape, too (PowerPoint shapes, `-O shapes=true`, have only unrotated patterns) |
+
+The same fields paint strokes (see [Stroke]({{stroke}})).
+
+<p align="center"><img src="examples/patternrotate.png" alt="patternrotate"></p>
+
+```yaml
+{{include}{../examples/patternrotate.yaml}}
+```
+
+{{element-patterns}}
+### Element patterns
+
+A pattern can also be an element: `pattern: {element: ...}` draws the
+element (a text, a shape, a group or a component instance, with the styles,
+types and components of the document) once and repeats it in tiles over
+the area, `background` fills the tiles. `pattern: {element: ...}` is the
+short form of the field `tile: {element: ...}` of fills and strokes.
+
+```yaml
+fill: {pattern: {element: {type: text, text: demo}, gap: 8}}
+fill: {pattern: {element: {type: logo}, size: [30, 20], rotate: 30, scale: 0.5, offset: 50%}, background: lightyellow}
+```
+
+| field | meaning |
+|-------|---------|
+| `element` | the element of a tile, centered in it |
+| `size` | the size of a tile (default: the size of the element plus `gap`) |
+| `gap` | the distance of the elements, a [length]({{lengths}}) (relative: of the larger side of the element) |
+| `scale` | scales the whole pattern |
+| `rotate` | rotates the whole pattern (an angle) |
+| `offset` | shifts every second row, a length (relative: of the width of a tile, `50%` gives a brick pattern) |
+| `tile` | the field of fills and strokes holding these fields (`pattern: {element: ...}` is its short form) |
+
+Strokes can have element patterns, too (`stroke: {width: 12, pattern:
+{element: ...}}`), for shapes and lines. The pattern belongs to the shape:
+it is rotated and scaled with it.
+PowerPoint shapes (`-O shapes=true`) have no element patterns, they are
+filled with the color of the fill, else its background, else light gray.
+
+<p align="center"><img src="examples/tiles.png" alt="tiles"></p>
+
+```yaml
+{{include}{../examples/tiles.yaml}}
+```
+
 {{colors}}
 ## Colors
 
@@ -3501,13 +3848,30 @@ All CSS/SVG color names (`cornflowerblue`, `rebeccapurple`, …), `#rgb`,
 `none`/`transparent`. Alpha values are combined with the opacity settings.
 
 {{shadow-and-opacity}}
-## Shadow and opacity
+## Shadow, glow and opacity
 
 ```yaml
 shadow: true
 shadow: {dx: 4, dy: -4, blur: 3, color: black, opacity: 0.4}   # defaults: 3, -3, 2, black, 0.5; lengths: 200% doubles
 shadow: {enabled: false}                                      # switches off a shadow of a style
+glow: true                                                    # a soft light around the element
+glow: deepskyblue                                             # in this color
+glow: {radius: 12, color: magenta, opacity: 0.6}              # defaults: 8, gold, 0.8; radius 200% doubles
+glow: {enabled: false}                                        # switches off a glow of a style
 opacity: 0.7                                                  # whole element
+```
+
+A glow is drawn behind the element (and behind its shadow): the outline
+widened and blurred in the color of the glow, reaching `radius` beyond it.
+Shapes, texts, lines, groups and component instances glow; groups and
+instances with a glow (like those with a shadow or opacity) are closed
+groups, the glow lies around all their parts. In PPTX it is the glow
+effect of the shapes.
+
+<p align="center"><img src="examples/glow.png" alt="glow"></p>
+
+```yaml
+{{include}{../examples/glow.yaml}}
 ```
 
 {{text}}

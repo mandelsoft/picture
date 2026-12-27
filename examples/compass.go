@@ -22,7 +22,7 @@ func Compass() *composer.Document {
 	t2 := composer.TypeOf[*composer.Circle](d, "mark")
 	t2.Spec().Radius(3).Fill("crimson").Stroke("none")
 	t3 := composer.TypeOf[*composer.TextBox](d, "tag")
-	t3.Spec().Text(composer.Text(nil).Size(8).Color("crimson"))
+	t3.Spec().Text(map[string]any{"size": 8, "color": "crimson"})
 
 	r1 := d.Repeat(composer.Each([]any{"rotated", "fixed"}).As("c"))
 	t1.In(r1, "b_${c}").At(d.Pt("(${c == 'rotated' ? 0 : 200};0)")).Compass(d.Ex("c")).Caption(composer.Text("compass: ${c}").Gap(14))

@@ -4,6 +4,9 @@ entries:
     - text: element type
       section: Elements
       anchor: elements
+    - text: '`linear` (default), `radial`, `along` or `across` (lines only), see the table above'
+      section: Gradients along lines and fades
+      anchor: gradients-along-lines
     - text: 'edges: the line specification of the edges: `type` (`line`, default, or `arrow`), `style`, `stroke`, `arrow`, `route` (for example `manhattan` or `curved`), labels, ...'
       section: Tree
       anchor: tree

@@ -4,6 +4,12 @@ entries:
     - text: scale factor (also scales strokes and texts)
       section: Elements
       anchor: elements
-    - text: ✓  ·  the fraction  ·  error  ·  error
+    - text: ✓ · the fraction · error · error
       section: Expressions
       anchor: value-types
+    - text: the size of a bit of a pattern or bitmap (default 1)
+      section: Fill
+      anchor: fill
+    - text: scales the whole pattern
+      section: Element patterns
+      anchor: element-patterns

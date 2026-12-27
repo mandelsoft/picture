@@ -23,7 +23,7 @@ func Lengths() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	t1 := composer.TypeOf[*composer.TextBox](d, "hint")
-	t1.Spec().Text(composer.Text(nil).Size(10).Color("gray"))
+	t1.Spec().Text(map[string]any{"size": 10, "color": "gray"})
 
 	// component tagged
 	c1 := d.Component("tagged")
@@ -38,10 +38,10 @@ func Lengths() *composer.Document {
 	t1.In(d).Text("size 24").At(d.Pt("b.s + (0;-12)"))
 	t1.In(d).Text("size 24").At(d.Pt("c.s + (0;-12)"))
 	// the radius of a pull
-	d.Circle("p1").Radius(35).Fill("aliceblue").Text("radius 40%").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{25, 25}, "radius": composer.Percent(40)}}).At(d.Pt("a.c + (0;-120)"))
-	d.Circle("p2").Radius(35).Fill("aliceblue").Text("radius 100%").Set(composer.FieldPull, []any{map[string]any{"at": "ne", "by": []any{25, 25}, "radius": composer.Percent(100)}}).At(d.Pt("p1.c + (130;0)"))
+	d.Circle("p1").Radius(35).Fill("aliceblue").Text("radius 40%").Pull(composer.Pull("ne").By(25, 25).Radius(composer.Percent(40))).At(d.Pt("a.c + (0;-120)"))
+	d.Circle("p2").Radius(35).Fill("aliceblue").Text("radius 100%").Pull(composer.Pull("ne").By(25, 25).Radius(composer.Percent(100))).At(d.Pt("p1.c + (130;0)"))
 	// the gap of a warp
-	d.Box("w").Size(100, 30).Fill("lightblue").Text("gap 50%").Set(composer.FieldWarp, map[string]any{"points": []any{[]any{0, 0}, []any{50, 30}, []any{100, 0}}, "route": "arc", "side": "above", "gap": composer.Percent(50), "stroke": map[string]any{"color": "gray", "dash": []any{4, 3}}}).At(d.Pt("p2.c + (130;10)"))
+	d.Box("w").Size(100, 30).Fill("lightblue").Text("gap 50%").Warp(composer.Warp([]any{[]any{0, 0}, []any{50, 30}, []any{100, 0}}).Route("arc").Side("above").Gap(composer.Percent(50)).Stroke(map[string]any{"color": "gray", "dash": []any{4, 3}})).At(d.Pt("p2.c + (130;10)"))
 	// sizes relative to the enclosing group (its size dashed), font sizes
 	// relative to the inherited one
 	d.Box("frame").Size(180, 70).Fill("none").Stroke(composer.Stroke().Color("silver").Dash([]any{4, 3})).At(d.Pt("a.c + (40;-210)"))

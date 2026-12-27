@@ -2,5 +2,5 @@
 term: result
 entries:
     - text: (default) the border points of the warped or distorted outline in their directions
-      section: Anchors of warped and distorted elements
+      section: Projections
       anchor: anchor-base

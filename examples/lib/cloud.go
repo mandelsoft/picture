@@ -10,7 +10,8 @@ import (
 
 func init() { descriptions.Register("examples/lib", "Cloud", Cloud) }
 
-// The cloud of the library: include and clipped arrows
+// The cloud of the library: include and clipped arrows; a white cloud with
+// a soft edge (crop: {shape: outline, fade: ...}) in front of a blue sky
 //
 // Cloud composes cloud.yaml.
 func Cloud() *composer.Document {
@@ -18,7 +19,7 @@ func Cloud() *composer.Document {
 	d.Background("white")
 	d.Include("cloud")
 	s1 := d.Style("backup")
-	s1.Fill(composer.Fill().Gradient(composer.Gradient("gold", "white").Angle(45))).Stroke(composer.Stroke().Width(1.5).Color("darkgoldenrod")).Text(composer.Text(nil).Color("saddlebrown").Bold())
+	s1.Fill(composer.Fill().Gradient(composer.Gradient("gold", "white").Angle(45))).Stroke(composer.Stroke().Width(1.5).Color("darkgoldenrod")).Text(map[string]any{"color": "saddlebrown", "bold": true})
 
 	library.Cloud(d, "net").Label("Internet").Look(map[string]any{"text": map[string]any{"italic": true}})
 	d.Rect("pc").At(d.Pt("net + (-220;-70)")).Size(80, 40).Text("Client").Fill("lightyellow")
@@ -30,5 +31,8 @@ func Cloud() *composer.Document {
 	// the shape variants
 	library.Cloud(d, "v1").Label("round").Shape("round").W(120).H(70).Look(map[string]any{"fill": "#111111", "stroke": "none", "text": map[string]any{"color": "white", "bold": true}}).At(d.Pt("sat + (-220;-20)"))
 	library.Cloud(d).Label("flat").Shape("flat").W(120).H(70).Left(0.8).Right(0.7).Peak("55%").Look(map[string]any{"fill": "lightsteelblue", "stroke": "none"}).At(d.Pt("sat + (220;-20)"))
+	// a white cloud fading out at its outer part, in front of a blue sky
+	d.Box("sky").At(d.Pt("net + (0;-190)")).Size(300, 160).Stroke("none").Fill(composer.Fill().Gradient(composer.Gradient("steelblue", "lightskyblue").Angle(90)))
+	library.Cloud(d).Label("").W(220).H(110).Look(map[string]any{"fill": "white", "stroke": "none"}).At(d.Pt("sky.c")).Crop(composer.Crop().Shape("outline").Fade(18))
 	return d
 }

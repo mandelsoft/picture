@@ -4,7 +4,7 @@ entries:
     - text: '`right` (default), `left`, `up`, `down`: placement of elements without `at`'
       section: Document
       anchor: document
-    - text: flow direction of the elements without `at`  ·  enclosing flow
+    - text: flow direction of the elements without `at` · enclosing flow
       section: Group
       anchor: group
     - text: 'the direction of growth: `down` (default), `up`, `right` or `left`'

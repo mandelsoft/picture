@@ -46,6 +46,14 @@ func (t *Graph) Shadow(v ...any) *Graph {
 	return t.set(FieldShadow, v[0])
 }
 
+// Glow enables the default glow, or sets a color or a GlowSpec.
+func (t *Graph) Glow(v ...any) *Graph {
+	if len(v) == 0 {
+		return t.set(FieldGlow, true)
+	}
+	return t.set(FieldGlow, v[0])
+}
+
 func init() {
 	RegisterElementType("graph", NewGraph)
 }

@@ -34,6 +34,28 @@ library and included descriptions by URLs the pages must be served
 them at http://localhost:8080/ ([hack/serve](../hack/serve/main.go), `go run
 ./hack/serve [-addr host:port] [dir]` serves any directory).
 
+{{web-local-editor}}
+## Local editor
+
+The editor edits local description files: `make edit FILE=diagram.yaml`
+(or `go run ./hack/serve -edit diagram.yaml` after `make web`) opens the
+editor in the browser with the file. `-edit` takes a file (also a new one)
+or a directory.
+
+- **Save** (button or Ctrl+S) writes into the file; the name of the file
+  is marked with ● while it has changes that are not saved.
+- **open …** lists the description files (`.yaml`, `.yml`, `.pic`,
+  `.json`) of the directory and below, and creates a new file. The format
+  follows the extension.
+- Relative includes and images (`include: [parts/b.yaml]`, `src: logo.png`)
+  are those of the file; they are shown in tabs like the library entries.
+- A file changed on the disk (another editor) is loaded again if there are
+  no changes in the editor, else a message tells it.
+
+The server listens on `localhost` only, the file access needs the token of
+the URL it opens, and it writes only description files below the
+directory.
+
 {{web-github-pages}}
 ## GitHub Pages
 

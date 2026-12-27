@@ -23,9 +23,9 @@ func Units() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	t1 := composer.TypeOf[*composer.TextBox](d, "hint")
-	t1.Spec().Text(composer.Text(nil).Size(10).Color("gray"))
+	t1.Spec().Text(map[string]any{"size": 10, "color": "gray"})
 	t2 := composer.TypeOf[*composer.TextBox](d, "title")
-	t2.Spec().Text(composer.Text(nil).Size(12).Bold())
+	t2.Spec().Text(map[string]any{"size": 12, "bold": true})
 
 	// component bar
 	c1 := d.Component("bar")

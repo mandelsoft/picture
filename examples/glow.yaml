@@ -1,0 +1,35 @@
+# Glow: a soft colored light around an element, behind it. glow: true is
+# the default glow (gold, radius 8, opacity 0.8), a color the default glow
+# in this color, glow: {radius, color, opacity} sets it. It works for
+# shapes, texts, lines, groups and component instances (around all their
+# parts, which makes them closed groups), also together with a shadow.
+background: white
+
+types:
+  note: {type: text, anchor: n, text: {size: 10, color: dimgray}}
+
+components:
+  node:
+    params: {label: Node}
+    elements:
+      - {name: body, type: box, size: [80, 36], corners: 6, fill: lightsteelblue, stroke: "1 steelblue", text: {value: "${label}"}}
+      - {type: circle, radius: 5, at: body.ne, fill: tomato, stroke: none}
+
+elements:
+  - {name: a, type: box, size: [80, 50], corners: 8, fill: lightsteelblue, stroke: "1.5 steelblue", glow: true, at: (0;0)}
+  - {type: note, at: a.s - (0;12), text: "glow: true"}
+
+  - {name: b, type: circle, radius: 26, fill: white, stroke: "2 deepskyblue", glow: deepskyblue, at: a.c + (130;0)}
+  - {type: note, at: b.s - (0;12), text: "glow: deepskyblue"}
+
+  - {name: c, type: star, radius: 28, fill: tomato, stroke: none, glow: {color: orangered, radius: 16, opacity: 0.9}, at: b.c + (130;0)}
+  - {type: note, at: c.s - (0;12), text: "glow: {radius: 16, ...}"}
+
+  - {name: t, type: text, at: a.c + (0;-110), text: {value: Neon, size: 30, bold: true, color: darkmagenta}, glow: {color: magenta, radius: 10}}
+  - {type: note, at: t.s - (0;12), text: a text}
+
+  - {name: l, type: line, from: b.c + (-45;-110), to: b.c + (45;-110), stroke: "3 forestgreen", arrow: {end: arrow}, glow: lime}
+  - {type: note, at: l.c - (0;22), text: a line}
+
+  - {name: n, type: node, params: {label: Instance}, at: c.c + (0;-110), glow: {color: gold, radius: 10}, shadow: true}
+  - {type: note, at: n.s - (0;12), text: "an instance, with shadow"}

@@ -17,6 +17,11 @@
   button:hover, select:hover { border-color: var(--accent); }
   header .spacer { flex: 1; }
   #state { font-size: 12px; color: var(--muted); }
+  #filebar { display: flex; align-items: center; gap: 6px; }
+  body:not(.files) #filebar { display: none; }
+  #fname { font: 12px var(--mono); color: #1f2328; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fname.dirty { color: #b8440a; }
+  #open { max-width: 12em; }
 
   #split { display: grid; grid-template-columns: var(--left, 50%) 6px 1fr; min-height: 0; }
   #split.doc { grid-template-columns: var(--left, 38%) 6px 1fr 6px var(--doc, 34%); }
@@ -104,6 +109,11 @@
     </select>
   </label>
   <select id="example"><option value="">load an example …</option></select>
+  <span id="filebar" title="the files of the directory edited (hack/serve -edit)">
+    <select id="open" title="open a description file of the directory"><option value="">open …</option></select>
+    <button id="save" title="save into the file (Ctrl+S)">Save</button>
+    <span id="fname"></span>
+  </span>
   <span class="spacer"></span>
   <span id="state">loading the renderer …</span>
   <button id="docs" title="show the documentation beside the picture">Documentation</button>
@@ -150,6 +160,10 @@
 const $ = (id) => document.getElementById(id);
 const src = $("src"), gutter = $("gutter");
 const store = "picture-editor";
+// the local editor (hack/serve -edit): the token of the file access
+const fileToken = new URLSearchParams(location.search).get("token") || "";
+const fileMode = !!fileToken;
+let curFile = "", savedText = "", fileMtime = 0, fileRoot = "";
 // the country of the viewer (ISO 3166-1 alpha-2): the region of the
 // preferred languages of the browser, "" if unknown
 function viewerCountry() {
@@ -217,6 +231,10 @@ let picture = null, timer = 0, lastSVG = "", badLine = 0;
 // save keeps the description in the browser; the unchanged initial picture
 // is not kept (a new version of it is shown then)
 function save() {
+  if (fileMode) {
+    updateFileState();
+    return;
+  }
   if (src.value === initial && $("format").value === "yaml") {
     localStorage.removeItem(store);
     return;
@@ -273,7 +291,7 @@ async function render() {
   const t0 = performance.now();
   try {
     // includes given by URLs are loaded (relative to the page)
-    const svg = await picture.renderAsync(src.value, { input: $("format").value, sourcePositions: true });
+    const svg = await picture.renderAsync(src.value, Object.assign({ input: $("format").value, sourcePositions: true }, fileOptions()));
     if (n !== renderCount) return; // a newer one
     $("messages").innerHTML = "";
     lastSVG = svg;
@@ -1013,9 +1031,150 @@ $("example").onchange = (e) => {
 };
 
 // start
-const saved = JSON.parse(localStorage.getItem(store) || "null");
-src.value = saved ? saved.text : initial;
-$("format").value = $("format").dataset.current = saved ? saved.format : "yaml";
+////////////////////////////////////////////////////////////////////////////
+// the local editor (go run ./hack/serve -edit file): the description files
+// of a directory, read and written by the server (the token of the URL
+// grants the access); relative includes and images are those of the file
+
+function fileOptions() {
+  if (!fileMode || !curFile) return {};
+  return {
+    base: new URL("files/" + curFile.split("/").map(encodeURIComponent).join("/"), location.href).href,
+    library: new URL("lib/", location.href).href,
+  };
+}
+
+async function fileAPI(p, opts) {
+  const o = Object.assign({}, opts);
+  o.headers = Object.assign({ "X-Picture-Token": fileToken }, o.headers);
+  const r = await fetch("api/" + p, o);
+  if (!r.ok) throw new Error((await r.text()).trim() || r.statusText);
+  return r.json();
+}
+
+const formatOfFile = (f) => /\.pic$/i.test(f) ? "pic" : /\.json$/i.test(f) ? "json" : "yaml";
+const isDirty = () => fileMode && !!curFile && src.value !== savedText;
+
+function updateFileState() {
+  const d = isDirty();
+  $("fname").textContent = (curFile || "(no file)") + (d ? " ●" : "");
+  $("fname").title = curFile ? fileRoot + "/" + curFile + (d ? " (not saved)" : "") : "";
+  $("fname").classList.toggle("dirty", d);
+  $("save").disabled = !curFile;
+  document.title = (curFile ? curFile.split("/").pop() + (d ? " ●" : "") + " – " : "") + "picture editor";
+}
+
+// dropIncludes forgets the loaded files of the directory: they are loaded
+// again (changed included descriptions and images)
+function dropIncludes() {
+  if (!picture) return;
+  const base = new URL("files/", location.href).href;
+  for (const u of Object.keys(picture.includes)) if (u.startsWith(base)) delete picture.includes[u];
+}
+
+async function openFile(f, force) {
+  if (!force && isDirty() && !confirm(curFile + " is not saved: discard the changes?")) return false;
+  const r = await fileAPI("file?path=" + encodeURIComponent(f));
+  curFile = f;
+  savedText = r.exists ? r.text : "";
+  fileMtime = r.mtime || 0;
+  src.value = savedText;
+  $("format").value = $("format").dataset.current = formatOfFile(f);
+  history.replaceState(null, "", "?token=" + encodeURIComponent(fileToken) + "&file=" + encodeURIComponent(f));
+  dropIncludes();
+  showTab("");
+  updateGutter();
+  updateFileState();
+  render();
+  if (!r.exists) message("ok", f + " is new: Save creates it");
+  return true;
+}
+
+async function saveFile() {
+  if (!curFile) return;
+  const text = src.value;
+  try {
+    const r = await fileAPI("file?path=" + encodeURIComponent(curFile), { method: "PUT", body: text });
+    savedText = text;
+    fileMtime = r.mtime;
+    updateFileState();
+    message("ok", "saved " + curFile);
+  } catch (e) {
+    message("error", "cannot save " + curFile + ": " + e.message);
+  }
+}
+
+// the list of the files when the selection is opened
+async function fillOpen() {
+  const sel = $("open");
+  try {
+    const list = await fileAPI("files");
+    sel.innerHTML = "";
+    sel.add(new Option("open …", ""));
+    for (const f of list) sel.add(new Option(f, f));
+    sel.add(new Option("new file …", "#new"));
+  } catch (e) {
+    message("error", "cannot list the files: " + e.message);
+  }
+}
+$("open").addEventListener("mousedown", () => { if ($("open").options.length <= 1) fillOpen(); });
+$("open").addEventListener("focus", fillOpen);
+$("open").onchange = async (e) => {
+  let f = e.target.value;
+  e.target.value = "";
+  if (f === "#new") {
+    f = (prompt("the new description file (relative to " + fileRoot + "):", "new.yaml") || "").trim();
+    if (!f) return;
+    if (!/\.(ya?ml|pic|json)$/i.test(f)) f += ".yaml";
+  }
+  if (f) {
+    try { await openFile(f); } catch (err) { message("error", "cannot open " + f + ": " + err.message); }
+  }
+  src.focus();
+};
+$("save").onclick = saveFile;
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    if (fileMode) saveFile();
+  }
+});
+window.addEventListener("beforeunload", (e) => {
+  if (isDirty()) { e.preventDefault(); e.returnValue = ""; }
+});
+// changes of the file on the disk (another editor): loaded again if there
+// are no changes here
+let warnedMtime = 0;
+setInterval(async () => {
+  if (!fileMode || !curFile || document.hidden) return;
+  try {
+    const r = await fileAPI("file?stat=1&path=" + encodeURIComponent(curFile));
+    if (!r.exists || r.mtime <= fileMtime) return;
+    if (!isDirty()) {
+      openFile(curFile, true);
+    } else if (warnedMtime !== r.mtime) {
+      warnedMtime = r.mtime;
+      message("error", curFile + " was changed on the disk: Save overwrites it, open … loads it again");
+    }
+  } catch (e) { /* the server stopped */ }
+}, 2000);
+
+if (fileMode) {
+  // the local editor: the file of the URL or the one given to hack/serve
+  document.body.classList.add("files");
+  src.value = "";
+  updateFileState();
+  fileAPI("info").then((info) => {
+    const f = new URLSearchParams(location.search).get("file") || info.file;
+    fileRoot = info.root;
+    if (f) return openFile(f);
+    message("ok", "open a description file of " + info.root + " with open …");
+  }).catch((e) => message("error", "cannot read the files: " + e.message));
+} else {
+  const saved = JSON.parse(localStorage.getItem(store) || "null");
+  src.value = saved ? saved.text : initial;
+  $("format").value = $("format").dataset.current = saved ? saved.format : "yaml";
+}
 updateGutter();
 if (typeof Picture === "undefined") {
   message("error", "The renderer is not built: run make web (or go run ./hack/web) in the root of the module and open gen/web/editor.html.");

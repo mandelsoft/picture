@@ -104,13 +104,13 @@ func (n *node) buildContent(what string, body *spec.ComponentBody, styles *spec.
 		return fmt.Errorf("%s: corners are not possible for a %s", n, strings.Fields(what)[0])
 	}
 	n.kind = instKind
-	effects := n.el.Opacity != nil || n.el.Shadow.IsEnabled()
+	effects := n.el.Opacity != nil || n.el.Shadow.IsEnabled() || n.el.Glow.IsEnabled() || n.el.Crop != nil || n.el.Sector != nil || n.el.Fade != nil
 	switch strings.ToLower(n.el.Group) {
 	case "":
 		n.open = !effects
 	case "open":
 		if effects {
-			return fmt.Errorf("%s: an element with opacity or shadow and nested elements must be a closed group", n)
+			return fmt.Errorf("%s: an element with opacity, shadow, glow, crop, sector or fade and nested elements must be a closed group", n)
 		}
 		n.open = true
 	case "closed":

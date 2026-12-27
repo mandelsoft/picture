@@ -7,12 +7,12 @@ entries:
     - text: 'anchors of the symbol''s bounding box (for the horizontal line: `n` is the top, so the symbol is below the line)'
       section: Hotspot and clipping
       anchor: hotspot-and-clipping
-    - text: 'center: anchor of the shape the rays start from (`c`, `sw`, `@30`, …)  ·  the center'
+    - text: 'center: anchor of the shape the rays start from (`c`, `sw`, `@30`, …) · the center'
       section: Sectors
       anchor: sectors
-    - text: 'cellAnchor: default position of the elements in their cells: `c` or a compass direction  ·  `c`'
+    - text: 'cellAnchor: default position of the elements in their cells: `c` or a compass direction · `c`'
       section: Table
       anchor: table
-    - text: 'cellAnchor: default position of the elements in their cells: `c` or a compass direction  ·  `c`'
+    - text: 'cellAnchor: default position of the elements in their cells: `c` or a compass direction · `c`'
       section: Table
       anchor: table
