@@ -249,7 +249,7 @@ variable `CHROME`. `-scale` sets the pixels per unit (default 1), `-quality`
 the JPEG quality (default 90). The background is white unless the document
 sets `background`.
 
-![showcase](examples/showcase.png)
+<p align="center"><img src="examples/showcase.png" alt="showcase"></p>
 
 {{help-and-browser}}
 ### Help and browser
@@ -378,7 +378,7 @@ so the description of a parameter should name the reference. Scaled by a
 number it stays a percentage (`${gap * 2}` with `gap: 30%` is `60%`). Here
 50% of the font size of each label:
 
-![lengths](examples/lengths.png)
+<p align="center"><img src="examples/lengths.png" alt="lengths"></p>
 
 ```yaml
 {{include}{../examples/lengths.yaml}}
@@ -526,7 +526,7 @@ the direction of the position, for ellipses and circles; texts are never
 upside down). The default anchor is the side of the turned text facing
 the element.
 
-![caption orient](examples/captionorient.png)
+<p align="center"><img src="examples/captionorient.png" alt="caption orient"></p>
 
 ```yaml
 {{include}{../examples/captionorient.yaml}}
@@ -624,7 +624,7 @@ k1.front`, the shadow has `layer: {parent: -1}`), the closed card is one
 unit above it; the badges are declared before the closed card and drawn
 above it:
 
-![order](examples/order.png)
+<p align="center"><img src="examples/order.png" alt="order"></p>
 
 ```yaml
 {{include}{../examples/order.yaml}}
@@ -665,7 +665,7 @@ They place elements (`at`, `anchor`), connect lines (`from`, `to`,
 (`a.e + (20;0)`). Every element has the anchors of its kind; groups and
 component instances add their own named anchors, see below.
 
-![anchors](examples/anchors.png)
+<p align="center"><img src="examples/anchors.png" alt="anchors"></p>
 
 ```yaml
 {{include}{../examples/anchors.yaml}}
@@ -714,7 +714,7 @@ edge. Without rotation both are the same.
 the rotated element is put onto `base.n`. Other anchors (`v<i>`,
 `centroid`, named anchors of components) always rotate with the element.
 
-![compass](examples/compass.png)
+<p align="center"><img src="examples/compass.png" alt="compass"></p>
 
 ```yaml
 {{include}{../examples/compass.yaml}}
@@ -757,7 +757,7 @@ corners), `@<angle>` (border point in this direction), `v1`…`v4` (vertices
 clockwise from the top left: `nw`, `ne`, `se`, `sw`). With cut or rounded
 corners the corner anchors are on the cut or arc.
 
-![rect](examples/elements/rect.png)
+<p align="center"><img src="examples/elements/rect.png" alt="rect"></p>
 
 ```yaml
 {{include}{../examples/elements/rect.yaml}}
@@ -776,7 +776,7 @@ Anchors and corners as for [rectangles]({{rectangle}}). Relative corner sizes
 (`25%`) refer to the edge lengths, so `50%` with rounded corners gives a
 quarter circle.
 
-![square](examples/elements/square.png)
+<p align="center"><img src="examples/elements/square.png" alt="square"></p>
 
 ```yaml
 {{include}{../examples/elements/square.yaml}}
@@ -797,7 +797,7 @@ The compass anchors are the points on the circle in the respective direction
 mode (`c.*`) start or end where the line through the center crosses the
 circle. Circles and ellipses have no corners.
 
-![circle](examples/elements/circle.png)
+<p align="center"><img src="examples/elements/circle.png" alt="circle"></p>
 
 ```yaml
 {{include}{../examples/elements/circle.yaml}}
@@ -819,7 +819,7 @@ corresponding point of the bounding box (`ne` lies on the diagonal of the
 box). With [`around`]({{enclosing-other-elements}}) an ellipse is scaled so
 that it encloses the given elements.
 
-![ellipse](examples/elements/ellipse.png)
+<p align="center"><img src="examples/elements/ellipse.png" alt="ellipse"></p>
 
 ```yaml
 {{include}{../examples/elements/ellipse.yaml}}
@@ -840,7 +840,7 @@ compass anchors are border points in direction of the corresponding point of
 the bounding box seen from its center, so `w` of a right-angled triangle
 lies on the hypotenuse. Labels are placed at the centroid by default.
 
-![triangle](examples/elements/triangle.png)
+<p align="center"><img src="examples/elements/triangle.png" alt="triangle"></p>
 
 ```yaml
 {{include}{../examples/elements/triangle.yaml}}
@@ -865,7 +865,7 @@ direction of the corresponding points of the bounding box: `ne` of the
 default trapezoid lies on the right slanted edge, not at `v2`. A
 parallelogram is a box with [`skew`]({{distorted-shapes}}).
 
-![trapezoid](examples/elements/trapezoid.png)
+<p align="center"><img src="examples/elements/trapezoid.png" alt="trapezoid"></p>
 
 ```yaml
 {{include}{../examples/elements/trapezoid.yaml}}
@@ -883,7 +883,7 @@ Type `diamond`, also `rhombus`.
 Vertices (clockwise): `v1` top, `v2` right, `v3` bottom, `v4` left. The
 anchors `n`, `e`, `s`, `w` are the vertices, typical for flow charts.
 
-![diamond](examples/elements/diamond.png)
+<p align="center"><img src="examples/elements/diamond.png" alt="diamond"></p>
 
 ```yaml
 {{include}{../examples/elements/diamond.yaml}}
@@ -908,7 +908,7 @@ Vertices are numbered clockwise starting with the vertex at `startAngle`
 (arbitrary polygons: in the order given, which determines *before* and
 *after* for corner sizes).
 
-![polygon](examples/elements/polygon.png)
+<p align="center"><img src="examples/elements/polygon.png" alt="polygon"></p>
 
 ```yaml
 {{include}{../examples/elements/polygon.yaml}}
@@ -930,7 +930,7 @@ The vertices alternate between tips and inner vertices (`v1` first tip,
 `v2` following inner vertex, …). Corners apply to all vertices, so rounded
 corners give a soft star.
 
-![star](examples/elements/star.png)
+<p align="center"><img src="examples/elements/star.png" alt="star"></p>
 
 ```yaml
 {{include}{../examples/elements/star.yaml}}
@@ -959,7 +959,7 @@ path:
   - Z
 ```
 
-![path](examples/elements/path.png)
+<p align="center"><img src="examples/elements/path.png" alt="path"></p>
 
 ```yaml
 {{include}{../examples/elements/path.yaml}}
@@ -989,7 +989,7 @@ filters are omitted. Images are
 clipped by `corners` and `sector`; `stroke` draws a frame, `fill` the
 background, and they rotate, scale and cast shadows like shapes.
 
-![image](examples/elements/image.png)
+<p align="center"><img src="examples/elements/image.png" alt="image"></p>
 
 ```yaml
 {{include}{../examples/elements/image.yaml}}
@@ -1009,7 +1009,7 @@ anchor follows the alignment: `w` for `align: left`, `e` for `align: right`,
 so left aligned texts are placed with their left side at `at`. Every other
 element can carry a text as label (`text` field), the same settings apply.
 
-![text](examples/elements/text.png)
+<p align="center"><img src="examples/elements/text.png" alt="text"></p>
 
 ```yaml
 {{include}{../examples/elements/text.yaml}}
@@ -1034,7 +1034,7 @@ and table) and can be the label of another element (`labels: [{element:
 | `corners` | cut or rounded corners of the band, see [Corners]({{corners}}): the vertices 1 to 4 are the start and the end of the upper side, the end and the start of the lower side |
 | `text` | the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size) |
 
-![curvedtext](examples/curvedtext.png)
+<p align="center"><img src="examples/curvedtext.png" alt="curvedtext"></p>
 
 ```yaml
 {{include}{../examples/curvedtext.yaml}}
@@ -1047,7 +1047,7 @@ Type `point`, also `coordinate`: an invisible element without size. Points
 name positions used by other elements, for example to compute coordinates
 once and use them several times. All anchors of a point are its position.
 
-![point](examples/elements/point.png)
+<p align="center"><img src="examples/elements/point.png" alt="point"></p>
 
 ```yaml
 {{include}{../examples/elements/point.yaml}}
@@ -1067,7 +1067,7 @@ from the rotation, the scaling and the distortion of the whole.
 polygons, stars, `points`) by a closed spline through its vertices
 (Catmull-Rom). Corners cannot be combined with it.
 
-![smooth](examples/elements/smooth.png)
+<p align="center"><img src="examples/elements/smooth.png" alt="smooth"></p>
 
 ```yaml
 {{include}{../examples/elements/smooth.yaml}}
@@ -1088,7 +1088,7 @@ The border of ellipses and circles is followed exactly, other shapes are
 cut along their outline. `from: 0, to: 360` with `inner` gives a ring. The
 anchors of the element stay those of the complete shape.
 
-![sector](examples/elements/sector.png)
+<p align="center"><img src="examples/elements/sector.png" alt="sector"></p>
 
 ```yaml
 {{include}{../examples/elements/sector.yaml}}
@@ -1132,7 +1132,7 @@ of the bend, else its outline folds.
 A diamond with [labels following its outline]({{texts-following-lines}})
 and the same diamond laid over an arc (the path dashed):
 
-![warpdiamond](examples/warpdiamond.png)
+<p align="center"><img src="examples/warpdiamond.png" alt="warpdiamond"></p>
 
 ```yaml
 {{include}{../examples/warpdiamond.yaml}}
@@ -1140,7 +1140,7 @@ and the same diamond laid over an arc (the path dashed):
 
 More warped shapes and component instances, each next to its original with the straight line that becomes the path:
 
-![warp](examples/warp.png)
+<p align="center"><img src="examples/warp.png" alt="warp"></p>
 
 ```yaml
 {{include}{../examples/warp.yaml}}
@@ -1168,7 +1168,7 @@ With `outline` the outlines come from the font file; texts with fonts without a 
 with the Go font (Go Regular or Go Bold, italic slanted). Texts with
 markup cannot be warped as outline.
 
-![warptexts](examples/warptexts.png)
+<p align="center"><img src="examples/warptexts.png" alt="warptexts"></p>
 
 ```yaml
 {{include}{../examples/warptexts.yaml}}
@@ -1203,7 +1203,7 @@ also inside the shape: the outline within the radius around it
 follows) and, for groups and component instances, anchors of their
 parts (`d.c`).
 
-![pull](examples/pull.png)
+<p align="center"><img src="examples/pull.png" alt="pull"></p>
 
 ```yaml
 {{include}{../examples/pull.yaml}}
@@ -1223,7 +1223,7 @@ refer to the original):
 
 Own anchors (`anchors`), the center and the centroid are not affected.
 
-![anchorbase](examples/anchorbase.png)
+<p align="center"><img src="examples/anchorbase.png" alt="anchorbase"></p>
 
 ```yaml
 {{include}{../examples/anchorbase.yaml}}
@@ -1256,7 +1256,7 @@ not follow the direction of the line.
 The `upright` of a [text]({{text}}) (`text: {upright: true}`) does the same
 for the label of an element only.
 
-![upright](examples/upright.png)
+<p align="center"><img src="examples/upright.png" alt="upright"></p>
 
 ```yaml
 {{include}{../examples/upright.yaml}}
@@ -1282,7 +1282,7 @@ possible for them; labels and captions scale with their element.
 used in different sizes, texts included. A `resizable` of an element
 still wins.
 
-![resizable](examples/resizable.png)
+<p align="center"><img src="examples/resizable.png" alt="resizable"></p>
 
 ```yaml
 {{include}{../examples/resizable.yaml}}
@@ -1302,7 +1302,7 @@ distorted element are mapped with it (they follow their points), so
 `warpable: false` is not possible for them; for the text of a warped
 shape there is `warpTexts: keep`.
 
-![warpable](examples/warpable.png)
+<p align="center"><img src="examples/warpable.png" alt="warpable"></p>
 
 ```yaml
 {{include}{../examples/warpable.yaml}}
@@ -1361,7 +1361,7 @@ like an instance of a component without parameters.
 - `rotate` and `scale` of a single element are the short form of a group
   with one element.
 
-![group](examples/elements/group.png)
+<p align="center"><img src="examples/elements/group.png" alt="group"></p>
 
 ```yaml
 {{include}{../examples/elements/group.yaml}}
@@ -1408,7 +1408,7 @@ default the `centroid`).
     - {type: circle, radius: 25}
 ```
 
-![align](examples/align.png)
+<p align="center"><img src="examples/align.png" alt="align"></p>
 
 ```yaml
 {{include}{../examples/align.yaml}}
@@ -1458,7 +1458,7 @@ rows and columns.
               - {type: circle, radius: "${r * k}"}
 ```
 
-![table](examples/table.png)
+<p align="center"><img src="examples/table.png" alt="table"></p>
 
 ```yaml
 {{include}{../examples/table.yaml}}
@@ -1500,7 +1500,7 @@ whole subtree counts for the width and the extent of the level.
     - {type: box, text: Root, children: [{type: box, text: A}, {type: box, text: B, children: [...]}]}
 ```
 
-![tree](examples/tree.png)
+<p align="center"><img src="examples/tree.png" alt="tree"></p>
 
 ```yaml
 {{include}{../examples/tree.yaml}}
@@ -1545,7 +1545,7 @@ afterwards. Nodes with `at` are fixed:
 The layout is deterministic. Nodes are referenced from outside by the
 name of the graph: `g.x.n`.
 
-![graph](examples/graph.png)
+<p align="center"><img src="examples/graph.png" alt="graph"></p>
 
 ```yaml
 {{include}{../examples/graph.yaml}}
@@ -1560,7 +1560,7 @@ other nodes, the frame of a group is kept free of the other free nodes. A frame 
 `fill: none` only keeps the nodes together. Frames are named (default
 `group_N`) and can be referenced like other elements: `g.group_1.n`.
 
-![graph groups](examples/graphgroups.png)
+<p align="center"><img src="examples/graphgroups.png" alt="graph groups"></p>
 
 ```yaml
 {{include}{../examples/graphgroups.yaml}}
@@ -1576,7 +1576,7 @@ and target group share the edge between them, which takes the settings
 same settings without `via` and texts. Groups without common members are
 kept apart by half of `edgeLength`.
 
-![graph split edges](examples/graphsplit.png)
+<p align="center"><img src="examples/graphsplit.png" alt="graph split edges"></p>
 
 ```yaml
 {{include}{../examples/graphsplit.yaml}}
@@ -1614,7 +1614,7 @@ layout makes room for it. A caption at a side (`n`, `s`, `e`, `w`, without
 `offset` and `rotate`) moves along the side away from the edges crossing
 the frame there.
 
-![graph nested](examples/graphnested.png)
+<p align="center"><img src="examples/graphnested.png" alt="graph nested"></p>
 
 ```yaml
 {{include}{../examples/graphnested.yaml}}
@@ -1636,7 +1636,7 @@ the members. The closed groups are given by `collapsed`:
 
 The groups are named by `name` (default `group_N`).
 
-![graph collapsed](examples/graphcollapsed.png)
+<p align="center"><img src="examples/graphcollapsed.png" alt="graph collapsed"></p>
 
 ```yaml
 {{include}{../examples/graphcollapsed.yaml}}
@@ -1696,13 +1696,13 @@ possible for straight and manhattan routes. `curved` lines leave and enter
 connected elements in the direction of the anchor, too; arrow heads follow
 the tangent. Closed lines must not have arrow heads.
 
-![routes](examples/routes.png)
+<p align="center"><img src="examples/routes.png" alt="routes"></p>
 
 ```yaml
 {{include}{../examples/routes.yaml}}
 ```
 
-![line](examples/elements/line.png)
+<p align="center"><img src="examples/elements/line.png" alt="line"></p>
 
 ```yaml
 {{include}{../examples/elements/line.yaml}}
@@ -1756,7 +1756,7 @@ outline in the line color. `color` replaces the line color for the symbol,
 left or right side seen in the direction of the line (towards its end). So
 two opposite lines with `half-left` give an equilibrium arrow ⇌.
 
-![arrow](examples/elements/arrow.png)
+<p align="center"><img src="examples/elements/arrow.png" alt="arrow"></p>
 
 ```yaml
 {{include}{../examples/elements/arrow.yaml}}
@@ -1814,7 +1814,7 @@ visual center: for triangles at a third of the height, for symmetric shapes
 and instances the center)
 (`anchor` is the former name of `hotspot`, its default was `e`).
 
-![lineends](examples/lineends.png)
+<p align="center"><img src="examples/lineends.png" alt="lineends"></p>
 
 ```yaml
 {{include}{../examples/lineends.yaml}}
@@ -1830,7 +1830,7 @@ parameters for the end points, the clipping and the hotspot:
 | `clip: false` | the line is not clipped at the symbols: it shows through the transparent square up to its center |
 | `hotspot: e` | the middle of the east side of the squares (the front side in line direction) is put onto the end point at the triangle: the squares lie on the line outside of the triangles |
 
-![squareends](examples/squareends.png)
+<p align="center"><img src="examples/squareends.png" alt="squareends"></p>
 
 ```yaml
 {{include}{../examples/squareends.yaml}}
@@ -1838,7 +1838,7 @@ parameters for the end points, the clipping and the hotspot:
 
 Upright line ends keep their orientation for every line direction:
 
-![uprightends](examples/uprightends.png)
+<p align="center"><img src="examples/uprightends.png" alt="uprightends"></p>
 
 ```yaml
 {{include}{../examples/uprightends.yaml}}
@@ -1856,7 +1856,7 @@ Half arrows as connectors: two opposite lines with `half-left` give an
 equilibrium arrow, `half-right` puts the barbs inside. A line with
 `lanes` is drawn as parallel lanes, see [Lanes]({{lanes}}).
 
-![halfarrows](examples/halfarrows.png)
+<p align="center"><img src="examples/halfarrows.png" alt="halfarrows"></p>
 
 ```yaml
 {{include}{../examples/halfarrows.yaml}}
@@ -1892,7 +1892,7 @@ A line from an element to itself in clip mode is a loop, see
 it decides whether the line ends at the border of the symbol or at its
 hotspot, see [Hotspot and clipping]({{hotspot-and-clipping}}).
 
-![clip](examples/clip.png)
+<p align="center"><img src="examples/clip.png" alt="clip"></p>
 
 ```yaml
 {{include}{../examples/clip.yaml}}
@@ -1927,7 +1927,7 @@ outline. This holds for curved and manhattan routes as well, not for
 loops. With `fitEnds: false` the ends are straight at the clip points
 (on the right of the example):
 
-![blockclip](examples/blockclip.png)
+<p align="center"><img src="examples/blockclip.png" alt="blockclip"></p>
 
 ```yaml
 {{include}{../examples/blockclip.yaml}}
@@ -1935,7 +1935,7 @@ loops. With `fitEnds: false` the ends are straight at the clip points
 
 The other forms of block arrows:
 
-![block arrows](examples/blockarrows.png)
+<p align="center"><img src="examples/blockarrows.png" alt="block arrows"></p>
 
 ```yaml
 {{include}{../examples/blockarrows.yaml}}
@@ -1943,7 +1943,7 @@ The other forms of block arrows:
 
 The same connectors as normal lines:
 
-![connectors](examples/connectors.png)
+<p align="center"><img src="examples/connectors.png" alt="connectors"></p>
 
 ```yaml
 {{include}{../examples/connectors.yaml}}
@@ -1973,7 +1973,7 @@ The anchors of a branched line are those of the line from the first start
 over the junction to the first end, and `junction`, `start<n>` and
 `end<n>` (the ends of the arms).
 
-![branches](examples/branches.png)
+<p align="center"><img src="examples/branches.png" alt="branches"></p>
 
 ```yaml
 {{include}{../examples/branches.yaml}}
@@ -1988,7 +1988,7 @@ end. `bend` gives the amplitude, a number or a percentage of the length
 of the segment (default `15%`). Flash lines can have line ends, be block
 arrows and branch. A [tapered]({{tapered-lines}}) flash line is a lightning bolt.
 
-![flash](examples/flash.png)
+<p align="center"><img src="examples/flash.png" alt="flash"></p>
 
 ```yaml
 {{include}{../examples/flash.yaml}}
@@ -2004,7 +2004,7 @@ is a lightning bolt, with a curved route a swoosh. The line ends are the
 usual heads of lines (in the color of the stroke, their size follows the
 width) at the pointed ends, not the heads of block arrows.
 
-![taper](examples/taper.png)
+<p align="center"><img src="examples/taper.png" alt="taper"></p>
 
 ```yaml
 {{include}{../examples/taper.yaml}}
@@ -2035,7 +2035,7 @@ a [graph]({{graph}}) such shapes are edges for the layout.
 | `thickness` | the extent across the line, a [length]({{lengths}}) (default and 100%: the extent of the shape) |
 | `gap` | distance of the ends from their points (or the outlines): one [length]({{lengths}}) or `[start, end]` (`%` of the distance of the points), negative values move them into the elements |
 
-![between](examples/between.png)
+<p align="center"><img src="examples/between.png" alt="between"></p>
 
 ```yaml
 {{include}{../examples/between.yaml}}
@@ -2058,7 +2058,7 @@ circle from the outline, a [length]({{lengths}}): a number or a percentage of th
 circle with the ends closer to the position (`loop: {at: w, size: 14,
 center: 90%}`). Line ends, `gap` and block arrows work as for other lines.
 
-![loops](examples/loops.png)
+<p align="center"><img src="examples/loops.png" alt="loops"></p>
 
 ```yaml
 {{include}{../examples/loops.yaml}}
@@ -2095,7 +2095,7 @@ arrow, a dashed line and a reversed arrow) and lanes on a manhattan route
 with a wider gap before the last lane; the [connectors]({{connectors}})
 use the equilibrium style as well.
 
-![lanes](examples/lanes.png)
+<p align="center"><img src="examples/lanes.png" alt="lanes"></p>
 
 ```yaml
 {{include}{../examples/lanes.yaml}}
@@ -2128,7 +2128,7 @@ the direction of the text; an explicit `anchor` replaces the automatic
 placement. Without `along` the text stays horizontal and is put above,
 below or centered on the position.
 
-![linelabels](examples/linelabels.png)
+<p align="center"><img src="examples/linelabels.png" alt="linelabels"></p>
 
 ```yaml
 {{include}{../examples/linelabels.yaml}}
@@ -2150,7 +2150,7 @@ it (for example an arch above a circle). Corners of the outline are rounded a
 little for the text, so that it bends smoothly around them, for example
 at the tip of a diamond:
 
-![followlabels](examples/followlabels.png)
+<p align="center"><img src="examples/followlabels.png" alt="followlabels"></p>
 
 ```yaml
 {{include}{../examples/followlabels.yaml}}
@@ -2168,7 +2168,7 @@ element with its own outline see [Curved text]({{curved-text}}). A
 along the curve, `radius` rounds its corners. Texts with `follow` cannot
 have markup, nor `anchor`, `offset`, `rotate` or `upright`.
 
-![follow](examples/follow.png)
+<p align="center"><img src="examples/follow.png" alt="follow"></p>
 
 ```yaml
 {{include}{../examples/follow.yaml}}
@@ -2265,7 +2265,7 @@ parameter values in `params`.
   of the instances (instead of the bounding box): anchors like `@30` and
   clipped line ends (`cloud.*`) then follow this element.
 
-![component](examples/elements/component.png)
+<p align="center"><img src="examples/elements/component.png" alt="component"></p>
 
 ```yaml
 {{include}{../examples/elements/component.yaml}}
@@ -2326,7 +2326,7 @@ and points of the component referring to the inserted element (`icon.e`) are
 evaluated in the component. A specification passed on to a nested instance
 keeps its call site.
 
-![params](examples/params.png)
+<p align="center"><img src="examples/params.png" alt="params"></p>
 
 ```yaml
 {{include}{../examples/params.yaml}}
@@ -2353,7 +2353,7 @@ references, or points of inserted element specifications evaluated at the
 call site, also indirectly) are laid out after the drawing: they do not
 count for the size and the outline of the instance.
 
-![refs](examples/refs.png)
+<p align="center"><img src="examples/refs.png" alt="refs"></p>
 
 ```yaml
 {{include}{../examples/refs.yaml}}
@@ -2445,7 +2445,7 @@ several names. In the PIC syntax a qualified name is written without
 spaces (`net:cloud`); a named element needs a space after its colon
 (`c: net:cloud`). In Go: `d.IncludeAs("net", "cloud")`.
 
-![named includes](examples/qualified.png)
+<p align="center"><img src="examples/qualified.png" alt="named includes"></p>
 
 ```yaml
 {{include}{../examples/qualified.yaml}}
@@ -2527,7 +2527,7 @@ and the written description names the prefixes
 
 {{include}{lib/cloud/README.md}{doc}}
 
-![cloud](examples/lib/cloud.png)
+<p align="center"><img src="examples/lib/cloud.png" alt="cloud"></p>
 
 ```yaml
 {{include}{../examples/lib/cloud.yaml}}
@@ -2538,7 +2538,7 @@ and the written description names the prefixes
 
 {{include}{lib/database/README.md}{doc}}
 
-![database](examples/lib/database.png)
+<p align="center"><img src="examples/lib/database.png" alt="database"></p>
 
 ```yaml
 {{include}{../examples/lib/database.yaml}}
@@ -2549,7 +2549,7 @@ and the written description names the prefixes
 
 {{include}{lib/document/README.md}{doc}}
 
-![document](examples/lib/document.png)
+<p align="center"><img src="examples/lib/document.png" alt="document"></p>
 
 ```yaml
 {{include}{../examples/lib/document.yaml}}
@@ -2560,7 +2560,7 @@ and the written description names the prefixes
 
 {{include}{lib/note/README.md}{doc}}
 
-![note](examples/lib/note.png)
+<p align="center"><img src="examples/lib/note.png" alt="note"></p>
 
 ```yaml
 {{include}{../examples/lib/note.yaml}}
@@ -2571,7 +2571,7 @@ and the written description names the prefixes
 
 {{include}{lib/callout/README.md}{doc}}
 
-![callout](examples/lib/callout.png)
+<p align="center"><img src="examples/lib/callout.png" alt="callout"></p>
 
 ```yaml
 {{include}{../examples/lib/callout.yaml}}
@@ -2582,7 +2582,7 @@ and the written description names the prefixes
 
 {{include}{lib/actor/README.md}{doc}}
 
-![actor](examples/lib/actor.png)
+<p align="center"><img src="examples/lib/actor.png" alt="actor"></p>
 
 ```yaml
 {{include}{../examples/lib/actor.yaml}}
@@ -2593,7 +2593,7 @@ and the written description names the prefixes
 
 {{include}{lib/chevron/README.md}{doc}}
 
-![chevron](examples/lib/chevron.png)
+<p align="center"><img src="examples/lib/chevron.png" alt="chevron"></p>
 
 ```yaml
 {{include}{../examples/lib/chevron.yaml}}
@@ -2604,7 +2604,7 @@ and the written description names the prefixes
 
 {{include}{lib/heart/README.md}{doc}}
 
-![heart](examples/lib/heart.png)
+<p align="center"><img src="examples/lib/heart.png" alt="heart"></p>
 
 ```yaml
 {{include}{../examples/lib/heart.yaml}}
@@ -2615,7 +2615,7 @@ and the written description names the prefixes
 
 {{include}{lib/hierarchy/README.md}{doc}}
 
-![hierarchy](examples/lib/hierarchy.png)
+<p align="center"><img src="examples/lib/hierarchy.png" alt="hierarchy"></p>
 
 ```yaml
 {{include}{../examples/lib/hierarchy.yaml}}
@@ -2626,7 +2626,7 @@ and the written description names the prefixes
 
 {{include}{lib/flag/README.md}{doc}}
 
-![flag](examples/lib/flag.png)
+<p align="center"><img src="examples/lib/flag.png" alt="flag"></p>
 
 ```yaml
 {{include}{../examples/lib/flag.yaml}}
@@ -2637,7 +2637,7 @@ and the written description names the prefixes
 
 {{include}{lib/flags/README.md}{doc}}
 
-![flags](examples/lib/flags.png)
+<p align="center"><img src="examples/lib/flags.png" alt="flags"></p>
 
 ```yaml
 {{include}{../examples/lib/flags.yaml}}
@@ -2645,11 +2645,11 @@ and the written description names the prefixes
 
 The national flags of the library ([all names](lib/flags/README.md#national-flags)):
 
-![nationalflags](examples/lib/nationalflags.png)
+<p align="center"><img src="examples/lib/nationalflags.png" alt="nationalflags"></p>
 
 The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
 
-![flagicons](examples/lib/flagicons.png)
+<p align="center"><img src="examples/lib/flagicons.png" alt="flagicons"></p>
 
 {{styles}}
 ### Styles
@@ -2922,7 +2922,7 @@ type equilibrium: line gap: 4 lanes: [{arrow: {end: "half-left"}}, {arrow: {end:
 equilibrium from a.* to b.* stroke: "2 crimson"
 ```
 
-![styles](examples/styles.png)
+<p align="center"><img src="examples/styles.png" alt="styles"></p>
 
 ```yaml
 {{include}{../examples/styles.yaml}}
@@ -3128,7 +3128,7 @@ Fields of lengths and angles also take such expressions directly, without
 `${...}`: `width: 2cm + 10%`, `rotate: 0.25turn` (in a flow mapping
 `{...}` quote values with commas: `width: "min(30%, 1in)"`).
 
-![units](examples/units.png)
+<p align="center"><img src="examples/units.png" alt="units"></p>
 
 ```yaml
 {{include}{../examples/units.yaml}}
@@ -3225,7 +3225,7 @@ elements:
   [element parameter]({{typed-parameters}})) and adds or replaces fields.
 - An entry `- "${list}"` inserts a list of element specifications.
 
-![expressions](examples/expressions.png)
+<p align="center"><img src="examples/expressions.png" alt="expressions"></p>
 
 ```yaml
 {{include}{../examples/expressions.yaml}}
@@ -3254,7 +3254,7 @@ end is moved to the border: here the arrow connects the centroids of two
 overlapping triangles, it starts at the border of `t1` (`from: t1.*`) and
 ends at the centroid of `t2` (`to: t2.centroid`, not clipped):
 
-![clip](examples/clip.png)
+<p align="center"><img src="examples/clip.png" alt="clip"></p>
 
 ```yaml
 {{include}{../examples/clip.yaml}}
@@ -3276,7 +3276,7 @@ With `border`, elements are put onto the imaginary connection of two
 elements, for example labels or markers at the points where the
 connection leaves the outlines:
 
-![border](examples/border.png)
+<p align="center"><img src="examples/border.png" alt="border"></p>
 
 ```yaml
 {{include}{../examples/border.yaml}}
@@ -3371,7 +3371,7 @@ stroke: {width: 8, pattern: wdupdiag, color: steelblue, background: aliceblue}
 stroke: {width: 4, gradient: [royalblue, seagreen, gold]}
 ```
 
-![strokepaint](examples/strokepaint.png)
+<p align="center"><img src="examples/strokepaint.png" alt="strokepaint"></p>
 
 ```yaml
 {{include}{../examples/strokepaint.yaml}}
@@ -3387,7 +3387,7 @@ outlines of shapes (frames); for outlines `align` places them on, inside or
 outside of the outline, the first width is the innermost line. Line end
 symbols cover all lines, open (V shaped) line ends cut them at their arms.
 
-![multilines](examples/multilines.png)
+<p align="center"><img src="examples/multilines.png" alt="multilines"></p>
 
 ```yaml
 {{include}{../examples/multilines.yaml}}
@@ -3414,7 +3414,7 @@ placement and the bounding box refer to it. Its corners follow `join`
 `center` and `inner` they refer to the given outline (the red line in the
 example). `align` has no effect on lines.
 
-![strokealign](examples/strokealign.png)
+<p align="center"><img src="examples/strokealign.png" alt="strokealign"></p>
 
 ```yaml
 {{include}{../examples/strokealign.yaml}}
@@ -3426,7 +3426,7 @@ starts at vertex `i`, see the vertex numbering of the shape types). The
 fill is not changed. With `stroke: none` a shape has no border at all, it is
 only filled (color, pattern or gradient).
 
-![outlines](examples/outlines.png)
+<p align="center"><img src="examples/outlines.png" alt="outlines"></p>
 
 ```yaml
 {{include}{../examples/outlines.yaml}}
@@ -3477,7 +3477,7 @@ Stops with the same position give hard color borders, so a gradient can mix hard
 drawn as pattern of wedges in SVG and the raster formats; PowerPoint has no
 conic gradients, the pptx backend uses a linear gradient instead.
 
-![gradients](examples/gradients.png)
+<p align="center"><img src="examples/gradients.png" alt="gradients"></p>
 
 ```yaml
 {{include}{../examples/gradients.yaml}}
@@ -3564,7 +3564,7 @@ the position follows `align` (left: `w`, right: `e`).
 element (minus the padding), a number gives the maximal line width.
 Explicit line breaks (`\n`) are kept.
 
-![wrap](examples/wrap.png)
+<p align="center"><img src="examples/wrap.png" alt="wrap"></p>
 
 ```yaml
 {{include}{../examples/wrap.yaml}}
@@ -3602,7 +3602,7 @@ The `label` of the [cloud](lib/cloud/README.md) of the library is a text
 or an element; the built-in function `type` lets components distinguish
 such values (`${type(label) == 'mapping' ? label : null}`).
 
-![elementlabels](examples/elementlabels.png)
+<p align="center"><img src="examples/elementlabels.png" alt="elementlabels"></p>
 
 ```yaml
 {{include}{../examples/elementlabels.yaml}}
@@ -3632,7 +3632,7 @@ PowerPoint (`-O shapes`) the parts become runs of their own; nested super-
 and subscripts are written as one level there. The PowerPoint frontend
 translates differently formatted runs into markup.
 
-![richtext](examples/richtext.png)
+<p align="center"><img src="examples/richtext.png" alt="richtext"></p>
 
 ```yaml
 {{include}{../examples/richtext.yaml}}
@@ -3664,7 +3664,7 @@ for the whole text, it is the default of all parts. The pptx backend
 writes all parts on the baseline (PowerPoint has no vertical alignment of
 runs).
 
-![textparts](examples/textparts.png)
+<p align="center"><img src="examples/textparts.png" alt="textparts"></p>
 
 ```yaml
 {{include}{../examples/textparts.yaml}}
@@ -3737,7 +3737,7 @@ system (`systemFonts`): its picture depends on the machine. With fonts of
 the description only (files and `fontDirs`) the picture is the same
 everywhere, also in the browser:
 
-![gofonts](examples/gofonts.png)
+<p align="center"><img src="examples/gofonts.png" alt="gofonts"></p>
 
 ```yaml
 {{include}{../examples/gofonts.yaml}}

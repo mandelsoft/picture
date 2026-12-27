@@ -166,7 +166,7 @@ example with the same name.
 | wrap | [wrap.pic](../../../examples/wrap.pic) | [wrap.yaml](../../../examples/wrap.yaml) | [wrap.png](../../../examples/wrap.png) | [Text]({{text}}) |
 <!-- /examples -->
 
-![showcase](../../../examples/showcase.png)
+<p align="center"><img src="../../../examples/showcase.png" alt="showcase"></p>
 
 {{pic-usage}}
 ## Usage
@@ -351,7 +351,7 @@ The examples [align.pic](../../../examples/pic/align.pic) and
 [align.yaml](../../../examples/align.yaml) and
 [table.yaml](../../../examples/table.yaml).
 
-![table](../../../examples/table.png)
+<p align="center"><img src="../../../examples/table.png" alt="table"></p>
 
 {{pic-lists}}
 ### Graphs, trees and lists of elements

@@ -55,8 +55,12 @@ link to their line.
 - A click on an element of the picture selects its description. For
   instances of components the nesting is shown below the editor (the
   stack); its entries select the description of the instance or of the part
-  in the component. Parts of components of included descriptions are shown
-  but cannot be selected.
+  in the component. Parts of components of included descriptions are
+  selected in their tab.
+- The included descriptions used by the picture (library entries like
+  `flags`, descriptions included by URL) are shown read only in tabs above
+  the editor. The cursor in such a tab highlights the elements of its line
+  in the picture (the parts of all instances of its components).
 - The elements described at the line of the cursor are highlighted.
 - Hovering a word shows its help (element types with their example, fields,
   functions, values; the entries of the context first, like the fields of

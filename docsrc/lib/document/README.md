@@ -24,7 +24,7 @@ The outline of the instances is the outline of the front sheet.
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![document](../../examples/lib/document.png)
+<p align="center"><img src="../../examples/lib/document.png" alt="document"></p>
 
 ```yaml
 {{include}{../../../examples/lib/document.yaml}}

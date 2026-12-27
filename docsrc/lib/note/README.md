@@ -23,7 +23,7 @@ of the instances is the outline of the note.
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![note](../../examples/lib/note.png)
+<p align="center"><img src="../../examples/lib/note.png" alt="note"></p>
 
 ```yaml
 {{include}{../../../examples/lib/note.yaml}}

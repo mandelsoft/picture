@@ -28,7 +28,7 @@ with `at: x.ne, anchor: sw` (`tail` left) or `at: x.nw, anchor: se`
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![callout](../../examples/lib/callout.png)
+<p align="center"><img src="../../examples/lib/callout.png" alt="callout"></p>
 
 ```yaml
 {{include}{../../../examples/lib/callout.yaml}}

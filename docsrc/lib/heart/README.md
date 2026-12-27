@@ -21,7 +21,7 @@ The outline of the instances is the outline of the heart.
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![heart](../../examples/lib/heart.png)
+<p align="center"><img src="../../examples/lib/heart.png" alt="heart"></p>
 
 ```yaml
 {{include}{../../../examples/lib/heart.yaml}}

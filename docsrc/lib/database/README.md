@@ -22,7 +22,7 @@ The outline of the instances is the outline of the cylinder.
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![database](../../examples/lib/database.png)
+<p align="center"><img src="../../examples/lib/database.png" alt="database"></p>
 
 ```yaml
 {{include}{../../../examples/lib/database.yaml}}

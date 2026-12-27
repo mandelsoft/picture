@@ -55,7 +55,7 @@ layout with a shorter notation (`children` at the nodes).
 See also: [tree]({{tree}}), [exports]({{exports}}),
 [measuring elements]({{measuring-elements}}), [recursion]({{recursion}}).
 
-![hierarchy](../../examples/lib/hierarchy.png)
+<p align="center"><img src="../../examples/lib/hierarchy.png" alt="hierarchy"></p>
 
 ```yaml
 {{include}{../../../examples/lib/hierarchy.yaml}}

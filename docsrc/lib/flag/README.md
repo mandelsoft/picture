@@ -43,7 +43,7 @@ elements:
 
 See also: [warped shapes]({{warped-shapes}}), [include and library]({{include-and-library}}).
 
-![flag](../../examples/lib/flag.png)
+<p align="center"><img src="../../examples/lib/flag.png" alt="flag"></p>
 
 ```yaml
 {{include}{../../../examples/lib/flag.yaml}}

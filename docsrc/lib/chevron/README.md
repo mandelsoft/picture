@@ -27,7 +27,7 @@ The outline of the instances is the outline of the chevron.
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![chevron](../../examples/lib/chevron.png)
+<p align="center"><img src="../../examples/lib/chevron.png" alt="chevron"></p>
 
 ```yaml
 {{include}{../../../examples/lib/chevron.yaml}}

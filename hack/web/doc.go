@@ -49,13 +49,29 @@ func writeDoc(from, dir, page string) error {
 	if err := md.Convert(src, &body, parser.WithContext(ctx)); err != nil {
 		return err
 	}
-	doc := fmt.Sprintf(docPage, html.EscapeString(help.Repository+from), body.String())
+	doc := fmt.Sprintf(docPage, html.EscapeString(help.Repository+from), rawImages(body.String(), path.Dir(from)))
 	to := filepath.Join(dir, filepath.FromSlash(page))
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
 		return err
 	}
 	return os.WriteFile(to, []byte(doc), 0o644)
 }
+
+// rawImages lets the relative images of HTML in a document (<img src=...>,
+// for example centered images and the logo) refer to the repository, like
+// the Markdown images (see links).
+func rawImages(body, dir string) string {
+	return imgSrc.ReplaceAllStringFunc(body, func(m string) string {
+		sub := imgSrc.FindStringSubmatch(m)
+		d := sub[2]
+		if d == "" || strings.HasPrefix(d, "#") || strings.Contains(d, "://") || strings.HasPrefix(d, "data:") {
+			return m
+		}
+		return sub[1] + raw + path.Join(dir, d) + `"`
+	})
+}
+
+var imgSrc = regexp.MustCompile(`(<img\b[^>]*?\ssrc=")([^"]*)"`)
 
 // githubIDs generates the anchors of headings like GitHub.
 type githubIDs struct {

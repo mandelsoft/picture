@@ -20,7 +20,7 @@ elements:
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![actor](../../examples/lib/actor.png)
+<p align="center"><img src="../../examples/lib/actor.png" alt="actor"></p>
 
 ```yaml
 {{include}{../../../examples/lib/actor.yaml}}

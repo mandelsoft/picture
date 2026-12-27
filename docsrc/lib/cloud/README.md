@@ -35,7 +35,7 @@ compass anchors (`c.n`, `c.@30`, …) refer to it.
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 [include and library]({{include-and-library}}).
 
-![cloud](../../examples/lib/cloud.png)
+<p align="center"><img src="../../examples/lib/cloud.png" alt="cloud"></p>
 
 ```yaml
 {{include}{../../../examples/lib/cloud.yaml}}
