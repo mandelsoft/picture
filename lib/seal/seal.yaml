@@ -1,0 +1,89 @@
+# seal: a wax seal with a ribbon, for example to attach to a scroll.
+#
+#   include: [scroll, seal]
+#   elements:
+#     - {name: s, type: scroll, params: {label: Charter}}
+#     - {type: seal, params: {label: P}, at: s.roll2}
+#
+# The origin of the instances is the center of the seal: at places the
+# seal, the ribbon hangs down from it (ribbon: false omits it, angle turns
+# the tails apart). The outline is the outline of the seal.
+components:
+  seal:
+    description: a wax seal with a ribbon
+    params:
+      label: {type: any, default: "", description: "the label: a text (initials) or an element"}
+      r: {type: length, default: 24, description: radius of the seal}
+      color: {type: color, default: "#B22222", description: color of the wax}
+      ribbon: {type: bool, default: true, description: draw the ribbon}
+      ribbonColor: {type: color, default: "#8B1A1A", description: color of the ribbon}
+      length: {type: length, default: 45, description: length of the tails of the ribbon}
+      angle: {type: number, default: 20, description: angle between a tail and the vertical}
+      look: {type: style, default: [], description: "style of the seal (fill, stroke, text, ...), overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
+    functions:
+      bw(): r * 0.42
+      # a tail of the ribbon from the center in the direction a (degrees,
+      # 270: down), with a notched end
+      tail(a): >-
+        format('M %g %g L %g %g L %g %g L %g %g L %g %g Z',
+        bw() / 2 * cos(a + 90), bw() / 2 * sin(a + 90),
+        (r + length) * cos(a) + bw() / 2 * cos(a + 90), (r + length) * sin(a) + bw() / 2 * sin(a + 90),
+        (r + length - bw() * 0.6) * cos(a), (r + length - bw() * 0.6) * sin(a),
+        (r + length) * cos(a) - bw() / 2 * cos(a + 90), (r + length) * sin(a) - bw() / 2 * sin(a + 90),
+        -bw() / 2 * cos(a + 90), -bw() / 2 * sin(a + 90))
+      # the box of a tail: its center (the path is centered on its box)
+      tcx(a): (min(0, (r + length) * cos(a)) + max(0, (r + length) * cos(a))) / 2
+      tcy(a): (min(0, (r + length) * sin(a)) + max(0, (r + length) * sin(a))) / 2
+    styles:
+      sealLook:
+        fill: {gradient: {type: radial, stops: ["${lighten(color, 0.25)}", "${color}"]}}
+        stroke: {width: 1, color: "${darken(color, 0.3)}"}
+        text: {color: "${lighten(color, 0.6)}", bold: true, size: "${r * 0.8}", font: serif}
+      sealFlat:
+        fill: "${color}"
+        stroke: {width: 1, color: "${darken(color, 0.3)}"}
+        text: {color: "${lighten(color, 0.6)}", bold: true, size: "${r * 0.8}", font: serif}
+      ribbonLook:
+        fill: "${ribbonColor}"
+        stroke: {width: 0.8, color: "${darken(ribbonColor, 0.3)}", join: round}
+    outline: wax
+    # the compass anchors and c are those of the wax
+    anchorsOf: wax
+    anchors:
+      # the ends of the tails of the ribbon (the tips of the notches):
+      # tail1 the left, tail2 the right one
+      tail1: "(${(r + length - bw() * 0.6) * cos(270 - angle)};${(r + length - bw() * 0.6) * sin(270 - angle)})"
+      tail2: "(${(r + length - bw() * 0.6) * cos(270 + angle)};${(r + length - bw() * 0.6) * sin(270 + angle)})"
+    elements:
+      - if: "${ribbon}"
+        type: path
+        class: ribbon
+        path: "${tail(270 - angle)}"
+        at: "(${tcx(270 - angle)};${tcy(270 - angle)})"
+        style: ribbonLook
+      - if: "${ribbon}"
+        type: path
+        class: ribbon
+        path: "${tail(270 + angle)}"
+        at: "(${tcx(270 + angle)};${tcy(270 + angle)})"
+        style: ribbonLook
+      - name: wax
+        class: wax
+        type: star
+        sides: 14
+        inner: 0.9
+        radius: "${r}"
+        corners: {size: "${r * 0.12}", style: round}
+        at: (0;0)
+        style: ["${flat ? 'sealFlat' : 'sealLook'}", "${look}"]
+      - type: circle
+        class: ring
+        radius: "${r * 0.68}"
+        at: (0;0)
+        stroke: {width: "${max(1, r * 0.06)}", color: "${darken(color, 0.25)}"}
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+        style: ["${flat ? 'sealFlat' : 'sealLook'}", "${look}"]
+        fill: none

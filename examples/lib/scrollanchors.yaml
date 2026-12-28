@@ -1,0 +1,71 @@
+# Library component scroll: the anchors of a vertical and a horizontal scroll
+# (red: the compass anchors on the outline and c, blue: the middles of the
+# rolls roll1 and roll2, green: the corners of the visible part of the sheet
+# between the rolls, area.n, area.ne, ...)
+include: [scroll]
+background: white
+gap: 120
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: none}
+  own: {type: circle, radius: 3, fill: royalblue, stroke: none}
+  tag: {type: text, text: {size: 9, color: crimson}}
+  otag: {type: text, text: {size: 9, color: royalblue, bold: true}}
+  amark: {type: circle, radius: 2.5, fill: seagreen, stroke: none}
+  atag: {type: text, text: {size: 8, color: seagreen}}
+elements:
+  - {name: v, type: scroll, params: {w: 140, h: 170}}
+  - repeat: {var: a, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "v.${a}"}
+      - {type: tag, text: "${a}", at: "v.${a} + polar(12, ${90 - i * 45})"}
+  - {type: mark, at: v.c}
+  - {type: tag, text: c, at: v.c + (9;0)}
+  - {type: own, at: v.roll1}
+  - {type: otag, text: roll1, at: v.roll1 + (18;0)}
+  - {type: own, at: v.roll2}
+  - {type: otag, text: roll2, at: v.roll2 + (18;0)}
+  - {type: amark, at: v.area.n}
+  - {type: atag, text: area.n, at: "v.area.n + (0;-9)"}
+  - {type: amark, at: v.area.ne}
+  - {type: atag, text: area.ne, at: "v.area.ne + (-20;-8)"}
+  - {type: amark, at: v.area.e}
+  - {type: atag, text: area.e, at: "v.area.e + (-18;0)"}
+  - {type: amark, at: v.area.se}
+  - {type: atag, text: area.se, at: "v.area.se + (-20;8)"}
+  - {type: amark, at: v.area.s}
+  - {type: atag, text: area.s, at: "v.area.s + (0;9)"}
+  - {type: amark, at: v.area.sw}
+  - {type: atag, text: area.sw, at: "v.area.sw + (20;8)"}
+  - {type: amark, at: v.area.w}
+  - {type: atag, text: area.w, at: "v.area.w + (18;0)"}
+  - {type: amark, at: v.area.nw}
+  - {type: atag, text: area.nw, at: "v.area.nw + (20;-8)"}
+  - {name: h, type: scroll, at: v + (300;0), params: {w: 220, h: 100, orient: horizontal}}
+  - repeat: {var: a, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "h.${a}"}
+      - {type: tag, text: "${a}", at: "h.${a} + polar(12, ${90 - i * 45})"}
+  - {type: mark, at: h.c}
+  - {type: tag, text: c, at: h.c + (0;-9)}
+  - {type: own, at: h.roll1}
+  - {type: otag, text: roll1, at: h.roll1 + (0;-10)}
+  - {type: own, at: h.roll2}
+  - {type: otag, text: roll2, at: h.roll2 + (0;-10)}
+  - {type: amark, at: h.area.n}
+  - {type: atag, text: area.n, at: "h.area.n + (0;-9)"}
+  - {type: amark, at: h.area.ne}
+  - {type: atag, text: area.ne, at: "h.area.ne + (-20;-8)"}
+  - {type: amark, at: h.area.e}
+  - {type: atag, text: area.e, at: "h.area.e + (-18;0)"}
+  - {type: amark, at: h.area.se}
+  - {type: atag, text: area.se, at: "h.area.se + (-20;8)"}
+  - {type: amark, at: h.area.s}
+  - {type: atag, text: area.s, at: "h.area.s + (0;9)"}
+  - {type: amark, at: h.area.sw}
+  - {type: atag, text: area.sw, at: "h.area.sw + (20;8)"}
+  - {type: amark, at: h.area.w}
+  - {type: atag, text: area.w, at: "h.area.w + (18;0)"}
+  - {type: amark, at: h.area.nw}
+  - {type: atag, text: area.nw, at: "h.area.nw + (20;-8)"}

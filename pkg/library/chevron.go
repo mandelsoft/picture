@@ -63,3 +63,9 @@ func (i *ChevronInstance) Look(v any) *ChevronInstance {
 	i.Param("look", v)
 	return i
 }
+
+// Flat sets the a flat shape: plain colors without gradients (default false).
+func (i *ChevronInstance) Flat(v any) *ChevronInstance {
+	i.Param("flat", v)
+	return i
+}

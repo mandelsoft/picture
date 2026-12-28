@@ -44,6 +44,16 @@ func validExport(v expr.Value) bool {
 // document scope with the functions measuring element specifications.
 func (n *node) instanceEnv(def *spec.Component) *expr.Env {
 	env := expr.NewEnv(n.scope.l.doc.Env())
+	if def.Ends != nil {
+		// placed with from and to: the distance and the direction
+		set, length, angle := n.endsAt != nil, 0.0, 0.0
+		if set {
+			length, angle = n.endsAt.length, n.endsAt.angle
+		}
+		env.Set("lineSet", set)
+		env.Set("lineLength", length)
+		env.Set("lineAngle", angle)
+	}
 	// the measured elements (subtrees are queried several times)
 	cache := map[*yaml.Node]*node{}
 	measure := func(what string, get func(m *node) (expr.Value, error)) func(args []expr.Value) (expr.Value, error) {
@@ -114,7 +124,7 @@ func (s *scope) exportValue(t spec.Term, self *node) (pval, bool, error) {
 		return pval{}, false, nil
 	}
 	comps := t.Path
-	for len(comps) > 1 && m.kind == instKind {
+	for len(comps) > 1 && (m.kind == instKind || isBoolean(m.typ) && m.inner != nil) {
 		c, ok := m.inner.byName[comps[0]]
 		if !ok {
 			break

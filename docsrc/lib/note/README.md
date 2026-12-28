@@ -18,6 +18,8 @@ elements:
 
 The folded corner is drawn with the look of the note, darkened. The outline
 of the instances is the outline of the note.
+The parts have [classes]({{classes}}) to change them from outside with
+restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheet), `fold` (the folded corner).
 <!-- --- end doc --- -->
 
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
@@ -27,6 +29,15 @@ See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 
 ```yaml
 {{include}{../../../examples/lib/note.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="../../examples/lib/noteanchors.png" alt="note anchors"></p>
+
+```yaml
+{{include}{../../../examples/lib/noteanchors.yaml}}
 ```
 
 ## Go

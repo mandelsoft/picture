@@ -9,12 +9,18 @@ entries:
       section: Stroke
       anchor: stroke
       more: 'Shapes and lines are drawn with a black outline of width 1 by default; `stroke: none` draws a shape without outline (only its fill).'
+    - text: a frame around the elements, drawn below them · no frame
+      section: Group
+      anchor: group
     - text: line style
       section: Line
       anchor: line
     - text: 'types: the types with fields (`element`, `stroke`, `fill`, ...)'
       section: Help and browser
       anchor: help-and-browser
+    - text: 'group: ordering context: `open` or `closed` · open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow`'
+      section: Group
+      anchor: group
     - text: 'edges: the line specification of the edges: `type` (`line`, default, or `arrow`), `style`, `stroke`, `arrow`, `route` (for example `manhattan` or `curved`), labels, ...'
       section: Tree
       anchor: tree

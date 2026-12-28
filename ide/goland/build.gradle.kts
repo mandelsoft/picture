@@ -48,11 +48,15 @@ intellijPlatform {
 // the renderer of the browser version (make web) and its runtime
 val module = layout.projectDirectory.dir("../..")
 tasks.processResources {
-    from(listOf(module.file("gen/web/dist/picture.wasm.js"), module.file("gen/web/dist/wasm_exec.js"), module.file("web/picture.js"))) {
+    from(listOf(module.file("gen/web/dist/picture.wasm.js"), module.file("gen/web/dist/wasm_exec.js"), module.file("web/picture.js"), module.file("gen/web/doc.html"))) {
         into("picture-preview")
     }
+    // the help index (make web) for the documentation of words
+    from(module.file("gen/web/dist/help.json")) {
+        into("picture-help")
+    }
     doFirst {
-        if (!module.file("gen/web/dist/picture.wasm.js").asFile.exists()) {
+        if (!module.file("gen/web/dist/picture.wasm.js").asFile.exists() || !module.file("gen/web/dist/help.json").asFile.exists()) {
             throw GradleException("the renderer is not built: run make web in the root of the module")
         }
     }

@@ -484,17 +484,21 @@ func fadeMode(f *spec.Fade) (string, error) {
 	switch t := strings.ToLower(f.Type); t {
 	case "", "linear":
 		return "linear", nil
-	case "radial", modeAlong, modeAcross:
+	case "radial", "conic", modeAlong, modeAcross:
 		return t, nil
 	default:
-		return "", fmt.Errorf("fade: invalid type %q (use linear, radial, along or across)", f.Type)
+		return "", fmt.Errorf("fade: invalid type %q (use linear, radial, conic, along or across)", f.Type)
 	}
 }
 
 // fadeMask returns the mask of a fading element and whether it covers the
 // labels, too: the drawing, for text elements their text.
 func (r *renderer) fadeMask(nd *node) (string, bool, error) {
-	f := nd.el.Fade
+	return r.fadeMaskOf(nd, nd.el.Fade)
+}
+
+// fadeMaskOf returns the mask of a fade of an element.
+func (r *renderer) fadeMaskOf(nd *node, f *spec.Fade) (string, bool, error) {
 	mode, err := fadeMode(f)
 	if err != nil {
 		return "", false, err
@@ -548,44 +552,14 @@ func (r *renderer) fadeMask(nd *node) (string, bool, error) {
 		x = x.Compose(nd.drawFrame())
 		box = geom.Rect{Min: nd.lc.Sub(geom.Vec{X: nd.w / 2, Y: nd.h / 2}), Max: nd.lc.Add(geom.Vec{X: nd.w / 2, Y: nd.h / 2}), Valid: true}
 	}
-	c := box.Min.Lerp(box.Max, 0.5)
-	w, h := math.Max(box.Width(), 1e-6), math.Max(box.Height(), 1e-6)
-	var g strings.Builder
-	if mode == "radial" {
-		fmt.Fprintf(&g, `<radialGradient id="@ID@" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(%s %s) scale(%s %s)">`, n(c.X), n(c.Y), n(w/2), n(h/2))
-	} else {
-		a := 0.0
-		if f.Angle != nil {
-			a = f.Angle.Degrees() * math.Pi / 180
-		}
-		d := geom.Vec{X: math.Cos(a), Y: -math.Sin(a)}
-		e := math.Abs(d.X)*w/2 + math.Abs(d.Y)*h/2
-		p1, p2 := c.Sub(d.Mul(e)), c.Add(d.Mul(e))
-		fmt.Fprintf(&g, `<linearGradient id="@ID@" gradientUnits="userSpaceOnUse" x1="%s" y1="%s" x2="%s" y2="%s">`, n(p1.X), n(p1.Y), n(p2.X), n(p2.Y))
-		if centered {
-			// from the middle to both ends
-			var cs []Stop
-			for i := len(stops) - 1; i >= 0; i-- {
-				s := stops[i]
-				s.Offset = 0.5 - s.Offset/2
-				cs = append(cs, s)
-			}
-			for _, s := range stops {
-				s.Offset = 0.5 + s.Offset/2
-				cs = append(cs, s)
-			}
-			stops = cs
-		}
+	g, err := fadeGradient(f, mode)
+	if err != nil {
+		return "", false, err
 	}
-	for _, s := range stops {
-		fmt.Fprintf(&g, `<stop offset="%s" stop-color="white"%s/>`, n(s.Offset), opacityAttr("stop-opacity", s.Opacity))
+	gid, err := r.gradientFrame(g, box, 2*math.Max(box.Width(), box.Height())+50, nd)
+	if err != nil {
+		return "", false, fmt.Errorf("fade: %w", err)
 	}
-	if mode == "radial" {
-		g.WriteString("</radialGradient>\n")
-	} else {
-		g.WriteString("</linearGradient>\n")
-	}
-	gid := r.def("fade", g.String())
 	fmt.Fprintf(&m, `<g%s><rect%s fill="url(#%s)"/></g>`, attr("transform", x.SVG()), big, gid)
 	return r.def("mask", `<mask id="@ID@" maskUnits="userSpaceOnUse"`+big+">"+m.String()+"</mask>\n"), nd.typ == "text", nil
 }

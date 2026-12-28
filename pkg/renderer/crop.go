@@ -28,6 +28,10 @@ type clipPart struct {
 	// erode shrinks the soft mask before blurring (the soft edge fades
 	// out at the region instead of across it)
 	erode float64
+	// smear is the standard deviation of the blur of the region (crop:
+	// {blur: ...}, with invert of the rest), 0: none; the part is drawn
+	// blurred with the opacity instead of being cut off
+	smear float64
 }
 
 // cropGeom is the clipping of a cropped shape or instance: the clip paths
@@ -41,6 +45,7 @@ type cropGeom struct {
 	blur    float64
 	region  *geom.Path // the region of the crop (for its border)
 	erode   float64
+	smear   float64 // the blur of the region (crop: {blur: ...})
 }
 
 // applyCrop clips a shape or an instance (crop, the sector of a group or
@@ -77,11 +82,18 @@ func (n *node) applyCrop() error {
 		cg.region = p
 		inv := c.Invert != nil && *c.Invert
 		switch {
-		case c.Transparency != nil:
-			// the region (with invert the rest) is transparent: the
-			// anchors stay
+		case c.Transparency != nil || c.Blur != nil:
+			// the region (with invert the rest) is transparent or
+			// blurred: the anchors stay
 			cg.paths = append(cg.paths, p)
-			cg.mask, cg.opacity, cg.invert = true, 1-*c.Transparency, !inv
+			cg.mask, cg.opacity, cg.invert = true, 1-transparency(c), !inv
+			if c.Blur != nil {
+				v := spec.LengthOf(c.Blur, 0, math.Min(box.Width(), box.Height()))
+				if v <= 0 {
+					return fmt.Errorf("%s: crop: blur must be positive", n)
+				}
+				cg.smear, cg.invert = v/2, inv
+			}
 		case inv:
 			// everything except the region: the anchors stay
 			cg.paths = append(cg.paths, inverted(p, box))
@@ -127,7 +139,7 @@ func (n *node) clips() ([]clipPart, error) {
 			first := i == 0 && n.el.Crop != nil
 			res[i] = clipPart{path: p, x: n.drawFrame(), invert: first && n.crop.invert, mask: first && n.crop.mask, opacity: n.crop.opacity}
 			if first {
-				res[i].blur, res[i].erode = n.crop.blur, n.crop.erode
+				res[i].blur, res[i].erode, res[i].smear = n.crop.blur, n.crop.erode, n.crop.smear
 				if n.el.Crop.Border != nil {
 					res[i].border = n.crop.region
 				}
@@ -159,6 +171,17 @@ func (n *node) clips() ([]clipPart, error) {
 	if c.Border != nil {
 		border = p
 	}
+	if c.Blur != nil {
+		v := spec.LengthOf(c.Blur, 0, math.Min(box.Width(), box.Height()))
+		if v <= 0 {
+			return nil, fmt.Errorf("%s: crop: blur must be positive", n)
+		}
+		op := 1.0
+		if c.Transparency != nil {
+			op = 1 - *c.Transparency
+		}
+		return []clipPart{{path: p, x: geom.Identity(), invert: inv, mask: true, opacity: op, blur: blur, border: border, smear: v / 2}}, nil
+	}
 	if c.Transparency != nil {
 		return []clipPart{{path: p, x: geom.Identity(), invert: !inv, mask: true, opacity: 1 - *c.Transparency, blur: blur, border: border}}, nil
 	}
@@ -169,6 +192,18 @@ func (n *node) clips() ([]clipPart, error) {
 }
 
 // cropBlur returns the standard deviation of the soft edge of a crop.
+// transparency returns the transparency of a crop that keeps the region
+// (transparent or blurred): 0 for blurred regions without transparency.
+func transparency(c *spec.Crop) float64 {
+	switch {
+	case c.Transparency != nil:
+		return *c.Transparency
+	case c.Blur != nil:
+		return 0
+	}
+	return 1
+}
+
 func cropBlur(c *spec.Crop, box geom.Rect) (float64, error) {
 	if c.Fade == nil {
 		return 0, nil

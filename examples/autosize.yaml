@@ -1,0 +1,51 @@
+# Autosize: shapes without a size grow with their label, keeping a margin
+# to the outline (the padding of the text, default half the font size),
+# only the sides not given; fit: false keeps the default size; instances of
+# components grow by their parameters
+include: [note, cloud, bulb]
+gap: 30
+types:
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {name: a, type: box, text: x, fill: aliceblue}
+  - {name: b, type: box, text: "a rather long label", fill: aliceblue}
+  - {name: c, type: box, text: "five\nlines\nof text\nin a\nbox", fill: aliceblue}
+  - {name: d, type: box, text: "not fitted (fit: false)", fit: false, fill: mistyrose}
+  - {name: e, type: circle, text: "in a circle", fill: honeydew}
+  - {name: f, type: ellipse, text: "an ellipse label", fill: honeydew}
+  - {name: g, type: diamond, text: "decide?", fill: lemonchiffon}
+  - {name: h, type: box, width: 70, text: {value: "a fixed width box grows in height", wrap: true}, fill: lavender}
+  - {type: cap, text: "default size", at: a.s + (0;-12)}
+  - {type: cap, text: wider, at: b.s + (0;-12)}
+  - {type: cap, text: higher, at: c.s + (0;-12)}
+  - {type: cap, text: "fit: false", at: d.s + (0;-12)}
+  - {type: cap, text: "circle", at: e.s + (0;-12)}
+  - {type: cap, text: "ellipse", at: f.s + (0;-12)}
+  - {type: cap, text: "diamond", at: g.s + (0;-12)}
+  - {type: cap, text: "width: 70, wrap", at: h.s + (0;-12)}
+  # the regular shapes: the label in the inner area
+  - {name: i, type: triangle, text: "a triangle", fill: mintcream, at: a.c + (10;-150)}
+  - {name: j, type: hexagon, text: "a hexagon label", fill: mintcream, at: i.e + (90;0)}
+  - {name: k, type: octagon, text: "stop here", fill: mistyrose, at: j.e + (75;0)}
+  - {name: l, type: star, text: "a star", fill: lightyellow, at: k.e + (85;0)}
+  - {name: m, type: trapezoid, text: "a trapezoid label", fill: lavender, at: l.e + (100;0)}
+  - {name: o, type: box, text: {value: "padding: 14", padding: 14}, fill: aliceblue, at: m.e + (95;0)}
+  - {type: cap, text: "triangle", at: i.s + (0;-12)}
+  - {type: cap, text: "hexagon", at: j.s + (0;-12)}
+  - {type: cap, text: "octagon", at: k.s + (0;-12)}
+  - {type: cap, text: "star", at: l.s + (0;-12)}
+  - {type: cap, text: "trapezoid", at: m.s + (0;-12)}
+  - {type: cap, text: "a larger margin", at: o.s + (0;-12)}
+  # instances of components grow by their parameters (w, h, size)
+  - {name: p, type: note, params: {label: "a note with a rather long label"}, at: i.c + (40;-150)}
+  - {name: q, type: cloud, params: {label: "the internet of things"}, at: p.e + (130;0)}
+  - {name: r, type: bulb, params: {label: "a bright idea"}, at: q.e + (90;0)}
+  - {name: s, type: note, params: {label: "short"}, at: r.e + (90;0)}
+  - {type: cap, text: "note", at: p.s + (0;-12)}
+  - {type: cap, text: "cloud", at: q.s + (0;-12)}
+  - {type: cap, text: "note, short label", at: s.s + (0;-12)}
+  # a label turned by 90 degrees: the shape grows in its height
+  - {name: t, type: box, text: {value: "turned by 90°", rotate: 90}, fill: honeydew, at: s.e + (70;0)}
+  - {name: u, type: ellipse, text: {value: "turned by 30°", rotate: 30}, fill: honeydew, at: t.e + (80;0)}
+  - {type: cap, text: "rotate: 90", at: t.s + (0;-12)}
+  - {type: cap, text: "rotate: 30", at: u.s + (0;-12)}

@@ -1,0 +1,36 @@
+# Library components with flat: true: plain colors instead of gradients
+# (top: the default look, bottom: flat)
+include: [pictureicon, heart, seal, database, chevron, cloud, bulb, globe, scroll]
+background: white
+vars:
+  names: [pictureicon, heart, seal, database, chevron, cloud, bulb, globe, scroll]
+  plain:
+    - {type: pictureicon, params: {size: 60}}
+    - {type: heart}
+    - {type: seal}
+    - {type: database}
+    - {type: chevron}
+    - {type: cloud, params: {w: 120, h: 70}}
+    - {type: bulb, params: {size: 50}}
+    - {type: globe, params: {size: 70}}
+    - {type: scroll, params: {w: 90, h: 110}}
+  flat:
+    - {type: pictureicon, params: {size: 60, flat: true}}
+    - {type: heart, params: {flat: true}}
+    - {type: seal, params: {flat: true}}
+    - {type: database, params: {flat: true}}
+    - {type: chevron, params: {flat: true}}
+    - {type: cloud, params: {w: 120, h: 70, flat: true}}
+    - {type: bulb, params: {size: 50, flat: true}}
+    - {type: globe, params: {size: 70, flat: true}}
+    - {type: scroll, params: {w: 90, h: 110, flat: true}}
+types:
+  tag: {type: text, text: {size: 11, color: dimgray}}
+elements:
+  - {type: tag, text: "default", at: (-90;0)}
+  - {type: tag, text: "flat: true", at: (-90;-160)}
+  - repeat: {var: n, index: i, values: "${names}"}
+    elements:
+      - {type: tag, text: "${n}", at: "(${i * 140};95)"}
+      - {use: "${plain[i]}", name: "a${i}", at: "(${i * 140};0)"}
+      - {use: "${flat[i]}", name: "b${i}", at: "(${i * 140};-160)"}

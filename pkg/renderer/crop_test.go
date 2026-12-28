@@ -25,7 +25,7 @@ var _ = Describe("crop", func() {
 	It("clips groups and instances to their sector and closes them", func() {
 		svg := renderString("components:\n  c:\n    elements: [{type: box, size: [80, 40]}, {type: circle, radius: 10, at: (40;20)}]\nelements:\n  - {name: i, type: c, sector: {from: 0, to: 90}}\n")
 		Expect(svg).To(MatchRegexp(`<g id="i"[^>]*>\n<g clip-path="url\(#pic-clip-1\)">\n<g`))
-		Expect(renderError("components:\n  c:\n    elements: [{type: box}]\nelements:\n  - {type: c, crop: 5, group: open}\n")).To(MatchError(ContainSubstring("crop, sector or fade and nested elements must be a closed group")))
+		Expect(renderError("components:\n  c:\n    elements: [{type: box}]\nelements:\n  - {type: c, crop: 5, group: open}\n")).To(MatchError(ContainSubstring("crop, sector, fade or blur and nested elements must be a closed group")))
 	})
 
 	It("makes the visible part the outline, or keeps the uncropped one", func() {
@@ -74,5 +74,26 @@ var _ = Describe("crop", func() {
 		Expect(svg).To(MatchRegexp(`<path d="[^"]+"[^>]* fill="none" stroke="#ff0000" stroke-width="2"`))
 		Expect(renderError("elements:\n  - {type: box, crop: {shape: outline, inset: 5}}\n")).To(MatchError(ContainSubstring("cannot have insets")))
 		Expect(renderError("elements:\n  - {type: line, from: (0;0), to: (10;0), crop: {shape: outline}}\n")).To(MatchError(ContainSubstring("closed outline")))
+	})
+})
+
+var _ = Describe("blur", func() {
+	It("blurs elements and closes groups", func() {
+		svg := renderString("elements:\n  - {name: a, type: box, blur: 4}\n  - {name: g, type: group, blur: 2, elements: [{type: box}]}\n")
+		Expect(svg).To(ContainSubstring(`<feGaussianBlur stdDeviation="2"/>`))
+		Expect(svg).To(ContainSubstring(`<feGaussianBlur stdDeviation="1"/>`))
+		Expect(svg).To(MatchRegexp(`<g id="a">\n<g filter="url\(#pic-blur-\d+\)">`))
+		Expect(renderError("elements:\n  - {type: group, blur: 2, group: open, elements: [{type: box}]}\n")).To(MatchError(ContainSubstring("fade or blur and nested elements must be a closed group")))
+		Expect(renderError("elements:\n  - {type: box, blur: -2}\n")).To(MatchError(ContainSubstring("blur must not be negative")))
+	})
+
+	It("blurs the crop region, or with invert the rest", func() {
+		svg := renderString("elements:\n  - {name: a, type: box, size: [100, 60], crop: {shape: circle, blur: 6}}\n")
+		Expect(svg).To(MatchRegexp(`<g mask="url\(#pic-mask-\d+\)"><g id="pic-smear-\d+">`))
+		Expect(svg).To(MatchRegexp(`<use href="#pic-smear-\d+" filter="url\(#pic-blur-\d+\)"/>`))
+		// the anchors stay those of the element
+		l := layoutOf("elements:\n  - {name: a, type: box, size: [100, 60], crop: {inset: 10, blur: 6, invert: true}}\n")
+		Expect(l.root.byName["a"].h).To(BeNumerically("~", 60, 1e-9))
+		Expect(renderError("elements:\n  - {type: box, crop: {blur: 0}}\n")).To(MatchError(ContainSubstring("blur must be positive")))
 	})
 })

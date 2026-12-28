@@ -1,0 +1,13 @@
+# Library component globe: a focus chooses the view showing it best: a
+# country (with showCountry: its outline) or geographic coordinates (a
+# point); the anchor focus
+include: [globe]
+background: white
+gap: 30
+elements:
+  - {name: a, type: globe, params: {size: 260, focus: germany, showCountry: true}, caption: "focus: germany, showCountry"}
+  - {name: b, type: globe, at: a.c + (320;0), params: {size: 260, focus: japan, showCountry: true}, caption: "focus: japan"}
+  - {name: c, type: globe, at: a.c + (0;-340), params: {size: 260, focus: {lat: -33.9, lon: 151.2, label: Sydney}}, caption: "focus: Sydney"}
+  - {name: d, type: globe, at: c.c + (320;0), params: {size: 260, focus: {lat: 64.1, lon: -21.9, label: Reykjavík}}, caption: "focus: Reykjavík"}
+  - {type: arrow, from: a.focus + (-90;90), to: a.focus, stroke: "1.5 black"}
+  - {type: arrow, from: c.focus + (90;90), to: c.focus, stroke: "1.5 black"}

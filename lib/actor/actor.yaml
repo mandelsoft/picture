@@ -6,7 +6,9 @@
 #     - {type: actor, params: {label: Admin, h: 40, look: {stroke: {color: steelblue}, fill: steelblue}}}
 #
 # The figure has a filled head and thick strokes with round ends; the
-# label is placed below it.
+# label is placed below it. The anchors handL, handR, footL and footR are
+# the outer points of the arms and legs (left and right as seen in the
+# picture).
 components:
   actor:
     description: a stick figure with a label
@@ -17,18 +19,27 @@ components:
     functions:
       # figure units: the figure is 150 units high
       p(v): v * h / 150
+    # the hands and feet (left and right as seen in the picture), the outer
+    # points of the strokes (the ends of the lines plus the round caps)
+    anchors:
+      handL: "(${p(-42.27)};${p(-100.74)})"
+      handR: "(${p(42.27)};${p(-100.74)})"
+      footL: "(${p(-42.09)};${p(-150.93)})"
+      footR: "(${p(42.09)};${p(-150.93)})"
     styles:
       actorLook:
         fill: black
         stroke: {color: black, cap: round, join: round}
     elements:
       - name: head
+        class: head
         type: circle
         radius: "${p(24)}"
         at: "(0;${p(-35)})"
         style: [actorLook, "${look}"]
         stroke: none
       - name: body
+        class: body
         type: path
         at: "(0;${p(-103)})"
         anchor: c

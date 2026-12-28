@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="336.935" height="129.336" viewBox="-67.25 -60.268 336.935 129.336">
-<rect x="-67.25" y="-60.268" width="336.935" height="129.336" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="933.569" height="270.683" viewBox="-67.25 -125.322 933.569 270.683">
+<rect x="-67.25" y="-125.322" width="933.569" height="270.683" fill="#ffffff"/>
 <g id="b_rotated">
 <path d="M 50 0 A 50 25 0 1 1 -50 0 A 50 25 0 1 1 50 0 Z" transform="rotate(-30)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.5"/>
 <g transform="translate(0 47.068)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">compass: rotated</tspan></text></g>
@@ -104,5 +104,157 @@
 </g>
 <g>
 <g transform="translate(161.847 -14.732)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">nw</tspan></text></g>
+</g>
+<g id="both">
+<path d="M 100 0 A 100 50 0 1 1 -100 0 A 100 50 0 1 1 100 0 Z" transform="translate(460 0) rotate(-30)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(460 86.136)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">rot. (inside) and fix. (outside)</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(435 -43.301)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(445 -25.981)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.n</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(510.272 -66.136)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(510.272 -82.136)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.n</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(503.56 -65.974)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(498.383 -46.655)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.ne</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(542.598 -55.224)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(553.912 -66.538)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.ne</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(546.603 -50)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(529.282 -40)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.e</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(550.122 -37.089)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(566.122 -37.089)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.e</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(538.915 -4.737)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(519.596 -9.913)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.se</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(522.164 15.321)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(533.478 26.635)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.se</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(485 43.301)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(475 25.981)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.s</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(409.728 66.136)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(409.728 82.136)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.s</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(416.44 65.974)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(421.617 46.655)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.sw</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(377.402 55.224)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(366.088 66.538)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.sw</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(373.397 50)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(390.718 40)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.w</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(369.878 37.089)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(353.878 37.089)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.w</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(381.085 4.737)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(400.404 9.913)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rot.nw</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(397.836 -15.321)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(386.522 -26.635)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.nw</tspan></text></g>
+</g>
+<g id="grp.e">
+<path d="M 100 0 A 100 50 0 1 1 -100 0 A 100 50 0 1 1 100 0 Z" transform="translate(760 0) rotate(-60)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1.5"/>
+</g>
+<g transform="translate(760 123.361)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">in a group rotated by 30: fix. and abs.</tspan></text></g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(770.469 -82.411)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(761.469 -98)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.n</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(797.089 -90.122)" fill="#2e8b57" stroke="none"/>
+</g>
+<g>
+<g transform="translate(797.089 -108.122)"><text font-family="sans-serif" font-size="8" fill="#2e8b57" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">abs.n</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(819.503 -77.181)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(835.092 -86.181)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.e</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(826.136 -50.272)" fill="#2e8b57" stroke="none"/>
+</g>
+<g>
+<g transform="translate(844.136 -50.272)"><text font-family="sans-serif" font-size="8" fill="#2e8b57" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">abs.e</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(749.531 82.411)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(758.531 98)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.s</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(722.911 90.122)" fill="#2e8b57" stroke="none"/>
+</g>
+<g>
+<g transform="translate(722.911 108.122)"><text font-family="sans-serif" font-size="8" fill="#2e8b57" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">abs.s</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(700.497 77.181)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(684.908 86.181)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fix.w</tspan></text></g>
+</g>
+<g>
+<path d="M 3 0 A 3 3 0 1 1 -3 0 A 3 3 0 1 1 3 0 Z" transform="translate(693.864 50.272)" fill="#2e8b57" stroke="none"/>
+</g>
+<g>
+<g transform="translate(675.864 50.272)"><text font-family="sans-serif" font-size="8" fill="#2e8b57" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">abs.w</tspan></text></g>
 </g>
 </svg>

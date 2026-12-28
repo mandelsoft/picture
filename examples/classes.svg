@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="587" height="339.202" viewBox="-126.5 -74 587 339.202">
+<defs>
+<radialGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(22.739 0 0 23.202 0 0)" cx="0" cy="0" r="1"><stop offset="0" stop-color="#c55959"/><stop offset="1" stop-color="#b22222"/></radialGradient>
+</defs>
+<rect x="-126.5" y="-74" width="587" height="339.202" fill="#ffffff"/>
+<g class="done">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(0 -46.5)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1"/>
+<g transform="translate(0 -46.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">plan</tspan></text></g>
+</g>
+<g class="warn">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(0 -0.5)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(0 -0.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">build</tspan></text></g>
+</g>
+<g class="warn note">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(0 45.5)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(0 45.5)"><text font-family="sans-serif" font-size="12" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">test (todo)</tspan></text></g>
+</g>
+<g transform="translate(0 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">classes</tspan></text></g>
+<g class="done">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(133 -46.5)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1"/>
+<g transform="translate(133 -46.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">plan</tspan></text></g>
+</g>
+<g class="warn">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(133 -0.5)" fill="none" stroke="#ff8c00" stroke-width="3"/>
+<g transform="translate(133 -0.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">build</tspan></text></g>
+</g>
+<g class="warn note">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(133 45.5)" fill="none" stroke="#ff8c00" stroke-width="3"/>
+<g transform="translate(133 45.5)"><text font-family="sans-serif" font-size="12" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">test (todo)</tspan></text></g>
+</g>
+<g transform="translate(133 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">restyle: ~warn</tspan></text></g>
+<g class="done">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(266 -46.5)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1"/>
+<g transform="translate(266 -46.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">plan</tspan></text></g>
+</g>
+<g class="warn">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(266 -0.5)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(266 -0.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">build</tspan></text></g>
+</g>
+<g class="warn note">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(266 45.5)" fill="#ffffe0" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(266 45.5)"><text font-family="sans-serif" font-size="12" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">test (todo)</tspan></text></g>
+</g>
+<g transform="translate(266 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">restyle: box~note</tspan></text></g>
+<g class="done">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(399 -46.5)" fill="#98fb98" stroke="#2e8b57" stroke-width="1"/>
+<g transform="translate(399 -46.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">plan</tspan></text></g>
+</g>
+<g class="warn">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(399 -0.5)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(399 -0.5)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">build</tspan></text></g>
+</g>
+<g class="warn note">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(399 45.5)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(399 45.5)"><text font-family="sans-serif" font-size="12" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">test (todo)</tspan></text></g>
+</g>
+<g transform="translate(399 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">restyle: .inner~done</tspan></text></g>
+<g id="scoped.w" class="warn">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(-65 124.25)" fill="none" stroke="#4169e1" stroke-width="3"/>
+<g transform="translate(-65 124.25)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">warn here</tspan></text></g>
+</g>
+<g class="done">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(65 123.75)" fill="#f0fff0" stroke="#2e8b57" stroke-width="1"/>
+<g transform="translate(65 123.75)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">plan</tspan></text></g>
+</g>
+<g class="warn">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(65 169.75)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(65 169.75)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">build</tspan></text></g>
+</g>
+<g class="warn note">
+<path d="M -50 -17 L 50 -17 L 50 17 L -50 17 L -50 -17 Z" transform="translate(65 215.75)" fill="none" stroke="#dc143c" stroke-width="3"/>
+<g transform="translate(65 215.75)"><text font-family="sans-serif" font-size="12" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="0">test (todo)</tspan></text></g>
+</g>
+<g transform="translate(0 238.25)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">classes at a group</tspan></text></g>
+<g class="ribbon">
+<path d="M 16.536 -30.696 L -7.064 34.143 L -9.731 26.736 L -16.536 30.696 L 7.064 -34.143 Z" transform="translate(247.691 203.819)" fill="#8b1a1a" stroke="#611212" stroke-width="0.8" stroke-linejoin="round"/>
+</g>
+<g class="ribbon">
+<path d="M -7.064 -34.143 L 16.536 30.696 L 9.731 26.736 L 7.064 34.143 L -16.536 -30.696 Z" transform="translate(272.309 203.819)" fill="#8b1a1a" stroke="#611212" stroke-width="0.8" stroke-linejoin="round"/>
+</g>
+<g class="wax">
+<path d="M 2.403 -22.529 A 8.368 8.368 0 0 0 7.61 -21.341 A 4.604 4.604 0 0 1 11.94 -19.255 A 8.368 8.368 0 0 0 16.116 -15.926 A 4.604 4.604 0 0 1 19.112 -12.168 A 8.368 8.368 0 0 0 21.43 -7.356 A 4.604 4.604 0 0 1 22.499 -2.67 A 8.368 8.368 0 0 0 22.499 2.67 A 4.604 4.604 0 0 1 21.43 7.356 A 8.368 8.368 0 0 0 19.112 12.168 A 4.604 4.604 0 0 1 16.116 15.926 A 8.368 8.368 0 0 0 11.94 19.255 A 4.604 4.604 0 0 1 7.61 21.341 A 8.368 8.368 0 0 0 2.403 22.529 A 4.604 4.604 0 0 1 -2.403 22.529 A 8.368 8.368 0 0 0 -7.61 21.341 A 4.604 4.604 0 0 1 -11.94 19.255 A 8.368 8.368 0 0 0 -16.116 15.926 A 4.604 4.604 0 0 1 -19.112 12.168 A 8.368 8.368 0 0 0 -21.43 7.356 A 4.604 4.604 0 0 1 -22.499 2.67 A 8.368 8.368 0 0 0 -22.499 -2.67 A 4.604 4.604 0 0 1 -21.43 -7.356 A 8.368 8.368 0 0 0 -19.112 -12.168 A 4.604 4.604 0 0 1 -16.116 -15.926 A 8.368 8.368 0 0 0 -11.94 -19.255 A 4.604 4.604 0 0 1 -7.61 -21.341 A 8.368 8.368 0 0 0 -2.403 -22.529 A 4.604 4.604 0 0 1 2.403 -22.529 Z" transform="translate(260 170)" fill="url(#pic-grad-1)" stroke="#7d1818" stroke-width="1"/>
+</g>
+<g class="ring">
+<path d="M 16.32 0 A 16.32 16.32 0 1 1 -16.32 0 A 16.32 16.32 0 1 1 16.32 0 Z" transform="translate(260 170)" fill="none" stroke="#861a1a" stroke-width="1.44"/>
+</g>
+<g transform="translate(260 243.202)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">seal</tspan></text></g>
+<g class="ribbon">
+<path d="M 16.536 -30.696 L -7.064 34.143 L -9.731 26.736 L -16.536 30.696 L 7.064 -34.143 Z" transform="translate(327.691 203.819)" fill="#000080" stroke="#611212" stroke-width="0.8" stroke-linejoin="round"/>
+</g>
+<g class="ribbon">
+<path d="M -7.064 -34.143 L 16.536 30.696 L 9.731 26.736 L 7.064 34.143 L -16.536 -30.696 Z" transform="translate(352.309 203.819)" fill="#000080" stroke="#611212" stroke-width="0.8" stroke-linejoin="round"/>
+</g>
+<g class="wax">
+<path d="M 2.403 -22.529 A 8.368 8.368 0 0 0 7.61 -21.341 A 4.604 4.604 0 0 1 11.94 -19.255 A 8.368 8.368 0 0 0 16.116 -15.926 A 4.604 4.604 0 0 1 19.112 -12.168 A 8.368 8.368 0 0 0 21.43 -7.356 A 4.604 4.604 0 0 1 22.499 -2.67 A 8.368 8.368 0 0 0 22.499 2.67 A 4.604 4.604 0 0 1 21.43 7.356 A 8.368 8.368 0 0 0 19.112 12.168 A 4.604 4.604 0 0 1 16.116 15.926 A 8.368 8.368 0 0 0 11.94 19.255 A 4.604 4.604 0 0 1 7.61 21.341 A 8.368 8.368 0 0 0 2.403 22.529 A 4.604 4.604 0 0 1 -2.403 22.529 A 8.368 8.368 0 0 0 -7.61 21.341 A 4.604 4.604 0 0 1 -11.94 19.255 A 8.368 8.368 0 0 0 -16.116 15.926 A 4.604 4.604 0 0 1 -19.112 12.168 A 8.368 8.368 0 0 0 -21.43 7.356 A 4.604 4.604 0 0 1 -22.499 2.67 A 8.368 8.368 0 0 0 -22.499 -2.67 A 4.604 4.604 0 0 1 -21.43 -7.356 A 8.368 8.368 0 0 0 -19.112 -12.168 A 4.604 4.604 0 0 1 -16.116 -15.926 A 8.368 8.368 0 0 0 -11.94 -19.255 A 4.604 4.604 0 0 1 -7.61 -21.341 A 8.368 8.368 0 0 0 -2.403 -22.529 A 4.604 4.604 0 0 1 2.403 -22.529 Z" transform="translate(340 170)" fill="url(#pic-grad-1)" stroke="#7d1818" stroke-width="1"/>
+</g>
+<g class="ring">
+<path d="M 16.32 0 A 16.32 16.32 0 1 1 -16.32 0 A 16.32 16.32 0 1 1 16.32 0 Z" transform="translate(340 170)" fill="none" stroke="#ffd700" stroke-width="1.44"/>
+</g>
+<g transform="translate(340 243.202)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">~ribbon, ~ring</tspan></text></g>
+</svg>

@@ -28,10 +28,12 @@ import (
 	_ "github.com/mandelsoft/picture/pkg/backends/svg"
 
 	// the frontends
+	"github.com/mandelsoft/picture/internal/gogen"
 	_ "github.com/mandelsoft/picture/pkg/frontends/json"
 	_ "github.com/mandelsoft/picture/pkg/frontends/pic"
 	_ "github.com/mandelsoft/picture/pkg/frontends/pptx"
 	_ "github.com/mandelsoft/picture/pkg/frontends/yaml"
+	yamlfe "github.com/mandelsoft/picture/pkg/frontends/yaml"
 )
 
 const (
@@ -60,18 +62,80 @@ type output struct {
 type target struct {
 	backend  backends.Backend
 	frontend frontends.Frontend
+	golang   bool // Go code: a component
 }
 
 func (t target) format() registry.Format {
-	if t.backend != nil {
+	switch {
+	case t.backend != nil:
 		return t.backend
+	case t.golang:
+		return goFormat{}
 	}
 	return t.frontend
 }
 
+// goFormat is the output format go: the description as a Go component
+// (package composer), to be composed further.
+type goFormat struct{}
+
+func (goFormat) Name() string         { return "go" }
+func (goFormat) Extensions() []string { return []string{".go"} }
+
+// goOptions are the options of the output format go.
+var goOptions = []registry.Option{
+	{Name: "package", Usage: "the package of the Go code (default: the name of the directory of the output file)"},
+	{Name: "name", Usage: "the name of the component (for a description of components: of the function defining them; default: the name of the output file, else of the input file)"},
+	{Name: "outline", Usage: "the element whose outline is the outline of the instances"},
+}
+
+// goComponent translates a description into a Go component.
+func goComponent(data []byte, in frontends.Frontend, o output, args []string, settings map[string]string) ([]byte, error) {
+	for k := range settings {
+		if k != "package" && k != "name" && k != "outline" {
+			return nil, fmt.Errorf("unknown option %q of the output format go (package, name, outline)", k)
+		}
+	}
+	n, err := frontends.ToYAML(in, data, o.inputSettings)
+	if err != nil {
+		return nil, err
+	}
+	src, err := yamlfe.Frontend.FromYAML(n)
+	if err != nil {
+		return nil, err
+	}
+	base := func(f string) string { return strings.TrimSuffix(filepath.Base(f), filepath.Ext(f)) }
+	co := gogen.ComponentOptions{Package: settings["package"], Name: settings["name"], Outline: settings["outline"]}
+	if len(args) == 1 {
+		co.Source = filepath.Base(args[0])
+	}
+	if co.Name == "" {
+		switch {
+		case o.file != "" && o.file != "-":
+			co.Name = base(o.file)
+		case len(args) == 1:
+			co.Name = base(args[0])
+		default:
+			return nil, fmt.Errorf("the name of the component is required (-O name=...)")
+		}
+	}
+	if co.Package == "" {
+		dir := "."
+		if o.file != "" && o.file != "-" {
+			dir = filepath.Dir(o.file)
+		}
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return nil, err
+		}
+		co.Package = strings.ReplaceAll(filepath.Base(abs), "-", "_")
+	}
+	return gogen.Component(src, co)
+}
+
 func main() {
 	var o output
-	outputs := strings.Join(append(backends.Names(), frontends.Names()...), "|")
+	outputs := strings.Join(append(append(backends.Names(), frontends.Names()...), "go"), "|")
 	inputs := strings.Join(frontends.Names(), "|")
 	flag.StringVar(&o.file, "o", "", "output file ('-' for stdout; default: input file with the extension of the format, stdout for stdin)")
 	flag.StringVar(&o.format, "format", "", fmt.Sprintf("output format: a backend %s, or a description format %s to convert the description (default: by the extension of the output file, else %s)",
@@ -155,6 +219,20 @@ func run(args []string, o output, opts backends.Options) error {
 	if o.resolve && out.frontend == nil {
 		return fmt.Errorf("-resolve is only possible for the conversion into a description format (%s)", strings.Join(frontends.Names(), ", "))
 	}
+	if out.golang {
+		result, err := goComponent(data, in, o, args, opts.Settings)
+		if err != nil {
+			if len(args) == 1 {
+				spec.SetFile(err, args[0])
+			}
+			return err
+		}
+		if o.file == "-" {
+			_, err = os.Stdout.Write(result)
+			return err
+		}
+		return os.WriteFile(o.file, result, 0o644)
+	}
 	if out.frontend != nil && len(opts.Settings) > 0 {
 		return fmt.Errorf("backend options (-O) are not used for the conversion to %s", out.frontend.Name())
 	}
@@ -210,6 +288,7 @@ func printOptions() {
 		b, _ := backends.Lookup(n)
 		printOptionList("backend", n, "-O", backends.OptionsOf(b))
 	}
+	printOptionList("output format", "go", "-O", goOptions)
 }
 
 func printOptionList(kind, name, flag string, opts []registry.Option) {
@@ -242,6 +321,9 @@ func inputFormat(o output, args []string) (frontends.Frontend, error) {
 
 // lookupTarget returns the backend or frontend of a name or extension.
 func lookupTarget(name string) (target, bool) {
+	if name == "go" {
+		return target{golang: true}, true
+	}
 	if b, ok := backends.Lookup(name); ok {
 		return target{backend: b}, true
 	}

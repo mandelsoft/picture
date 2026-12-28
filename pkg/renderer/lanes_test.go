@@ -277,8 +277,8 @@ elements:
 elements:
   - {name: a, type: box}
   - {name: b, type: box, at: 100;0}
-  - {from: a.e, to: b.w, bend: 30%}
-`)).To(MatchError(ContainSubstring("bend is only possible")))
+  - {from: a.e, to: b.w, bend: 30%, via: [(50;40)]}
+`)).To(MatchError(ContainSubstring("bend is not possible with via")))
 		Expect(renderError(`
 elements:
   - {name: a, type: box}

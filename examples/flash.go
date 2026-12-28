@@ -12,7 +12,9 @@ func init() { descriptions.Register("examples", "Flash", Flash) }
 // Flash lines (route: flash, also lightning): each segment of the line as
 // a zigzag like a lightning; bend gives the amplitude (a number or a
 // percentage of the length of the segment, default 15%). Flash lines can
-// have line ends, be block arrows and branch.
+// have line ends, be block arrows and branch. flash: true (or an amplitude)
+// turns any routed line into a single lightning bolt, also an arc; width
+// gives the distance of its corners along the line.
 //
 // Flash composes flash.yaml.
 func Flash() *composer.Document {
@@ -20,8 +22,11 @@ func Flash() *composer.Document {
 	d.Background("white")
 	t1 := composer.TypeOf[*composer.Rect](d, "node", "box")
 	t1.Spec().Size(60, 30).Fill("aliceblue").Stroke("1 steelblue")
+	t2 := composer.TypeOf[*composer.TextBox](d, "note")
+	t2.Spec().Text(map[string]any{"size": 10, "color": "gray"})
 
-	t1.In(d, "a").Text("A")
+	t2.In(d).Text("route: flash (each segment)").At(d.Pt("(180;45)"))
+	t1.In(d, "a").Text("A").At(d.Pt("(0;0)"))
 	t1.In(d, "b").Text("B").At(d.Pt("a.c + (180;-60)"))
 	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("b.*")).Set(composer.FieldRoute, "flash").Stroke("1.5 darkorange")
 	t1.In(d, "c").Text("C").At(d.Pt("a.c + (0;-140)"))
@@ -31,5 +36,20 @@ func Flash() *composer.Document {
 	t1.In(d, "f").Text("F").At(d.Pt("e.c + (-70;-120)"))
 	t1.In(d, "g").Text("G").At(d.Pt("e.c + (70;-120)"))
 	d.ArrowLine().From(d.Pt("e.*")).To(d.Pt("f.*"), d.Pt("g.*")).Set(composer.FieldRoute, "flash").Set(composer.FieldBend, 8)
+	// flash: one lightning bolt along a routed line, also an arc or a curve
+	t1.In(d, "h").Text("H").At(d.Pt("c.c + (0;-130)"))
+	t2.In(d).Text("flash: true (one bolt along the line)").At(d.Pt("h.c + (180;45)"))
+	t1.In(d, "i").Text("I").At(d.Pt("h.c + (180;0)"))
+	d.ArrowLine().From(d.Pt("h.*")).To(d.Pt("i.*")).Set(composer.FieldRoute, "arc").Set(composer.FieldBend, composer.Percent(-35)).Flash().Stroke("2 crimson")
+	t1.In(d, "j").Text("J").At(d.Pt("i.c + (160;0)"))
+	d.ArrowLine().From(d.Pt("i.s")).Via(d.Pt("j.s + (-40;-40)")).To(d.Pt("j.s")).Set(composer.FieldRoute, "curved").Flash(8).Stroke("2 purple")
+	// the distance of the corners along the line: default 5%, wider ones
+	t1.In(d, "k").Text("K").At(d.Pt("h.c + (0;-130)"))
+	t1.In(d, "l").Text("L").At(d.Pt("k.c + (180;0)"))
+	d.ArrowLine("x1").From(d.Pt("k.*")).To(d.Pt("l.*")).Flash().Stroke("2 seagreen")
+	t2.In(d).Text("flash: true").At(d.Pt("x1.c + (0;-26)"))
+	t1.In(d, "m").Text("M").At(d.Pt("l.c + (160;0)"))
+	d.ArrowLine("x2").From(d.Pt("l.*")).To(d.Pt("m.*")).Flash(map[string]any{"amplitude": "15%", "width": composer.Percent(25)}).Stroke("2 seagreen")
+	t2.In(d).Text("{amplitude: 15%, width: 25%}").At(d.Pt("x2.c + (0;-26)"))
 	return d
 }

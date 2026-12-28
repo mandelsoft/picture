@@ -1,24 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="473.062" height="115.04" viewBox="-58.906 -43.62 473.062 115.04">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060.75" height="175" viewBox="-70 -67.343 1060.75 175">
 <defs>
-<radialGradient id="pic-grad-1" cx="0.4" cy="0.4" r="0.5"><stop offset="0" stop-color="#ffc0cb"/><stop offset="1" stop-color="#dc143c"/></radialGradient>
+<radialGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(60 0 0 54 -12 -10.8)" cx="0" cy="0" r="1"><stop offset="0" stop-color="#ffc0cb"/><stop offset="1" stop-color="#dc143c"/></radialGradient>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="-50"><stop offset="0" stop-color="#4682b4"/><stop offset="1" stop-color="#000080"/></linearGradient>
 </defs>
-<rect x="-58.906" y="-43.62" width="473.062" height="115.04" fill="#ffffff"/>
+<rect x="-70" y="-67.343" width="1060.75" height="175" fill="#ffffff"/>
 <g id="heart">
-<path d="M 0 39.145 C -10 29.145 -34.5 17.445 -44.5 0.145 C -51.802 -12.134 -47.83 -28.005 -35.604 -35.395 C -23.377 -42.786 -7.478 -38.928 0 -26.755 C 7.478 -38.928 23.377 -42.786 35.604 -35.395 C 47.83 -28.005 51.802 -12.134 44.5 0.145 C 34.5 17.445 10 29.145 0 39.145 Z" transform="translate(0 6.275)" fill="url(#pic-grad-1)" stroke="#8b0000" stroke-width="1.5"/>
-<g transform="translate(0 49.42)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">C and A</tspan></text></g>
+<path d="M 0 54 C -12.46 40.205 -42.985 24.065 -55.445 0.2 C -64.543 -16.739 -59.594 -38.632 -44.36 -48.827 C -29.127 -59.023 -9.318 -53.7 0 -36.908 C 9.318 -53.7 29.127 -59.023 44.36 -48.827 C 59.594 -38.632 64.543 -16.739 55.445 0.2 C 42.985 24.065 12.46 40.205 0 54 Z" transform="translate(0 8.657)" fill="url(#pic-grad-1)" stroke="none"/>
+<g transform="translate(0 66.657)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">C and A</tspan></text></g>
 </g>
 <g id="wave">
-<path d="M -60 -2.5 C -46.667 -22.5 -33.333 -22.5 -20 -2.5 C -6.667 17.5 6.667 17.5 20 -2.5 C 33.333 -22.5 46.667 -22.5 60 -2.5 L 60 17.5 L -60 17.5 Z" transform="translate(133.156 6.275)" fill="#87cefa" stroke="#000000" stroke-width="1"/>
-<g transform="translate(133.156 27.775)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">Q and T</tspan></text></g>
+<path d="M -75 -4.429 C -58.333 -39.857 -41.667 -39.857 -25 -4.429 C -8.333 31 8.333 31 25 -4.429 C 41.667 -39.857 58.333 -39.857 75 -4.429 L 75 31 L -75 31 Z" transform="translate(170 8.657)" fill="#87cefa" stroke="#000000" stroke-width="1"/>
+<g transform="translate(170 43.657)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">Q and T</tspan></text></g>
 </g>
 <g id="drop">
-<path d="M 0 -30 C 6.667 -15.882 20 -5.294 20 8.824 C 20 20.519 11.046 30 0 30 C -11.046 30 -20 20.519 -20 8.824 C -20 -5.294 -6.667 -15.882 0 -30 Z" transform="translate(238.156 6.275)" fill="#4682b4" stroke="#000000" stroke-width="1"/>
-<g transform="translate(238.156 11.302)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">size</tspan></text></g>
-<g transform="translate(238.156 40.275)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">scaled by size</tspan></text></g>
+<path d="M 0 -45 C 10 -23.824 30 -7.941 30 13.235 C 30 30.778 16.569 45 0 45 C -16.569 45 -30 30.778 -30 13.235 C -30 -7.941 -10 -23.824 0 -45 Z" transform="translate(310 8.657)" fill="#4682b4" stroke="#000000" stroke-width="1"/>
+<g transform="translate(310 16.197)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">size</tspan></text></g>
+<g transform="translate(310 57.657)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">scaled by size</tspan></text></g>
 </g>
 <g id="open">
-<path d="M -60 9.227 C -40 -30.773 -20 49.227 0 9.227 C 20 -30.773 40 -30.773 60 9.227" transform="translate(343.156 6.275)" fill="none" stroke="#2e8b57" stroke-width="2"/>
-<g transform="translate(343.156 31.048)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">open path</tspan></text></g>
+<path d="M -75 22.211 C -50 -74.07 -25 118.491 0 22.211 C 25 -74.07 50 -74.07 75 22.211" transform="translate(450 8.657)" fill="none" stroke="#2e8b57" stroke-width="2.5"/>
+<g transform="translate(450 62.657)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">open path</tspan></text></g>
+</g>
+<g id="shield">
+<path d="M -50 -50 L 50 -50 L 50 -6.25 C 50 25 18.75 41.25 0 50 C -18.75 41.25 -50 25 -50 -6.25 Z" transform="translate(610 8.657)" fill="url(#pic-grad-2)" stroke="#ffd700" stroke-width="2"/>
+<g transform="translate(610 1.212)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">L and C</tspan></text></g>
+<g transform="translate(610 -45.343)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-6">corners and curves, anchor tip</tspan></text></g>
+</g>
+<g id="pipe">
+<path d="M -70 -35 L -19.091 -35 C -6.364 -35 0 -28 0 -14 L 0 21 C 0 28.732 5.698 35 12.727 35 C 19.756 35 25.455 28.732 25.455 21 L 25.455 -35 L 70 7" transform="translate(765 8.657)" fill="none" stroke="#ff8c00" stroke-width="3"/>
+<g transform="translate(765 47.657)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">open, mixed</tspan></text></g>
+</g>
+<g id="zigzag">
+<path d="M -55 13.333 L -33 -40 L -11 13.333 L 11 -40 L 33 13.333 L 55 -40 L 55 40 L -55 40 Z" transform="translate(925 8.657)" fill="#f0e68c" stroke="#b8860b" stroke-width="1.5"/>
+<g transform="translate(925 52.657)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">relative: l, v, h, z</tspan></text></g>
+</g>
+<g>
+<path d="M 4 0 A 4 4 0 1 1 -4 0 A 4 4 0 1 1 4 0 Z" transform="translate(610 58.657)" fill="#ffd700" stroke="#000080" stroke-width="1"/>
+</g>
+<g>
+<g><path d="M 644 80.657 L 622.384 66.67" fill="none" stroke="#000080" stroke-width="1.5"/>
+<path d="M 614.198 61.373 L 621.017 70.162 L 625.01 63.992 Z" fill="#000080"/>
+</g>
+</g>
+<g>
+<g transform="translate(646 88.657)"><text font-family="sans-serif" font-size="10" fill="#000080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">shield.tip</tspan></text></g>
 </g>
 </svg>

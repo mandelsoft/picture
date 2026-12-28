@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540.356" height="101.949" viewBox="-50.5 -43.475 540.356 101.949">
 <defs>
 <filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-72.5" y="-65.475" width="584.356" height="145.949" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="pic-grad-2" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#b0c4de"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="-50" y1="0" x2="50" y2="0"><stop offset="0" stop-color="#b0c4de"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
 <pattern id="pic-pattern-3" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1z" fill="#4682b4" shape-rendering="crispEdges"/></pattern>
 </defs>
 <rect x="-50.5" y="-43.475" width="540.356" height="101.949" fill="#ffffff"/>

@@ -137,10 +137,10 @@ func colorAt(stops []Stop, t float64) Stop {
 	return stops[len(stops)-1]
 }
 
-// conic creates a conic gradient as pattern of wedges around the center.
-// box is the painted box in user space (nil: the bounding box of the
-// element, the angles are relative to it).
-func (r *renderer) conic(g *spec.Gradient, stops []Stop, box *geom.Rect) string {
+// conic creates a conic gradient as pattern of wedges around the center c
+// (in the coordinates of box). box is the painted box in user space (nil: the
+// bounding box of the element, c in fractions of it).
+func (r *renderer) conic(g *spec.Gradient, stops []Stop, box *geom.Rect, cv geom.Vec) string {
 	var b strings.Builder
 	unit := box == nil
 	bb := geom.Rect{Min: geom.Vec{}, Max: geom.Vec{X: 1, Y: 1}, Valid: true}
@@ -151,12 +151,8 @@ func (r *renderer) conic(g *spec.Gradient, stops []Stop, box *geom.Rect) string 
 		fmt.Fprintf(&b, `<pattern id="@ID@" patternUnits="userSpaceOnUse" x="%s" y="%s" width="%s" height="%s">`,
 			n(bb.Min.X), n(bb.Min.Y), n(bb.Width()), n(bb.Height()))
 	}
-	cx, cy := 0.5, 0.5
-	if g.Center != nil {
-		cx, cy = g.Center.X, 1-g.Center.Y
-	}
 	// the content of the pattern is relative to the tile
-	c := geom.Vec{X: cx * bb.Width(), Y: cy * bb.Height()}
+	c := cv.Sub(bb.Min)
 	rad := 2 * math.Hypot(bb.Width(), bb.Height())
 	// the intervals: between the stops, smooth parts divided into 2°
 	var ts []float64
@@ -197,4 +193,150 @@ func (r *renderer) conic(g *spec.Gradient, stops []Stop, box *geom.Rect) string 
 
 func sameColor(a, b Stop) bool {
 	return a.Color.R == b.Color.R && a.Color.G == b.Color.G && a.Color.B == b.Color.B && a.Opacity == b.Opacity
+}
+
+// gradientFrame creates a gradient painted in the box like a gradient in
+// the bounding box of an element (objectBoundingBox: the geometry relative
+// to the box, radial gradients elliptic), but also beyond it (masks of
+// fades and blurs cover more than the element): the gradient keeps the
+// values of its ends beyond the box, conic gradients cover pad around it.
+func (r *renderer) gradientFrame(g *spec.Gradient, box geom.Rect, pad float64, nd *node) (string, error) {
+	stops, err := gradientStops(g)
+	if err != nil {
+		return "", err
+	}
+	typ, err := gradientType(g)
+	if err != nil {
+		return "", err
+	}
+	w, h := math.Max(box.Width(), 1e-6), math.Max(box.Height(), 1e-6)
+	box.Max = box.Min.Add(geom.Vec{X: w, Y: h})
+	if typ == "conic" {
+		// the pattern covers the padded box, the center stays
+		c, _, _, _, err := gradientGeometry(g, box, nd)
+		if err != nil {
+			return "", err
+		}
+		e := box.Expand(pad)
+		return r.conic(g, stops, &e, c), nil
+	}
+	var b strings.Builder
+	var end string
+	switch typ {
+	case "radial":
+		c, fo, rx, ry, err := gradientGeometry(g, box, nd)
+		if err != nil {
+			return "", err
+		}
+		b.WriteString(radialHead(c, fo, rx, ry, ` gradientUnits="userSpaceOnUse"`))
+		end = "</radialGradient>\n"
+	default:
+		units := fmt.Sprintf(` gradientUnits="userSpaceOnUse" gradientTransform="matrix(%s 0 0 %s %s %s)"`, n(w), n(h), n(box.Min.X), n(box.Min.Y))
+		d := geom.Dir(g.Angle.Degrees())
+		fmt.Fprintf(&b, `<linearGradient id="@ID@"%s x1="%s" y1="%s" x2="%s" y2="%s">`, units, n(0.5-d.X/2), n(0.5-d.Y/2), n(0.5+d.X/2), n(0.5+d.Y/2))
+		end = "</linearGradient>\n"
+	}
+	for _, s := range stops {
+		fmt.Fprintf(&b, `<stop offset="%s" stop-color="%s"%s/>`, n(s.Offset), s.Color.Hex(), opacityAttr("stop-opacity", s.Opacity))
+	}
+	b.WriteString(end)
+	return r.def("grad", b.String()), nil
+}
+
+// radialHead returns the start tag of a radial gradient with the center c,
+// the focus fo and the radii rx, ry (in the coordinates of the units).
+func radialHead(c, fo geom.Vec, rx, ry float64, units string) string {
+	rx, ry = math.Max(rx, 1e-6), math.Max(ry, 1e-6)
+	s := fmt.Sprintf(`<radialGradient id="@ID@"%s gradientTransform="matrix(%s 0 0 %s %s %s)" cx="0" cy="0" r="1"`, units, n(rx), n(ry), n(c.X), n(c.Y))
+	if fo != c {
+		s += fmt.Sprintf(` fx="%s" fy="%s"`, n((fo.X-c.X)/rx), n((fo.Y-c.Y)/ry))
+	}
+	return s + ">"
+}
+
+// gradientGeometry returns the center, the focus and the radii of a radial
+// or conic gradient in the coordinates of box (y down): fractions of the
+// box, anchors of the element nd (nil: anchors are not possible), the radius
+// a length or a percentage of the box.
+func gradientGeometry(g *spec.Gradient, box geom.Rect, nd *node) (c, fo geom.Vec, rx, ry float64, err error) {
+	w, h := box.Width(), box.Height()
+	pt := func(p *spec.GradientPoint, def geom.Vec, what string) (geom.Vec, error) {
+		switch {
+		case p == nil:
+			return def, nil
+		case p.Anchor != "":
+			if nd == nil {
+				return geom.Vec{}, fmt.Errorf("gradient: %s: anchors (%s) are only possible for elements, not for texts", what, p.Anchor)
+			}
+			return nd.gradientAnchor(p.Anchor)
+		case p.Frac != nil:
+			return geom.Vec{X: box.Min.X + p.Frac.X*w, Y: box.Min.Y + (1-p.Frac.Y)*h}, nil
+		}
+		return def, nil
+	}
+	if c, err = pt(g.Center, box.Min.Add(geom.Vec{X: w / 2, Y: h / 2}), "center"); err != nil {
+		return
+	}
+	if fo, err = pt(g.Focus, c, "focus"); err != nil {
+		return
+	}
+	rx, ry = w/2, h/2
+	if l := g.Radius; l != nil {
+		if l.Relative {
+			fr := spec.LengthOf(l, 0.5, 1)
+			rx, ry = fr*w, fr*h
+		} else {
+			rx = spec.LengthOf(l, 0, 0)
+			ry = rx
+		}
+		if rx <= 0 {
+			err = fmt.Errorf("gradient: radius must be positive")
+		}
+	}
+	return
+}
+
+// fadeGradient returns the gradient of the opacities of a fade (white
+// stops), with the geometry of the fade.
+func fadeGradient(f *spec.Fade, mode string) (*spec.Gradient, error) {
+	stops, err := fadeStops(f)
+	if err != nil {
+		return nil, err
+	}
+	if mode == "linear" && f.Centered != nil && *f.Centered {
+		// from the middle to both ends
+		var cs []Stop
+		for i := len(stops) - 1; i >= 0; i-- {
+			s := stops[i]
+			s.Offset = 0.5 - s.Offset/2
+			cs = append(cs, s)
+		}
+		for _, s := range stops {
+			s.Offset = 0.5 + s.Offset/2
+			cs = append(cs, s)
+		}
+		stops = cs
+	}
+	g := &spec.Gradient{Type: mode, Center: f.Center, Radius: f.Radius, Focus: f.Focus, Steps: f.Steps, Blend: f.Blend, Cyclic: f.Cyclic}
+	if f.Angle != nil {
+		g.Angle = *f.Angle
+	}
+	if f.Cyclic != nil && *f.Cyclic && len(stops) > 1 {
+		// default offsets (evenly spaced): leave room for the return to the
+		// first stop
+		even := true
+		for i, st := range stops {
+			even = even && math.Abs(st.Offset-float64(i)/float64(len(stops)-1)) < 1e-9
+		}
+		if even {
+			for i := range stops {
+				stops[i].Offset = float64(i) / float64(len(stops))
+			}
+		}
+	}
+	for _, s := range stops {
+		o, op := s.Offset, s.Opacity
+		g.Stops = append(g.Stops, spec.Stop{Offset: &o, Color: "white", Opacity: &op})
+	}
+	return g, nil
 }

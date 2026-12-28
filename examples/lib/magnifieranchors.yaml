@@ -1,0 +1,23 @@
+# Library component magnifier: the anchors of an instance (red: the compass
+# anchors on the outline of the lens and c; blue: lens and grip)
+include: [magnifier]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: "1 white"}
+  tag: {type: text, text: {size: 8, color: crimson}}
+  omark: {type: circle, radius: 2.5, fill: royalblue, stroke: "1 white"}
+  otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
+elements:
+  - {name: x, type: magnifier, params: {w: 110, handle: turned}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: tag, text: c, at: x.c + (8;0)}
+  - {type: omark, at: x.lens}
+  - {type: otag, text: lens, at: x.lens + (-16;-8)}
+  - {type: omark, at: x.grip}
+  - {type: otag, text: grip, at: x.grip + (18;0)}

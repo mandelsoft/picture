@@ -17,7 +17,36 @@ const QualifierSeparator = ":"
 // using their local names. Styles named like built-in element types stay
 // the defaults of these types, variables and functions keep their names.
 func qualify(doc *yaml.Node, q string) *yaml.Node {
-	qz := &qualifier{prefix: q + QualifierSeparator, styles: map[string]bool{}, types: map[string]bool{}, fonts: map[string]bool{}}
+	qz := newQualifier(q, doc)
+	res := &yaml.Node{Kind: yaml.MappingNode, Tag: doc.Tag, Line: doc.Line, Column: doc.Column}
+	for i := 0; i+1 < len(doc.Content); i += 2 {
+		k, v := doc.Content[i], doc.Content[i+1]
+		switch k.Value {
+		case "styles":
+			v = qz.definitions(v, qz.styles, nil)
+		case "types":
+			v = qz.definitions(v, qz.types, nil)
+		case "classes":
+			v = qz.definitions(v, qz.classes, nil)
+		case "components":
+			v = qz.definitions(v, qz.types, qz.component)
+		case "fonts":
+			v = qz.definitions(v, qz.fonts, func(n *yaml.Node) *yaml.Node { return n })
+		}
+		res.Content = append(res.Content, k, v)
+	}
+	return res
+}
+
+// newQualifier returns the qualifier of the definitions of a document
+// mapping (or a scope) with the prefix q:.
+func newQualifier(q string, doc *yaml.Node) *qualifier {
+	qz := &qualifier{prefix: q + QualifierSeparator, styles: map[string]bool{}, types: map[string]bool{}, fonts: map[string]bool{}, classes: map[string]bool{}}
+	if c := mapGet(doc, "classes"); c != nil && c.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(c.Content); i += 2 {
+			qz.classes[c.Content[i].Value] = true
+		}
+	}
 	if s := mapGet(doc, "styles"); s != nil && s.Kind == yaml.MappingNode {
 		for i := 0; i+1 < len(s.Content); i += 2 {
 			if k := s.Content[i].Value; !IsElementType(k) {
@@ -40,27 +69,12 @@ func qualify(doc *yaml.Node, q string) *yaml.Node {
 			qz.fonts[f.Content[i].Value] = true
 		}
 	}
-	res := &yaml.Node{Kind: yaml.MappingNode, Tag: doc.Tag, Line: doc.Line, Column: doc.Column}
-	for i := 0; i+1 < len(doc.Content); i += 2 {
-		k, v := doc.Content[i], doc.Content[i+1]
-		switch k.Value {
-		case "styles":
-			v = qz.definitions(v, qz.styles, nil)
-		case "types":
-			v = qz.definitions(v, qz.types, nil)
-		case "components":
-			v = qz.definitions(v, qz.types, qz.component)
-		case "fonts":
-			v = qz.definitions(v, qz.fonts, func(n *yaml.Node) *yaml.Node { return n })
-		}
-		res.Content = append(res.Content, k, v)
-	}
-	return res
+	return qz
 }
 
 type qualifier struct {
-	prefix               string
-	styles, types, fonts map[string]bool
+	prefix                        string
+	styles, types, fonts, classes map[string]bool
 }
 
 func (q *qualifier) name(n string) string { return q.prefix + n }
@@ -178,6 +192,10 @@ func (q *qualifier) walk(n *yaml.Node, hidden map[string]bool) *yaml.Node {
 				v = q.scalar(v, func(s string) bool { return q.types[s] && !hidden[typePrefix+s] })
 			case "style":
 				v = q.styleRefs(v, hidden)
+			case "class":
+				v = q.classValue(v)
+			case "restyle":
+				v = q.restyle(v, hidden)
 			case "font":
 				if v.Kind == yaml.ScalarNode {
 					v = q.scalar(v, func(s string) bool { return q.fonts[s] })

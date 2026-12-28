@@ -39,7 +39,7 @@ var (
 	// documentKeys are the settings of the document.
 	documentKeys = fieldNames(spec.Document{}, "elements", "components")
 	// componentKeys are the settings of a component body.
-	componentKeys = map[string]bool{"outline": true, "flow": true, "gap": true, "anchors": true, "restyle": true, "description": true, "styles": true, "types": true}
+	componentKeys = map[string]bool{"outline": true, "anchorsOf": true, "private": true, "anchor": true, "ends": true, "flow": true, "gap": true, "anchors": true, "restyle": true, "description": true, "styles": true, "types": true}
 	// listKeys are attributes taking a list: given as comma separated values.
 	listKeys = map[string]bool{"via": true, "around": true}
 	arrows   = map[string]string{"->": "end", "<-": "start", "<->": "both"}
@@ -60,6 +60,9 @@ const (
 	ctxGraph
 	// ctxList is the block of a list of elements (key [ statements ])
 	ctxList
+	// ctxScope is the block of a scope (scope name [ statements ]): like
+	// the document, with components
+	ctxScope
 )
 
 // body collects the content of a document, component, group or repeat.
@@ -327,23 +330,30 @@ func (p *parser) statement(ctx context, closer string, b *body) error {
 			return p.function(closer, b)
 		case "style":
 			// style name: element (otherwise style is an attribute of an element)
-			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph) &&
+			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph || ctx == ctxScope) &&
 				(n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
 				return p.style(closer, b, &b.styles)
 			}
 		case "type":
 			// type name: element (otherwise type is an attribute of an element)
-			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph) &&
+			if n := p.peekAt(1); (ctx == ctxDocument || ctx == ctxComponent || ctx == ctxGroup || ctx == ctxGraph || ctx == ctxScope) &&
 				(n.kind == tWord || n.kind == tString) && p.is(p.peekAt(2), ":") {
 				return p.style(closer, b, &b.types)
 			}
 		case "component":
-			if ctx != ctxDocument {
-				return p.errorf(t.start, "components can only be declared at the top level")
+			if ctx != ctxDocument && ctx != ctxScope {
+				return p.errorf(t.start, "components can only be declared at the top level and in scopes")
 			}
 			return p.component(b)
 		case "repeat":
 			e, err := p.repeat("")
+			if err != nil {
+				return err
+			}
+			p.addElement(b, e)
+			return nil
+		case "if":
+			e, err := p.cond()
 			if err != nil {
 				return err
 			}
@@ -395,6 +405,24 @@ func (p *parser) element(closer string, name *token) (*yaml.Node, error) {
 		p.advance()
 		typ = t.text
 		m.Content = append(m.Content, p.key("type", t), p.node(yaml.ScalarNode, "!!str", t.text, t))
+	}
+	if t := p.peek(); (typ == "scope" || typ == "union" || typ == "cut" || typ == "intersection") && p.is(t, "[") {
+		p.advance()
+		ctx := ctxGroup
+		if typ == "scope" {
+			ctx = ctxScope
+		}
+		b, err := p.statements(ctx, "]")
+		if err != nil {
+			return nil, err
+		}
+		if _, err := p.expect("]"); err != nil {
+			return nil, err
+		}
+		if b.elements == nil {
+			b.elements = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
+		}
+		b.mapping(m)
 	}
 	if t := p.peek(); (typ == "align" || typ == "table" || typ == "tree" || typ == "graph") && p.is(t, "[") {
 		if err := p.arranged(typ, m); err != nil {
@@ -984,6 +1012,69 @@ func (p *parser) repeat(kind string) (*yaml.Node, error) {
 		elems = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
 	}
 	e.Content = append(e.Content, scalar("elements", e.Line, e.Column), elems)
+	return e, nil
+}
+
+// cond parses a conditional element:
+//
+//	if cond { statements } [else { statements }]
+//
+// The variables and functions of both blocks are those of the conditional
+// element.
+func (p *parser) cond() (*yaml.Node, error) {
+	kw := p.advance()
+	e := p.node(yaml.MappingNode, "!!map", "", kw)
+	c, err := p.specValue()
+	if err != nil {
+		return nil, err
+	}
+	e.Content = append(e.Content, p.key("if", kw), c)
+	var vars, funcs *yaml.Node
+	merge := func(dst **yaml.Node, src *yaml.Node) {
+		if src == nil {
+			return
+		}
+		if *dst == nil {
+			*dst = src
+			return
+		}
+		(*dst).Content = append((*dst).Content, src.Content...)
+	}
+	var branches []*yaml.Node
+	for i, k := range []string{"then", "else"} {
+		if i == 1 {
+			t := p.peek()
+			if !(t.kind == tWord && t.text == "else") {
+				break
+			}
+			p.advance()
+		}
+		open, err := p.expect("{")
+		if err != nil {
+			return nil, err
+		}
+		b, err := p.statements(ctxRepeat, "}")
+		if err != nil {
+			return nil, err
+		}
+		if _, err := p.expect("}"); err != nil {
+			return nil, err
+		}
+		merge(&vars, b.vars)
+		merge(&funcs, b.functions)
+		elems := b.elements
+		if elems == nil {
+			elems = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
+		}
+		branches = append(branches, p.key(k, open), elems)
+	}
+	if vars != nil {
+		e.Content = append(e.Content, scalar("vars", vars.Line, vars.Column), vars)
+	}
+	if funcs != nil {
+		e.Content = append(e.Content, scalar("functions", funcs.Line, funcs.Column), funcs)
+	}
+	e.Content = append(e.Content, branches...)
 	return e, nil
 }
 

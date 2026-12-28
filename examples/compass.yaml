@@ -1,5 +1,7 @@
 # Compass anchors of rotated elements: rotated with the element (default)
-# or in the directions of the enclosing coordinate system (compass: fixed)
+# or in the directions of the enclosing coordinate system (compass: fixed);
+# rot.<anchor> and fix.<anchor> give both, whatever compass says, abs.<anchor>
+# those in the directions of the whole picture
 background: white
 vars:
   anchors: [n, ne, e, se, s, sw, w, nw]
@@ -15,3 +17,28 @@ elements:
         elements:
           - {type: mark, at: "b_${c}.${a}"}
           - {type: tag, text: "${a}", at: "b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})"}
+  # both at once, whatever compass says: rot.<anchor> rotated with the
+  # element (red, labels inside), fix.<anchor> in the directions of the
+  # scope (blue, labels outside)
+  - {name: both, type: shape, size: [200, 100], at: (460;0), caption: {value: "rot. (inside) and fix. (outside)", gap: 20}}
+  - repeat: {var: a, index: k, values: "${anchors}"}
+    elements:
+      - {type: mark, at: "both.rot.${a}"}
+      - {type: tag, text: "rot.${a}", at: "both.rot.${a} - polar(20, ${90 - k * 45 + 30})"}
+      - {type: mark, at: "both.fix.${a}", fill: royalblue}
+      - {type: tag, text: {value: "fix.${a}", color: royalblue}, at: "both.fix.${a} + polar(16, ${90 - k * 45})"}
+  # in a rotated group: fix.<anchor> in the directions of the group (blue),
+  # abs.<anchor> in those of the whole picture (green)
+  - name: grp
+    type: group
+    at: (760;0)
+    rotate: 30
+    caption: {value: "in a group rotated by 30: fix. and abs.", gap: 20}
+    elements:
+      - {name: e, type: shape, size: [200, 100]}
+  - repeat: {var: a, index: k, values: [n, e, s, w]}
+    elements:
+      - {type: mark, at: "grp.e.fix.${a}", fill: royalblue}
+      - {type: tag, text: {value: "fix.${a}", color: royalblue}, at: "grp.e.fix.${a} + polar(18, ${90 - k * 90 + 30})"}
+      - {type: mark, at: "grp.e.abs.${a}", fill: seagreen}
+      - {type: tag, text: {value: "abs.${a}", color: seagreen}, at: "grp.e.abs.${a} + polar(18, ${90 - k * 90})"}

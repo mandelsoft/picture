@@ -25,14 +25,22 @@ func Render(doc *spec.Document, opts ...Options) ([]byte, error) {
 
 type renderer struct {
 	l *layout
+	// cur is the element being drawn (the anchors of gradients)
+	cur *node
 	// paintBox is the box of the painted element (local coordinates) for
 	// conic gradients, nil if unknown
 	paintBox *geom.Rect
-	defs     strings.Builder
-	body     strings.Builder
-	ids      map[string]string
-	count    int
-	canvas   geom.Rect
+	// sceneID is the group with the picture drawn so far, shown by lenses
+	// ("" before the first lens), scenes their number; bgRect is the
+	// background, moved into the first such group
+	sceneID string
+	scenes  int
+	bgRect  string
+	defs    strings.Builder
+	body    strings.Builder
+	ids     map[string]string
+	count   int
+	canvas  geom.Rect
 }
 
 func esc(s string) string {
@@ -51,6 +59,17 @@ func (l *layout) svg() ([]byte, error) {
 		return nil, err
 	}
 
+	// the background of the picture, inside the picture shown by lenses
+	if doc.Background != "" {
+		bg, err := color.Parse(doc.Background)
+		if err != nil {
+			return nil, fmt.Errorf("background: %w", err)
+		}
+		if !bg.None {
+			r.bgRect = fmt.Sprintf(`<rect x="%s" y="%s" width="%s" height="%s" fill="%s"%s/>`+"\n",
+				n(r.canvas.Min.X), n(r.canvas.Min.Y), n(r.canvas.Width()), n(r.canvas.Height()), bg.Hex(), opacityAttr("fill-opacity", bg.A))
+		}
+	}
 	if err := r.context(l.root); err != nil {
 		return nil, err
 	}
@@ -68,16 +87,7 @@ func (l *layout) svg() ([]byte, error) {
 		out.WriteString(r.defs.String())
 		out.WriteString("</defs>\n")
 	}
-	if doc.Background != "" {
-		bg, err := color.Parse(doc.Background)
-		if err != nil {
-			return nil, fmt.Errorf("background: %w", err)
-		}
-		if !bg.None {
-			fmt.Fprintf(&out, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"%s/>`+"\n",
-				n(c.Min.X), n(c.Min.Y), n(c.Width()), n(c.Height()), bg.Hex(), opacityAttr("fill-opacity", bg.A))
-		}
-	}
+	out.WriteString(r.bgRect)
 	out.WriteString(r.body.String())
 	if l.fontCheck() && strings.Contains(r.body.String(), "data-w=") {
 		out.WriteString(fontCheckScript)
@@ -214,6 +224,11 @@ func (nd *node) bbox(x geom.Xform, shadow bool, draw ...bool) (geom.Rect, error)
 		}
 		bb = bb.Expand(gl.radius)
 	}
+	if sigma, err := nd.blurMax(); err != nil {
+		return bb, err
+	} else if shadow && sigma > 0 {
+		bb = bb.Expand(3 * sigma)
+	}
 	return bb, nil
 }
 
@@ -255,28 +270,66 @@ func attr(name, value string) string {
 
 func (r *renderer) element(nd *node) error {
 	el := nd.el
+	saved := r.cur
+	r.cur = nd
+	defer func() { r.cur = saved }()
 	b := &r.body
-	b.WriteString("<g" + attr("id", id(nd)))
+	b.WriteString("<g" + attr("id", id(nd)) + attr("class", strings.ReplaceAll(strings.Join(el.Class, " "), ":", "-")))
 	if r.l.opts.SourcePositions {
 		b.WriteString(r.sourceAttrs(nd))
 	}
 	if el.Opacity != nil {
 		b.WriteString(opacityAttr("opacity", *el.Opacity))
 	}
+	clips, err := nd.clips()
+	if err != nil {
+		return err
+	}
+	// a crop keeping the outline of the element (invert, transparency):
+	// the shadow and the glow are those of the element, cropped with it
+	inner := false
+	for _, c := range clips {
+		inner = inner || c.invert || c.mask
+	}
+	shadowFilter := ""
 	if el.Glow.IsEnabled() {
 		id, err := r.glowFilter(el.Glow, el.Shadow)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(b, ` filter="url(#%s)"`, id)
+		shadowFilter = id
 	} else if el.Shadow.IsEnabled() {
 		id, err := r.shadowFilter(el.Shadow)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(b, ` filter="url(#%s)"`, id)
+		shadowFilter = id
+	}
+	if shadowFilter != "" && !inner {
+		fmt.Fprintf(b, ` filter="url(#%s)"`, shadowFilter)
 	}
 	b.WriteString(">\n")
+	if sigma, err := nd.blurSigma(); err != nil {
+		return err
+	} else if sigma > 0 {
+		fmt.Fprintf(b, `<g filter="url(#%s)">`+"\n", r.blurFilter(sigma, 0))
+	}
+	// a blur gradient: the element drawn once per stop, blurred and masked
+	var layers []blurLayer
+	layerID := ""
+	if el.Blur.IsGradient() {
+		var err error
+		if layers, err = r.blurLayers(nd); err != nil {
+			return fmt.Errorf("%s: %w", nd, err)
+		}
+		r.count++
+		layerID = fmt.Sprintf("pic-blur-%d", r.count)
+		filter := ""
+		if layers[0].sigma > 0 {
+			filter = fmt.Sprintf(` filter="url(#%s)"`, r.blurFilter(layers[0].sigma, 0))
+		}
+		fmt.Fprintf(b, `<g mask="url(#%s)"><g%s><g id="%s">`+"\n", layers[0].mask, filter, layerID)
+	}
 	fadeAll := false
 	fade := ""
 	if el.Fade != nil {
@@ -286,19 +339,31 @@ func (r *renderer) element(nd *node) error {
 		}
 		fmt.Fprintf(b, `<g mask="url(#%s)">`+"\n", fade)
 	}
-	clips, err := nd.clips()
-	if err != nil {
-		return err
-	}
-	for _, c := range clips {
+	closing := make([]string, len(clips))
+	for i, c := range clips {
 		x := nd.scope.drawXform().Compose(c.x)
 		blur := ""
 		if c.blur > 0 {
-			erode := ""
-			if c.erode > 0 {
-				erode = fmt.Sprintf(`<feMorphology operator="erode" radius="%s"/>`, n(c.erode))
+			blur = fmt.Sprintf(` filter="url(#%s)"`, r.blurFilter(c.blur, c.erode))
+		}
+		closing[i] = "</g>\n"
+		if c.smear > 0 {
+			// the part outside the region (with invert the region) sharp,
+			// the region (the rest) a blurred copy of the content
+			const big = ` x="-100000" y="-100000" width="200000" height="200000"`
+			region := `<path d="` + c.path.D() + `"` + attr("transform", x.SVG())
+			keep := `<rect` + big + ` fill="white"/>` + region + ` fill="black"` + blur + `/>`
+			smear := region + ` fill="white"` + blur + `/>`
+			if c.invert {
+				keep, smear = smear, keep
 			}
-			blur = fmt.Sprintf(` filter="url(#%s)"`, r.def("blur", fmt.Sprintf(`<filter id="@ID@" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">%s<feGaussianBlur stdDeviation="%s"/></filter>`+"\n", erode, n(c.blur))))
+			kid := r.def("mask", `<mask id="@ID@" maskUnits="userSpaceOnUse"`+big+`>`+keep+`</mask>`+"\n")
+			sid := r.def("mask", `<mask id="@ID@" maskUnits="userSpaceOnUse"`+big+`>`+smear+`</mask>`+"\n")
+			r.count++
+			cid := fmt.Sprintf("pic-smear-%d", r.count)
+			fmt.Fprintf(b, `<g mask="url(#%s)"><g id="%s">`+"\n", kid, cid)
+			closing[i] = fmt.Sprintf("</g></g>\n<g mask=\"url(#%s)\"%s><use href=\"#%s\" filter=\"url(#%s)\"/></g>\n", sid, opacityAttr("opacity", c.opacity), cid, r.blurFilter(c.smear, 0))
+			continue
 		}
 		if c.mask || blur != "" {
 			// the cut off part dimmed: the outside (or with invert the
@@ -329,6 +394,9 @@ func (r *renderer) element(nd *node) error {
 		cid := r.def("clip", `<clipPath id="@ID@"><path d="`+c.path.D()+`"`+attr("transform", x.SVG())+rule+`/></clipPath>`+"\n")
 		fmt.Fprintf(b, `<g clip-path="url(#%s)">`+"\n", cid)
 	}
+	if shadowFilter != "" && inner {
+		fmt.Fprintf(b, `<g filter="url(#%s)">`+"\n", shadowFilter)
+	}
 
 	switch nd.kind {
 	case shapeKind:
@@ -346,12 +414,41 @@ func (r *renderer) element(nd *node) error {
 		if err != nil {
 			return err
 		}
+		if el.Magnify != nil {
+			// a lens: the enlarged picture, the fill tints it
+			if isText {
+				return fmt.Errorf("magnify is only possible for shapes, not for texts")
+			}
+			if err := r.lens(nd); err != nil {
+				return err
+			}
+		}
 		if !isText || !st.none || fill != ` fill="none"` {
 			if err := r.shape(nd, fill, st); err != nil {
 				return err
 			}
 		}
+		if err := r.unionOverlay(nd); err != nil {
+			return err
+		}
 	case instKind:
+		if nd.framed {
+			// the frame below the elements
+			box := pathBox(nd.outline.Flat)
+			r.paintBox = &box
+			fill, err := r.fillAttrs(nd.el.Fill)
+			r.paintBox = nil
+			if err != nil {
+				return err
+			}
+			st, err := strokeOf(nd.el.Stroke, false)
+			if err != nil {
+				return err
+			}
+			if err := r.shape(nd, fill, st); err != nil {
+				return err
+			}
+		}
 		if err := r.context(nd.inner); err != nil {
 			return err
 		}
@@ -421,8 +518,11 @@ func (r *renderer) element(nd *node) error {
 		}
 		fmt.Fprintf(b, `<path d="%s"%s fill="none"%s/>`+"\n", polyD(nd.warpPath, false), attr("transform", x.SVG()), st.attrs())
 	}
-	for range clips {
+	if shadowFilter != "" && inner {
 		b.WriteString("</g>\n")
+	}
+	for i := len(clips) - 1; i >= 0; i-- {
+		b.WriteString(closing[i])
 	}
 	for _, c := range clips {
 		if c.border == nil {
@@ -445,8 +545,165 @@ func (r *renderer) element(nd *node) error {
 	if fade != "" && fadeAll {
 		b.WriteString("</g>\n")
 	}
+	if len(layers) > 0 {
+		b.WriteString("</g></g></g>\n")
+		for _, ly := range layers[1:] {
+			filter := ""
+			if ly.sigma > 0 {
+				filter = fmt.Sprintf(` filter="url(#%s)"`, r.blurFilter(ly.sigma, 0))
+			}
+			fmt.Fprintf(b, `<g mask="url(#%s)"><use href="#%s"%s/></g>`+"\n", ly.mask, layerID, filter)
+		}
+	}
+	if sigma, _ := nd.blurSigma(); sigma > 0 {
+		b.WriteString("</g>\n")
+	}
 	b.WriteString("</g>\n")
 	return nil
+}
+
+// blurFilter returns the id of a Gaussian blur with the standard deviation
+// sigma, shrinking the input by erode first.
+func (r *renderer) blurFilter(sigma, erode float64) string {
+	e := ""
+	if erode > 0 {
+		e = fmt.Sprintf(`<feMorphology operator="erode" radius="%s"/>`, n(erode))
+	}
+	return r.def("blur", fmt.Sprintf(`<filter id="@ID@" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">%s<feGaussianBlur stdDeviation="%s"/></filter>`+"\n", e, n(sigma)))
+}
+
+// blurSigma returns the standard deviation of the blur of an element
+// (blur: half of the radius), 0: none.
+func (nd *node) blurSigma() (float64, error) {
+	if nd.el.Blur == nil {
+		return 0, nil
+	}
+	if nd.el.Blur.IsGradient() {
+		return 0, nil
+	}
+	v := spec.LengthOf(nd.el.Blur.Radius, 0, math.Min(nd.w, nd.h))
+	if v < 0 {
+		return 0, fmt.Errorf("%s: blur must not be negative", nd)
+	}
+	return v / 2, nil
+}
+
+// blurLayer is a layer of a blur gradient: the element blurred with sigma
+// (0: sharp), shown by the mask.
+type blurLayer struct {
+	sigma float64
+	mask  string
+}
+
+// blurStops returns the radii and offsets of a blur gradient.
+func (nd *node) blurStops() ([]float64, []float64, error) {
+	b := nd.el.Blur
+	base := math.Min(nd.w, nd.h)
+	stops := b.Stops
+	if stops == nil {
+		if b.Radius == nil {
+			return nil, nil, fmt.Errorf("blur: a radius or stops expected")
+		}
+		stops = []spec.BlurStop{{Radius: spec.Length{}}, {Radius: *b.Radius}}
+	}
+	if len(stops) < 2 {
+		return nil, nil, fmt.Errorf("blur: at least two stops required")
+	}
+	var radii, offs []float64
+	for i, s := range stops {
+		off := float64(i) / float64(len(stops)-1)
+		if b.Cyclic != nil && *b.Cyclic {
+			off = float64(i) / float64(len(stops))
+		}
+		if s.Offset != nil {
+			off = *s.Offset
+		}
+		r := spec.LengthOf(&s.Radius, 0, base)
+		if r < 0 {
+			return nil, nil, fmt.Errorf("blur: a radius must not be negative")
+		}
+		radii, offs = append(radii, r), append(offs, math.Max(0, math.Min(1, off)))
+	}
+	if b.Cyclic == nil && b.Steps == nil && b.Blend == nil {
+		return radii, offs, nil
+	}
+	// cyclic, steps and blend like for gradients: the radii as opacities
+	// of a gradient
+	m := 0.0
+	for _, r := range radii {
+		m = math.Max(m, r)
+	}
+	if m == 0 {
+		return radii, offs, nil
+	}
+	g := &spec.Gradient{Steps: b.Steps, Blend: b.Blend, Cyclic: b.Cyclic}
+	for i := range radii {
+		o, op := offs[i], radii[i]/m
+		g.Stops = append(g.Stops, spec.Stop{Offset: &o, Color: "white", Opacity: &op})
+	}
+	st, err := gradientStops(g)
+	if err != nil {
+		return nil, nil, fmt.Errorf("blur: %s", strings.TrimPrefix(err.Error(), "gradient: "))
+	}
+	radii, offs = nil, nil
+	for _, s := range st {
+		radii, offs = append(radii, s.Opacity*m), append(offs, s.Offset)
+	}
+	return radii, offs, nil
+}
+
+// blurLayers returns the layers of a blur gradient: one per stop, drawn in
+// order. The mask of a layer rises from 0 at the stop before to 1 at its
+// stop (over the layer before), stays 1 up to the middle to the next stop
+// and falls to 0 at the next stop, where the next layer covers it: the
+// element stays opaque (but for a slight lightening in the second half of
+// a transition), and no sharp edge shows through the blurred edges (beyond
+// the first and last stop the masks keep their value).
+func (r *renderer) blurLayers(nd *node) ([]blurLayer, error) {
+	b := nd.el.Blur
+	radii, offs, err := nd.blurStops()
+	if err != nil {
+		return nil, err
+	}
+	var res []blurLayer
+	for k := range radii {
+		f := &spec.Fade{Type: b.Type, Angle: b.Angle, Centered: b.Centered, Center: b.Center, Radius: b.Extent, Focus: b.Focus}
+		stop := func(o, op float64) { f.Stops = append(f.Stops, spec.FadeStop{Opacity: op, Offset: &o}) }
+		if k > 0 {
+			stop(offs[k-1], 0)
+		}
+		stop(offs[k], 1)
+		if k+1 < len(radii) {
+			stop((offs[k]+offs[k+1])/2, 1)
+			stop(offs[k+1], 0)
+		}
+		if len(f.Stops) == 1 {
+			stop(offs[k], 1)
+		}
+		m, _, err := r.fadeMaskOf(nd, f)
+		if err != nil {
+			return nil, err
+		}
+		res = append(res, blurLayer{sigma: radii[k] / 2, mask: m})
+	}
+	return res, nil
+}
+
+// blurMax returns the largest standard deviation of the blur of an element
+// (also of blur gradients), 0: none.
+func (nd *node) blurMax() (float64, error) {
+	if !nd.el.Blur.IsGradient() {
+		return nd.blurSigma()
+	}
+	radii, _, err := nd.blurStops()
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", nd, err)
+	}
+	m := 0.0
+	for _, r := range radii {
+		m = math.Max(m, r)
+	}
+	return m / 2, nil
 }
 
 func polyD(pts []geom.Vec, closed bool) string {
@@ -595,17 +852,6 @@ func (r *renderer) gradient(g *spec.Gradient) (string, error) {
 // coordinates of the box instead of the bounding box of the painted element
 // (which may be empty for strokes of straight lines).
 func (r *renderer) gradientIn(g *spec.Gradient, box *geom.Rect) (string, error) {
-	units := ""
-	px := func(v float64) string { return n(v) }
-	py := px
-	pr := px
-	if box != nil {
-		w, h := box.Max.X-box.Min.X, box.Max.Y-box.Min.Y
-		units = ` gradientUnits="userSpaceOnUse"`
-		px = func(v float64) string { return n(box.Min.X + v*w) }
-		py = func(v float64) string { return n(box.Min.Y + v*h) }
-		pr = func(v float64) string { return n(v * (w + h) / 2) }
-	}
 	stops, err := gradientStops(g)
 	if err != nil {
 		return "", err
@@ -617,37 +863,53 @@ func (r *renderer) gradientIn(g *spec.Gradient, box *geom.Rect) (string, error) 
 	if pathMode(typ) != "" {
 		return "", fmt.Errorf("gradient: %s is only possible for strokes", typ)
 	}
-	if typ == "conic" {
-		if box == nil {
-			box = r.paintBox
-		}
-		return r.conic(g, stops, box), nil
+	if box == nil {
+		box = r.paintBox
 	}
-	var b strings.Builder
+	// without a box: the bounding box of the element (fractions only)
+	units := ""
+	bb := geom.Rect{Max: geom.Vec{X: 1, Y: 1}, Valid: true}
+	nd := r.cur
+	if box != nil {
+		units = ` gradientUnits="userSpaceOnUse"`
+		bb = *box
+	} else {
+		nd = nil
+		if g.Radius != nil && !g.Radius.Relative {
+			return "", fmt.Errorf("gradient: the radius must be a percentage here")
+		}
+	}
+	if typ == "conic" {
+		c, _, _, _, err := gradientGeometry(g, bb, nd)
+		if err != nil {
+			return "", err
+		}
+		return r.conic(g, stops, box, c), nil
+	}
+	var sb strings.Builder
 	var end string
 	switch typ {
 	case "linear":
+		w, h := bb.Width(), bb.Height()
+		px := func(v float64) string { return n(bb.Min.X + v*w) }
+		py := func(v float64) string { return n(bb.Min.Y + v*h) }
 		d := geom.Dir(g.Angle.Degrees())
-		fmt.Fprintf(&b, `<linearGradient id="@ID@"%s x1="%s" y1="%s" x2="%s" y2="%s">`, units,
+		fmt.Fprintf(&sb, `<linearGradient id="@ID@"%s x1="%s" y1="%s" x2="%s" y2="%s">`, units,
 			px(0.5-d.X/2), py(0.5-d.Y/2), px(0.5+d.X/2), py(0.5+d.Y/2))
 		end = "</linearGradient>\n"
 	case "radial":
-		c := geom.Vec{X: 0.5, Y: 0.5}
-		if g.Center != nil {
-			c = geom.Vec{X: g.Center.X, Y: 1 - g.Center.Y}
+		c, fo, rx, ry, err := gradientGeometry(g, bb, nd)
+		if err != nil {
+			return "", err
 		}
-		fmt.Fprintf(&b, `<radialGradient id="@ID@"%s cx="%s" cy="%s" r="%s"`, units, px(c.X), py(c.Y), pr(f(g.Radius, 0.5)))
-		if g.Focus != nil {
-			fmt.Fprintf(&b, ` fx="%s" fy="%s"`, px(g.Focus.X), py(1-g.Focus.Y))
-		}
-		b.WriteString(">")
+		sb.WriteString(radialHead(c, fo, rx, ry, units))
 		end = "</radialGradient>\n"
 	}
 	for _, s := range stops {
-		fmt.Fprintf(&b, `<stop offset="%s" stop-color="%s"%s/>`, n(s.Offset), s.Color.Hex(), opacityAttr("stop-opacity", s.Opacity))
+		fmt.Fprintf(&sb, `<stop offset="%s" stop-color="%s"%s/>`, n(s.Offset), s.Color.Hex(), opacityAttr("stop-opacity", s.Opacity))
 	}
-	b.WriteString(end)
-	return r.def("grad", b.String()), nil
+	sb.WriteString(end)
+	return r.def("grad", sb.String()), nil
 }
 
 func (r *renderer) pattern(fl *spec.Fill) (string, error) {

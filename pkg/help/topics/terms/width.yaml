@@ -13,9 +13,10 @@ entries:
     - text: 'fixed canvas (origin bottom left); default: bounding box of all elements'
       section: Document
       anchor: document
-    - text: size · 80, 50
-      section: Rectangle
-      anchor: rectangle
+    - text: size · 80, 50, or larger with the label, see Size from the label
+      section: Size from the label
+      anchor: autosize
+      more: 'Shapes without a size grow with their label (autosize, like in PIC): rectangles, squares, circles, ellipses, diamonds, triangles, trapezoids, regular polygons (`hexagon`, `octagon`, ...) and stars. The default size is the minimal size, a longer label makes the shape larger so that it fits inside without touching the outline: with a margin all around, the `padding` of the text (a length, relative: of the font size), default half the font size.'
     - text: edge length · 50
       section: Square
       anchor: square
@@ -46,3 +47,6 @@ entries:
     - text: 'points: `[[x, y], ...]`: arbitrary polygon (y up), recentered on its bounding box; `width`/`height` scale it'
       section: Polygon
       anchor: polygon
+    - text: 'flash: draws the routed line (also an arc or a curve) as a lightning bolt with two corners: `true` (amplitude 9% of the length), the amplitude, a length, or `{amplitude: …, width: …}` (`width`: the distance of the corners along the line, default 5%), see Flash lines'
+      section: Flash lines
+      anchor: flash-lines

@@ -3,8 +3,20 @@ type: Fade
 fields:
     - name: angle
       doc: ""
+    - name: blend
+      doc: Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
+    - name: center
+      doc: Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
     - name: centered
       doc: ""
+    - name: cyclic
+      doc: Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
+    - name: focus
+      doc: Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
+    - name: radius
+      doc: Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
+    - name: steps
+      doc: Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
     - name: stops
       doc: ""
     - name: type

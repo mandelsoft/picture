@@ -25,6 +25,17 @@ type fontStyle struct {
 	lh        float64 // line distance
 	sx, sy    float64
 	font      *font.Resolved
+	// paint is the paint server of a text with a color gradient (url(#id)),
+	// "": the color
+	paint string
+}
+
+// hex returns the paint of the text: its color or its gradient.
+func (fs fontStyle) hex() string {
+	if fs.paint != "" {
+		return fs.paint
+	}
+	return fs.color.Hex()
 }
 
 func (l *layout) fontOf(t *spec.Text) (fontStyle, error) {
@@ -322,6 +333,25 @@ func (n *node) placeBlock(t *spec.Text, b *textBlock, target geom.Xform, draw bo
 
 func (r *renderer) label(lb *label) error {
 	b := lb.b
+	if g := b.t.Gradient; g != nil && b.fs.paint == "" {
+		// the color gradient over the text (its content box)
+		box := geom.Rect{Min: lb.tl.Add(geom.Vec{X: b.pad, Y: b.pad}), Valid: true}
+		box.Max = box.Min.Add(geom.Vec{X: b.w, Y: b.h})
+		if lb.polys != nil {
+			box = geom.Rect{}
+			for _, p := range lb.polys {
+				for _, v := range p {
+					box.Add(v)
+				}
+			}
+		}
+		url, err := r.gradientFrame(g, box, math.Max(box.Width(), box.Height()), nil)
+		if err != nil {
+			return fmt.Errorf("text: %w", err)
+		}
+		b.fs.paint = "url(#" + url + ")"
+		defer func() { b.fs.paint = "" }()
+	}
 	fs := b.fs
 	out := &r.body
 	if lb.band != nil {
@@ -394,7 +424,7 @@ func (r *renderer) label(lb *label) error {
 		}
 	}
 	fmt.Fprintf(out, `<text font-family="%s" font-size="%s" fill="%s"%s text-anchor="%s" dominant-baseline="central"`,
-		esc(fs.family), n(fs.size), fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity), fs.align)
+		esc(fs.family), n(fs.size), fs.hex(), opacityAttr("fill-opacity", fs.opacity), fs.align)
 	if fs.bold {
 		out.WriteString(` font-weight="bold"`)
 	}
@@ -432,9 +462,9 @@ func (r *renderer) outlinePolys(lb *label) error {
 		}
 		d.WriteString("Z")
 	}
-	fmt.Fprintf(out, `<path d="%s" fill="%s"%s`, d.String(), fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity))
+	fmt.Fprintf(out, `<path d="%s" fill="%s"%s`, d.String(), fs.hex(), opacityAttr("fill-opacity", fs.opacity))
 	if lb.bold {
-		fmt.Fprintf(out, ` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.color.Hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
+		fmt.Fprintf(out, ` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
 	}
 	out.WriteString("/>\n")
 	return nil
@@ -444,9 +474,9 @@ func (r *renderer) outlineText(b *textBlock, tl geom.Vec, x float64) error {
 	fs := b.fs
 	file := fs.font.File
 	out := &r.body
-	paint := fmt.Sprintf(` fill="%s"%s`, fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity))
+	paint := fmt.Sprintf(` fill="%s"%s`, fs.hex(), opacityAttr("fill-opacity", fs.opacity))
 	if fs.font.SyntheticBold {
-		paint += fmt.Sprintf(` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.color.Hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
+		paint += fmt.Sprintf(` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
 	}
 	// the center of the line box corresponds to dominant-baseline central
 	shift := (file.Ascent() - file.Descent()) / 2 * fs.size
@@ -473,7 +503,7 @@ func (r *renderer) outlineText(b *textBlock, tl geom.Vec, x float64) error {
 		}
 		if fs.underline {
 			fmt.Fprintf(out, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"%s%s/>`,
-				n(x0), n(base+0.1*fs.size), n(w), n(0.06*fs.size), fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity), skew)
+				n(x0), n(base+0.1*fs.size), n(w), n(0.06*fs.size), fs.hex(), opacityAttr("fill-opacity", fs.opacity), skew)
 		}
 	}
 	return nil

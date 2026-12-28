@@ -26,6 +26,7 @@ type Document struct {
 	funcs      fields
 	styles     fields
 	types      fields
+	classes    fields
 	restyle    fields
 	components fields
 	// qualifiers maps Go package paths to the prefixes of their
@@ -49,6 +50,10 @@ func (d *Document) Set(key string, v any) *Document {
 
 // Background sets the background color.
 func (d *Document) Background(c any) *Document { return d.Set(FieldBackground, c) }
+
+// Version sets the format version the description is written for
+// (spec.FormatVersion).
+func (d *Document) Version(v int) *Document { return d.Set(FieldVersion, v) }
 
 // Margin sets the margin.
 func (d *Document) Margin(m any) *Document { return d.Set(FieldMargin, m) }
@@ -92,6 +97,21 @@ func (d *Document) AddStyles(styles ...StyleDef) *Document {
 	return d
 }
 
+// Class defines the style of a class: the settings of the elements of the
+// class (Class of elements). Its fields are set on the returned style.
+func (d *Document) Class(name string) *Style {
+	s := NewStyle(name)
+	addStyles(&d.classes, []StyleDef{s})
+	return s
+}
+
+// AddClasses adds styles of classes (created with NewStyle) to the
+// document.
+func (d *Document) AddClasses(styles ...StyleDef) *Document {
+	addStyles(&d.classes, styles)
+	return d
+}
+
 // AddTypes adds types (created with NewTypeOf or Sub) to the document.
 func (d *Document) AddTypes(types ...TypeSpec) *Document {
 	addTypes(&d.types, types)
@@ -114,6 +134,10 @@ func (d *Document) Component(name string) *Component {
 	return c
 }
 
+// HasComponent reports whether the component name is defined in the
+// description (by Component).
+func (d *Document) HasComponent(name string) bool { return d.components.get(name) != nil }
+
 // Node returns the YAML representation of the description.
 func (d *Document) Node() (*yaml.Node, error) {
 	if d.err != nil {
@@ -126,7 +150,7 @@ func (d *Document) Node() (*yaml.Node, error) {
 	for _, s := range []struct {
 		key string
 		f   fields
-	}{{"vars", d.vars}, {"functions", d.funcs}, {"styles", d.styles}, {"types", d.types}, {"restyle", d.restyle}} {
+	}{{"vars", d.vars}, {"functions", d.funcs}, {"styles", d.styles}, {"types", d.types}, {"classes", d.classes}, {"restyle", d.restyle}} {
 		if len(s.f) > 0 {
 			if err := add(m, s.key, s.f); err != nil {
 				return nil, err

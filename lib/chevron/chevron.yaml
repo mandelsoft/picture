@@ -11,6 +11,8 @@
 components:
   chevron:
     description: an arrow shaped process step with a text
+    # autosize: the room of the label in the size
+    fit: {width: w, height: h, area: [72%, 100%]}
     params:
       label: {type: any, default: "", description: "the label: a text or an element"}
       w: {type: length, default: 110, description: width}
@@ -18,6 +20,7 @@ components:
       depth: {type: number, default: 0.4, description: depth of the point as fraction of the height}
       first: {type: bool, default: false, description: flat left side (the first step of a row)}
       look: {type: style, default: [], description: "style of the chevron (fill, stroke, text, ...), overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
     functions:
       d(): h * clamp(depth, 0, 2)
     styles:
@@ -25,16 +28,21 @@ components:
         fill: {gradient: {angle: 90, stops: [steelblue, lightsteelblue]}}
         stroke: {width: 1.2, color: steelblue, join: round}
         text: {color: white, bold: true}
+      chevronFlat:
+        fill: steelblue
+        stroke: {width: 1.2, color: steelblue, join: round}
+        text: {color: white, bold: true}
     outline: shape
     elements:
       - name: shape
+        class: chevron
         type: path
         at: (0;0)
         anchor: c
         path: >-
           M ${-w / 2} ${h / 2} H ${w / 2 - d()} L ${w / 2} 0 L ${w / 2 - d()} ${-h / 2}
           H ${-w / 2} ${first ? '' : format('L %g 0', -w / 2 + d())} Z
-        style: [chevronLook, "${look}"]
+        style: ["${flat ? 'chevronFlat' : 'chevronLook'}", "${look}"]
         text:
           value: "${type(label) == 'mapping' ? '' : label}"
           element: "${type(label) == 'mapping' ? label : null}"

@@ -1,9 +1,26 @@
-# Library component callout: speech bubbles pointing at elements
+# Library component callout: speech bubbles pointing at elements; with dir
+# the tail points in any direction, the anchor tip places its point; the
+# bubble as oval, cloud or an own element (body); with from and to the
+# bubble is centered on from, the tip lies on to
 background: white
 gap: 40
 include: [callout, actor]
 elements:
   - {name: a, type: actor, params: {label: Alice}}
-  - {type: callout, params: {label: "Hello Bob!"}, at: a.ne, anchor: sw}
+  - {type: callout, params: {label: "Hello Bob!"}, at: a.ne + (2;2), anchor: tip}
   - {name: b, type: actor, params: {label: Bob}, at: a + (260;0)}
-  - {type: callout, params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12}, at: b.nw, anchor: se}
+  - {type: callout, params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12}, at: b.nw + (-2;2), anchor: tip}
+  # the tip at a point, the bubble pulled out in a direction
+  - {name: x, type: circle, radius: 28, fill: lightyellow, text: x, at: a + (130;-150)}
+  - {type: callout, params: {label: "up right", dir: 35}, at: x.ne, anchor: tip}
+  - {type: callout, params: {label: "left", dir: 180, length: 30, w: 80}, at: x.w, anchor: tip}
+  - {type: callout, params: {label: "below", dir: -95, w: 80, h: 36}, at: x.s, anchor: tip}
+  - {type: callout, params: {label: "right", dir: -20, length: 26, w: 80}, at: x.e, anchor: tip}
+  # other bubbles
+  - {name: s1, type: callout, params: {label: oval, shape: oval}, at: x + (0;-150)}
+  - {type: callout, params: {label: cloud, shape: cloud, w: 120, h: 70}, at: s1 + (-150;0)}
+  - {type: callout, params: {label: star, body: {type: star, size: 46, fill: white}, dir: 20, length: 24}, at: s1 + (150;0)}
+  # placed with from (the center of the bubble) and to (the tip)
+  - {name: y, type: circle, radius: 22, fill: lavender, text: y, at: s1 + (0;-130)}
+  - {type: callout, params: {label: "from, to", w: 80, h: 36}, from: y + (-130;20), to: y.*}
+  - {type: callout, params: {label: "thinking", shape: cloud, w: 100, h: 60, thought: true}, from: y + (140;10), to: y.*}

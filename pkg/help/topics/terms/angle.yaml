@@ -5,15 +5,18 @@ entries:
       section: Expressions
       anchor: value-types
       example: sector
-    - text: 'the direction of linear fades (default 0: left to right), in the frame of the element (it turns with it)'
+    - text: 'the direction of linear fades (default 0: left to right), the start of conic ones, in the frame of the element (it turns with it)'
       section: Gradients along lines and fades
       anchor: gradients-along-lines
     - text: position of a stop of a conic gradient in degrees (instead of `offset`)
       section: Fill
       anchor: fill
-    - text: 'linear: from one side of the box (default the left, `angle` turns the direction counterclockwise) · to the opposite side · centered: from the middle line of the box to both sides (fades) · fills, strokes, fades'
+    - text: 'direction of a linear gradient, start of a conic one (degrees, counterclockwise) · 0: to the right'
+      section: Gradient geometry
+      anchor: gradient-geometry
+    - text: 'linear: from one side of the box (default the left, `angle` turns the direction counterclockwise) · to the opposite side · centered: from the middle line of the box to both sides (fades) · fills, strokes, texts, fades, blurs'
       section: Gradients along lines and fades
       anchor: gradients-along-lines
-    - text: 'conic: from the direction `angle` · once around the center · fills, strokes'
+    - text: 'conic: from the direction `angle` · once around the center · fills, strokes, fades, blurs'
       section: Gradients along lines and fades
       anchor: gradients-along-lines

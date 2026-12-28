@@ -10,6 +10,8 @@
 components:
   document:
     description: a document with a wavy bottom edge and a text
+    # autosize: the room of the label in the size
+    fit: {width: w, height: h, area: [100%, 85%]}
     params:
       label: {type: any, default: "", description: "the label: a text or an element"}
       w: {type: length, default: 100, description: width}
@@ -31,8 +33,9 @@ components:
       - repeat: {var: i, from: "${stack}", to: 1, step: -1}
         if: "${stack >= 1}"
         elements:
-          - {type: path, path: "${sheet()}", at: "(${6 * i};${6 * i})", anchor: c, style: [documentLook, "${look}"], text: ""}
+          - {class: [sheet, back], type: path, path: "${sheet()}", at: "(${6 * i};${6 * i})", anchor: c, style: [documentLook, "${look}"], text: ""}
       - name: sheet
+        class: sheet
         type: path
         at: (0;0)
         anchor: c

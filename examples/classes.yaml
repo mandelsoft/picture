@@ -1,0 +1,42 @@
+# Classes: elements belong to classes (class: a name or a list); classes
+# gives the styles of the classes, applied after the type styles and before
+# the styles of the element; restyle ~class, type~class and .path~class
+# change the elements of a class, also inside of instances. In SVG the
+# classes are the class attribute. classes is scoped: given at an element it
+# applies to the elements written in it. The library components mark their
+# parts with classes (the ribbon of a seal: ~ribbon).
+background: white
+gap: 30
+include: [seal]
+classes:
+  warn: {stroke: {width: 3, color: crimson}}
+  done: {fill: honeydew, stroke: {color: seagreen}}
+  note: {text: {italic: true, color: dimgray}}
+components:
+  steps:
+    flow: down
+    gap: 12
+    elements:
+      - {type: box, size: [100, 34], text: plan, class: done}
+      - {type: box, size: [100, 34], text: build, class: warn}
+      - {type: box, size: [100, 34], text: "test (todo)", class: [warn, note]}
+elements:
+  - {name: a, type: steps, caption: classes}
+  - {name: b, type: steps, caption: "restyle: ~warn", restyle: {"~warn": {stroke: {color: darkorange}}}}
+  - {name: c, type: steps, caption: "restyle: box~note", restyle: {box~note: {fill: lightyellow}}}
+  - {type: group, caption: "restyle: .inner~done", restyle: {.inner~done: {fill: palegreen}},
+     elements: [{name: inner, type: steps}]}
+  # classes at a group: for the elements written in it (the boxes), not
+  # for those of the component steps (defined at the document)
+  - name: scoped
+    type: group
+    at: a + (0;-170)
+    caption: "classes at a group"
+    classes: {warn: {stroke: {width: 3, color: royalblue}}}
+    elements:
+      - {name: w, type: box, size: [100, 34], text: "warn here", class: warn}
+      - {type: steps, at: w + (130;-46)}
+  # the parts of library components have classes
+  - {type: seal, at: scoped + (260;0), params: {r: 24}, caption: {value: seal, gap: 50}}
+  - {type: seal, at: scoped + (340;0), params: {r: 24}, restyle: {"~ribbon": {fill: navy}, "~ring": {stroke: {color: gold}}},
+     caption: {value: "~ribbon, ~ring", gap: 50}}

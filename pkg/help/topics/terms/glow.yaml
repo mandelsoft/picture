@@ -5,6 +5,6 @@ entries:
       section: Shadow, glow and opacity
       anchor: shadow-and-opacity
       more: 'A glow is drawn behind the element (and behind its shadow): the outline widened and blurred in the color of the glow, reaching `radius` beyond it. Shapes, texts, lines, groups and component instances glow; groups and instances with a glow (like those with a shadow or opacity) are closed groups, the glow lies around all their parts. In PPTX it is the glow effect of the shapes.'
-    - text: 'group: ordering context: `open` or `closed` · open, closed with `opacity`/`shadow`/`glow`'
+    - text: 'group: ordering context: `open` or `closed` · open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow`'
       section: Group
       anchor: group

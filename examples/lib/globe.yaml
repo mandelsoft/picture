@@ -1,0 +1,19 @@
+# Library component globe: the continents seen from different sides and
+# from the poles, the plain grid, flat, with own looks, upside down, and
+# places at geographic coordinates (Malta: a dot, too small for visible
+# land; Sydney on the far side is left out)
+include: [globe]
+background: white
+gap: 30
+vars:
+  views: [europe, asia, america, australia, north, south, none]
+elements:
+  - repeat: {var: v, index: i, values: "${views}"}
+    elements:
+      - {type: globe, params: {view: "${v}"}, at: "(${i * 110};0)", caption: "view: ${v}"}
+  - {type: globe, params: {label: World}, at: (0;-120), caption: "label"}
+  - {type: globe, params: {flat: true}, at: (110;-120), caption: "flat: true"}
+  - {type: globe, params: {size: 100, view: asia, landLook: {fill: goldenrod}, look: {fill: midnightblue}}, at: (230;-130), caption: "look, landLook"}
+  - {type: globe, params: {view: none, meridians: 5, parallels: 3, gridLook: {stroke: {color: gold}}}, at: (350;-120), caption: "meridians, parallels"}
+  - {type: globe, params: {view: australia, southUp: true}, at: (460;-120), caption: "southUp: true"}
+  - {type: globe, params: {size: 100, places: [{lat: 49.0069, lon: 8.4037, label: Karlsruhe}, {lat: 35.9, lon: 14.5, label: Malta}, {lat: -33.9, lon: 151.2, label: Sydney}]}, at: (580;-130), caption: "places"}

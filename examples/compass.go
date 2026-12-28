@@ -10,7 +10,9 @@ import (
 func init() { descriptions.Register("examples", "Compass", Compass) }
 
 // Compass anchors of rotated elements: rotated with the element (default)
-// or in the directions of the enclosing coordinate system (compass: fixed)
+// or in the directions of the enclosing coordinate system (compass: fixed);
+// rot.<anchor> and fix.<anchor> give both, whatever compass says, abs.<anchor>
+// those in the directions of the whole picture
 //
 // Compass composes compass.yaml.
 func Compass() *composer.Document {
@@ -29,5 +31,23 @@ func Compass() *composer.Document {
 	r2 := r1.Repeat(composer.Each(d.Ex("anchors")).As("a", "k"))
 	t2.In(r2).At(d.Pt("b_${c}.${a}"))
 	t3.In(r2).Text(d.Ex("a")).At(d.Pt("b_${c}.${a} + polar(10, ${90 - k * 45 + (c == 'rotated' ? 30 : 0)})"))
+	// both at once, whatever compass says: rot.<anchor> rotated with the
+	// element (red, labels inside), fix.<anchor> in the directions of the
+	// scope (blue, labels outside)
+	t1.In(d, "both").Size(200, 100).At(d.Pt("(460;0)")).Caption(composer.Text("rot. (inside) and fix. (outside)").Gap(20))
+	r3 := d.Repeat(composer.Each(d.Ex("anchors")).As("a", "k"))
+	t2.In(r3).At(d.Pt("both.rot.${a}"))
+	t3.In(r3).Text("rot.${a}").At(d.Pt("both.rot.${a} - polar(20, ${90 - k * 45 + 30})"))
+	t2.In(r3).At(d.Pt("both.fix.${a}")).Fill("royalblue")
+	t3.In(r3).Text(composer.Text("fix.${a}").Color("royalblue")).At(d.Pt("both.fix.${a} + polar(16, ${90 - k * 45})"))
+	// in a rotated group: fix.<anchor> in the directions of the group (blue),
+	// abs.<anchor> in those of the whole picture (green)
+	g1 := d.Group("grp").At(d.Pt("(760;0)")).Rotate(30).Caption(composer.Text("in a group rotated by 30: fix. and abs.").Gap(20))
+	t1.In(g1, "e").Size(200, 100)
+	r4 := d.Repeat(composer.Each([]any{"n", "e", "s", "w"}).As("a", "k"))
+	t2.In(r4).At(d.Pt("grp.e.fix.${a}")).Fill("royalblue")
+	t3.In(r4).Text(composer.Text("fix.${a}").Color("royalblue")).At(d.Pt("grp.e.fix.${a} + polar(18, ${90 - k * 90 + 30})"))
+	t2.In(r4).At(d.Pt("grp.e.abs.${a}")).Fill("seagreen")
+	t3.In(r4).Text(composer.Text("abs.${a}").Color("seagreen")).At(d.Pt("grp.e.abs.${a} + polar(18, ${90 - k * 90})"))
 	return d
 }

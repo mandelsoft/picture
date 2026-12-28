@@ -26,7 +26,7 @@ make web-test   # checks the build with Node (all examples, conversions, include
 | `gen/web/dist/picture.wasm` | the renderer (WebAssembly) |
 | `gen/web/dist/picture.wasm.js` | the renderer as base64 (loaded by the pages only as `file://`, else `picture.wasm` is fetched) |
 | `gen/web/dist/wasm_exec.js` | the runtime of Go for WebAssembly |
-| `gen/web/dist/examples.js` | the examples, resolved to JSON (optional, for the pages) |
+| `gen/web/dist/examples.js` | the examples, resolved to JSON and as written (the editors show them as written, with the includes of the library loaded by URL; pages opened as files show them resolved) (optional, for the pages) |
 
 The pages work as files (`file://`), but without the library. To load the
 library and included descriptions by URLs the pages must be served
@@ -83,6 +83,17 @@ link to their line.
   `flags`, descriptions included by URL) are shown read only in tabs above
   the editor. The cursor in such a tab highlights the elements of its line
   in the picture (the parts of all instances of its components).
+- The menu "include a library …" lists the entries of the library with
+  their descriptions, the included ones checked (✓). An entry chosen is
+  added to the `include` of the description (to its list, or as new
+  `include` after the leading comments; `flags` and `countries` with a
+  name, `{name: flags, ref: flags}`, with the entries its example needs,
+  like `scroll` for `seal`), and the elements of its example (of the
+  comment of the entry) are added to the `elements` (names in use get a
+  number: `g2`). A checked entry chosen again is removed from the
+  `include` (its elements remain). A message below the editor tells what
+  was done. In PIC and JSON the description is converted for it. The list
+  is `dist/libraries.js`, built by `make web`.
 - The elements described at the line of the cursor are highlighted.
 - Hovering a word shows its help (element types with their example, fields,
   functions, values; the entries of the context first, like the fields of
@@ -95,6 +106,11 @@ link to their line.
   entry, also for libraries given by URLs).
 - `name.` completes the parts and anchors of the element, `type:` the
   element types and components, Ctrl+Space the names and fields.
+- Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes the changes of the text:
+  typing within a second is one step, every change made by the editor
+  (examples, library menu, conversion to another format, completions, a
+  file loaded again after a change on the disk) one more. Opening another
+  file or reloading the page starts a new history.
 
 The text is kept in the local storage of the browser.
 

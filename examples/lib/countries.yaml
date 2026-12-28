@@ -1,0 +1,47 @@
+# Library countries: the outlines of the countries as components (from
+# Natural Earth) with their capitals (capital: true), a label at the
+# anchor label, places at geographic coordinates (Karlsruhe; Madrid is
+# outside of Germany and left out), a style by look, and a restyle of the
+# class country
+include: [{name: countries, ref: countries}]
+background: white
+types:
+  cap: {type: text, text: {size: 11, color: dimgray}}
+elements:
+  - {type: countries:germany, params: {size: 90, capital: true}, at: (0;0)}
+  - {type: cap, text: germany, at: (0;-62)}
+  - {type: countries:france, params: {size: 90, capital: true}, at: (120;0)}
+  - {type: cap, text: france, at: (120;-62)}
+  - {type: countries:italy, params: {size: 90, capital: true}, at: (240;0)}
+  - {type: cap, text: italy, at: (240;-62)}
+  - {type: countries:spain, params: {size: 90, capital: true}, at: (360;0)}
+  - {type: cap, text: spain, at: (360;-62)}
+  - {type: countries:unitedKingdom, params: {size: 90, capital: true}, at: (480;0)}
+  - {type: cap, text: unitedKingdom, at: (480;-62)}
+  - {type: countries:poland, params: {size: 90, capital: true}, at: (600;0)}
+  - {type: cap, text: poland, at: (600;-62)}
+  - {type: countries:unitedStates, params: {size: 90, capital: true}, at: (0;-150)}
+  - {type: cap, text: unitedStates, at: (0;-212)}
+  - {type: countries:brazil, params: {size: 90, capital: true}, at: (120;-150)}
+  - {type: cap, text: brazil, at: (120;-212)}
+  - {type: countries:japan, params: {size: 90, capital: true}, at: (240;-150)}
+  - {type: cap, text: japan, at: (240;-212)}
+  - {type: countries:india, params: {size: 90, capital: true}, at: (360;-150)}
+  - {type: cap, text: india, at: (360;-212)}
+  - {type: countries:australia, params: {size: 90, capital: true}, at: (480;-150)}
+  - {type: cap, text: australia, at: (480;-212)}
+  - {type: countries:southAfrica, params: {size: 90, capital: true}, at: (600;-150)}
+  - {type: cap, text: southAfrica, at: (600;-212)}
+  # a label, an own look, a restyle
+  - {name: de, type: countries:germany, params: {size: 120, label: Deutschland, capital: true,
+       places: [{lat: 49.0069, lon: 8.4037, label: Karlsruhe, name: karlsruhe}, {lat: 40.4, lon: -3.7, label: "Madrid (outside)"}], look: {fill: gold, stroke: {color: darkgoldenrod}, text: {bold: true}}},
+     at: (60;-310)}
+  - {type: cap, text: "label, look", at: (60;-390)}
+  - {type: countries:newZealand, params: {size: 120, look: {fill: "#7fb3d5", stroke: {color: navy}}}, at: (300;-310)}
+  - {type: cap, text: "newZealand, look", at: (300;-390)}
+  - {type: countries:italy, params: {size: 120}, at: (540;-310),
+     restyle: {"~country": {fill: {gradient: {angle: 90, stops: ["#009246", white, "#ce2b37"]}}, stroke: {color: dimgray}}}}
+  - {type: cap, text: "restyle ~country", at: (540;-390)}
+  # an arrow to the capital (the anchor capital)
+  - {name: tc, type: text, text: {value: "this is the capital", size: 11, italic: true, color: crimson}, at: de.capital + (95;55)}
+  - {type: arrow, from: tc.w, to: de.capital, route: arc, bend: 25%, stroke: "1.5 crimson", gap: [3, 4]}

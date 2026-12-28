@@ -15,6 +15,8 @@ elements:
 | `label` | any | `""` | the label below the figure: a text or an element |
 | `h` | length | `60` | height of the figure (the width and the stroke width follow) |
 | `look` | style | `[]` | a style for the color of the figure (`fill` of the head, `stroke` color) and the text |
+The parts have [classes]({{classes}}) to change them from outside with
+restyle (`restyle: {"~head": {...}}`): `head` (the head), `body` (the body).
 <!-- --- end doc --- -->
 
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
@@ -24,6 +26,19 @@ See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 
 ```yaml
 {{include}{../../../examples/lib/actor.yaml}}
+```
+
+The anchors of an instance: the compass anchors and `c` (red), the parts
+`head` and `body`, and `handL`, `handR`, `footL`, `footR`, the outer points of
+the arms and legs (the ends of the strokes with their round caps), left and right as seen in the picture (blue). The compass
+anchors are those of the bounding box of the figure and its label: with a
+label (left) `s` and the lower anchors are below the label and `c` is
+lower, without a label (right) they are those of the figure:
+
+<p align="center"><img src="../../examples/lib/actoranchors.png" alt="actor anchors"></p>
+
+```yaml
+{{include}{../../../examples/lib/actoranchors.yaml}}
 ```
 
 ## Go

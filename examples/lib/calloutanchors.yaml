@@ -1,0 +1,70 @@
+# Library component callout: the anchors of a bubble and of an actor: the
+# anchors of a callout are those of its bubble (red: compass anchors and c)
+# and tip, the point of the tail. With an own component as bubble (body)
+# the instance also offers its named anchors (green).
+include: [callout, actor]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+components:
+  # a sign with the named anchors hook and foot
+  sign:
+    outline: plate
+    anchors: {hook: plate.n, foot: plate.s + (0;-8)}
+    elements:
+      - {name: plate, type: box, size: [80, 44], corners: {size: 8, style: round}, fill: honeydew, stroke: "1.5 seagreen"}
+      - {type: box, size: [6, 8], at: plate.s + (0;-4), fill: seagreen, stroke: none}
+types:
+  mark: {type: circle, radius: 3, fill: crimson, stroke: none}
+  tag: {type: text, text: {size: 8, color: crimson}}
+elements:
+  - {name: a, type: actor, params: {label: Alice}, caption: {value: actor, gap: 18}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "a.${k}"}
+      - {type: tag, text: "${k}", at: "a.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: a.c}
+  - {type: tag, text: c, at: a.c + (9;0)}
+  - {name: b, type: callout, params: {label: "Hello Bob!"}, at: a + (200;0), caption: {value: callout, gap: 18}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "b.${k}"}
+      - {type: tag, text: "${k}", at: "b.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: b.c}
+  - {type: tag, text: c, at: b.c + (0;-9)}
+  - {type: mark, at: b.tip}
+  - {type: tag, text: tip, at: b.tip + (12;0)}
+  - {name: d, type: callout, params: {label: "dir: 35", dir: 35}, at: b + (200;0), caption: {value: "callout, dir: 35", gap: 18}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "d.${k}"}
+      - {type: tag, text: "${k}", at: "d.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: d.c}
+  - {type: tag, text: c, at: d.c + (0;-9)}
+  - {type: mark, at: d.tip}
+  - {type: tag, text: tip, at: d.tip + (12;0)}
+  # an own component: its anchors (left) and those of a bubble with it as
+  # body (right): the anchors of the bubble (also the named anchors of the
+  # component) and tip
+  - {name: o, type: sign, at: a + (0;-160), caption: {value: "own component sign", gap: 18}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "o.${k}"}
+      - {type: tag, text: "${k}", at: "o.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: o.hook, fill: seagreen}
+  - {type: tag, text: {value: hook, size: 8, color: seagreen}, at: o.hook + (0;-10)}
+  - {type: mark, at: o.foot, fill: seagreen}
+  - {type: tag, text: {value: foot, size: 8, color: seagreen}, at: o.foot + (16;0)}
+  - {name: e, type: callout, params: {label: "", body: {type: sign}, look: {fill: honeydew, stroke: "1.5 seagreen"}, dir: 35}, at: o + (240;10), caption: {value: "callout, body: sign", gap: 18}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "e.${k}"}
+      - {type: tag, text: "${k}", at: "e.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: e.hook, fill: seagreen}
+  - {type: tag, text: {value: hook, size: 8, color: seagreen}, at: e.hook + (0;-10)}
+  - {type: mark, at: e.foot, fill: seagreen}
+  - {type: tag, text: {value: foot, size: 8, color: seagreen}, at: e.foot + (16;0)}
+  - {type: mark, at: e.c}
+  - {type: tag, text: c, at: e.c + (0;-9)}
+  - {type: mark, at: e.tip}
+  - {type: tag, text: tip, at: e.tip + (12;0)}

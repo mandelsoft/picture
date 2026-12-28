@@ -15,7 +15,7 @@ import (
 var IncludeLoader func(ref, dir string) (*yaml.Node, string, error)
 
 // includedKeys are the definitions taken from included descriptions.
-var includedKeys = []string{"vars", "functions", "styles", "types", "components", "fonts"}
+var includedKeys = []string{"vars", "functions", "styles", "types", "classes", "components", "fonts"}
 
 // ResolveIncludes merges the definitions of the included descriptions of
 // a document mapping into it: variables, functions, styles, types,
@@ -28,7 +28,10 @@ var includedKeys = []string{"vars", "functions", "styles", "types", "components"
 func ResolveIncludes(m *yaml.Node, dir string) (*yaml.Node, error) {
 	resolveSources(m, dir)
 	res, _, err := resolveIncludes(m, dir, nil)
-	return res, err
+	if err != nil {
+		return nil, err
+	}
+	return resolveScopes(res, dir, nil)
 }
 
 // resolveIncludes resolves the includes; active are the descriptions being
@@ -89,10 +92,16 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, map
 		if n == nil || n.Kind != yaml.MappingNode {
 			continue
 		}
+		if err := checkVersion(n); err != nil {
+			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
+		}
 		// the images relative to the included description
 		resolveSources(n, idir)
 		n, inner, err := resolveIncludes(n, idir, append(active, key))
 		if err != nil {
+			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
+		}
+		if n, err = resolveScopes(n, idir, append(active, key)); err != nil {
 			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
 		}
 		if qual != "" {

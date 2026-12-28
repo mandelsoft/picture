@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="494.665" height="106.5" viewBox="-39.032 -48.365 494.665 106.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="494.665" height="272.771" viewBox="-39.032 -48.365 494.665 272.771">
 <defs>
-<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-61.032" y="-70.365" width="538.665" height="150.5" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="pic-grad-2" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#ffd700"/><stop offset="1" stop-color="#ff4500"/></linearGradient>
+<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-61.032" y="-70.365" width="538.665" height="316.771" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="-26.83" y1="-2.546" x2="26.83" y2="-2.546"><stop offset="0" stop-color="#ffd700"/><stop offset="1" stop-color="#ff4500"/></linearGradient>
 </defs>
-<rect x="-39.032" y="-48.365" width="494.665" height="106.5" fill="#ffffff"/>
+<rect x="-39.032" y="-48.365" width="494.665" height="272.771" fill="#ffffff"/>
 <g id="s1">
 <path d="M 0 -30 L 8.817 -12.135 L 28.532 -9.271 L 14.266 4.635 L 17.634 24.271 L 0 15 L -17.634 24.271 L -14.266 4.635 L -28.532 -9.271 L -8.817 -12.135 L 0 -30 Z" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
 <g transform="translate(0 28.271)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">default</tspan></text></g>
@@ -25,5 +25,121 @@
 <g id="s5" filter="url(#pic-shadow-1)">
 <path d="M 1.328 -27.31 L 7.489 -14.825 A 5.706 5.706 0 0 0 11.786 -11.704 L 25.563 -9.702 A 1.481 1.481 0 0 1 26.383 -7.176 L 16.414 2.541 A 5.706 5.706 0 0 0 14.773 7.592 L 17.126 21.314 A 1.481 1.481 0 0 1 14.978 22.874 L 2.655 16.396 A 5.706 5.706 0 0 0 -2.655 16.396 L -14.978 22.874 A 1.481 1.481 0 0 1 -17.126 21.314 L -14.773 7.592 A 5.706 5.706 0 0 0 -16.414 2.541 L -26.383 -7.176 A 1.481 1.481 0 0 1 -25.563 -9.702 L -11.786 -11.704 A 5.706 5.706 0 0 0 -7.489 -14.825 L -1.328 -27.31 A 1.481 1.481 0 0 1 1.328 -27.31 Z" transform="translate(407.788 -0.319)" fill="url(#pic-grad-2)" stroke="#000000" stroke-width="1"/>
 <g transform="translate(407.788 26.725)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">round corners</tspan></text></g>
+</g>
+<g id="t1">
+<path d="M 0 -45 L 13.225 -18.203 L 42.798 -13.906 L 21.399 6.953 L 26.45 36.406 L 0 22.5 L -26.45 36.406 L -21.399 6.953 L -42.798 -13.906 L -13.225 -18.203 L 0 -45 Z" transform="translate(40 150)" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+<g transform="translate(40 202.406)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">5 tips: v1 ... v10</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(40 105)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(40 95.1)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v1</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(53.225 131.797)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(61.16 120.875)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v2</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(82.798 136.094)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(92.213 133.035)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v3</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(61.399 156.953)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(74.238 161.125)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v4</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(66.45 186.406)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(72.269 194.415)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v5</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(40 172.5)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(40 186)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v6</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(13.55 186.406)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(7.731 194.415)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v7</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(18.601 156.953)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(5.762 161.125)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v8</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-2.798 136.094)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-12.213 133.035)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v9</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(26.775 131.797)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(18.84 120.875)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v10</tspan></text></g>
+</g>
+<g id="t2">
+<path d="M 31.82 -31.82 L 18 0 L 31.82 31.82 L 0 18 L -31.82 31.82 L -18 0 L -31.82 -31.82 L 0 -18 L 31.82 -31.82 Z" transform="translate(210 150)" fill="#87ceeb" stroke="#000000" stroke-width="1"/>
+<g transform="translate(210 197.82)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">startAngle: 45</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(241.82 118.18)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(248.82 111.18)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v1</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(228 150)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(238.8 150)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v2</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(241.82 181.82)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(248.82 188.82)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v3</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(210 168)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(210 178.8)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v4</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(178.18 181.82)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(171.18 188.82)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v5</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(192 150)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(181.2 150)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v6</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(178.18 118.18)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(171.18 111.18)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v7</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(210 132)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(210 121.2)"><text font-family="sans-serif" font-size="9" fill="#4169e1" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">v8</tspan></text></g>
 </g>
 </svg>

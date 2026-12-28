@@ -16,6 +16,6 @@ entries:
     - text: 'route: `straight` (default), `manhattan` (also `orthogonal`): horizontal and vertical segments, `curved` (also `smooth`, `spline`): a spline through the points, `flash` (also `lightning`): each segment as a zigzag like a lightning, see Flash lines, `arc`: a circular arc, see Arcs'
       section: Flash lines
       anchor: flash-lines
-    - text: 'bend: the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a length: a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see Arcs'
+    - text: 'bend: the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a length: a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see Arcs; for straight lines the height of a bow, see Bowed lines'
       section: Arcs
       anchor: arcs

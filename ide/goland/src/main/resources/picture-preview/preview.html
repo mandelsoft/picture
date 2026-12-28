@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>picture preview</title>
 <!-- the preview of the GoLand plugin: the picture, the nesting stack of a
-     clicked element and the errors; files are read by the IDE (ideQuery) -->
+     clicked element, the errors and the help for the word at the caret; files are read by the IDE (ideQuery) -->
 <style>
   :root { --line: #d8dde3; --muted: #656d76; --accent: #2f6fb3; --error: #b42318; --ok: #1a7f37;
           --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
@@ -28,7 +28,24 @@
   #stack .hint { font-style: italic; }
   #divider { height: 5px; cursor: row-resize; background: var(--line); }
   #divider:hover, #divider.drag { background: var(--accent); }
-  #messages { height: var(--msg, 110px); overflow: auto; background: #fff; font: 12px/1.5 var(--mono); }
+  #bottom { height: var(--msg, 130px); display: flex; min-height: 30px; }
+  #messages { flex: 1; min-width: 60px; overflow: auto; background: #fff; font: 12px/1.5 var(--mono); }
+  #vdivider { width: 5px; cursor: col-resize; background: var(--line); }
+  #vdivider:hover, #vdivider.drag { background: var(--accent); }
+  #help { width: var(--help, 45%); min-width: 60px; overflow: auto; background: #fbfcfd; padding: 6px 10px; font-size: 12px; }
+  #help .definition pre { margin: 0 0 4px; font: 13px var(--mono); }
+  #help .definition i { color: var(--muted); font-style: normal; font-size: 11px; margin-left: 6px; }
+  #help p { margin: 3px 0; }
+  #help a { color: var(--accent); }
+  #help .hint { color: var(--muted); font-style: italic; }
+  #helppane { width: var(--help, 45%); min-width: 60px; display: flex; flex-direction: column; }
+  #helppane #help { width: auto; flex: 1; }
+  #docbar { display: none; gap: 10px; padding: 3px 8px; border-bottom: 1px solid var(--line); background: #f6f7f9; font-size: 12px; }
+  #docbar a { color: var(--accent); cursor: pointer; }
+  #docframe { display: none; flex: 1; border: 0; background: #fff; }
+  #helppane.doc #docbar { display: flex; }
+  #helppane.doc #docframe { display: block; }
+  #helppane.doc #help { display: none; }
   #messages .row { padding: 2px 10px; border-bottom: 1px solid #f0f2f4; white-space: pre-wrap; }
   #messages .error { color: var(--error); }
   #messages .ok { color: var(--ok); }
@@ -40,7 +57,15 @@
 <div id="pic"></div>
 <div id="stack"><span class="hint">click an element of the picture: its nesting is shown here</span></div>
 <div id="divider" title="drag to resize"></div>
+<div id="bottom">
 <div id="messages"><div class="row ok">loading the renderer …</div></div>
+<div id="vdivider" title="drag to resize"></div>
+<div id="helppane">
+<div id="docbar"><a id="docback">← help</a><a id="docext">open in the browser</a></div>
+<iframe id="docframe" title="documentation"></iframe>
+<div id="help"><span class="hint">the help for the word at the caret is shown here</span></div>
+</div>
+</div>
 
 <script src="wasm_exec.js"></script>
 <script src="picture.wasm.js"></script>
@@ -120,6 +145,11 @@ window.ide = {
       }
       ask({ op: "errors", stamp: req.stamp, errors });
     }
+  },
+  // help shows the help for the word at the caret (html, "": none)
+  help(html, word) {
+    $("helppane").classList.remove("doc");
+    $("help").innerHTML = html || `<span class="hint">${word ? "no help for " + word.replace(/[&<>]/g, "") : "the help for the word at the caret is shown here"}</span>`;
   },
   // notice shows a message of the IDE (a file cannot be opened)
   notice(text) {
@@ -217,6 +247,38 @@ $("divider").onmousedown = (e) => {
   window.addEventListener("mousemove", move);
   window.addEventListener("mouseup", up);
 };
+
+// the divider between the messages and the help
+$("vdivider").onmousedown = (e) => {
+  e.preventDefault();
+  $("vdivider").classList.add("drag");
+  const move = (ev) => document.body.style.setProperty("--help", Math.max(60, window.innerWidth - ev.clientX - 3) + "px");
+  const up = () => {
+    $("vdivider").classList.remove("drag");
+    window.removeEventListener("mousemove", move);
+    window.removeEventListener("mouseup", up);
+  };
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", up);
+};
+// the links of the help show the section of the documentation (doc.html,
+// README.md as page) in the help pane, Ctrl+click: in the browser
+let docURL = "";
+$("help").onclick = (e) => {
+  const a = e.target.closest("a");
+  if (!a) return;
+  e.preventDefault();
+  const m = /README\.md(#.*)?$/.exec(a.href);
+  if (!m || e.ctrlKey || e.metaKey) {
+    ask({ op: "browse", url: a.href });
+    return;
+  }
+  docURL = a.href;
+  $("docframe").src = "doc.html" + (m[1] || "");
+  $("helppane").classList.add("doc");
+};
+$("docback").onclick = () => $("helppane").classList.remove("doc");
+$("docext").onclick = () => docURL && ask({ op: "browse", url: docURL });
 
 Picture.load().then((p) => {
   picture = p;

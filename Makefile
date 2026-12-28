@@ -37,6 +37,7 @@ generate:
 check:
 	$(GO) tool mdref --keep-anchors docsrc
 	$(GO) test -count=1 ./pkg/frontends/pic -args -ginkgo.focus=examples
+	$(GO) test -count=1 -run TestExamplesInDocs ./hack/generate
 
 web:
 	$(GO) run ./hack/web

@@ -22,5 +22,19 @@ func Star() *composer.Document {
 	d.Star("s3").Sides(4).Inner(0.3).StartAngle(45).Fill("skyblue").Caption("4 tips, inner 0.3")
 	d.Star("s4").Sides(12).Inner(0.85).Radius(35).Fill("crimson").Text(composer.Text("NEW").Color("white").Bold().Size(11)).Caption("12 tips")
 	d.Star("s5").Sides(5).Corners(map[string]any{"size": 3, "style": "round"}).Fill(composer.Fill().Gradient(composer.Gradient("gold", "orangered"))).Shadow().Caption("round corners")
+	// the vertices alternate between tips (v1, v3, ..., red) and inner
+	// vertices (v2, v4, ..., blue), clockwise from startAngle (default: top)
+	d.Star("t1").Radius(45).Fill("gold").Stroke("darkgoldenrod").At(d.Pt("s1 + (40;-150)")).Caption(composer.Text("5 tips: v1 ... v10").Gap(16))
+	r1 := d.Repeat(composer.Range(1, 5).As("i"))
+	r1.Circle().Radius(2.5).Fill("crimson").Stroke("none").At(d.Pt("t1.v${2 * i - 1}"))
+	r1.TextBox().Text(composer.Text("v${2 * i - 1}").Size(9).Color("crimson")).At(d.Pt("t1.c + (t1.v${2 * i - 1} - t1.c) * 1.22"))
+	r1.Circle().Radius(2.5).Fill("royalblue").Stroke("none").At(d.Pt("t1.v${2 * i}"))
+	r1.TextBox().Text(composer.Text("v${2 * i}").Size(9).Color("royalblue")).At(d.Pt("t1.c + (t1.v${2 * i} - t1.c) * 1.6"))
+	d.Star("t2").Sides(4).Inner(0.4).Radius(45).StartAngle(45).Fill("skyblue").At(d.Pt("t1 + (170;0)")).Caption(composer.Text("startAngle: 45").Gap(16))
+	r2 := d.Repeat(composer.Range(1, 4).As("i"))
+	r2.Circle().Radius(2.5).Fill("crimson").Stroke("none").At(d.Pt("t2.v${2 * i - 1}"))
+	r2.TextBox().Text(composer.Text("v${2 * i - 1}").Size(9).Color("crimson")).At(d.Pt("t2.c + (t2.v${2 * i - 1} - t2.c) * 1.22"))
+	r2.Circle().Radius(2.5).Fill("royalblue").Stroke("none").At(d.Pt("t2.v${2 * i}"))
+	r2.TextBox().Text(composer.Text("v${2 * i}").Size(9).Color("royalblue")).At(d.Pt("t2.c + (t2.v${2 * i} - t2.c) * 1.6"))
 	return d
 }

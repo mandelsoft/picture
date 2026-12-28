@@ -1,0 +1,39 @@
+# Library component callout: an own component as bubble. Left the
+# component itself, right as speech bubble: its outline (the plate) is
+# joined with the tail to one shape drawn with the look; the other
+# elements of the component (star, text) are drawn above it.
+include: [callout, actor]
+background: white
+components:
+  # a badge: a shield with a star and a text
+  badge:
+    params:
+      text: {type: string, default: TOP}
+    outline: plate
+    elements:
+      - name: plate
+        type: path
+        size: [90, 100]
+        path: M -45 45 L 45 45 L 45 0 C 45 -30 20 -50 0 -62 C -20 -50 -45 -30 -45 0 Z
+        fill: navy
+        stroke: "3 gold"
+      - {type: star, size: 18, at: plate.c + (0;14), fill: gold, stroke: none}
+      - {type: text, text: {value: "${text}", size: 15, bold: true, color: white}, at: plate.c + (0;-14)}
+elements:
+  - {name: b, type: badge, caption: the component}
+  - {name: a, type: actor, params: {label: Alice}, at: b + (230;-40)}
+  - type: callout
+    from: a + (-50;130)
+    to: a.n + (-8;6)
+    params:
+      body: {type: badge, params: {text: TOP}}
+      look: {fill: navy, stroke: "3 gold"}
+    caption: as bubble
+  - type: callout
+    from: a + (140;120)
+    to: a.ne
+    params:
+      body: {type: badge, params: {text: "?"}}
+      look: {fill: navy, stroke: "3 gold"}
+      thought: true
+    caption: "thought: true"

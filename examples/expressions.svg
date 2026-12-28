@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="346.816" height="240.2" viewBox="-35.408 -208.2 346.816 240.2">
 <defs>
-<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#6b7c9e"/><stop offset="1" stop-color="#a6b0c5"/></linearGradient>
-<linearGradient id="pic-grad-2" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#9c7481"/><stop offset="1" stop-color="#c4acb3"/></linearGradient>
-<linearGradient id="pic-grad-3" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#557fab"/><stop offset="1" stop-color="#99b2cd"/></linearGradient>
-<linearGradient id="pic-grad-4" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#c46d6a"/><stop offset="1" stop-color="#dca7a6"/></linearGradient>
-<linearGradient id="pic-grad-5" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#af7076"/><stop offset="1" stop-color="#cfa9ad"/></linearGradient>
-<linearGradient id="pic-grad-6" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#f9644b"/><stop offset="1" stop-color="#fba293"/></linearGradient>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="0" y1="33.6" x2="0" y2="-33.6"><stop offset="0" stop-color="#6b7c9e"/><stop offset="1" stop-color="#a6b0c5"/></linearGradient>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="0" y1="46.4" x2="0" y2="-46.4"><stop offset="0" stop-color="#9c7481"/><stop offset="1" stop-color="#c4acb3"/></linearGradient>
+<linearGradient id="pic-grad-3" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="0" y2="-28"><stop offset="0" stop-color="#557fab"/><stop offset="1" stop-color="#99b2cd"/></linearGradient>
+<linearGradient id="pic-grad-4" gradientUnits="userSpaceOnUse" x1="0" y1="56.8" x2="0" y2="-56.8"><stop offset="0" stop-color="#c46d6a"/><stop offset="1" stop-color="#dca7a6"/></linearGradient>
+<linearGradient id="pic-grad-5" gradientUnits="userSpaceOnUse" x1="0" y1="51.2" x2="0" y2="-51.2"><stop offset="0" stop-color="#af7076"/><stop offset="1" stop-color="#cfa9ad"/></linearGradient>
+<linearGradient id="pic-grad-6" gradientUnits="userSpaceOnUse" x1="0" y1="70.4" x2="0" y2="-70.4"><stop offset="0" stop-color="#f9644b"/><stop offset="1" stop-color="#fba293"/></linearGradient>
 </defs>
 <rect x="-35.408" y="-208.2" width="346.816" height="240.2" fill="#ffffff"/>
 <g>

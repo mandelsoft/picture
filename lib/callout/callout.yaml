@@ -4,43 +4,137 @@
 #   elements:
 #     - {name: c, type: callout, params: {label: "Hello!"}}
 #     - {type: callout, params: {label: "tail right", tail: 0.8, lean: 12}}
+#     - {type: callout, params: {label: "up right", dir: 40}, at: x.ne, anchor: tip}
 #
-# The outline of the instances is the outline of the bubble with the tail:
-# with at: x.ne, anchor: sw the tail points to the element x.
+# Without dir the tail is at the bottom (tail, lean). With dir the tail
+# points away from the bubble in any direction: dir is the direction from
+# the tip to the bubble (0: the bubble is right of the tip, 90: above it),
+# length the distance of the tip from the bubble. The anchor tip is the
+# point of the tail: with at: x.ne, anchor: tip the bubble speaks for x.
+#
+# The anchors are those of the bubble (c its center), besides tip. shape selects the
+# bubble: rect (default), oval or cloud; body takes an own element as
+# bubble: the bubble and the tail are joined to one shape (a union) drawn
+# with the look. thought: true gives the tail of a thought bubble, three
+# circles getting smaller towards the tip. With from and to the bubble is
+# centered on from and the tip lies on to.
+#
+# The outline of the instances is the outline of the bubble (without the
+# tail).
+include: [cloud]
 components:
   callout:
     description: a speech bubble with a text
+    # autosize: the room of the label in the size
+    fit: {width: w, height: h, area: [85%, 80%]}
     params:
       label: {type: any, default: "", description: "the label: a text or an element"}
       w: {type: length, default: 110, description: width}
       h: {type: length, default: 50, description: height of the bubble}
-      tail: {type: number, default: 0.3, description: position of the tail as fraction of the width from the left}
+      tail: {type: number, default: 0.3, description: "without dir: position of the tail as fraction of the width from the left"}
       length: {type: length, default: 18, description: length of the tail}
-      lean: {type: length, default: -10, description: horizontal offset of the tip of the tail}
+      lean: {type: length, default: -10, description: "without dir: horizontal offset of the tip of the tail"}
+      dir: {type: any, default: "", description: "direction from the tip to the bubble in degrees (0: right, 90: up); empty: tail at the bottom"}
+      base: {type: length, default: 8, description: half width of the tail at the bubble}
       radius: {type: length, default: 10, description: corner radius}
       look: {type: style, default: [], description: "style of the bubble (fill, stroke, text, ...), overriding the default look"}
+      shape: {type: string, default: rect, description: "the bubble: rect (rounded rectangle), oval or cloud"}
+      body: {type: any, default: "", description: "an own element as bubble (instead of shape): its outline joined with the tail, drawn with the look"}
+      thought: {type: bool, default: false, description: "the tail of a thought bubble: three circles"}
     functions:
       tx(): -w / 2 + w * clamp(tail, 0.15, 0.85)
       r(): clamp(radius, 0, min(w, h) / 2)
+      b(): clamp(base, 1, min(w, h) / 2 - r())
+      # a number without exponent for points
+      r3(v): round(v * 1000) / 1000
+      hasBody(): "type(body) != 'string' ? true : body != ''"
+      rect(): shape == 'rect' && !hasBody()
+      # rect without dir: the tail at the bottom (tail, lean)
+      free(): rect() && dir == '' && !lineSet && !thought
+      # the direction from the bubble to the tip
+      ga(): "lineSet ? lineAngle : dir == '' ? 250 : dir + 180"
+      # the distance of the edge of the bubble from its center in a
+      # direction: rect and ellipse (also for cloud and own elements)
+      ed(a): min(w / 2 / max(abs(cos(a)), 0.000001), h / 2 / max(abs(sin(a)), 0.000001))
+      er(a): w / 2 * h / 2 / max(hypot(h / 2 * cos(a), w / 2 * sin(a)), 0.000001)
+      edge(): "rect() ? ed(ga()) : er(ga())"
+      # the half angle of the base of the tail seen from the center
+      da(): atan2(b(), edge()) / 1deg
+      # the tip and the base of the tail for the bubble element o (inside
+      # the union: bubble, outside: shape.bubble)
+      tipAt(o): "thought ? format('%s.c + %g@%g', o, r3(edge() + tl()), r3(ga())) : lineSet ? format('%s.c + %g@%g', o, r3(lineLength), r3(ga())) : free() ? format('(%g;%g)', r3(tx() + lean), r3(-h / 2 - length)) : format('%s.@%g + %g@%g', o, r3(ga()), r3(length), r3(ga()))"
+      baseAt(o, s): "free() ? format('(%g;%g)', r3(tx() + s * b()), r3(-h / 2 + 2)) : format('%s.@%g + 2@%g', o, r3(ga() + s * da()), r3(ga() + 180))"
+      # thought: three circles from the edge of the bubble towards the tip
+      tl(): "max(lineSet ? lineLength - edge() : 2 * length, 6)"
+      dot(k): format('shape.bubble.c + %g@%g', r3(edge() + tl() * [0.22, 0.58, 0.88][k]), r3(ga()))
     styles:
       calloutLook:
         fill: white
         stroke: {width: 1.5, color: dimgray, join: round}
-    outline: bubble
+    # with from and to: the bubble at from, the tip at to
+    ends: {from: c, to: tip, orient: false}
+    # the outline and all anchors are those of the bubble (also the named
+    # anchors of an own element), besides tip
+    outline: shape.bubble
+    anchorsOf: shape.bubble
+    anchors:
+      tip: "${tipAt('shape.bubble')}"
     elements:
-      - name: bubble
-        type: path
+      # the bubble element and the tail (reaching a bit into the bubble)
+      # joined to one shape
+      - name: shape
+        class: bubble
+        type: union
         at: (0;0)
-        anchor: c
-        path: >-
-          M ${-w / 2 + r()} ${h / 2} H ${w / 2 - r()} A ${r()} ${r()} 0 0 1 ${w / 2} ${h / 2 - r()}
-          V ${-h / 2 + r()} A ${r()} ${r()} 0 0 1 ${w / 2 - r()} ${-h / 2}
-          H ${tx() + 8} L ${tx() + lean} ${-h / 2 - length} L ${tx() - 8} ${-h / 2}
-          H ${-w / 2 + r()} A ${r()} ${r()} 0 0 1 ${-w / 2} ${-h / 2 + r()}
-          V ${h / 2 - r()} A ${r()} ${r()} 0 0 1 ${-w / 2 + r()} ${h / 2} Z
+        anchor: origin
         style: [calloutLook, "${look}"]
+        elements:
+          - if: "${rect()}"
+            name: bubble
+            type: box
+            size: ["${w}", "${h}"]
+            corners: {size: "${r()}", style: round}
+            at: (0;0)
+          - if: "${!hasBody() && shape == 'oval'}"
+            name: bubble
+            type: ellipse
+            size: ["${w}", "${h}"]
+            at: (0;0)
+          - if: "${!hasBody() && shape == 'cloud'}"
+            name: bubble
+            type: cloud
+            params: {shape: classic, w: "${w}", h: "${h}", look: [{fill: white, stroke: {width: 1.5, color: dimgray, join: round}}, "${look}"]}
+            at: (0;0)
+          - if: "${!hasBody() && shape != 'rect' && shape != 'oval' && shape != 'cloud'}"
+            type: text
+            text: "${error(format('callout: unknown shape %q (use rect, oval or cloud)', shape))}"
+          - if: "${hasBody()}"
+            use: "${body}"
+            name: bubble
+            at: (0;0)
+          - if: "${!thought}"
+            type: line
+            from: "${baseAt('bubble', -1)}"
+            via: ["${tipAt('bubble')}"]
+            to: "${baseAt('bubble', 1)}"
+            closed: true
+      - if: "${thought}"
+        repeat: {var: k, count: 3}
+        elements:
+          - type: circle
+            radius: "${max(1.5, b() * [0.9, 0.62, 0.38][k])}"
+            at: "${dot(k)}"
+            style: [calloutLook, "${look}"]
+      # the label at the center of the bubble
+      - type: text
+        at: shape.bubble.c
+        size: ["${rect() ? w - 2 * r() : w * 0.75}", "${rect() ? h - r() : h * 0.7}"]
+        style: [calloutLook, "${look}"]
+        fill: none
+        stroke: none
+        shadow: false
+        glow: false
         text:
           value: "${type(label) == 'mapping' ? '' : label}"
           element: "${type(label) == 'mapping' ? label : null}"
-          offset: [0, "${length / 2}"]
           wrap: true

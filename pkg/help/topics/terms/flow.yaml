@@ -7,6 +7,12 @@ entries:
     - text: flow direction of the elements without `at` · enclosing flow
       section: Group
       anchor: group
+    - text: like for groups · enclosing flow and gap
+      section: Union
+      anchor: union
+    - text: like for groups · enclosing flow and gap
+      section: Cut and intersection
+      anchor: cut
     - text: 'the direction of growth: `down` (default), `up`, `right` or `left`'
       section: Tree
       anchor: tree

@@ -16,3 +16,6 @@ entries:
     - text: 'cellAnchor: default position of the elements in their cells: `c` or a compass direction · `c`'
       section: Table
       anchor: table
+    - text: 'anchorsOf: the path of an inner element (`shape.bubble`) whose anchors (also the compass anchors, `c` and its named anchors) are the anchors of the instances, besides the anchors of the component and `origin`'
+      section: Components
+      anchor: components

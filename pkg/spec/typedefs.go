@@ -40,6 +40,9 @@ func checkDefinitions(n *yaml.Node, components map[string]bool) error {
 						case strings.Contains(name, "${"):
 						case IsElementType(name):
 							return Errorf(PosOf(v.Content[j]), "type %q: the name is a built-in element type, use another name", name)
+						case components[name] && strings.Contains(name, ":"):
+							q := name[:strings.LastIndex(name, ":")]
+							return Errorf(PosOf(v.Content[j]), "type %q: the name is already a component of the include or scope %q, use another name", name, q)
 						case components[name]:
 							return Errorf(PosOf(v.Content[j]), "type %q: the name is a component, use another name", name)
 						}

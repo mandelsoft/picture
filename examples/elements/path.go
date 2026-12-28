@@ -9,17 +9,26 @@ import (
 
 func init() { descriptions.Register("examples/elements", "Path", Path) }
 
-// Path elements: outlines with lines, Bézier curves and arcs (y up)
+// Path elements: outlines with lines, Bézier curves and arcs, mixed with
+// corners, absolute and relative commands (lower case), and named anchors
+// (y up). The heart is also the library component heart.
 //
 // Path composes path.yaml.
 func Path() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.Gap(25)
+	d.Gap(35)
 
-	d.Typed("path", "heart").Set(composer.FieldPath, []any{[]any{"M", 0, -40}, []any{"C", -10, -30, -34.5, -18.3, -44.5, -1}, []any{"A", 26, 26, 0, 0, 1, 0, 25.9}, []any{"A", 26, 26, 0, 0, 1, 44.5, -1}, "C 34.5 -18.3 10 -30 0 -40", "Z"}).Fill(composer.Fill().Gradient(composer.RadialGradient("pink", "crimson").Center(0.4, 0.6))).Stroke("1.5 darkred").Caption("C and A")
-	d.Typed("path", "wave").Set(composer.FieldPath, "M 0 0 Q 20 30 40 0 T 80 0 T 120 0 L 120 -20 L 0 -20 Z").Fill("lightskyblue").Caption("Q and T")
-	d.Typed("path", "drop").Set(composer.FieldPath, "M 0 50 C 10 30 30 15 30 -5 A 30 30 0 0 1 -30 -5 C -30 15 -10 30 0 50 Z").Size(40, 60).Fill("steelblue").Text(composer.Text("size").Color("white")).Caption("scaled by size")
-	d.Typed("path", "open").Set(composer.FieldPath, "M 0 0 C 20 40 40 -40 60 0 S 100 40 120 0").Fill("none").Stroke("2 seagreen").Caption("open path")
+	d.Typed("path", "heart").Set(composer.FieldPath, []any{[]any{"M", 0, -40}, []any{"C", -10, -30, -34.5, -18.3, -44.5, -1}, []any{"A", 26, 26, 0, 0, 1, 0, 25.9}, []any{"A", 26, 26, 0, 0, 1, 44.5, -1}, "C 34.5 -18.3 10 -30 0 -40", "Z"}).Size(120, 108).Fill(composer.Fill().Gradient(composer.RadialGradient("pink", "crimson").Center(0.4, 0.6))).Stroke("none").Caption("C and A")
+	d.Typed("path", "wave").Set(composer.FieldPath, "M 0 0 Q 20 30 40 0 T 80 0 T 120 0 L 120 -20 L 0 -20 Z").Size(150, 62).Fill("lightskyblue").Caption("Q and T")
+	d.Typed("path", "drop").Set(composer.FieldPath, "M 0 50 C 10 30 30 15 30 -5 A 30 30 0 0 1 -30 -5 C -30 15 -10 30 0 50 Z").Size(60, 90).Fill("steelblue").Text(composer.Text("size").Color("white")).Caption("scaled by size")
+	d.Typed("path", "open").Set(composer.FieldPath, "M 0 0 C 20 40 40 -40 60 0 S 100 40 120 0").Size(150, 100).Fill("none").Stroke("2.5 seagreen").Caption("open path")
+	d.Typed("path", "shield").Set(composer.FieldPath, "M -40 35 L 40 35 L 40 0 C 40 -25 15 -38 0 -45 C -15 -38 -40 -25 -40 0 Z").Set(composer.FieldAnchors, map[string]any{"tip": "(0;-45)"}).Size(100, 100).Fill(composer.Fill().Gradient(composer.Gradient("steelblue", "navy").Angle(90))).Stroke("2 gold").Text(composer.Text("L and C").Color("white").Bold()).Caption(composer.Text("corners and curves, anchor tip").Position("n"))
+	d.Typed("path", "pipe").Set(composer.FieldPath, "M 0 0 H 40 Q 55 0 55 -15 V -40 A 10 10 0 0 0 75 -40 V 0 L 110 -30").Size(140, 70).Fill("none").Stroke("3 darkorange").Caption("open, mixed")
+	d.Typed("path", "zigzag").Set(composer.FieldPath, "m 0 0 l 20 30 l 20 -30 l 20 30 l 20 -30 l 20 30 v -45 h -100 z").Size(110, 80).Fill("khaki").Stroke("1.5 darkgoldenrod").Caption("relative: l, v, h, z")
+	// the anchor tip of the shield: a mark and a line attached to it
+	d.Circle().Radius(4).At(d.Pt("shield.tip")).Fill("gold").Stroke("1 navy")
+	d.ArrowLine().From(d.Pt("shield.tip + (34;-22)")).To(d.Pt("shield.tip")).Stroke("1.5 navy").Set(composer.FieldGap, []any{0, 5})
+	d.TextBox().Text(composer.Text("shield.tip").Size(10).Color("navy")).At(d.Pt("shield.tip + (36;-30)"))
 	return d
 }

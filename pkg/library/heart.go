@@ -51,3 +51,9 @@ func (i *HeartInstance) Look(v any) *HeartInstance {
 	i.Param("look", v)
 	return i
 }
+
+// Flat sets the a flat shape: plain colors without gradients (default false).
+func (i *HeartInstance) Flat(v any) *HeartInstance {
+	i.Param("flat", v)
+	return i
+}

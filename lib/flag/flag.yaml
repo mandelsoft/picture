@@ -25,6 +25,7 @@ components:
       pole: {type: length, default: 160, description: height of the pole (0 without pole)}
       poleColor: {type: color, default: gray, description: color of the pole}
       look: {type: style, default: [], description: "style of the pole (fill, stroke), overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
     functions:
       # the distance from the pole of the k-th point of the wave (0..1)
       s(k): "side == 'left' ? 1 - k / 24 : k / 24"
@@ -37,12 +38,16 @@ components:
       poleLook:
         fill: {gradient: ["${darken(poleColor, 0.35)}", "${lighten(poleColor, 0.6)}", "${poleColor}"]}
         stroke: {width: 0.8, color: "${darken(poleColor, 0.4)}"}
+      poleFlat:
+        fill: "${poleColor}"
+        stroke: {width: 0.8, color: "${darken(poleColor, 0.4)}"}
     elements:
-      - {name: pole, type: box, size: [5, "${max(pole, 1)}"], at: (0;0), anchor: s, corners: {size: 2, style: round}, style: [poleLook, "${look}"], if: "${pole > 0}"}
-      - {name: knob, type: circle, radius: 4.5, at: "(0;${pole})", style: [poleLook, "${look}"], if: "${pole > 0}"}
+      - {class: pole, name: pole, type: box, size: [5, "${max(pole, 1)}"], at: (0;0), anchor: s, corners: {size: 2, style: round}, style: ["${flat ? 'poleFlat' : 'poleLook'}", "${look}"], if: "${pole > 0}"}
+      - {class: knob, name: knob, type: circle, radius: 4.5, at: "(0;${pole})", style: ["${flat ? 'poleFlat' : 'poleLook'}", "${look}"], if: "${pole > 0}"}
       # the cloth: its upper corner at the pole is fixed, its texts wave with it
       - use: "${cloth}"
         name: cloth
+        class: cloth
         at: "(${side == 'left' ? -3 : 3};${pole - 5})"
         anchor: "${side == 'left' && !back ? 'ne' : 'nw'}"
         anchorBase: original
@@ -63,6 +68,7 @@ components:
       - repeat: {var: c, index: k, values: "${colors}"}
         elements:
           - type: box
+            class: stripe
             stroke: none
             fill: "${c}"
             size: "${vertical ? [w / len(colors), h] : [w, h / len(colors)]}"

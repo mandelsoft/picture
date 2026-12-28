@@ -102,6 +102,13 @@ func (c *Component) AddStyles(styles ...StyleDef) *Component {
 	return c.Set(FieldStyles, f)
 }
 
+// AddClasses adds styles of classes of the component.
+func (c *Component) AddClasses(styles ...StyleDef) *Component {
+	f, _ := c.settings.get(FieldClasses).(fields)
+	addStyles(&f, styles)
+	return c.Set(FieldClasses, f)
+}
+
 // AddTypes adds types of the component.
 func (c *Component) AddTypes(types ...TypeSpec) *Component {
 	f, _ := c.settings.get(FieldTypes).(fields)

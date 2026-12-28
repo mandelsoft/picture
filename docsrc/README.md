@@ -49,6 +49,7 @@ the library.
   - [Anchors of rotated elements]({{anchors-of-rotated-elements}})
   - [Further anchors]({{further-anchors}})
 - [Shape elements]({{shape-elements}})
+  - [Size from the label]({{autosize}})
   - [Rectangle]({{rectangle}})
   - [Square]({{square}})
   - [Circle]({{circle}})
@@ -79,6 +80,8 @@ the library.
     - [Not warpable elements]({{warpable-elements}})
 - [Grouping elements]({{grouping-elements}})
   - [Group]({{group}})
+  - [Union]({{union}})
+  - [Cut and intersection]({{cut}})
   - [Align]({{align}})
   - [Table]({{table}})
   - [Tree]({{tree}})
@@ -89,6 +92,7 @@ the library.
 - [Lines, arrows and connectors]({{lines-arrows-connectors}})
   - [Line]({{line}})
     - [Arcs]({{arcs}})
+    - [Bowed lines]({{bowed-lines}})
     - [Arrow]({{arrow}})
     - [Hotspot and clipping]({{hotspot-and-clipping}})
     - [Connectors]({{connectors}})
@@ -106,24 +110,16 @@ the library.
   - [Components]({{components}})
     - [Typed parameters]({{typed-parameters}})
     - [Element references]({{element-references}})
+    - [Components between two points]({{components-between}})
     - [Exports]({{exports}})
     - [Measuring elements]({{measuring-elements}})
     - [Recursion]({{recursion}})
+  - [Scopes]({{scopes}})
   - [Include and library]({{include-and-library}})
-    - [Library: cloud]({{library-cloud}})
-    - [Library: database]({{library-database}})
-    - [Library: document]({{library-document}})
-    - [Library: note]({{library-note}})
-    - [Library: callout]({{library-callout}})
-    - [Library: actor]({{library-actor}})
-    - [Library: chevron]({{library-chevron}})
-    - [Library: heart]({{library-heart}})
-    - [Library: hierarchy]({{library-hierarchy}})
-    - [Library: flag]({{library-flag}})
-    - [Library: flags]({{library-flags}})
   - [Styles]({{styles}})
     - [Style scopes]({{style-scopes}})
     - [Restyle]({{restyle}})
+    - [Classes]({{classes}})
     - [Types]({{types}})
   - [Variables and expressions]({{variables-and-expressions}})
     - [Variables]({{variables}})
@@ -142,6 +138,10 @@ the library.
   - [Element patterns]({{element-patterns}})
 - [Colors]({{colors}})
 - [Shadow, glow and opacity]({{shadow-and-opacity}})
+  - [Blur]({{blur}})
+    - [Blur gradients]({{blur-gradients}})
+    - [Gradient geometry]({{gradient-geometry}})
+  - [Lens]({{lens}})
 - [Text]({{text}})
   - [Elements as labels]({{elements-as-labels}})
   - [Formatted texts]({{formatted-texts}})
@@ -149,9 +149,32 @@ the library.
 - [Fonts]({{fonts}})
 - [PIC like format]({{pic-like-format}})
 - [Go API]({{go-api}})
+  - [Descriptions as Go components]({{go-components}})
 - [Error messages]({{error-messages}})
 - [Development]({{development}})
 - [License]({{license}})
+- [Libraries]({{libraries}})
+  - [Library: cloud]({{library-cloud}})
+  - [Library: database]({{library-database}})
+  - [Library: document]({{library-document}})
+  - [Library: note]({{library-note}})
+  - [Library: callout]({{library-callout}})
+  - [Library: scroll]({{library-scroll}})
+  - [Library: seal]({{library-seal}})
+  - [Library: paperclip]({{library-paperclip}})
+  - [Library: actor]({{library-actor}})
+  - [Library: chevron]({{library-chevron}})
+  - [Library: heart]({{library-heart}})
+  - [Library: prohibition]({{library-prohibition}})
+  - [Library: bulb]({{library-bulb}})
+  - [Library: magnifier]({{library-magnifier}})
+  - [Library: globe]({{library-globe}})
+  - [Library: countries]({{library-countries}})
+  - [Library: hierarchy]({{library-hierarchy}})
+  - [Library: flag]({{library-flag}})
+  - [Library: flags]({{library-flags}})
+  - [Library: k8s]({{library-k8s}})
+  - [Library: pictureicon]({{library-pictureicon}})
 <!-- /toc -->
 
 `picture` renders a YAML description of a drawing to SVG. Elements are basic
@@ -188,6 +211,7 @@ picture -I slide=3 -I titles -o slide.pic deck.pptx
                                            # slide 3 with title, as PIC like format
 
 picture -resolve -format json drawing.yaml # self-contained JSON (includes, images, fonts)
+picture -o diagrams/pipeline.go drawing.yaml # the drawing as Go component, see Go API
 picture --help elements                    # help: element types, fields, functions, values
 picture --help rect                        # an element type with an example
 picture --help element/corners             # a field of a type
@@ -195,7 +219,8 @@ picture --help element/corners             # a field of a type
 
 The output format is a backend (`-format svg|png|jpeg`, or the extension
 of the output file), or a description format (`-format yaml|pic|json|pptx`) to convert
-the description (`pptx` is the backend; it converts with option `shapes`); the input format (`-input yaml|pic|json|pptx`) is taken from the
+the description (`pptx` is the backend; it converts with option `shapes`), or `go`
+for a [Go component]({{go-components}}); the input format (`-input yaml|pic|json|pptx`) is taken from the
 extension of the input file, else YAML. The formats are the registered
 [frontends](pkg/frontends/frontends.go) and
 [backends](pkg/backends/backends.go), the command checks the option values
@@ -390,6 +415,9 @@ percentages of the full circle.
 | `width` of strokes | the width that applies without it (from the defaults and styles, else 1) |
 | `padding` of texts | the font size |
 | `spacing` of strokes (parallel lines) | the stroke width |
+| `amplitude` of `wave` | the wavelength |
+| `length` of `wave` | the length of the edge or line |
+| `heights` of `wave` (interval) | the amplitude |
 | `margin` of the document | the larger side of the bounding box of all elements |
 | `block` of lines | the distance of the ends (branched lines: the longest arm) |
 | `thickness` of shapes between points | the default, the extent of the shape |
@@ -430,6 +458,7 @@ notation of a fraction (`opacity: 50%` is `0.5`, see
 
 | field        | meaning                                                                   |
 |--------------|---------------------------------------------------------------------------|
+| `version`    | the format version the description is written for (currently 1); optional, a newer version than the program reads is an error, also in included descriptions |
 | `width`, `height` | fixed canvas (origin bottom left); default: bounding box of all elements |
 | `margin`     | margin around the bounding box (default 10), a [length]({{lengths}})       |
 | `background` | canvas color                                                              |
@@ -438,6 +467,7 @@ notation of a fraction (`opacity: 50%` is `0.5`, see
 | `defaults`   | element settings for all shapes and lines (text elements take only `text`) |
 | `styles`     | named element settings, see [Styles]({{styles}})                             |
 | `types`      | named element types: a type with settings and styles, see [Types]({{types}}) |
+| `classes`    | styles of classes (field `class` of elements), see [Classes]({{classes}}) |
 | `components` | parameterized graphics, see [Components]({{components}})         |
 | `fonts`, `systemFonts`, `fontDirs`, `fontCheck` | font files, font lookup and check, see [Fonts]({{fonts}}) |
 | `include`    | descriptions whose definitions are used, see [Include and library]({{include-and-library}}) |
@@ -470,7 +500,11 @@ given order. Every element has a `type`:
 | `line` (`connector`) | [line]({{line}}) |
 | `arrow` | [line with an arrow head]({{arrow}}) |
 | `group` | [group of elements]({{group}}) |
+| `union` | [one shape of the joined outlines of elements]({{union}}) |
+| `cut` | [the outline of the first element without the others]({{cut}}) |
+| `intersection` | [the area common to the outlines of elements]({{cut}}) |
 | `align` | [aligned and distributed elements]({{align}}) |
+| `scope` | [a namespace for definitions, drawn like a group]({{scopes}}) |
 | `table` | [elements in rows and columns]({{table}}) |
 | `tree` | [elements as a tree with levels]({{tree}}) |
 | `graph` | [nodes and edges placed by a layout]({{graph}}) |
@@ -486,13 +520,16 @@ Common fields of all elements:
 |-------|---------|
 | `name` | name used to refer to the element (unique in its scope: the document, a group or a component) |
 | `type` | element type |
+| `class` | a class name or a list of class names (their styles in `classes`, restyle `~class`), see [Classes]({{classes}}) |
 | `style` | style name or list of style names, see [Styles]({{styles}}) |
+| `if` | a condition: the element is only drawn if it is true (with `then` and `else`: a conditional element), see [Repeat and conditions]({{repeat-and-conditions}}) |
+| `use` | an element specification (for example an element parameter) the element is based on: its fields are added or replaced, see [Repeat and conditions]({{repeat-and-conditions}}) |
 | `at`, `anchor` | position: the `anchor` of the element is put onto the point `at`, see [Placement]({{placement}}) |
 | `rotate` | rotation in degrees (counterclockwise) around the center |
 | `upright` | keep the orientation relative to the canvas when enclosing groups or instances are rotated, see [Upright elements]({{upright-elements}}) |
 | `resizable` | scale with enclosing groups or instances (default: false for texts, true for others), see [Resizable elements]({{resizable-elements}}) |
 | `warpable` | warp and distort with enclosing groups or instances (`warp`, `skew`, `pull`; default true), see [Not warpable elements]({{warpable-elements}}) |
-| `compass` | orientation of the compass anchors of a rotated element: `rotated` (default) or `fixed`, see [Anchors of rotated elements]({{anchors-of-rotated-elements}}) |
+| `compass` | orientation of the compass anchors of a rotated element: `rotated` (default) or `fixed` (both are reachable with `x.rot.n` and `x.fix.n`, those of the whole picture with `x.abs.n`), see [Anchors of rotated elements]({{anchors-of-rotated-elements}}) |
 | `scale` | scale factor (also scales strokes and texts) |
 | `around`, `gap`, `minWidth`, `minHeight`, `minSize` | enclose other elements (with a minimal size), see [Enclosing other elements]({{enclosing-other-elements}}) |
 | `stroke`, `fill` | outline and filling, see [Stroke]({{stroke}}) and [Fill]({{fill}}) |
@@ -507,12 +544,15 @@ Common fields of all elements:
 | `project` | wrap a shape, group or component instance around a sphere, cylinder or cone, see [Projections]({{projections}}) |
 | `shadow`, `glow`, `opacity` | a drop shadow, a soft colored light around the element, its opacity, see [Shadow, glow and opacity]({{shadow-and-opacity}}) |
 | `fade` | an opacity gradient of the element (linear, radial, along or across lines), see [Gradients along lines and fades]({{gradients-along-lines}}) |
+| `blur` | draws the element blurred, the radius of the blur, see [Blur]({{blur}}) |
+| `magnify` | makes a shape a lens showing the picture below it enlarged, see [Lens]({{lens}}) |
 | `text` | label, see [Text]({{text}}) |
 | `caption` | text outside of the element, see [Captions]({{captions}}) |
 | `labels` | further texts, see [Text]({{text}}) and [Texts of lines]({{texts-of-lines}}) |
 | `styles` | named styles for the element and its nested elements, see [Style scopes]({{style-scopes}}) |
 | `restyle` | changes styles, types and nested elements, also inside of instances, see [Restyle]({{restyle}}) |
 | `types` | named types for the element and its nested elements, see [Types]({{types}}) |
+| `classes` | styles of classes for the element and its nested elements, see [Classes]({{classes}}) |
 | `layer`, `above`, `below`, `group` | drawing order, see [Drawing order]({{drawing-order}}) |
 
 {{placement}}
@@ -754,6 +794,20 @@ edge. Without rotation both are the same.
 the rotated element is put onto `base.n`. Other anchors (`v<i>`,
 `centroid`, named anchors of components) always rotate with the element.
 
+Both are available whatever `compass` says: `b.rot.<anchor>` is the
+compass anchor rotated with the element (`b.rot.n`, `b.rot.@30`),
+`b.fix.<anchor>` the one in the directions of the enclosing coordinate
+system (`b.fix.n`, the highest point). Also for parts of instances:
+`s.box.fix.e`.
+
+`fix.` uses the directions of the enclosing coordinate system: in a
+rotated group or instance they are rotated with it. `b.abs.<anchor>`
+always uses the directions of the whole picture, all rotations of the
+enclosing groups and instances included: `g.b.abs.n` is the highest point
+of `b` as seen in the picture, `g.b.abs.@30` the border point in the
+direction of 30° of the picture. On the top level of the picture `fix.`
+and `abs.` are the same.
+
 <p align="center"><img src="examples/compass.png" alt="compass"></p>
 
 ```yaml
@@ -782,6 +836,51 @@ and points.
 Their outlines can be modified, see
 [Modifications of elements]({{element-modifications}}).
 
+{{autosize}}
+### Size from the label
+
+Shapes without a size grow with their label (autosize, like in PIC):
+rectangles, squares, circles, ellipses, diamonds, triangles, trapezoids,
+regular polygons (`hexagon`, `octagon`, ...) and stars. The default size is
+the minimal size, a longer label makes the shape larger so that it fits
+inside without touching the outline: with a margin all around, the
+`padding` of the text (a [length]({{lengths}}), relative: of the font
+size), default half the font size.
+
+- Only the sides not given grow: with `width` only the height, with
+  `height` only the width; `size` and `radius` fix both.
+- Circles and squares grow on both sides; ellipses and diamonds so that the
+  corners of the text lie inside their outline; triangles, trapezoids and
+  polygons keep their proportions and grow until the text, at their
+  centroid, lies inside; stars until it lies inside the polygon of their
+  inner corners.
+- A wrapped label (`wrap: true`) wraps at the width and makes a box
+  higher.
+- `fit: false` keeps the default size (for rows of equal shapes).
+- Instances of components grow too, by their parameters: with `w`, `h` and
+  `label` (a plain text) those not given are set so that the label fits,
+  the component field `fit` gives other parameters and the room of the
+  label: `area: [70%, 60%]` (the part of the size, for the cloud) or
+  `labelOutline: room`, an element of the component (a box, ellipse,
+  circle or diamond, usually not drawn) the label must fit into, like the
+  ellipse in the glass of the bulb, the text box of the scroll or the inner
+  circle of the [prohibition sign]({{library-prohibition}}). The instance
+  is evaluated with trial values until the element has the size needed, so
+  it needs not grow proportionally with the parameters. An element as label
+  (a symbol) counts with its size. The libraries note, cloud, callout, chevron, document,
+  database, heart, scroll, bulb and prohibition grow so. Who gives one side only, like
+  `h`, gets a distorted shape.
+- A rotated label (`text: {rotate: 90}`) counts with the box around the
+  rotated text: turned by 90° the shape grows in its height.
+- Labels outside (`position`), along the outline or given as element do
+  not change the size.
+
+<p align="center"><img src="examples/autosize.png" alt="autosize"></p>
+
+```yaml
+{{include}{../examples/autosize.yaml}}
+```
+
 {{rectangle}}
 ### Rectangle
 
@@ -789,8 +888,9 @@ Type `rect`, also `box` or `rectangle`. The default element type.
 
 | field | meaning | default |
 |-------|---------|---------|
-| `width`, `height` | size | 80, 50 |
+| `width`, `height` | size | 80, 50, or larger with the label, see [Size from the label]({{autosize}}) |
 | `size` | `[w, h]`, `{width: w, height: h}`, `wxh` or a single value for both | |
+| `fit` | `false`: the default size, not grown with the label | |
 
 Anchors: `center`, the compass directions (`n`, `ne`, … : edge midpoints and
 corners), `@<angle>` (border point in this direction), `v1`…`v4` (vertices
@@ -946,7 +1046,8 @@ by their points.
 
 Vertices are numbered clockwise starting with the vertex at `startAngle`
 (arbitrary polygons: in the order given, which determines *before* and
-*after* for corner sizes).
+*after* for corner sizes). Note: angles count counterclockwise, the
+vertices clockwise. The lower row shows the vertex anchors.
 
 <p align="center"><img src="examples/elements/polygon.png" alt="polygon"></p>
 
@@ -966,8 +1067,10 @@ Type `star`.
 | `radius`, `width`, `height`, `size` | outer circle or ellipse | 60, 60 |
 | `startAngle` | direction of the first tip | 90 (top) |
 
-The vertices alternate between tips and inner vertices (`v1` first tip,
-`v2` following inner vertex, …). Corners apply to all vertices, so rounded
+The vertices alternate between tips and inner vertices, numbered
+clockwise starting with the tip at `startAngle` (`v1` first tip, `v2`
+following inner vertex, …; the tips are the odd anchors). The lower row
+shows them. Corners apply to all vertices, so rounded
 corners give a soft star.
 
 <p align="center"><img src="examples/elements/star.png" alt="star"></p>
@@ -985,7 +1088,21 @@ or relative in lower case). Coordinates are y up, like all coordinates of
 the picture; the sweep flag of arcs keeps its meaning on the screen (1:
 clockwise). The outline is centered on its bounding box; `width`/`height`
 (`size`) scale it. A path is filled if it is closed (`Z`); without `Z` it
-is an open path, drawn with `fill: none`.
+is an open path, drawn with `fill: none`. The commands are mixed freely:
+straight segments (`L`, `H`, `V`) meet at corners, curves (`C`, `S`, `Q`,
+`T`, `A`) continue them, like the shield and the open pipe of the example
+(`M -40 35 L 40 35 L 40 0 C 40 -25 15 -38 0 -45 C -15 -38 -40 -25 -40 0 Z`).
+In lower case the coordinates are relative to the point before, like the
+zigzag of the example (`m 0 0 l 20 30 l 20 -30 ... v -45 h -100 z`). The
+heart of the example is also offered by the library as
+[`heart`]({{library-heart}}).
+
+`anchors` gives a path named anchors as points in the coordinates of its
+path data (`(x;y)`, also with expressions), scaled and placed like the
+path: `anchors: {tip: (0;-45)}` is the tip of the shield, `p.tip` follows
+the path when it is scaled with `size` (in the example the shield is
+scaled, the mark and the arrow are placed at `shield.tip`). The clouds of the library use them
+for the outermost points of their lobes.
 
 Instead of one string, `path` can be a list of segments, each a string
 (`"L 10 20"`) or a list of the command and its numbers (`[L, 10, 20]`);
@@ -1186,6 +1303,7 @@ crop: {shape: circle}                       # the circle (ellipse) in the (reduc
 crop: {points: [(-40;0), (40;0), (0;40)], route: curved}   # a closed polyline or curve
 crop: {shape: circle, inset: 10, invert: true}             # everything except the circle
 crop: {shape: circle, transparency: 70%}                   # the circle 30% visible
+crop: {shape: circle, blur: 6}                             # the circle blurred
 ```
 
 | field | meaning |
@@ -1201,6 +1319,7 @@ crop: {shape: circle, transparency: 70%}                   # the circle 30% visi
 | `fade` | a soft edge of the region, a [length]({{lengths}}) (relative: of the smaller side) |
 | `border` | draws the edge of the region (the border to the cut off or transparent part) with this [stroke]({{stroke}}), for example `border: "2 crimson"` |
 | `transparency` | instead of cutting: the transparency of the region (with `invert` of the rest), `100%` removes it, `70%` keeps it 30% visible; the anchors stay those of the element |
+| `blur` | instead of cutting: the region (with `invert` the rest) is drawn blurred, the radius of the blur (a [length]({{lengths}}), relative: of the smaller side); with `transparency` also transparent; the anchors stay those of the element, see [Blur]({{blur}}) |
 
 A [sector]({{sectors}}) of a group or an instance clips it to the sector of
 its box in the same way, the sector is its outline then (with `crop`: the
@@ -1513,7 +1632,10 @@ like an instance of a component without parameters.
 | `anchors` | additional named anchors: `{in: a.w}` | |
 | `flow` | flow direction of the elements without `at` | enclosing flow |
 | `flowGap` | distance of elements placed by flow, a [length]({{lengths}}) | enclosing gap |
-| `group` | ordering context: `open` or `closed` | open, closed with `opacity`/`shadow`/`glow` |
+| `group` | ordering context: `open` or `closed` | open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow` |
+| `fill`, `stroke` | a frame around the elements, drawn below them | no frame |
+| `padding` | distance of the frame from the elements, a [length]({{lengths}}) or a pair `[x, y]` (`%`: of the width and height of the content) | 10 |
+| `corners` | corners of the frame, see [Corners]({{corners}}) | |
 
 - The elements are given with the same syntax as on the top level and may
   be groups or component instances themselves. Their names only have to
@@ -1539,8 +1661,11 @@ like an instance of a component without parameters.
   dependency).
 - The outline of a group is the bounding box of its content, so `g.ne`,
   `g.*`, `around: [g]` and `around` on a group itself work like for
-  instances. `origin` is the origin of the group's coordinate system.
-- Groups are open ordering contexts, with `opacity`, `shadow`, `glow`, `fade`,
+  instances. With `fill` or `stroke` the group gets a frame: the box of its
+  content enlarged by `padding`, with `corners`, `shadow` and the label of
+  the group; the frame is its outline then (lines end at it, the anchors
+  are on it). Scopes get frames the same way. `origin` is the origin of the group's coordinate system.
+- Groups are open ordering contexts, with `fill`, `stroke`, `opacity`, `shadow`, `glow`, `fade`,
   `crop` or `sector` they are closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
   default the gap of the enclosing context (`gap` is the gap for `around`).
 - `rotate` and `scale` of a single element are the short form of a group
@@ -1550,6 +1675,85 @@ like an instance of a component without parameters.
 
 ```yaml
 {{include}{../examples/elements/group.yaml}}
+```
+
+Frames of groups and scopes:
+
+<p align="center"><img src="examples/groupframes.png" alt="group frames"></p>
+
+```yaml
+{{include}{../examples/groupframes.yaml}}
+```
+
+{{union}}
+### Union
+
+Type `union`: the outlines of its elements are joined to one shape, filled
+and stroked once by the union, without the inner edges where they
+overlap. The elements are laid out like those of a [group]({{group}}), in
+the coordinates of the union, and only give their outlines: shapes,
+closed lines and instances (their outline). They are not drawn
+themselves; of instances the elements besides their outline element are
+drawn above the union with their own look (the creases of the
+[cloud]({{library-cloud}}), the emblem of a badge). The union is a shape:
+`fill`, `stroke`, `shadow`, `text` and the anchors (on the joined
+outline) are its own, its elements are referenced by `u.part`.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `elements` | the elements giving the outline | |
+| `flow`, `flowGap` | like for groups | enclosing flow and gap |
+
+The [callout]({{library-callout}}) of the library joins its bubble and
+tail this way.
+
+<p align="center"><img src="examples/elements/union.png" alt="union"></p>
+
+```yaml
+{{include}{../examples/elements/union.yaml}}
+```
+
+{{cut}}
+### Cut and intersection
+
+Type `cut`: the outline of its first element without the outlines of the
+others: an element inside the first one gives a hole, one at its edge a
+notch. Type `intersection`: the area common to the outlines of all its
+elements. Like a [union]({{union}}) the elements are laid out like those of
+a group, in the coordinates of the element, and only give their outlines
+(shapes, closed lines and instances); give them `at`, else they are placed
+by the flow. The result is one shape, filled and stroked once, also along
+the cut edges, with the anchors on the new outline: lines end at it, and
+`fill`, `stroke`, `shadow` and `text` are its own. Holes are parts of the
+outline, in SVG and in PPTX shapes. Of instances the elements besides their
+outline are drawn above a cut for the first element only, never above an
+intersection.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `elements` | the elements giving the outlines; of a cut the first one is cut, at least two | |
+| `flow`, `flowGap` | like for groups | enclosing flow and gap |
+
+Unlike [crop]({{crop}}), which hides parts of any content when drawing
+(also images, texts and components) and keeps the outline of the element
+with `invert`, `cut` and `intersection` make a new shape of outlines.
+This shows in the shadow, the stroke and the anchors: the hole of a cut is
+no part of the shape, so the shadow falls into it and the stroke runs
+around it; a crop only hides the region while drawing, the element keeps
+its outline, the shadow is that of the whole element, cropped with it, and
+there is no stroke at the edge of the region (`crop: {border: ...}` draws
+one). With `transparency` the region keeps the content, dimmed.
+
+<p align="center"><img src="examples/cutcrop.png" alt="cut and crop"></p>
+
+```yaml
+{{include}{../examples/cutcrop.yaml}}
+```
+
+<p align="center"><img src="examples/elements/cut.png" alt="cut and intersection"></p>
+
+```yaml
+{{include}{../examples/elements/cut.yaml}}
 ```
 
 {{align}}
@@ -1852,7 +2056,10 @@ Type `line`, also `connector`. A line is given by points, not by `at`:
 | `lanes`, `laneGap` | parallel lanes, see [Lanes]({{lanes}}) |
 | `block` | width of a block arrow, a [length]({{lengths}}) (`%` of the distance of the ends, branched lines: of the longest arm): the line is drawn as a filled outline, see [Block arrows]({{block-arrows}}) |
 | `taper` | `true`: the line is a shape, thin at its ends and as wide as `block` in the middle, with the usual line ends, see [Tapered lines]({{tapered-lines}}) |
-| `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a [length]({{lengths}}): a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see [Arcs]({{arcs}}) |
+| `bend` | the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a [length]({{lengths}}): a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see [Arcs]({{arcs}}); for straight lines the height of a bow, see [Bowed lines]({{bowed-lines}}) |
+| `bendAt` | straight lines with `bend`: the position of the belly along the line, a [length]({{lengths}}) from the start: a number or a percentage of the distance of the ends (default `50%`) |
+| `bendForm` | straight lines with `bend`: `soft` (a round curve through the belly: a circular arc with the belly in the middle, else an elliptic arc, default) or `corner` (two straight segments with a corner at the belly) |
+| `flash` | draws the routed line (also an arc or a curve) as a lightning bolt with two corners: `true` (amplitude 9% of the length), the amplitude, a [length]({{lengths}}), or `{amplitude: …, width: …}` (`width`: the distance of the corners along the line, default 5%), see [Flash lines]({{flash-lines}}) |
 | `loop` | the loop of a line from an element to itself (`from: a.*, to: a.*`): its position, a compass direction (default `n`), or `{at: e, size: 12}` with the radius, see [Loops]({{loops}}) |
 | `closed` | closes the line chain (from the last point back to `from`): a closed line is filled with `fill` |
 
@@ -1913,6 +2120,29 @@ possible.
 
 ```yaml
 {{include}{../examples/arcs.yaml}}
+```
+
+{{bowed-lines}}
+#### Bowed lines
+
+A straight line or arrow with `bend` bows to the side: `bend` is the
+height of the bow, the distance of its belly from the line between the
+ends (a [length]({{lengths}}): a number or a percentage of the distance of
+the ends, positive to the left of the direction of the line, negative to
+the right). `bendAt` moves the belly along the line (default `50%`),
+`bendForm` gives its form: `soft` (default), a round curve: with the belly
+in the middle a circular arc (`bend: 50%` a half circle), else an elliptic
+arc, the circular arc sheared along the line, its tangent at the belly
+parallel to the line between the ends; or `corner`, two straight segments
+with a corner at the belly. The ends at
+elements are clipped toward the belly, so several lines can connect the
+same elements, for example a request and its response in both directions
+with the same `bend`. Via points are not possible.
+
+<p align="center"><img src="examples/bows.png" alt="bowed lines"></p>
+
+```yaml
+{{include}{../examples/bows.yaml}}
 ```
 
 <p align="center"><img src="examples/elements/line.png" alt="line"></p>
@@ -2201,6 +2431,20 @@ end. `bend` gives the amplitude, a number or a percentage of the length
 of the segment (default `15%`). Flash lines can have line ends, be block
 arrows and branch. A [tapered]({{tapered-lines}}) flash line is a lightning bolt.
 
+`flash` turns any routed line into one lightning bolt: the line keeps its
+route (straight, through via points, an [arc]({{arcs}}) or a curve) and
+gets a single zigzag with two corners along its whole length, following
+its bends. `flash: true` has the amplitude 9% of the length of the line,
+`flash: 10%` or `flash: 12` another one (negative: mirrored).
+`flash: {amplitude: 9%, width: 5%}` also gives the distance of the two
+corners along the line (relative: of its length, default 5%): larger
+values give a wider zigzag. So a curved lightning arrow is an arrow
+with an arc route:
+
+```yaml
+- {type: arrow, from: pic.*, to: idea.*, route: arc, bend: 28%, flash: true}
+```
+
 <p align="center"><img src="examples/flash.png" alt="flash"></p>
 
 ```yaml
@@ -2438,12 +2682,18 @@ The fields of a component definition:
 | `elements` | the elements drawn for each instance, in the coordinate system of the component |
 | `anchors` | additional named anchors of the instances: points relative to the elements (`in: box.w`) |
 | `exports` | named values of the instances (numbers or lists): `s1.name` in points, [`exports(e)`]({{exports}}) in expressions |
-| `outline` | the element whose outline is the outline of the instances (default: the bounding box) |
+| `outline` | the element whose outline is the outline of the instances, a shape or an instance, also a path (`shape.bubble`) (default: the bounding box) |
+| `anchor` | the default anchor of the instances: the anchor put onto the point given by `at` when an instance gives no `anchor` (`anchor: clamp`) |
+| `private` | names of elements of the component that are not visible outside the instances: references to them (`x.sheet`, `x.sheet.n`) and restyles by their path (`.sheet`) are errors; all other named elements are visible (`x.area.nw`), also elements given as parameters (`x.label`, see [elements as labels]({{elements-as-labels}})); an anchor of the same name as a private element is the anchor (`x.roll1`) |
+| `anchorsOf` | the path of an inner element (`shape.bubble`) whose anchors (also the compass anchors, `c` and its named anchors) are the anchors of the instances, besides the anchors of the component and `origin` |
+| `fit` | autosize of the instances with their label: `{width: w, height: h, size: s, label: label, area: [70%, 60%]}` or `{..., labelOutline: room}`, the parameters for the width and the height (or `size` for both) set so that the parameter `label` (a text with a margin, or an element) fits into the part `area` of them (default `100%`) or into the element `labelOutline` of the component, unless the instance gives them; `false` switches it off; default: by the parameters `w`, `h` and `label` if the component has all of them, see [Size from the label]({{autosize}}) |
+| `ends` | `{from: anchor, to: anchor, orient: bool}`: the instances are placed with `from` and `to`, see [Components between two points]({{components-between}}) |
 | `flow`, `gap` | direction and distance for elements without `at` (like the [document]({{placement}})) |
 | `vars`, `functions` | [variables]({{variables-and-expressions}}) and [functions]({{user-defined-functions}}) evaluated per instance |
 | `styles` | styles for the elements, see [Style scopes]({{style-scopes}}) |
 | `restyle` | changes styles, types and elements for the elements, see [Restyle]({{restyle}}) |
 | `types` | types for the elements, see [Types]({{types}}) |
+| `classes` | styles of classes for the elements, see [Classes]({{classes}}) |
 
 An instance is an element with the name of the component as `type`, its
 parameter values in `params`.
@@ -2572,6 +2822,33 @@ count for the size and the outline of the instance.
 {{include}{../examples/refs.yaml}}
 ```
 
+{{components-between}}
+#### Components between two points
+
+A component with `ends` is placed like a line with `from` and `to` (also
+clip anchors `a.*` and `gap`). Its instances are built with the distance
+and the direction of the points, the variables `lineLength` and
+`lineAngle` (degrees; `lineSet` is `true`, without `from` and `to` it is
+`false` and both are 0), and placed so that the anchor `ends.from` lies
+on `from`. With `orient: true` (the default) the instance is turned so
+that the direction from `ends.from` to `ends.to` is the direction of the
+points: the component is drawn along the x axis (`lineAngle` is 0). With
+`orient: false` it is not turned, the component points its anchor
+`ends.to` at `to` itself with `lineAngle`, like the
+[callout]({{library-callout}}) of the library. `at`, `anchor` and
+`rotate` are not possible then.
+
+| field | meaning |
+|-------|---------|
+| `from`, `to` | the anchors of the instances on `from` and `to` |
+| `orient` | turn the instances (default `true`) |
+
+<p align="center"><img src="examples/ends.png" alt="ends"></p>
+
+```yaml
+{{include}{../examples/ends.yaml}}
+```
+
 {{exports}}
 #### Exports
 
@@ -2630,6 +2907,37 @@ components:
     elements:
       - {type: circle, radius: "${5 + 4 * n}", fill: none}
       - {if: "${n > 0}", type: nest, params: {n: "${n - 1}"}, at: (0;0)}
+```
+
+{{scopes}}
+### Scopes
+
+An element of type `scope` is a namespace: it is written like a document
+(`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle`,
+`gap`, `flow` and `elements`, among them further scopes) and needs a
+`name`. Its definitions are used
+
+- inside the scope by their local names; they hide those of the enclosing
+  scopes and the document, the other names of these stay visible,
+- outside of it with the qualified names `name:def`, for nested scopes
+  `outer:inner:def` (`type: ui:button`, `class: ui:warn`, `style: ui:node`),
+  like the definitions of a [named include]({{include-and-library}}).
+
+The same holds for the includes of a scope: the definitions of an
+`include: [note]` in the scope `s` are `note` inside and `s:note` outside,
+those of a named include `{name: i, ref: note}` are `i:note` inside and
+`s:i:note` outside.
+
+Its elements are drawn like the elements of a group, they are addressed
+by the name of the scope (`ui.b`); with `fill` or `stroke` it has a frame
+like a [group]({{group}}). `vars`, `functions` and `defaults` are
+those of the document; in a scope they are reported. In the PIC syntax a
+scope is written `ui: scope [ ... ]`, in Go `d.Scope("ui")`.
+
+<p align="center"><img src="examples/scopes.png" alt="scopes"></p>
+
+```yaml
+{{include}{../examples/scopes.yaml}}
 ```
 
 {{include-and-library}}
@@ -2701,27 +3009,47 @@ name without directory `name/name.yaml`. A description loaded by URL
 includes files relative to its URL and library entries from the search
 path.
 
-The library (each entry has its own description in [lib](lib)):
+The library (each entry has its own description in [lib](lib), and a
+section with pictures in [Libraries]({{libraries}})):
 
 | name | content |
 |------|---------|
-| [`cloud`](lib/cloud/README.md) | a cloud: asymmetric puffs, or the pictograms `round` and `flat` |
+| [`cloud`](lib/cloud/README.md) | a cloud: asymmetric puffs, the pictograms `round` and `flat`, or the `classic` cloud with creases |
 | [`database`](lib/database/README.md) | a database cylinder |
 | [`document`](lib/document/README.md) | a document with a wavy bottom edge, also stacked |
 | [`note`](lib/note/README.md) | a note with a folded corner |
-| [`callout`](lib/callout/README.md) | a speech bubble with a tail |
+| [`callout`](lib/callout/README.md) | a speech bubble with a tail in any direction, placed by its tip |
+| [`scroll`](lib/scroll/README.md) | a rolled sheet of parchment |
+| [`seal`](lib/seal/README.md) | a wax seal with a ribbon, for example on a scroll |
+| [`paperclip`](lib/paperclip/README.md) | a paper clip clamped to an element, which sits in the clip |
 | [`actor`](lib/actor/README.md) | a stick figure for persons and roles |
 | [`chevron`](lib/chevron/README.md) | an arrow shaped process step |
 | [`heart`](lib/heart/README.md) | a heart |
+| [`prohibition`](lib/prohibition/README.md) | a prohibition sign with any symbol, growing with it |
+| [`globe`](lib/globe/README.md) | a globe with the continents seen from a side or a pole, with anchors for the countries |
+| [`countries`](lib/countries/README.md) | the outlines of the countries (Natural Earth) |
+| [`bulb`](lib/bulb/README.md) | a light bulb, lit or unlit, optionally with glowing rays |
+| [`magnifier`](lib/magnifier/README.md) | a magnifying glass showing the picture below it enlarged, with rim and handle |
 | [`flag`](lib/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
 | [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
 | [`hierarchy`](lib/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
+| [`k8s`](lib/k8s/README.md) | the Kubernetes helm wheel |
 
 All of them take a `label` (a text or an [element]({{elements-as-labels}})) and
 a `look` (a [style]({{styles}}) overriding the default look), except
-`flag` (its flag takes any element as cloth) and `flags` (the national
-flags). In Go they are
+`flag` (its flag takes any element as cloth), `flags` (the national
+flags), `seal` (initials, colors), `paperclip` (no text), `magnifier` (no text) and `k8s` (a caption, colors). In Go they are
 offered as functions of package [`pkg/library`](pkg/library).
+
+The components drawn with gradients (`pictureicon`, `heart`, `seal`,
+`database`, `chevron`, `cloud`, `bulb`, `globe`, `scroll` and the pole of
+`flag`) take `flat: true` for a flat shape with plain colors:
+
+<p align="center"><img src="examples/lib/flat.png" alt="flat library components"></p>
+
+```yaml
+{{include}{../examples/lib/flat.yaml}}
+```
 
 The command `hack/lib2go` generates such a Go package also for other
 descriptions (`go run ./hack/lib2go -src dir -out pkg/shapes -package
@@ -2734,135 +3062,6 @@ numbered if another package uses it: `shapes`, `shapes2`, or set with
 distinguished by their import paths (aliases of imports do not matter),
 and the written description names the prefixes
 (`include: [{name: shapes, ref: ...}]`, `type: shapes:tag`).
-
-{{library-cloud}}
-#### Library: `cloud`
-
-{{include}{lib/cloud/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/cloud.png" alt="cloud"></p>
-
-```yaml
-{{include}{../examples/lib/cloud.yaml}}
-```
-
-{{library-database}}
-#### Library: `database`
-
-{{include}{lib/database/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/database.png" alt="database"></p>
-
-```yaml
-{{include}{../examples/lib/database.yaml}}
-```
-
-{{library-document}}
-#### Library: `document`
-
-{{include}{lib/document/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/document.png" alt="document"></p>
-
-```yaml
-{{include}{../examples/lib/document.yaml}}
-```
-
-{{library-note}}
-#### Library: `note`
-
-{{include}{lib/note/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/note.png" alt="note"></p>
-
-```yaml
-{{include}{../examples/lib/note.yaml}}
-```
-
-{{library-callout}}
-#### Library: `callout`
-
-{{include}{lib/callout/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/callout.png" alt="callout"></p>
-
-```yaml
-{{include}{../examples/lib/callout.yaml}}
-```
-
-{{library-actor}}
-#### Library: `actor`
-
-{{include}{lib/actor/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/actor.png" alt="actor"></p>
-
-```yaml
-{{include}{../examples/lib/actor.yaml}}
-```
-
-{{library-chevron}}
-#### Library: `chevron`
-
-{{include}{lib/chevron/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/chevron.png" alt="chevron"></p>
-
-```yaml
-{{include}{../examples/lib/chevron.yaml}}
-```
-
-{{library-heart}}
-#### Library: `heart`
-
-{{include}{lib/heart/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/heart.png" alt="heart"></p>
-
-```yaml
-{{include}{../examples/lib/heart.yaml}}
-```
-
-{{library-hierarchy}}
-#### Library: `hierarchy`
-
-{{include}{lib/hierarchy/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/hierarchy.png" alt="hierarchy"></p>
-
-```yaml
-{{include}{../examples/lib/hierarchy.yaml}}
-```
-
-{{library-flag}}
-#### Library: `flag`
-
-{{include}{lib/flag/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/flag.png" alt="flag"></p>
-
-```yaml
-{{include}{../examples/lib/flag.yaml}}
-```
-
-{{library-flags}}
-#### Library: `flags`
-
-{{include}{lib/flags/README.md}{doc}}
-
-<p align="center"><img src="examples/lib/flags.png" alt="flags"></p>
-
-```yaml
-{{include}{../examples/lib/flags.yaml}}
-```
-
-The national flags of the library ([all names](lib/flags/README.md#national-flags)):
-
-<p align="center"><img src="examples/lib/nationalflags.png" alt="nationalflags"></p>
-
-The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
-
-<p align="center"><img src="examples/lib/flagicons.png" alt="flagicons"></p>
 
 {{styles}}
 ### Styles
@@ -2896,7 +3095,7 @@ element type (for [types]({{types}}): their definitions, each with its type
 style), the styles listed in `style` (in this order, each after the
 styles it is based on), the element itself; [restyles]({{restyle}}) are
 applied after the style or the type they change, those of element paths
-after the element. Nested settings (like `stroke`,
+and of classes after the element. Nested settings (like `stroke`,
 `fill`, `text` or `caption`) are merged field by field, so an element can
 change single settings of its style, and a style based on another style
 extends it and overrides single settings. The paint of a fill or a stroke
@@ -3019,6 +3218,10 @@ A key is
   or type of the document is (themes). Styles and types of
   [included descriptions]({{include-and-library}}) are restyled with their
   qualified names (`fl:wave`).
+- a class, starting with `~`: `~warn` changes all nested elements of the
+  class `warn`, `box~warn` only those of a type (built-in, a component or
+  a type of `types`), `.c1~warn` those in the element `c1` (a path), see
+  [Classes]({{classes}}).
 - a path of a nested element, starting with a dot: `.c1` is the element
   `c1` written in the element, `.c1.box` the element `box` of the
   instance (or group) `c1`. A path that matches no element is an error.
@@ -3028,12 +3231,21 @@ A key is
   component are changed from outside, also those hiding outer ones:
   `restyle: {.c1: {restyle: {node: {fill: gold}}}}` changes the `node`
   the component of `c1` uses.
+- a type defined in a nested scope: `.a:tag` changes the elements of the
+  type `tag` defined in the nested element `a` (in its `types`, or in the
+  component of the instance `a`), `.a.b:tag` with a deeper path, `m:tag`
+  the type `tag` defined in the component `m`, in all nested instances of
+  `m`. With a class only those of the class: `.a:tag~warn`, `m:tag~warn`.
+  A bare `tag` is searched where the restyle is written and does not find
+  the local types of nested elements. A component without the type, or
+  an element `a` without elements of the type, is an error.
 
 The values are element settings without `type` (types are never
 changed), and may use styles (`style`, searched where the restyle is
 written). The settings for a style or a type are applied after the style
 or the type, before the settings of the element; the settings for a path
-are applied after the settings of the element, they override them, and
+or a class are applied after the settings of the element, they override
+them; those of a path, after those of the classes, and
 may themselves have a `restyle` for the content of the element. Restyles
 of outer elements are applied first, inner ones win.
 
@@ -3076,6 +3288,58 @@ elements:
      restyle: {.c: {upright: true, scale: 0.5}}}           # the sign upright and smaller
   - {type: post, rotate: 40, params: {content: {type: sign}},
      restyle: {text: {upright: true}}}                     # only its texts upright
+```
+
+{{classes}}
+#### Classes
+
+Elements belong to classes: `class` is a name or a list of names. The
+styles of classes are defined in `classes` (at the document, at
+components and at elements, searched like [styles]({{style-scopes}})
+where the element is written). They are applied after the type styles
+and before the styles of the element (`style`) and its own settings:
+
+```yaml
+classes:
+  warn: {stroke: {width: 3, color: crimson}}
+  note: {text: {italic: true}}
+elements:
+  - {type: box, class: warn}
+  - {type: box, class: [warn, note], style: thin}   # warn, note, then thin
+```
+
+A class without a style is allowed, the classes are also written as the
+`class` attribute of the element in SVG (for CSS, scripts or tests).
+Types may set classes, the elements of the type then belong to them in
+addition to their own.
+
+[Restyle]({{restyle}}) changes the elements of a class for all nested
+elements, also inside of instances, with a key starting with `~`:
+
+| key | changes |
+|-----|---------|
+| `~warn` | the nested elements of the class `warn` |
+| `box~warn` | the nested boxes of the class (a built-in type, a component or a type of `types`) |
+| `.c~warn` | the elements of the class in the nested element `c` (a path, also `.c.d~warn`) |
+
+The settings are applied like those of paths after the styles and
+settings of the element, they override them (also a `style` or a `fill`
+of the element). So a component marks its parts with classes and a user
+changes them from outside without knowing their names, also private ones.
+The [library]({{include-and-library}}) components do so, for example
+`restyle: {"~ribbon": {fill: navy}}` for the ribbon of a seal; their
+classes are listed in their descriptions.
+
+`classes` is scoped: given at an element it applies to the elements
+written in it and hides a class of the same name of the enclosing scopes;
+the elements of a component use the classes where the component is
+defined. `restyle: {~warn: …}` instead changes all nested elements of the
+class, also those of instances.
+
+<p align="center"><img src="examples/classes.png" alt="classes"></p>
+
+```yaml
+{{include}{../examples/classes.yaml}}
 ```
 
 {{types}}
@@ -3434,6 +3698,12 @@ elements:
 - The created elements are part of the enclosing list; their names must be
   unique, so they usually contain the loop variable.
 - `if` on an element or a repeat removes it if the condition is false.
+- A conditional element has `then` and `else` instead of a type: the
+  elements of `then` if the condition `if` is true, else those of `else`
+  (each a list of elements or an element, both optional). It opens a scope:
+  its `vars` and `functions` are visible in the condition and in both
+  branches, not outside. The elements become part of the enclosing list,
+  like those of a repetition: their names are visible outside.
 - `use` takes an element specification (for example an
   [element parameter]({{typed-parameters}})) and adds or replaces fields.
 - An entry `- "${list}"` inserts a list of element specifications.
@@ -3442,6 +3712,22 @@ elements:
 
 ```yaml
 {{include}{../examples/expressions.yaml}}
+```
+
+| field | meaning |
+|-------|---------|
+| `if` | the condition |
+| `then` | the elements if the condition is true |
+| `else` | the elements if the condition is false |
+| `vars`, `functions` | variables and functions of both branches |
+
+In PIC a conditional element is written `if cond { ... } else { ... }`, in Go
+with `c.If(cond)` and the containers `Then()` and `Else()`.
+
+<p align="center"><img src="examples/conditions.png" alt="conditions"></p>
+
+```yaml
+{{include}{../examples/conditions.yaml}}
 ```
 
 {{points}}
@@ -3600,9 +3886,9 @@ Gradients (`gradient: {type: ..., stops: [...]}`) and fades (`fade:
 
 | type | offset 0 | offset 1 | with `centered: true` | possible for |
 |------|----------|----------|------------------------|--------------|
-| `linear` (default) | from one side of the box (default the left, `angle` turns the direction counterclockwise) | to the opposite side | centered: from the middle line of the box to both sides (fades) | fills, strokes, fades |
-| `radial` | from the center of the box | to its edge (the ellipse touching the sides) | | fills, strokes, fades |
-| `conic` | from the direction `angle` | once around the center | | fills, strokes |
+| `linear` (default) | from one side of the box (default the left, `angle` turns the direction counterclockwise) | to the opposite side | centered: from the middle line of the box to both sides (fades) | fills, strokes, texts, fades, blurs |
+| `radial` | from the center of the box | to its edge (the ellipse touching the sides) | | fills, strokes, texts, fades, blurs |
+| `conic` | from the direction `angle` | once around the center | | fills, strokes, fades, blurs |
 | `along` | from the outer edge of the start of the line (cap or tip of the head) | to the outer edge of its end, measured along the line through all bends, arcs and curves | centered: from the middle of the line (half its length) to both ends | strokes of lines and outlines, fades of lines |
 | `across` | from the middle of the stroke (the line itself) | to both edges of the stroke (half the width beside the line) | | strokes of lines and outlines, fades of lines |
 
@@ -3650,10 +3936,11 @@ single opacity, `fade: 0.2` (from 1 to 0.2).
 
 | field | meaning |
 |-------|---------|
-| `type` | `linear` (default), `radial`, `along` or `across` (lines only), see the table above |
-| `angle` | the direction of linear fades (default 0: left to right), in the frame of the element (it turns with it) |
+| `type` | `linear` (default), `radial`, `conic`, `along` or `across` (lines only), see the table above |
+| `angle` | the direction of linear fades (default 0: left to right), the start of conic ones, in the frame of the element (it turns with it) |
 | `stops` | the opacities |
 | `centered` | linear and along fades: from the middle to both ends |
+| `center`, `radius`, `focus`, `steps`, `blend`, `cyclic` | like for color gradients, see [Gradient geometry]({{gradient-geometry}}) |
 
 Groups and instances with a fade are closed: the fade applies to them as
 a whole. A soft edge along the outline of an element is `crop: {shape:
@@ -3687,6 +3974,38 @@ symbols cover all lines, open (V shaped) line ends cut them at their arms.
 
 ```yaml
 {{include}{../examples/multilines.yaml}}
+```
+
+{{wavy-lines}}
+Wavy edges and lines: `wave` makes the outline of a shape (the fill
+follows it) or a line wavy, `true` for the default or the settings:
+
+| field | meaning |
+|-------|---------|
+| `form` | `sine` (default): round waves, `zigzag` (also `jagged`): sharp teeth, `scallop`: arcs, on the outer side of outlines, `stamp` (also `perforation`): half circles bitten into the edge like the perforation of a stamp (lines: on their left side) |
+| `amplitude` | the (largest) height of the waves, a [length]({{lengths}}) (default 3, for `stamp` the radius of the bites, default 30% of the wavelength; `%` of the wavelength) |
+| `length` | the wavelength (default 14, `%` of the length of the edge or line), adapted to fit a whole number of waves |
+| `heights` | irregular heights: a variation (`60%`: between 40% and 100% of the amplitude) or the interval `[min, max]` (lengths, `%` of the amplitude) |
+| `spacing` | irregular lengths: the variation of the wavelengths (`30%`: between 70% and 130%) |
+| `seed` | the pattern of irregular waves (a number, default 1): the same settings give the same picture |
+| `sketch` | `true`: a hand-drawn look, the edge drawn twice, slightly different (for lines: a slow wobble added) |
+
+The waves end at the corners of outlines and lines (turns of more than
+30°), so corners stay corners; round outlines get a whole number of waves.
+The waves of lines fade out at their ends, the line ends (arrow heads) stay
+straight. Block arrows get a wavy outline. Line ends attach to the wavy
+outline. `wave` is not possible with `openEdges` and for images.
+
+The waves follow the [alignment of the stroke]({{stroke-align}}): with
+`center` (default) they swing around the outline, with `inner` they stay
+inside of it (their tips on the outline, the outer size of the shape is
+kept), with `outer` outside of it (the shape grows by the waves). Scallops
+start at the outline with `outer`, stamps bite into it with `inner`.
+
+<p align="center"><img src="examples/wave.png" alt="wave"></p>
+
+```yaml
+{{include}{../examples/wave.yaml}}
 ```
 
 Dash styles (scaled with the width): `solid`, `dot`/`dotted`, `rounddot`,
@@ -3747,9 +4066,9 @@ fill: {gradient: {angle: 90, stops: [white, steelblue]}}    # bottom to top
 fill:
   gradient:
     type: radial
-    center: [0.5, 0.5]         # fractions of the bounding box
-    radius: 0.5
-    focus: [0.3, 0.7]
+    center: [0.5, 0.5]         # fractions of the bounding box (from the lower left), or an anchor: ne, c + (10;-5)
+    radius: 50%                # of the box (the ellipse touching the sides), or a length: 40
+    focus: [0.3, 0.7]          # the start point, like center
     stops:
       - {color: white, offset: 0}
       - {color: red, offset: 1, opacity: 0.8}
@@ -3877,6 +4196,168 @@ effect of the shapes.
 {{include}{../examples/glow.yaml}}
 ```
 
+{{blur}}
+### Blur
+
+```yaml
+blur: 3                                   # the element blurred, a radius of 3
+crop: {shape: circle, inset: 10, blur: 6} # only the circle blurred
+crop: {shape: circle, blur: 6, invert: true}               # all but the circle blurred
+crop: {n: 45%, blur: 6, transparency: 40%}                 # frosted glass
+```
+
+Blur is different from transparency: a blurred element keeps its colors
+but loses its details, it looks out of focus. `blur` blurs the whole
+element, its labels included, with a Gaussian blur of the given radius (a
+[length]({{lengths}}), relative: of the smaller side; the edge of the blur
+reaches about one and a half times the radius beyond the element, the
+margin of the picture grows with it). It works for shapes, texts, images,
+lines, groups and component instances; groups and instances with a blur are
+closed groups.
+
+`blur` in [crop]({{crop}}) blurs only a region: the part of the element
+inside the region (with `invert` outside of it) is drawn blurred instead of
+being cut off, the rest stays sharp. With `transparency` the blurred part
+is also transparent (frosted glass), `fade` softens the edge between both,
+`border` draws it. The anchors stay those of the element, the labels are
+not blurred.
+
+In PPTX (`-O shapes=true`) `blur` is the blur effect of the shapes, a blur
+in `crop` and a blur gradient are errors there.
+
+<p align="center"><img src="examples/blur.png" alt="blur"></p>
+
+```yaml
+{{include}{../examples/blur.yaml}}
+```
+
+{{blur-gradients}}
+#### Blur gradients
+
+```yaml
+blur: {radius: 8, type: linear}           # sharp on the left, blurred on the right
+blur: {radius: 8, type: linear, angle: 90} # sharp at the bottom
+blur: {radius: 8, centered: true}         # sharp in the middle, blurred at both ends
+blur: [8, 0, 8]                           # the same as stops (short form: linear)
+blur: {stops: [8, 0], type: radial}       # blurred in the middle, sharp at the edge
+blur: {stops: ["0", "0 60%", "10"], type: radial}  # sharp inside 60%
+blur: {radius: 6, type: along}            # lines: from the start to the end
+blur: {radius: 8, type: across}           # lines: from the middle of the stroke to its edges
+```
+
+A blur gradient blurs an element more and more, like a
+[fade]({{gradients-along-lines}}) makes it more and more transparent: the same
+`type` (`linear`, default, in direction `angle`; `radial` from the center;
+`conic` around the center; `along` and `across` for lines), `centered` and
+`stops`, and the further fields of the [gradient geometry]({{gradient-geometry}})
+(the radius of a radial blur is `extent`, since `radius` is the blur radius), but the stops are
+radii ([lengths]({{lengths}}), relative: of the smaller side) with optional
+offsets (`"3 30%"`). `radius` alone with a `type` is the gradient from
+sharp to this radius, a list is the short form of a linear gradient.
+
+The element is drawn once per stop, blurred with its radius, and the
+copies are blended between the stops. This approximates a blur growing
+continuously; in the second half of a transition the element gets a little
+lighter. The labels are blurred, too, the anchors stay those of the
+element.
+
+<p align="center"><img src="examples/blurs.png" alt="blurs"></p>
+
+```yaml
+{{include}{../examples/blurs.yaml}}
+```
+
+{{gradient-geometry}}
+#### Gradient geometry
+
+Color gradients (of fills, strokes and texts), fades and blurs work the
+same way: they share their geometry and differ only in the values of their
+stops, colors, opacities or blur radii. The same text can thus get more
+and more blue, transparent or blurred from left to right, from the inside
+outward or around its center.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `type` | `linear`, `radial` or `conic` (lines: also `along`, `across`), see [Gradients along lines and fades]({{gradients-along-lines}}) | `linear` |
+| `angle` | direction of a linear gradient, start of a conic one (degrees, counterclockwise) | 0: to the right |
+| `center` | center of radial and conic gradients: fractions of the box from its lower left corner (`[0.2, 0.3]`: left, below the middle) or an anchor of the element, optionally with an offset (`ne`, `@30`, `v1`, `c + (10;-5)`) | `[0.5, 0.5]` |
+| `radius` | radius of radial gradients: a percentage of the box (`50%`: the ellipse touching the sides) or a length (`40`: a circle of this radius) (blurs: `extent`) | `50%` |
+| `focus` | start point of radial gradients, like `center` | the center |
+| `steps`, `blend` | bands of plain values instead of a smooth transition | smooth |
+| `cyclic` | returns to the first value at the end (useful for conic ones) | |
+| `stops` | the values with optional offsets (`"navy 30%"`, `"0.5 30%"`, `"3 30%"`) | |
+
+The box is the box of the element: for a text element and the text of an
+element it is the box of the text, for other elements their bounding box.
+A text gets a color gradient with `text: {gradient: ...}` instead of
+`color` (also radial and conic; with markup the runs without an own color),
+the fill of the element keeps its own one, and a fade or blur of the element
+applies to both:
+
+```yaml
+type: box
+fill: {gradient: {angle: 180, stops: [lightyellow, lightskyblue]}}  # right to left
+text: {value: "sharp inside, blurred outside", gradient: [darkred, navy]}  # left to right
+blur: {type: radial, stops: ["0", "0 50%", "4"]}                    # from the inside outward
+```
+
+<p align="center"><img src="examples/gradientkinds.png" alt="gradient kinds"></p>
+
+```yaml
+{{include}{../examples/gradientkinds.yaml}}
+```
+
+Conic fades run around the center: stops at the same position give hard
+borders, so a piece of a cake can be transparent or dimmed, and with
+`cyclic` the opacity runs from a piece around to the opposite side and
+back (with `steps` in bands):
+
+```yaml
+fade: {type: conic, stops: [1, "1 16.7%", "0 16.7%", "0 29.2%", "1 29.2%", 1]}  # a piece transparent
+fade: {type: conic, angle: 90, stops: [1, 0], cyclic: true}                    # to the bottom and back
+```
+
+<p align="center"><img src="examples/conicfades.png" alt="conic fades"></p>
+
+```yaml
+{{include}{../examples/conicfades.yaml}}
+```
+
+{{lens}}
+### Lens
+
+```yaml
+magnify: 250%                                    # enlarged 2.5 times
+magnify: {factor: 3, distortion: 50%}            # less enlarged at the edge
+magnify: {factor: 2, source: label.c}            # shows another point
+```
+
+`magnify` makes a shape a lens: inside its outline it shows the picture
+drawn before it, enlarged around the middle of the lens.
+
+| field | meaning | default |
+|-------|---------|---------|
+| `factor` | the enlargement in the middle, `250%` or `2.5` (`magnify: 250%` is short for it) | 2 |
+| `distortion` | the enlargement decreases towards the edge by this share, like a real lens (fish eye); 0 to below 100% | 0 |
+| `source` | the point shown in the middle of the lens, a point of the picture | the middle of the lens |
+
+- The lens shows what is drawn before it on the top level of the picture,
+  its background included; elements drawn after it lie on the lens. A
+  group or instance containing a lens is a closed group.
+- The `fill` of the lens tints the glass (use a transparent color like
+  `"#bfe0ff22"`), the `stroke` is its rim.
+- Any shape can be a lens: circles, boxes with corners, polygons, paths.
+- In PPTX (`-O shapes=true`) a lens is an error, PowerPoint shapes cannot
+  show the picture below them (PPTX as image works).
+- The library component [`magnifier`]({{library-magnifier}}) is a
+  magnifying glass with rim and handle.
+
+<p align="center"><img src="examples/lens.png" alt="lens"></p>
+
+```yaml
+{{include}{../examples/lens.yaml}}
+```
+
 {{text}}
 ## Text
 
@@ -3894,6 +4375,7 @@ text:
   font: "Helvetica, sans-serif"   # default sans-serif
   size: 14                        # default 12; 80%: of the size given by the defaults and styles
   color: navy
+  gradient: [navy, deepskyblue]   # a color gradient instead of color (see Gradient geometry)
   opacity: 0.8
   bold: true
   italic: true
@@ -3967,7 +4449,12 @@ labels:
 
 The `label` of the [cloud](lib/cloud/README.md) of the library is a text
 or an element; the built-in function `type` lets components distinguish
-such values (`${type(label) == 'mapping' ? label : null}`).
+such values (`${type(label) == 'mapping' ? label : null}`). An element given
+as value of a parameter of the type `element` or `any` without a `name`
+gets the name of the parameter: `c.label` is the label element of the
+instance `c`, also if the component draws it inside its elements (with a
+`name` it is `c.<name>`). `private` of the component does not hide them
+(the names of its own elements should differ from those of the parameters).
 
 <p align="center"><img src="examples/elementlabels.png" alt="elementlabels"></p>
 
@@ -4224,6 +4711,60 @@ library, see `PICTURE_LIB` or `spec.LibraryDirs`), a constructor for instances i
 groups and components, and a setter per parameter. They are generated from
 [lib](lib) by [hack/lib2go](hack/lib2go/main.go) (`go generate`).
 
+{{go-components}}
+### Descriptions as Go components
+
+The output format `go` translates a description into a Go component that
+can be composed further, like the components of the library:
+
+```
+picture -o diagrams/pipeline.go pipeline.yaml   # package diagrams, component pipeline
+picture -format go -O package=shapes -O name=flow -o - pipeline.pic
+```
+
+The elements of the description become the elements of the component;
+its global variables (`vars`) become parameters with their values as
+defaults, styles, classes, types, `restyle`, `gap` and `flow` those of the
+component. Includes, components and fonts stay part of the document,
+`background` and `margin` are dropped (`defaults` are not possible: use
+styles). The first line of the leading comment is the description of the
+component.
+
+| option | meaning |
+|--------|---------|
+| `package` | the package of the Go code (default: the name of the directory of the output file) |
+| `name` | the name of the component, for a description of components the name of the function defining them (default: the name of the output file, else of the input file) |
+| `outline` | the element whose outline is the outline of the instances |
+
+The generated file offers (for the component `pipeline`):
+
+- `DefinePipeline(d)` defines the component (and what it needs, like
+  includes) in the document `d`, once;
+- `Pipeline(d, name...)` adds an instance to `d`, `NewPipeline(d, name...)`
+  returns one for groups and components (`Append`);
+- `*PipelineInstance` has a setter per parameter (`Color`, `Last`) and all
+  methods of instances (`At`, `With`, `Rotate`, ...).
+
+```go
+d := composer.New()
+diagrams.Pipeline(d, "p1")
+diagrams.Pipeline(d, "p2").Color("gold").Last("deploy").At(d.Pt("p1.s + (0;-40)")).With("n")
+```
+
+A description without elements that only defines components (like an
+entry of the library) becomes a set of Go components: `Define<Name>(d)`
+(`name`: default the name of the file) defines all of them and the other
+definitions of the description (styles, types, includes, ...) in `d`, once,
+and every component gets its instance type, its functions and a setter
+per parameter (documented by the description of the parameter):
+
+```
+picture -o shapes/heart.go lib/heart/heart.yaml   # shapes.Heart(d).Label("Go")
+```
+
+Instances of library components are written as generic instances (with
+the include of the entry): rendering needs the library.
+
 ```go
 d := composer.New()
 look := d.Style("backup").Fill(composer.Fill().Gradient(composer.Gradient("gold", "white")))
@@ -4338,3 +4879,473 @@ Third party content: the flags of
 Panayiotis Lipiridis, MIT license, see [lib/flags/svg/LICENSE](lib/flags/svg/LICENSE)):
 the SVG files in [lib/flags/svg](lib/flags/svg), drawn by the component
 `icon` of [flags](lib/flags/README.md).
+
+{{libraries}}
+## Libraries
+
+The components of the standard library (see [Include and library]({{include-and-library}})
+for including them and the overview table there). Each is included by
+its name, for example `include: [cloud]`; the pictures show the variants
+of their parameters and their anchors.
+
+{{library-cloud}}
+### Library: `cloud`
+
+{{include}{lib/cloud/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/cloud.png" alt="cloud"></p>
+
+```yaml
+{{include}{../examples/lib/cloud.yaml}}
+```
+
+The classic cloud with a fill, with shadow and glow of the look (the
+creases get no shadow and glow of their own) and of the whole instance,
+below projected onto a cylinder:
+
+<p align="center"><img src="examples/lib/cloudlooks.png" alt="cloud looks"></p>
+
+```yaml
+{{include}{../examples/lib/cloudlooks.yaml}}
+```
+
+The anchors of the shapes: the compass anchors on the outline (red) and
+`lobe1`, `lobe2`, ... the outermost points of the lobes, clockwise starting
+with the top one (blue: 5 for `puffs`, 7 for `round`, 3 for `flat`, 11 for `classic`):
+
+<p align="center"><img src="examples/lib/cloudanchors.png" alt="cloud anchors"></p>
+
+```yaml
+{{include}{../examples/lib/cloudanchors.yaml}}
+```
+
+{{library-database}}
+### Library: `database`
+
+{{include}{lib/database/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/database.png" alt="database"></p>
+
+```yaml
+{{include}{../examples/lib/database.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/databaseanchors.png" alt="database anchors"></p>
+
+```yaml
+{{include}{../examples/lib/databaseanchors.yaml}}
+```
+
+{{library-document}}
+### Library: `document`
+
+{{include}{lib/document/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/document.png" alt="document"></p>
+
+```yaml
+{{include}{../examples/lib/document.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/documentanchors.png" alt="document anchors"></p>
+
+```yaml
+{{include}{../examples/lib/documentanchors.yaml}}
+```
+
+{{library-note}}
+### Library: `note`
+
+{{include}{lib/note/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/note.png" alt="note"></p>
+
+```yaml
+{{include}{../examples/lib/note.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/noteanchors.png" alt="note anchors"></p>
+
+```yaml
+{{include}{../examples/lib/noteanchors.yaml}}
+```
+
+{{library-callout}}
+### Library: `callout`
+
+{{include}{lib/callout/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/callout.png" alt="callout"></p>
+
+```yaml
+{{include}{../examples/lib/callout.yaml}}
+```
+
+The anchors of a bubble and of an actor: the anchors of a callout are
+those of its bubble (the compass anchors on the outline without the tail,
+`c` its center), besides `tip`, the point of the tail. Below an own
+component with the named anchors `hook` and `foot` (left) and a bubble with
+it as body (right): it offers the same anchors, besides `tip`.
+
+<p align="center"><img src="examples/lib/calloutanchors.png" alt="callout anchors"></p>
+
+```yaml
+{{include}{../examples/lib/calloutanchors.yaml}}
+```
+
+An own component as bubble: left the component itself, right as speech
+bubble and as thought bubble. Its outline is joined with the tail, the
+star and the text are drawn above it.
+
+<p align="center"><img src="examples/lib/calloutbody.png" alt="callout with an own component"></p>
+
+```yaml
+{{include}{../examples/lib/calloutbody.yaml}}
+```
+
+{{library-scroll}}
+### Library: `scroll`
+
+{{include}{lib/scroll/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/scroll.png" alt="scroll"></p>
+
+```yaml
+{{include}{../examples/lib/scroll.yaml}}
+```
+
+The anchors of a vertical and a horizontal scroll: the compass anchors on
+the outline of sheet and rolls (red), `roll1` and `roll2` the middles of the
+rolls (blue), `area.nw` ... the corners of the visible part of the sheet
+between the rolls (green):
+
+<p align="center"><img src="examples/lib/scrollanchors.png" alt="scroll anchors"></p>
+
+```yaml
+{{include}{../examples/lib/scrollanchors.yaml}}
+```
+
+{{library-seal}}
+### Library: `seal`
+
+{{include}{lib/seal/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/seal.png" alt="seal"></p>
+
+```yaml
+{{include}{../examples/lib/seal.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline (the wax)
+and `c` (red), the ends of the tails of the ribbon `tail1` (left) and
+`tail2` (right, blue):
+
+<p align="center"><img src="examples/lib/sealanchors.png" alt="seal anchors"></p>
+
+```yaml
+{{include}{../examples/lib/sealanchors.yaml}}
+```
+
+{{library-paperclip}}
+### Library: `paperclip`
+
+{{include}{lib/paperclip/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/paperclip.png" alt="paperclip"></p>
+
+```yaml
+{{include}{../examples/lib/paperclip.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline (the frame
+of the clip) and `c` (red), `clamp` where the clip passes the edge, `end`
+the outer end (the bend) `tip` the tip of the outer loop and `innerTip` the tip of the inner loop
+(hidden behind the element, blue):
+
+<p align="center"><img src="examples/lib/paperclipanchors.png" alt="paperclip anchors"></p>
+
+```yaml
+{{include}{../examples/lib/paperclipanchors.yaml}}
+```
+
+{{library-actor}}
+### Library: `actor`
+
+{{include}{lib/actor/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/actor.png" alt="actor"></p>
+
+```yaml
+{{include}{../examples/lib/actor.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the parts `head` and `body` (blue):
+
+<p align="center"><img src="examples/lib/actoranchors.png" alt="actor anchors"></p>
+
+```yaml
+{{include}{../examples/lib/actoranchors.yaml}}
+```
+
+{{library-chevron}}
+### Library: `chevron`
+
+{{include}{lib/chevron/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/chevron.png" alt="chevron"></p>
+
+```yaml
+{{include}{../examples/lib/chevron.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/chevronanchors.png" alt="chevron anchors"></p>
+
+```yaml
+{{include}{../examples/lib/chevronanchors.yaml}}
+```
+
+{{library-heart}}
+### Library: `heart`
+
+{{include}{lib/heart/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/heart.png" alt="heart"></p>
+
+```yaml
+{{include}{../examples/lib/heart.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/heartanchors.png" alt="heart anchors"></p>
+
+```yaml
+{{include}{../examples/lib/heartanchors.yaml}}
+```
+
+{{library-prohibition}}
+### Library: `prohibition`
+
+{{include}{lib/prohibition/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/prohibition.png" alt="prohibition"></p>
+
+```yaml
+{{include}{../examples/lib/prohibition.yaml}}
+```
+
+{{library-bulb}}
+### Library: `bulb`
+
+{{include}{lib/bulb/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/bulb.png" alt="bulb"></p>
+
+```yaml
+{{include}{../examples/lib/bulb.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline of the glass
+and `c` (red), `light` and `base` (blue):
+
+<p align="center"><img src="examples/lib/bulbanchors.png" alt="bulb anchors"></p>
+
+```yaml
+{{include}{../examples/lib/bulbanchors.yaml}}
+```
+
+{{library-magnifier}}
+### Library: `magnifier`
+
+{{include}{lib/magnifier/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/magnifier.png" alt="magnifier"></p>
+
+```yaml
+{{include}{../examples/lib/magnifier.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline of the lens
+and `c` (red), `lens` and `grip` (blue):
+
+<p align="center"><img src="examples/lib/magnifieranchors.png" alt="magnifier anchors"></p>
+
+```yaml
+{{include}{../examples/lib/magnifieranchors.yaml}}
+```
+
+{{library-globe}}
+### Library: `globe`
+
+{{include}{lib/globe/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/globe.png" alt="globe"></p>
+
+```yaml
+{{include}{../examples/lib/globe.yaml}}
+```
+
+A `focus` chooses the view that shows a country best (with
+`showCountry: true` also its projected outline) or a place given by
+geographic coordinates (a point with a label); the anchor `focus`:
+
+<p align="center"><img src="examples/lib/globefocus.png" alt="globe focus"></p>
+
+```yaml
+{{include}{../examples/lib/globefocus.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the middles of the continents (blue), some countries (orange):
+
+<p align="center"><img src="examples/lib/globeanchors.png" alt="globe anchors"></p>
+
+```yaml
+{{include}{../examples/lib/globeanchors.yaml}}
+```
+
+{{library-countries}}
+### Library: `countries`
+
+{{include}{lib/countries/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/countries.png" alt="countries"></p>
+
+A country projected onto a globe (and places at geographic coordinates on
+it) is drawn by the library [`globe`](#library-globe) with `focus` and
+`showCountry`; it brings its own projected outlines of the countries.
+
+```yaml
+{{include}{../examples/lib/countries.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), `label`, a point inside the country, and `capital` (blue):
+
+<p align="center"><img src="examples/lib/countriesanchors.png" alt="countries anchors"></p>
+
+```yaml
+{{include}{../examples/lib/countriesanchors.yaml}}
+```
+
+{{library-hierarchy}}
+### Library: `hierarchy`
+
+{{include}{lib/hierarchy/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/hierarchy.png" alt="hierarchy"></p>
+
+```yaml
+{{include}{../examples/lib/hierarchy.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the node `n` and the children `c0`, `c1`, … (of subtrees: `c0.n`) (blue):
+
+<p align="center"><img src="examples/lib/hierarchyanchors.png" alt="hierarchy anchors"></p>
+
+```yaml
+{{include}{../examples/lib/hierarchyanchors.yaml}}
+```
+
+{{library-flag}}
+### Library: `flag`
+
+{{include}{lib/flag/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/flag.png" alt="flag"></p>
+
+```yaml
+{{include}{../examples/lib/flag.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the parts `pole`, `knob` and `cloth` (blue):
+
+<p align="center"><img src="examples/lib/flaganchors.png" alt="flag anchors"></p>
+
+```yaml
+{{include}{../examples/lib/flaganchors.yaml}}
+```
+
+{{library-flags}}
+### Library: `flags`
+
+{{include}{lib/flags/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/flags.png" alt="flags"></p>
+
+```yaml
+{{include}{../examples/lib/flags.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/flagsanchors.png" alt="flags anchors"></p>
+
+```yaml
+{{include}{../examples/lib/flagsanchors.yaml}}
+```
+
+The national flags of the library ([all names](lib/flags/README.md#national-flags)):
+
+<p align="center"><img src="examples/lib/nationalflags.png" alt="nationalflags"></p>
+
+The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
+
+<p align="center"><img src="examples/lib/flagicons.png" alt="flagicons"></p>
+
+{{library-k8s}}
+### Library: `k8s`
+
+{{include}{lib/k8s/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/k8s.png" alt="k8s"></p>
+
+```yaml
+{{include}{../examples/lib/k8s.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="examples/lib/k8sanchors.png" alt="k8s anchors"></p>
+
+```yaml
+{{include}{../examples/lib/k8sanchors.yaml}}
+```
+
+{{library-pictureicon}}
+### Library: `pictureicon`
+
+{{include}{lib/pictureicon/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/pictureicon.png" alt="pictureicon"></p>
+
+```yaml
+{{include}{../examples/lib/pictureicon.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the shapes `tr`, `ci` and `sq` (blue):
+
+<p align="center"><img src="examples/lib/pictureiconanchors.png" alt="pictureicon anchors"></p>
+
+```yaml
+{{include}{../examples/lib/pictureiconanchors.yaml}}
+```

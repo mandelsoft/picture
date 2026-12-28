@@ -10,6 +10,12 @@ entries:
     - text: the elements of the group
       section: Group
       anchor: group
+    - text: the elements giving the outline
+      section: Union
+      anchor: union
+    - text: the elements giving the outlines; of a cut the first one is cut, at least two
+      section: Cut and intersection
+      anchor: cut
     - text: the elements
       section: Align
       anchor: align

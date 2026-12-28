@@ -88,6 +88,12 @@ func (i *FlagInstance) Look(v any) *FlagInstance {
 	return i
 }
 
+// Flat sets the a flat shape: plain colors without gradients (default false).
+func (i *FlagInstance) Flat(v any) *FlagInstance {
+	i.Param("flat", v)
+	return i
+}
+
 // StripesInstance is an instance of the component stripes of the library (flag): a rectangle of stripes of equal width.
 type StripesInstance struct {
 	*composer.Instance

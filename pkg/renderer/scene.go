@@ -35,8 +35,10 @@ type Group struct {
 	Opacity float64
 	Shadow  *Shadow
 	Glow    *Glow
-	Items   []Item
-	Labels  []*Text
+	// Blur is the standard deviation of a blur of the element, 0: none.
+	Blur   float64
+	Items  []Item
+	Labels []*Text
 }
 
 // Shape is a closed shape.
@@ -57,6 +59,7 @@ type Shape struct {
 	Opacity float64
 	Shadow  *Shadow
 	Glow    *Glow
+	Blur    float64
 	// StrokePath is the stroked part of the outline (shapes with open
 	// edges), nil if the whole outline is stroked.
 	StrokePath Path
@@ -84,6 +87,7 @@ type Line struct {
 	Opacity float64
 	Shadow  *Shadow
 	Glow    *Glow
+	Blur    float64
 	Heads   []*Head
 	// Symbols are the elements used as line end symbols.
 	Symbols []Item
@@ -133,14 +137,17 @@ type Text struct {
 	Inner bool // the text of the element (inside a shape)
 	Lines []string
 	// Widths are the computed widths of the lines.
-	Widths     []float64
-	Family     string
-	Size       float64
-	Bold       bool
-	Italic     bool
-	Underline  bool
-	Color      color.Color
-	Opacity    float64
+	Widths    []float64
+	Family    string
+	Size      float64
+	Bold      bool
+	Italic    bool
+	Underline bool
+	Color     color.Color
+	Opacity   float64
+	// Gradient is the color gradient of the text (instead of Color, for
+	// the runs in the color of the text), nil: none.
+	Gradient   *Gradient
 	Align      string // start, middle or end
 	LineHeight float64
 	// Frame maps text coordinates (y down, the box at TL with size W x H,
@@ -377,8 +384,29 @@ func (l *layout) sceneNode(nd *node) (Item, error) {
 		return nil, fmt.Errorf("%s is not possible for PowerPoint shapes", what)
 	}
 	it, err := l.sceneItem(nd)
-	if err != nil || it == nil || !nd.el.Glow.IsEnabled() {
+	if err != nil || it == nil {
 		return it, err
+	}
+	if nd.el.Blur.IsGradient() {
+		return nil, fmt.Errorf("a blur gradient is not possible for PowerPoint shapes")
+	}
+	if nd.el.Magnify != nil {
+		return nil, fmt.Errorf("magnify (a lens) is not possible for PowerPoint shapes (use pptx as image)")
+	}
+	sigma, err := nd.blurSigma()
+	if err != nil {
+		return nil, err
+	}
+	switch v := it.(type) {
+	case *Group:
+		v.Blur = sigma
+	case *Shape:
+		v.Blur = sigma
+	case *Line:
+		v.Blur = sigma
+	}
+	if !nd.el.Glow.IsEnabled() {
+		return it, nil
 	}
 	gl, err := glowOf(nd.el.Glow)
 	if err != nil {
@@ -414,7 +442,7 @@ func (l *layout) sceneItem(nd *node) (Item, error) {
 	switch nd.kind {
 	case shapeKind:
 		isText := nd.typ == "text"
-		fill, err := scenePaint(el.Fill)
+		fill, err := scenePaintOf(el.Fill, nd)
 		if err != nil {
 			return nil, err
 		}
@@ -448,11 +476,56 @@ func (l *layout) sceneItem(nd *node) (Item, error) {
 		if par := multiLines(el.Stroke, st.align); par != nil && !st.none && nd.image == nil && nd.strokeRuns == nil && s.Geometry != "" {
 			return parallelOutline(s, par, nd, x, opacity, shadow), nil
 		}
+		if isBoolean(nd.typ) {
+			over, err := nd.unionOverlay()
+			if err != nil {
+				return nil, err
+			}
+			if len(over) > 0 {
+				items := []Item{s}
+				for _, it := range over {
+					if it.label {
+						lbs, err := sceneLabels(it.n)
+						if err != nil {
+							return nil, err
+						}
+						for _, lb := range lbs {
+							items = append(items, lb)
+						}
+						continue
+					}
+					item, err := l.sceneNode(it.n)
+					if err != nil {
+						return nil, err
+					}
+					if item != nil {
+						items = append(items, item)
+					}
+				}
+				return &Group{Name: id(nd), Type: nd.typ, Opacity: 1, Items: items}, nil
+			}
+		}
 		return s, nil
 	case instKind:
 		items, err := l.sceneContext(nd.inner)
 		if err != nil {
 			return nil, err
+		}
+		if nd.framed {
+			// the frame below the elements
+			fill, err := scenePaintOf(el.Fill, nd)
+			if err != nil {
+				return nil, err
+			}
+			st, err := strokeOf(el.Stroke, false)
+			if err != nil {
+				return nil, err
+			}
+			x := nd.drawXform()
+			d := nd.outline
+			fr := &Shape{Name: id(nd) + ".frame", Type: "box", Fill: fill, Stroke: sceneStroke(st), Opacity: 1, Frame: x,
+				Outline: parsePath(d.D(), x), Box: pathBox(d.Flat), Geometry: geometry(nd, d)}
+			items = append([]Item{fr}, items...)
 		}
 		return &Group{Name: id(nd), Type: nd.typ, Opacity: opacity, Shadow: shadow, Items: items, Labels: labels}, nil
 	case lineKind:
@@ -480,7 +553,7 @@ func (l *layout) sceneItem(nd *node) (Item, error) {
 			Opacity: opacity, Shadow: shadow, Labels: labels}
 		if nd.path.Closed {
 			ln.Closed = true
-			if ln.Fill, err = scenePaint(el.Fill); err != nil {
+			if ln.Fill, err = scenePaintOf(el.Fill, nd); err != nil {
 				return nil, err
 			}
 		}
@@ -607,6 +680,13 @@ func sceneLabels(nd *node) ([]*Text, error) {
 			Underline: fs.underline, Color: fs.color, Opacity: fs.opacity, Align: fs.align, LineHeight: fs.lh,
 			Frame: lb.x, ScaleX: fs.sx, ScaleY: fs.sy, TL: lb.tl, W: b.bw, H: b.bh, Pad: b.pad,
 			Inner: nd.kind == shapeKind && b.t == nd.el.Text}
+		if b.t.Gradient != nil {
+			g, err := sceneGradient(b.t.Gradient, nil)
+			if err != nil {
+				return nil, fmt.Errorf("%s: text: %w", nd, err)
+			}
+			l.Gradient = g
+		}
 		for _, line := range b.rich {
 			var rs []Run
 			for _, r := range line {
@@ -678,7 +758,11 @@ func sceneLabels(nd *node) ([]*Text, error) {
 	return res, nil
 }
 
-func scenePaint(fl *spec.Fill) (Paint, error) {
+func scenePaint(fl *spec.Fill) (Paint, error) { return scenePaintOf(fl, nil) }
+
+// scenePaintOf returns the paint of a fill of the element nd (nil: none,
+// the anchors of gradients are not possible).
+func scenePaintOf(fl *spec.Fill, nd *node) (Paint, error) {
 	p := Paint{None: true, Opacity: 1}
 	if fl == nil || (fl.None != nil && *fl.None) {
 		return p, nil
@@ -708,7 +792,7 @@ func scenePaint(fl *spec.Fill) (Paint, error) {
 		}
 		p.Color, p.Opacity, p.None = c, c.A*op, c.None
 	case fl.Gradient != nil:
-		g, err := sceneGradient(fl.Gradient)
+		g, err := sceneGradient(fl.Gradient, nd)
 		if err != nil {
 			return p, err
 		}
@@ -734,7 +818,7 @@ func scenePaint(fl *spec.Fill) (Paint, error) {
 	return p, nil
 }
 
-func sceneGradient(g *spec.Gradient) (*Gradient, error) {
+func sceneGradient(g *spec.Gradient, nd *node) (*Gradient, error) {
 	stops, err := gradientStops(g)
 	if err != nil {
 		return nil, err
@@ -743,20 +827,44 @@ func sceneGradient(g *spec.Gradient) (*Gradient, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := &Gradient{Angle: g.Angle.Degrees(), Center: geom.Vec{X: 0.5, Y: 0.5}, Radius: f(g.Radius, 0.5), Stops: stops}
+	res := &Gradient{Angle: g.Angle.Degrees(), Center: geom.Vec{X: 0.5, Y: 0.5}, Radius: 0.5, Stops: stops}
 	switch typ {
 	case "linear", modeAlong, modeAcross:
 		// PowerPoint: gradients along and across lines are linear
 	case "radial", "conic":
 		res.Radial = typ == "radial"
 		res.Conic = typ == "conic"
-		if g.Center != nil {
-			res.Center = geom.Vec{X: g.Center.X, Y: 1 - g.Center.Y}
+		// the geometry in fractions of the box (anchors need the element)
+		box := geom.Rect{Max: geom.Vec{X: 1, Y: 1}, Valid: true}
+		var el *node
+		if nd != nil {
+			if d := nd.drawn(); d != nil && nd.kind == shapeKind {
+				box, el = pathBox(d.Flat), nd
+			} else if nd.path != nil {
+				box, el = pathBox(nd.path.Flat), nd
+			}
 		}
-		res.Focus = res.Center
-		if g.Focus != nil {
-			res.Focus = geom.Vec{X: g.Focus.X, Y: 1 - g.Focus.Y}
+		gg := *g
+		if el == nil {
+			// fractions only
+			if gg.Center != nil && gg.Center.Anchor != "" {
+				gg.Center = nil
+			}
+			if gg.Focus != nil && gg.Focus.Anchor != "" {
+				gg.Focus = nil
+			}
+			if gg.Radius != nil && !gg.Radius.Relative {
+				gg.Radius = nil
+			}
 		}
+		c, fo, rx, ry, err := gradientGeometry(&gg, box, el)
+		if err != nil {
+			return nil, err
+		}
+		w, h := math.Max(box.Width(), 1e-6), math.Max(box.Height(), 1e-6)
+		res.Center = geom.Vec{X: (c.X - box.Min.X) / w, Y: (c.Y - box.Min.Y) / h}
+		res.Focus = geom.Vec{X: (fo.X - box.Min.X) / w, Y: (fo.Y - box.Min.Y) / h}
+		res.Radius = (rx/w + ry/h) / 2
 	}
 	return res, nil
 }

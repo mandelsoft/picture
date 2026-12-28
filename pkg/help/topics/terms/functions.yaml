@@ -11,3 +11,6 @@ entries:
     - text: variables and functions evaluated per instance
       section: Components
       anchor: components
+    - text: variables and functions of both branches
+      section: Repeat and conditions
+      anchor: repeat-and-conditions

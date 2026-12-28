@@ -200,8 +200,13 @@ func (w *writer) body(m *yaml.Node, ctx context, closer string) error {
 		case "types":
 			err = w.styles(v, ctx, closer, "type")
 		case "components":
-			if ctx != ctxDocument {
-				return errorf(k, "components can only be declared in the document")
+			if ctx != ctxDocument && ctx != ctxScope {
+				return errorf(k, "components can only be declared in the document and in scopes")
+			}
+			if ctx == ctxScope {
+				if err = w.componentHeaders(v); err != nil {
+					return err
+				}
 			}
 			err = w.components(v)
 		case "elements":
@@ -275,7 +280,7 @@ func (w *writer) functions(m *yaml.Node, closer string) error {
 
 // styles writes the styles (kw style) or the types (kw type).
 func (w *writer) styles(m *yaml.Node, ctx context, closer, kw string) error {
-	if ctx != ctxDocument && ctx != ctxComponent && ctx != ctxGroup && ctx != ctxGraph {
+	if ctx != ctxDocument && ctx != ctxComponent && ctx != ctxGroup && ctx != ctxGraph && ctx != ctxScope {
 		return errorf(m, "%ss cannot be defined here", kw)
 	}
 	for i := 0; i+1 < len(m.Content); i += 2 {
@@ -448,6 +453,9 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 	if prefix == "" && mapValue(e, "repeat") != nil {
 		return w.repeat(e, "", closer)
 	}
+	if prefix == "" && (mapValue(e, "then") != nil || mapValue(e, "else") != nil) {
+		return w.cond(e)
+	}
 	w.comments(e.HeadComment)
 	typ := scalarText(mapValue(e, "type"))
 	done := map[string]bool{}
@@ -504,6 +512,21 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		head += typ + " ["
 		blockFields()
 		block = func() error { return w.body(groupBody(e), ctxGroup, "]") }
+	case elems != nil && rows == nil && (typ == "union" || typ == "cut" || typ == "intersection"):
+		head += typ + " ["
+		blockFields()
+		block = func() error { return w.body(groupBody(e), ctxGroup, "]") }
+	case elems != nil && rows == nil && typ == "scope":
+		head += "scope ["
+		blockFields()
+		done["components"] = true
+		block = func() error {
+			m := groupBody(e)
+			if k, c := mapEntry(e, "components"); k != nil {
+				m.Content = append(m.Content, k, c)
+			}
+			return w.body(m, ctxScope, "]")
+		}
 	case elems != nil && rows == nil && (typ == "" || typ == "group"):
 		head += "["
 		blockFields()
@@ -870,6 +893,57 @@ func (w *writer) repeat(e *yaml.Node, kind, closer string) error {
 	w.indent--
 	if err != nil {
 		return err
+	}
+	w.line("}")
+	return nil
+}
+
+// cond writes a conditional element: if cond { ... } else { ... }; its
+// variables and functions are written into the first block.
+func (w *writer) cond(e *yaml.Node) error {
+	for i := 0; i < len(e.Content); i += 2 {
+		switch e.Content[i].Value {
+		case "if", "then", "else", "vars", "functions":
+		default:
+			return errorf(e.Content[i], "unknown field %q of a conditional element", e.Content[i].Value)
+		}
+	}
+	w.comments(e.HeadComment)
+	c, err := w.valueText(resolve(mapValue(e, "if")), "if", field{}, false, func(sp *parser) (*yaml.Node, error) { return sp.specValue() })
+	if err != nil {
+		return err
+	}
+	w.line("if " + c + " {" + lineComment(e.LineComment))
+	scope := true // the variables and functions: into the first block
+	for _, k := range []string{"then", "else"} {
+		br := resolve(mapValue(e, k))
+		if k == "else" {
+			if br == nil {
+				break
+			}
+			w.line("} else {")
+		}
+		body := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+		if scope && (br != nil || k == "else") {
+			for _, f := range []string{"vars", "functions"} {
+				if v := mapValue(e, f); v != nil {
+					body.Content = append(body.Content, scalar(f, 0, 0), v)
+				}
+			}
+			scope = false
+		}
+		if br != nil {
+			if br.Kind == yaml.MappingNode {
+				br = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq", Content: []*yaml.Node{br}}
+			}
+			body.Content = append(body.Content, scalar("elements", 0, 0), br)
+		}
+		w.indent++
+		err := w.body(body, ctxRepeat, "}")
+		w.indent--
+		if err != nil {
+			return err
+		}
 	}
 	w.line("}")
 	return nil

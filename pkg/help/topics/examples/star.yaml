@@ -8,3 +8,19 @@ elements:
   - {name: s3, type: star, sides: 4, inner: 0.3, startAngle: 45, fill: skyblue, caption: "4 tips, inner 0.3"}
   - {name: s4, type: star, sides: 12, inner: 0.85, radius: 35, fill: crimson, text: {value: NEW, color: white, bold: true, size: 11}, caption: "12 tips"}
   - {name: s5, type: star, sides: 5, corners: {size: 3, style: round}, fill: {gradient: [gold, orangered]}, shadow: true, caption: round corners}
+  # the vertices alternate between tips (v1, v3, ..., red) and inner
+  # vertices (v2, v4, ..., blue), clockwise from startAngle (default: top)
+  - {name: t1, type: star, radius: 45, fill: gold, stroke: darkgoldenrod, at: s1 + (40;-150), caption: {value: "5 tips: v1 ... v10", gap: 16}}
+  - repeat: {var: i, from: 1, to: 5}
+    elements:
+      - {type: circle, radius: 2.5, fill: crimson, stroke: none, at: "t1.v${2 * i - 1}"}
+      - {type: text, text: {value: "v${2 * i - 1}", size: 9, color: crimson}, at: "t1.c + (t1.v${2 * i - 1} - t1.c) * 1.22"}
+      - {type: circle, radius: 2.5, fill: royalblue, stroke: none, at: "t1.v${2 * i}"}
+      - {type: text, text: {value: "v${2 * i}", size: 9, color: royalblue}, at: "t1.c + (t1.v${2 * i} - t1.c) * 1.6"}
+  - {name: t2, type: star, sides: 4, inner: 0.4, radius: 45, startAngle: 45, fill: skyblue, at: t1 + (170;0), caption: {value: "startAngle: 45", gap: 16}}
+  - repeat: {var: i, from: 1, to: 4}
+    elements:
+      - {type: circle, radius: 2.5, fill: crimson, stroke: none, at: "t2.v${2 * i - 1}"}
+      - {type: text, text: {value: "v${2 * i - 1}", size: 9, color: crimson}, at: "t2.c + (t2.v${2 * i - 1} - t2.c) * 1.22"}
+      - {type: circle, radius: 2.5, fill: royalblue, stroke: none, at: "t2.v${2 * i}"}
+      - {type: text, text: {value: "v${2 * i}", size: 9, color: royalblue}, at: "t2.c + (t2.v${2 * i} - t2.c) * 1.6"}

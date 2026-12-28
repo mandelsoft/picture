@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="473.353" height="170.171" viewBox="-66 -68.531 473.353 170.171">
 <defs>
-<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#f0f8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="0" y1="32.5" x2="0" y2="-32.5"><stop offset="0" stop-color="#f0f8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
 </defs>
 <rect x="-66" y="-68.531" width="473.353" height="170.171" fill="#ffffff"/>
 <g id="a">
@@ -10,10 +10,10 @@
 <g id="b">
 <path d="M -50 -30 L 50 -30 L 50 30 L -50 30 L -50 -30 Z" transform="translate(168.301 0) rotate(-30)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
 </g>
-<g id="c.shape">
+<g id="c.shape" class="cloud">
 <path d="M 37.741 21.721 C 44.334 22.623 50.649 18.038 53.493 10.284 C 56.337 2.529 55.091 -6.705 50.384 -12.75 C 45.677 -18.796 38.536 -20.337 32.57 -16.593 C 31.144 -22.188 27.245 -26.11 22.705 -26.514 C 18.165 -26.918 13.888 -23.724 11.885 -18.435 C 9.282 -27.148 2.714 -32.784 -4.499 -32.494 C -11.711 -32.204 -17.996 -26.051 -20.177 -17.146 C -22.459 -20.411 -25.967 -21.734 -29.247 -20.567 C -32.526 -19.399 -35.019 -15.939 -35.69 -11.622 C -40.904 -14.78 -47.09 -13.332 -51.121 -8.011 C -55.151 -2.689 -56.148 5.346 -53.608 12.035 C -51.067 18.723 -45.543 22.606 -39.827 21.721 C -29.281 28.944 -16.84 29.921 -5.697 24.4 C 7.629 36.122 25.335 35.031 37.741 21.721 Z" transform="translate(341.603 0)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5" stroke-linejoin="round"/>
 </g>
-<g>
+<g id="c.label">
 <path d="M 0 -13 L 3.821 -5.259 L 12.364 -4.017 L 6.182 2.009 L 7.641 10.517 L 0 6.5 L -7.641 10.517 L -6.182 2.009 L -12.364 -4.017 L -3.821 -5.259 L 0 -13 Z" transform="translate(342.744 3.283)" fill="#ffd700" stroke="#000000" stroke-width="1"/>
 </g>
 <g>

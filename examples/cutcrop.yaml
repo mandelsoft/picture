@@ -1,0 +1,35 @@
+# Cut and crop: a cut makes a new shape, the hole is no part of it (the
+# shadow and the stroke follow the hole, the anchors are on the new outline);
+# a crop hides the region when drawing, the element keeps its outline (no
+# shadow and no stroke at the hole).
+background: "#f4f6fa"
+types:
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - name: a
+    type: cut
+    fill: lightsteelblue
+    stroke: "2 steelblue"
+    shadow: {dx: 6, dy: -6, blur: 4}
+    elements:
+      - {type: box, size: [140, 100], at: (0;0)}
+      - {type: circle, radius: 30, at: (0;0)}
+  - name: b
+    type: box
+    at: a + (200;0)
+    size: [140, 100]
+    fill: lightsteelblue
+    stroke: "2 steelblue"
+    shadow: {dx: 6, dy: -6, blur: 4}
+    crop: {shape: circle, n: 20, s: 20, w: 40, e: 40, invert: true}
+  - name: c
+    type: box
+    at: b + (200;0)
+    size: [140, 100]
+    fill: lightsteelblue
+    stroke: "2 steelblue"
+    shadow: {dx: 6, dy: -6, blur: 4}
+    crop: {shape: circle, n: 20, s: 20, w: 40, e: 40, transparency: 70%}
+  - {type: cap, text: "cut: shadow and stroke at the hole", at: a.s + (0;-18)}
+  - {type: cap, text: "crop invert: no shadow at the hole", at: b.s + (0;-18)}
+  - {type: cap, text: "crop transparency 70%: no shadow at the region", at: c.s + (0;-18)}

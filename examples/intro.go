@@ -11,25 +11,37 @@ import (
 func init() { descriptions.Register("examples", "Intro", Intro) }
 
 // A first impression: shapes placed relative to each other, joined by
-// arrows clipped at their borders, styles, a type and a library component
+// arrows clipped at their borders, a lightning arrow back to the idea,
+// styles, a type and library components (an actor with a bulb, a
+// database and globes)
 //
 // Intro composes intro.yaml.
 func Intro() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(50)
-	d.Include("database")
+	d.Include("actor", "database", "bulb", "globe")
 	s1 := d.Style("box")
 	s1.Corners(map[string]any{"size": 10, "style": "round"}).Fill(composer.Fill().Gradient(composer.Gradient("white", "lightsteelblue").Angle(90))).Stroke("1.5 steelblue").Shadow()
 	t1 := composer.TypeOf[*composer.Line](d, "link", "arrow")
 	t1.Spec().Stroke("2 slategray")
 
-	d.Circle("idea").Radius(32).Fill("gold").Stroke("1.5 darkgoldenrod").Text("Idea").Glow()
-	d.Box("yaml").Size(90, 50).Text("YAML")
-	d.Box("pic").Size(90, 50).Text("picture")
-	library.Database(d, "out").Label("SVG\nPNG\nPPTX").W(80).H(70)
-	t1.In(d).From(d.Pt("idea.*")).To(d.Pt("yaml.*"))
+	library.Actor(d, "me").H(110)
+	library.Bulb(d, "idea").Label("Idea").Size(40).Rays(true).RayGap(12).RayLength(16).Glow(true).At(d.Pt("me.n + (44;34)")).Rotate(-15)
+	d.Box("yaml").Size(90, 50).Text("YAML").At(d.Pt("me.c + (170;0)"))
+	d.Box("pic").Size(90, 50).Text("picture").At(d.Pt("yaml.c + (140;0)"))
+	library.Database(d, "out").Label("SVG\nPNG\nPPTX").W(80).H(70).At(d.Pt("pic.c + (150;0)"))
+	t1.In(d).From(d.Pt("me.*")).To(d.Pt("yaml.*"))
 	t1.In(d).From(d.Pt("yaml.*")).To(d.Pt("pic.*"))
 	t1.In(d).From(d.Pt("pic.*")).To(d.Pt("out.*"))
+	// one start, three directions: three sides of the world
+	library.Globe(d, "w1").Size(50).View("america").Look(map[string]any{"stroke": "none"}).At(d.Pt("out.c + (150;70)"))
+	library.Globe(d, "w2").Size(50).View("europe").Look(map[string]any{"stroke": "none"}).At(d.Pt("out.c + (165;0)"))
+	library.Globe(d, "w3").Size(50).View("asia").Look(map[string]any{"stroke": "none"}).At(d.Pt("out.c + (150;-70)"))
+	t1.In(d).From(d.Pt("out.e")).To(d.Pt("w1.*")).Stroke(composer.Stroke().Width(2.5).Color("slategray").Dash("rounddot"))
+	t1.In(d).From(d.Pt("out.e")).To(d.Pt("w2.*")).Stroke(composer.Stroke().Width(2.5).Color("slategray").Dash("rounddot"))
+	t1.In(d).From(d.Pt("out.e")).To(d.Pt("w3.*")).Stroke(composer.Stroke().Width(2.5).Color("slategray").Dash("rounddot"))
+	d.ArrowLine().From(d.Pt("pic.*")).To(d.Pt("idea.*")).Set(composer.FieldRoute, "arc").Set(composer.FieldBend, composer.Percent(-30)).Flash(map[string]any{"amplitude": "5%", "width": composer.Percent(28)}).Set(composer.FieldGap, 8).Stroke("2.5 darkorange").Set(composer.FieldGlow, map[string]any{"color": "gold", "radius": 5})
+	d.TextBox().Text(composer.Text("feedback").Size(10).Color("darkorange")).At(d.Pt("yaml.n + (0;48)"))
 	return d
 }

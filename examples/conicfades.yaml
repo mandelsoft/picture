@@ -1,0 +1,38 @@
+# Conic fades: the opacity runs around the center. Stops at the same
+# position give hard borders: a piece of the cake is transparent. With
+# cyclic the opacity returns: from a piece around to the opposite side
+# more and more transparent and back again more visible.
+background: white
+types:
+  cake:
+    type: circle
+    radius: 55
+    fill: {gradient: {type: conic, stops: [gold, orange, tomato, orchid, steelblue, seagreen, gold]}}
+    stroke: "1.5 #555"
+  cap: {type: text, text: {size: 10, color: "#333", background: "#ffffffcc", padding: 2}}
+gap: 50
+elements:
+  # a checkered plate behind the cakes shows the transparency
+  - {name: plate, type: box, around: [a, b, c, d], gap: 20, layer: -1, stroke: none, fill: {pattern: checker, color: "#c8d0dc", scale: 2}}
+  # one piece transparent: hard borders at 60° and 105° (of 360°)
+  - name: a
+    type: cake
+    at: (0;0)
+    fade: {type: conic, stops: [1, "1 16.7%", "0 16.7%", "0 29.2%", "1 29.2%", 1]}
+  # a piece only half transparent
+  - name: b
+    type: cake
+    fade: {type: conic, angle: 200, stops: [1, "1 80%", "0.3 80%", "0.3 95%", "1 95%"]}
+  # from the piece at the top around to the bottom more and more transparent
+  # and back again
+  - name: c
+    type: cake
+    fade: {type: conic, angle: 90, stops: [1, 0], cyclic: true}
+  # the same in steps: one band per piece
+  - name: d
+    type: cake
+    fade: {type: conic, angle: 90, stops: [1, 0], cyclic: true, steps: 8}
+  - {type: cap, text: "a piece transparent", at: a.s + (0;-16)}
+  - {type: cap, text: "a piece 30% visible", at: b.s + (0;-16)}
+  - {type: cap, text: "cyclic: to the opposite side and back", at: c.s + (0;-16)}
+  - {type: cap, text: "cyclic in 8 steps", at: d.s + (0;-16)}

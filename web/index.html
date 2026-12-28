@@ -176,7 +176,10 @@ function open(ex) {
   $("name").textContent = ex.name;
   $("about").textContent = ex.title;
   try {
-    $("editor").value = state.format === "json" ? ex.description
+    // as written (with the includes of the library, loaded by URL; not for
+  // pages opened as files, they cannot load it), else resolved
+    $("editor").value = ex.source && location.protocol !== "file:" ? (state.format === "yaml" ? ex.source : state.picture.convert(ex.source, { input: "yaml", output: state.format }))
+      : state.format === "json" ? ex.description
       : state.picture.convert(ex.description, { input: "json", output: state.format });
   } catch (e) {
     $("editor").value = ex.description;

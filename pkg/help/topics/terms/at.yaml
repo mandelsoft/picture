@@ -17,6 +17,9 @@ entries:
     - text: 'flow: flow direction of the elements without `at` · enclosing flow'
       section: Group
       anchor: group
+    - text: 'anchor: the default anchor of the instances: the anchor put onto the point given by `at` when an instance gives no `anchor` (`anchor: clamp`)'
+      section: Components
+      anchor: components
     - text: 'flow: direction and distance for elements without `at` (like the document)'
       section: Components
       anchor: components

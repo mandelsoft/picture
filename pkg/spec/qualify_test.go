@@ -74,7 +74,7 @@ elements: []
 		pair := d.Components["o:pair"]
 		Expect(pair.Params["look"].Default.Value).To(Equal("o:look"))
 		// local types stay unqualified, their bases are qualified
-		_, types := pair.StyleSpecs()
+		_, types, _ := pair.StyleSpecs()
 		Expect(types).To(HaveKey("local"))
 		Expect(types["local"].Type).To(Equal("o:wire"))
 	})
@@ -83,5 +83,17 @@ elements: []
 		Expect(err).To(MatchError(ContainSubstring("invalid name")))
 		_, err = spec.Parse([]byte(`include: [{name: a}]`))
 		Expect(err).To(MatchError(ContainSubstring("ref (the description) expected")))
+	})
+})
+
+var _ = Describe("format version", func() {
+	It("accepts the current version and rejects newer ones", func() {
+		Expect(spec.Parse([]byte("version: 1\nelements: [{type: box}]\n"))).NotTo(BeNil())
+		_, err := spec.Parse([]byte("version: 2\nelements: [{type: box}]\n"))
+		Expect(err).To(MatchError(ContainSubstring("written for format version 2")))
+		_, err = spec.Parse([]byte("version: 0\n"))
+		Expect(err).To(MatchError(ContainSubstring("whole number from 1")))
+		_, err = spec.Parse([]byte("version: x\n"))
+		Expect(err).To(MatchError(ContainSubstring("whole number from 1")))
 	})
 })

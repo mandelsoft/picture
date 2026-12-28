@@ -19,6 +19,8 @@ elements:
 | `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
 
 The outline of the instances is the outline of the front sheet.
+The parts have [classes]({{classes}}) to change them from outside with
+restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheets), `back` (the sheets behind the front one).
 <!-- --- end doc --- -->
 
 See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
@@ -28,6 +30,15 @@ See also: [elements as labels]({{elements-as-labels}}), [styles]({{styles}}),
 
 ```yaml
 {{include}{../../../examples/lib/document.yaml}}
+```
+
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="../../examples/lib/documentanchors.png" alt="document anchors"></p>
+
+```yaml
+{{include}{../../../examples/lib/documentanchors.yaml}}
 ```
 
 ## Go

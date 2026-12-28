@@ -2,9 +2,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="523.914" height="206.806" viewBox="-61.5 -93.306 523.914 206.806">
 <defs>
 <filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-83.5" y="-115.306" width="567.914" height="250.806" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="pic-grad-2" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#90ee90"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-<linearGradient id="pic-grad-3" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#f0e68c"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-<linearGradient id="pic-grad-4" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#fa8072"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#90ee90"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-3" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#f0e68c"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-4" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#fa8072"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
 </defs>
 <rect x="-61.5" y="-93.306" width="523.914" height="206.806" fill="#ffffff"/>
 <g id="r1" filter="url(#pic-shadow-1)">

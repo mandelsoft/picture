@@ -58,6 +58,15 @@ See also: [flag](../flag/README.md), [include and library]({{include-and-library
 {{include}{../../../examples/lib/flags.yaml}}
 ```
 
+The anchors of an instance: the compass anchors on the outline and `c`
+(red):
+
+<p align="center"><img src="../../examples/lib/flagsanchors.png" alt="flags anchors"></p>
+
+```yaml
+{{include}{../../../examples/lib/flagsanchors.yaml}}
+```
+
 ## National flags
 
 `afghanistan`, `albania`, `algeria`, `andorra`, `angola`, `antiguaAndBarbuda`, `argentina`, `armenia`, `australia`, `austria`, `azerbaijan`, `bahamas`, `bahrain`, `bangladesh`, `barbados`, `belarus`, `belgium`, `belize`, `benin`, `bhutan`, `bolivia`, `bosniaAndHerzegovina`, `botswana`, `brazil`, `brunei`, `bulgaria`, `burkinaFaso`, `burundi`, `caboVerde`, `cambodia`, `cameroon`, `canada`, `centralAfricanRepublic`, `chad`, `chile`, `china`, `colombia`, `comoros`, `congo`, `drCongo`, `costaRica`, `ivoryCoast`, `croatia`, `cuba`, `cyprus`, `czechia`, `denmark`, `djibouti`, `dominica`, `dominicanRepublic`, `ecuador`, `egypt`, `elSalvador`, `equatorialGuinea`, `eritrea`, `estonia`, `eswatini`, `ethiopia`, `fiji`, `finland`, `france`, `gabon`, `gambia`, `georgia`, `germany`, `ghana`, `greece`, `grenada`, `guatemala`, `guinea`, `guineaBissau`, `guyana`, `haiti`, `honduras`, `hungary`, `iceland`, `india`, `indonesia`, `iran`, `iraq`, `ireland`, `israel`, `italy`, `jamaica`, `japan`, `jordan`, `kazakhstan`, `kenya`, `kiribati`, `northKorea`, `southKorea`, `kosovo`, `kuwait`, `kyrgyzstan`, `laos`, `latvia`, `lebanon`, `lesotho`, `liberia`, `libya`, `liechtenstein`, `lithuania`, `luxembourg`, `madagascar`, `malawi`, `malaysia`, `maldives`, `mali`, `malta`, `marshallIslands`, `mauritania`, `mauritius`, `mexico`, `micronesia`, `moldova`, `monaco`, `mongolia`, `montenegro`, `morocco`, `mozambique`, `myanmar`, `namibia`, `nauru`, `nepal`, `netherlands`, `newZealand`, `nicaragua`, `niger`, `nigeria`, `northMacedonia`, `norway`, `oman`, `pakistan`, `palau`, `palestine`, `panama`, `papuaNewGuinea`, `paraguay`, `peru`, `philippines`, `poland`, `portugal`, `qatar`, `romania`, `russia`, `rwanda`, `saintKittsAndNevis`, `saintLucia`, `saintVincentAndTheGrenadines`, `samoa`, `sanMarino`, `saoTomeAndPrincipe`, `saudiArabia`, `senegal`, `serbia`, `seychelles`, `sierraLeone`, `singapore`, `slovakia`, `slovenia`, `solomonIslands`, `somalia`, `southAfrica`, `southSudan`, `spain`, `sriLanka`, `sudan`, `suriname`, `sweden`, `switzerland`, `syria`, `taiwan`, `tajikistan`, `tanzania`, `thailand`, `timorLeste`, `togo`, `tonga`, `trinidadAndTobago`, `tunisia`, `turkey`, `turkmenistan`, `tuvalu`, `uganda`, `ukraine`, `unitedArabEmirates`, `unitedKingdom`, `unitedStates`, `uruguay`, `uzbekistan`, `vanuatu`, `vaticanCity`, `venezuela`, `vietnam`, `yemen`, `zambia`, `zimbabwe`.

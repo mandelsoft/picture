@@ -222,6 +222,60 @@ func maxCornerSize(c spec.Corners) float64 {
 // as a zigzag, forward beyond its middle on one side, back across the
 // segment and to its end. The amplitude is given by bend (a number or a
 // percentage of the length of the segment, default 15%).
+// flashAlong returns a lightning bolt along a polyline: one zigzag with
+// two corners (forward beyond the middle on one side, back across the
+// line, to the end), following the bends of the line; amp is the
+// amplitude (default 15% of the length).
+func flashAlong(pts []geom.Vec, amp, width *spec.Length) ([]geom.Vec, error) {
+	l := geom.PolylineLength(pts)
+	if l < 1e-9 {
+		return pts, nil
+	}
+	a := spec.Percent(9).Apply(l)
+	if amp != nil {
+		a = amp.Apply(l)
+	}
+	w := 0.05
+	if width != nil {
+		w = width.Apply(l) / l
+		if w < 0 || w >= 1 {
+			return nil, fmt.Errorf("width must be between 0 and the length of the line")
+		}
+	}
+	// the point and the left normal (internal coordinates, y down) at the
+	// fraction t of the length
+	at := func(t float64) (geom.Vec, geom.Vec) {
+		s := t * l
+		for i := 1; i < len(pts); i++ {
+			d := pts[i].Sub(pts[i-1])
+			sl := d.Len()
+			if sl < 1e-12 {
+				continue
+			}
+			if s <= sl || i == len(pts)-1 {
+				u := d.Mul(1 / sl)
+				return pts[i-1].Add(u.Mul(math.Min(s, sl))), geom.Vec{X: u.Y, Y: -u.X}
+			}
+			s -= sl
+		}
+		return pts[len(pts)-1], geom.Vec{}
+	}
+	fwd, back := 0.5+w/2, 0.5-w/2
+	var res []geom.Vec
+	const steps = 24
+	for i := 0; i <= steps; i++ {
+		t := fwd * float64(i) / steps
+		p, nv := at(t)
+		res = append(res, p.Add(nv.Mul(a*t/fwd)))
+	}
+	for i := 0; i <= steps; i++ {
+		t := back + (1-back)*float64(i)/steps
+		p, nv := at(t)
+		res = append(res, p.Sub(nv.Mul(a*(1-t)/(1-back))))
+	}
+	return res, nil
+}
+
 func flashRoute(pts []geom.Vec, bend *spec.Length) ([]geom.Vec, error) {
 	amp := spec.Percent(15)
 	if bend != nil {

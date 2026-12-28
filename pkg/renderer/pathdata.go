@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	"github.com/mandelsoft/picture/pkg/geom"
+	"github.com/mandelsoft/picture/pkg/spec"
 )
 
 // pathSeg is a segment of parsed path data: M, L, C (absolute points) or Z.
@@ -259,6 +260,16 @@ func (n *node) pathOutline() error {
 	n.w, n.h = bb.Width()*sx, bb.Height()*sy
 	tr := func(p geom.Vec) geom.Vec { return geom.Vec{X: (p.X - c.X) * sx, Y: -(p.Y - c.Y) * sy} }
 	n.outline = buildPath(segs, tr)
+	if len(n.el.Anchors) > 0 {
+		n.fixed = map[string]geom.Vec{}
+		for name, p := range n.el.Anchors {
+			v, err := fixedPoint(p)
+			if err != nil {
+				return fmt.Errorf("%s: anchor %q: %w", n, name, err)
+			}
+			n.fixed[name] = tr(v)
+		}
+	}
 	for _, s := range segs {
 		if len(s.pts) > 0 {
 			n.verts = append(n.verts, tr(s.pts[len(s.pts)-1]))
@@ -282,4 +293,27 @@ func buildPath(segs []pathSeg, tr func(geom.Vec) geom.Vec) *geom.Path {
 		}
 	}
 	return p
+}
+
+// fixedPoint evaluates a point given by coordinates only: (x;y), polar
+// vectors and their sums, for example the anchors of paths in the
+// coordinates of their path data.
+func fixedPoint(p *spec.Point) (geom.Vec, error) {
+	if p == nil || len(p.Terms) == 0 || p.Relative || len(p.List) > 0 {
+		return geom.Vec{}, fmt.Errorf("a point in the coordinates of the path data expected: (x;y)")
+	}
+	var v geom.Vec
+	for _, t := range p.Terms {
+		var d geom.Vec
+		switch t.Kind {
+		case spec.TermVec:
+			d = geom.Vec{X: t.X, Y: t.Y}
+		case spec.TermPolar:
+			d = geom.Dir(t.Angle).Mul(t.Length)
+		default:
+			return geom.Vec{}, fmt.Errorf("%q: only coordinates in the path data, (x;y), allowed", p.Src)
+		}
+		v = v.Add(d.Mul(t.Sign))
+	}
+	return v, nil
 }

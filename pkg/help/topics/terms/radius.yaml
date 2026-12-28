@@ -25,6 +25,13 @@ entries:
     - text: outer circle or ellipse · 60, 60
       section: Star
       anchor: star
+    - text: like for color gradients, see Gradient geometry
+      section: Gradient geometry
+      anchor: gradient-geometry
+      more: 'Color gradients (of fills, strokes and texts), fades and blurs work the same way: they share their geometry and differ only in the values of their stops, colors, opacities or blur radii. The same text can thus get more and more blue, transparent or blurred from left to right, from the inside outward or around its center.'
+    - text: 'radius of radial gradients: a percentage of the box (`50%`: the ellipse touching the sides) or a length (`40`: a circle of this radius) (blurs: `extent`) · `50%`'
+      section: Gradient geometry
+      anchor: gradient-geometry
     - text: 'pull: list of pulls: `at` (a point of the element: an anchor `ne`, `s`, `v2`, `@30`, …, a point expression `c + (30;0)` or an anchor of a part `d.c`), `by` (the vector `[x, y]`, y up) and `radius` (a length, `%` of the distance of the farthest point: the points within it follow, the less the farther they are; default the distance of the farthest point of the outline: the whole shape follows, only that point stays)'
       section: Distorted shapes
       anchor: distorted-shapes

@@ -13,9 +13,16 @@ entries:
     - text: anchor of the shape the rays start from (`c`, `sw`, `@30`, …) · the center
       section: Sectors
       anchor: sectors
+    - text: like for color gradients, see Gradient geometry
+      section: Gradient geometry
+      anchor: gradient-geometry
+      more: 'Color gradients (of fills, strokes and texts), fades and blurs work the same way: they share their geometry and differ only in the values of their stops, colors, opacities or blur radii. The same text can thus get more and more blue, transparent or blurred from left to right, from the inside outward or around its center.'
     - text: 'centered on the outline (default): the drawn shape is larger by half the width on each side'
       section: Gradients along lines and fades
       anchor: stroke-align
+    - text: 'center of radial and conic gradients: fractions of the box from its lower left corner (`[0.2, 0.3]`: left, below the middle) or an anchor of the element, optionally with an offset (`ne`, `@30`, `v1`, `c + (10;-5)`) · `[0.5, 0.5]`'
+      section: Gradient geometry
+      anchor: gradient-geometry
     - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
       section: Curved text
       anchor: curved-text
@@ -28,3 +35,6 @@ entries:
     - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'
       section: Texts of lines
       anchor: texts-of-lines
+    - text: 'focus: start point of radial gradients, like `center` · the center'
+      section: Gradient geometry
+      anchor: gradient-geometry

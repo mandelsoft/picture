@@ -7,3 +7,9 @@ entries:
     - text: distance of elements placed by flow, a length · enclosing gap
       section: Group
       anchor: group
+    - text: like for groups · enclosing flow and gap
+      section: Union
+      anchor: union
+    - text: like for groups · enclosing flow and gap
+      section: Cut and intersection
+      anchor: cut

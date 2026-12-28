@@ -34,7 +34,7 @@ components:
     elements: [{type: box}]
 elements:
   - {type: c, glow: true, group: open}
-`)).To(MatchError(ContainSubstring("an element with opacity, shadow, glow, crop, sector or fade and nested elements must be a closed group")))
+`)).To(MatchError(ContainSubstring("an element with fill, stroke, opacity, shadow, glow, crop, sector, fade or blur and nested elements must be a closed group")))
 		Expect(renderError("elements:\n  - {type: box, glow: nocolor}\n")).To(MatchError(ContainSubstring("glow:")))
 	})
 

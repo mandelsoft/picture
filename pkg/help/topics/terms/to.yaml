@@ -10,6 +10,9 @@ entries:
     - text: the points the spots lie on
       section: Shapes between two points
       anchor: shapes-between
+    - text: the anchors of the instances on `from` and `to`
+      section: Components between two points
+      anchor: components-between
     - text: degrees · of the full circle (`25%` is 90 degrees) · error · ✓
       section: Expressions
       anchor: value-types
@@ -29,3 +32,9 @@ entries:
     - text: 'side: `above` (default), `below`, `left`, `right` or `center` (on the line, e.g. with a `background` covering the line); `left` and `right` refer to the direction of the line (from `from` to `to`): the side stays the same however the text is turned, horizontal texts at steep lines are put beside the line'
       section: Texts of lines
       anchor: texts-of-lines
+    - text: 'ends: `{from: anchor, to: anchor, orient: bool}`: the instances are placed with `from` and `to`, see Components between two points'
+      section: Components between two points
+      anchor: components-between
+    - text: 'from: the anchors of the instances on `from` and `to`'
+      section: Components between two points
+      anchor: components-between

@@ -55,6 +55,9 @@ func (s *CropSpec) Transparency(v any) *CropSpec { return s.set(FieldTransparenc
 // Fade sets the width of a soft edge.
 func (s *CropSpec) Fade(v any) *CropSpec { return s.set(FieldFade, v) }
 
+// Blur blurs the region (with Invert the rest) instead of removing it.
+func (s *CropSpec) Blur(v any) *CropSpec { return s.set(FieldBlur, v) }
+
 // Border draws the edge of the region with a stroke.
 func (s *CropSpec) Border(v any) *CropSpec { return s.set(FieldBorder, v) }
 

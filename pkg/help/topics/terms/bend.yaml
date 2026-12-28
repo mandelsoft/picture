@@ -4,7 +4,13 @@ entries:
     - text: 'manhattan and curved routes: the distance of the ends along the first segment; arc routes: the distance of the ends; flash routes: the length of a segment'
       section: Lengths
       anchor: lengths
-    - text: 'the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a length: a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see Arcs'
+    - text: 'the position of the cross bar of a route over two corners (z and u forms, `manhattan`, or `curved` between anchors): the length of the first segment, a length: a number or a percentage of the distance of the ends (`bend: 25%`, `bend: 70`); for `arc` routes the height of the arc, see Arcs; for straight lines the height of a bow, see Bowed lines'
       section: Arcs
       anchor: arcs
       more: '`route: arc` draws a line or arrow as a circular arc: through the via point (one point on the arc), or between the ends with the height `bend` (the distance of the middle of the arc from the middle of the line between the ends, a length: `bend: 40` or a percentage of the distance of the ends, default `25%`, positive to the left of the direction of the line, negative to the right). The ends at elements are clipped toward the middle of the arc, `gap` is measured along the arc. A closed arc (`closed: true`) is closed by its chord and filled: a circular segment, like a sector with `chord: true`. Rounded corners are not possible.'
+    - text: 'bendAt: straight lines with `bend`: the position of the belly along the line, a length from the start: a number or a percentage of the distance of the ends (default `50%`)'
+      section: Line
+      anchor: line
+    - text: 'bendForm: straight lines with `bend`: `soft` (a round curve through the belly: a circular arc with the belly in the middle, else an elliptic arc, default) or `corner` (two straight segments with a corner at the belly)'
+      section: Line
+      anchor: line

@@ -28,6 +28,9 @@ func (t *TextSpec) Size(s any) *TextSpec { return t.set(FieldSize, s) }
 // Color sets the color (string or Expr).
 func (t *TextSpec) Color(c any) *TextSpec { return t.set(FieldColor, c) }
 
+// Gradient paints the text with a color gradient instead of its color.
+func (t *TextSpec) Gradient(g *GradientSpec) *TextSpec { return t.set(FieldGradient, g) }
+
 // Bold sets bold.
 func (t *TextSpec) Bold(v ...any) *TextSpec { return t.set(FieldBold, flag(v)) }
 

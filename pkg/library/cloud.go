@@ -66,9 +66,15 @@ func (i *CloudInstance) Peak(v any) *CloudInstance {
 	return i
 }
 
-// Shape sets the the variant: puffs (puffs of different size, flat bottom), round (pictogram of three lobes with a rounded bottom) or flat (pictogram with a straight bottom edge) (default puffs).
+// Shape sets the the variant: puffs (puffs of different size, flat bottom), round (pictogram of three lobes with a rounded bottom), flat (pictogram with a straight bottom edge) or classic (lobes all around with creases) (default puffs).
 func (i *CloudInstance) Shape(v any) *CloudInstance {
 	i.Param("shape", v)
+	return i
+}
+
+// Creases sets the classic: draw the small creases between the lobes (default true).
+func (i *CloudInstance) Creases(v any) *CloudInstance {
+	i.Param("creases", v)
 	return i
 }
 
@@ -79,5 +85,11 @@ func (i *CloudInstance) Look(v any) *CloudInstance {
 		v = s.Name()
 	}
 	i.Param("look", v)
+	return i
+}
+
+// Flat sets the a flat shape: plain colors without gradients (default false).
+func (i *CloudInstance) Flat(v any) *CloudInstance {
+	i.Param("flat", v)
 	return i
 }

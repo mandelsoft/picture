@@ -7,3 +7,6 @@ entries:
     - text: variables, fields, list elements
       section: Expressions
       anchor: expressions
+    - text: 'the name of the component, for a description of components the name of the function defining them (default: the name of the output file, else of the input file)'
+      section: Descriptions as Go components
+      anchor: go-components

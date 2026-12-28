@@ -1,0 +1,51 @@
+# Color, fade and blur gradients share their geometry: linear (with angle),
+# diagonal (linear with angle), radial (from the center outward) and conic (around the center), with
+# center, radius, focus, steps and cyclic; only the values of the stops
+# differ: colors, opacities, blur radii.
+background: white
+types:
+  word: {type: text, text: {value: Gradient, size: 30, bold: true}}
+  pane: {type: box, size: [150, 70], fill: {pattern: checker, color: steelblue, scale: 3}, stroke: none}
+  cap: {type: text, text: {size: 10, color: dimgray}}
+  head: {type: text, text: {size: 12, bold: true, color: "#333"}}
+elements:
+  # color
+  - {name: c1, type: word, text: {gradient: [navy, deepskyblue, crimson]}}
+  - {name: c2, type: word, text: {gradient: {type: radial, stops: [gold, darkred]}}, at: c1 + (190;0)}
+  - {name: c3, type: word, text: {gradient: {type: conic, stops: [red, green, blue, red]}}, at: c2 + (190;0)}
+  - {name: c4, type: word, text: {gradient: {angle: -45, stops: [navy, deepskyblue, crimson]}}, at: c3 + (190;0)}
+  # fade
+  - {name: f1, type: word, text: {color: navy}, fade: [100%, 0%], at: c1 + (0;-60)}
+  - {name: f2, type: word, text: {color: navy}, fade: {type: radial, stops: [100%, 0%]}, at: f1 + (190;0)}
+  - {name: f3, type: word, text: {color: navy}, fade: {type: conic, stops: [100%, 0%]}, at: f2 + (190;0)}
+  - {name: f4, type: word, text: {color: navy}, fade: {angle: -45, stops: [100%, 0%]}, at: f3 + (190;0)}
+  # blur
+  - {name: b1, type: word, text: {color: navy}, blur: ["0", "3"], at: f1 + (0;-60)}
+  - {name: b2, type: word, text: {color: navy}, blur: {type: radial, stops: ["0", "3"]}, at: b1 + (190;0)}
+  - {name: b3, type: word, text: {color: navy}, blur: {type: conic, stops: ["0", "3"], cyclic: true}, at: b2 + (190;0)}
+  - {name: b4, type: word, text: {color: navy}, blur: {angle: -45, stops: ["0", "3"]}, at: b3 + (190;0)}
+  # the same for areas
+  - {name: p1, type: pane, fill: {gradient: [navy, deepskyblue, crimson]}, at: b1 + (0;-90)}
+  - {name: p2, type: pane, fade: {type: radial, stops: [100%, 0%]}, at: p1 + (190;0)}
+  - {name: p3, type: pane, blur: {type: conic, stops: ["0", "4"], cyclic: true}, at: p2 + (190;0)}
+  - {name: p4, type: pane, fade: {angle: 45, stops: [100%, 0%]}, at: p3 + (190;0)}
+  - {type: head, text: "linear", at: c1 + (0;45)}
+  - {type: head, text: "radial", at: c2 + (0;45)}
+  - {type: head, text: "conic", at: c3 + (0;45)}
+  - {type: head, text: "diagonal (angle: -45)", at: c4 + (0;45)}
+  - {type: cap, text: color, at: c1.w + (-50;0)}
+  - {type: cap, text: fade, at: f1.w + (-50;0)}
+  - {type: cap, text: blur, at: b1.w + (-50;0)}
+  - {type: cap, text: "areas", at: p1.w + (-30;0)}
+  # combined: the text from left to right, the background from right to left,
+  # both more and more blurred from the inside outward
+  - name: combo
+    type: box
+    size: [420, 90]
+    at: p2 + (95;-120)
+    fill: {gradient: {angle: 180, stops: [lightyellow, lightskyblue]}}
+    stroke: none
+    corners: {size: 14, style: round}
+    blur: {type: radial, stops: ["0", "0 50%", "4"]}
+    text: {value: "sharp inside, blurred outside", size: 26, bold: true, gradient: [darkred, navy]}
+  - {type: cap, text: "text left to right, background right to left, blur from the inside outward", at: combo.s + (0;-14)}

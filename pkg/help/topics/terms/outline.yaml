@@ -4,9 +4,12 @@ entries:
     - text: 'the outlines of the characters mapped point by point like the outline of the shape: they are bent and stretched with it (drawn as paths, also in PPTX)'
       section: Warped shapes
       anchor: texts-of-warped-shapes
-    - text: 'the element whose outline is the outline of the instances (default: the bounding box)'
+    - text: 'the element whose outline is the outline of the instances, a shape or an instance, also a path (`shape.bubble`) (default: the bounding box)'
       section: Components
       anchor: components
+    - text: the element whose outline is the outline of the instances
+      section: Descriptions as Go components
+      anchor: go-components
     - text: 'math: with `shapes`: formulas as outlines (`outline`, default, looks like the SVG) or as PowerPoint formulas (`omml`, editable in PowerPoint)'
       section: picture
       anchor: pptx-options

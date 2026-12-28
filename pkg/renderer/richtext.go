@@ -361,7 +361,13 @@ func (r *renderer) richText(b *textBlock, tl geom.Vec) error {
 	fit := b.t.Fit != nil && *b.t.Fit
 	return b.richLines(tl, func(rn run, x, base float64) error {
 		if rn.math != nil {
+			if b.fs.paint != "" && rn.fs.color == b.fs.color {
+				rn.fs.paint = b.fs.paint
+			}
 			return r.formula(rn, x, base)
+		}
+		if b.fs.paint != "" && rn.fs.color == b.fs.color {
+			rn.fs.paint = b.fs.paint
 		}
 		return r.runText(rn.fs, rn.text, rn.w, x, base, fit)
 	})
@@ -371,13 +377,13 @@ func (r *renderer) richText(b *textBlock, tl geom.Vec) error {
 // base.
 func (r *renderer) formula(rn run, x, base float64) error {
 	out := &r.body
-	c := rn.fs.color.Hex() + `"` + opacityAttr("fill-opacity", rn.fs.opacity)
+	c := rn.fs.hex() + `"` + opacityAttr("fill-opacity", rn.fs.opacity)
 	for _, it := range rn.math.Items {
 		switch it.Kind {
 		case formula.Glyphs:
 			fs := rn.mfs[it.Variant]
 			fs.size = it.Size
-			fs.color, fs.opacity, fs.underline = rn.fs.color, rn.fs.opacity, false
+			fs.color, fs.opacity, fs.underline, fs.paint = rn.fs.color, rn.fs.opacity, false, rn.fs.paint
 			if err := r.runText(fs, it.Text, fs.width(it.Text), x+it.X, base+it.Y, false); err != nil {
 				return err
 			}
@@ -387,7 +393,7 @@ func (r *renderer) formula(rn run, x, base float64) error {
 			fmt.Fprintf(out, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s/>`, n(x+it.X), n(base+it.Y), n(it.W), n(it.H), c)
 		case formula.Stroke:
 			fmt.Fprintf(out, `<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"%s/>`,
-				formula.MovePath(it.Path, x, base), rn.fs.color.Hex(), n(it.Width), opacityAttr("stroke-opacity", rn.fs.opacity))
+				formula.MovePath(it.Path, x, base), rn.fs.hex(), n(it.Width), opacityAttr("stroke-opacity", rn.fs.opacity))
 		}
 	}
 	return nil
@@ -403,9 +409,9 @@ func (r *renderer) runText(fs fontStyle, text string, w, x, base float64, fit bo
 	{
 		if fs.outline() {
 			file := fs.font.File
-			paint := fmt.Sprintf(` fill="%s"%s`, fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity))
+			paint := fmt.Sprintf(` fill="%s"%s`, fs.hex(), opacityAttr("fill-opacity", fs.opacity))
 			if fs.font.SyntheticBold {
-				paint += fmt.Sprintf(` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.color.Hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
+				paint += fmt.Sprintf(` stroke="%s" stroke-width="%s" stroke-linejoin="round"%s`, fs.hex(), n(fs.size*0.03), opacityAttr("stroke-opacity", fs.opacity))
 			}
 			skew := ""
 			if fs.font.SyntheticItalic {
@@ -420,7 +426,7 @@ func (r *renderer) runText(fs fontStyle, text string, w, x, base float64, fit bo
 			}
 			if fs.underline {
 				fmt.Fprintf(out, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"%s%s/>`,
-					n(x), n(base+0.1*fs.size), n(rn.w), n(0.06*fs.size), fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity), skew)
+					n(x), n(base+0.1*fs.size), n(rn.w), n(0.06*fs.size), fs.hex(), opacityAttr("fill-opacity", fs.opacity), skew)
 			}
 			return nil
 		}
@@ -430,7 +436,7 @@ func (r *renderer) runText(fs fontStyle, text string, w, x, base float64, fit bo
 			}
 		}
 		fmt.Fprintf(out, `<text xml:space="preserve" x="%s" y="%s" font-family="%s" font-size="%s" fill="%s"%s dominant-baseline="central"`,
-			n(x), n(base-fs.central()*fs.size), esc(fs.family), n(fs.size), fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity))
+			n(x), n(base-fs.central()*fs.size), esc(fs.family), n(fs.size), fs.hex(), opacityAttr("fill-opacity", fs.opacity))
 		if fs.bold {
 			out.WriteString(` font-weight="bold"`)
 		}

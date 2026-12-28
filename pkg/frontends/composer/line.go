@@ -30,6 +30,15 @@ func points(p []Point) any {
 	return p
 }
 
+// Flash draws the routed line as a lightning bolt: without argument with
+// the default amplitude, else the amplitude (a length).
+func (l *Line) Flash(amplitude ...any) *Line {
+	if len(amplitude) == 0 {
+		return l.set(FieldFlash, true)
+	}
+	return l.set(FieldFlash, amplitude[0])
+}
+
 // Via sets the via points of the line.
 func (l *Line) Via(p ...Point) *Line { return l.set(FieldVia, p) }
 

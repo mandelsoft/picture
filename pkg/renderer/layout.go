@@ -89,8 +89,8 @@ func newLayout(doc *spec.Document, opts ...Options) (*layout, error) {
 			return nil, err
 		}
 	}
-	if u := styles.UnusedRestyles(); len(u) > 0 {
-		return nil, fmt.Errorf("restyle %q: no element with this path", u[0])
+	if err := styles.UnusedRestylesError(); err != nil {
+		return nil, err
 	}
 	return l, nil
 }
@@ -281,10 +281,17 @@ func (s *scope) target(t spec.Term, self *node) (*node, geom.Xform, string, erro
 		return nil, geom.Xform{}, "", err
 	}
 	comps := t.Path
-	for len(comps) > 0 && m.kind == instKind {
+	for len(comps) > 0 && (m.kind == instKind || isBoolean(m.typ) && m.inner != nil) {
 		c, ok := m.inner.byName[comps[0]]
 		if !ok {
 			break
+		}
+		if m.private[comps[0]] {
+			if _, anchor := m.anchors[comps[0]]; anchor && len(comps) == 1 && t.Anchor == "" {
+				// not the element: the anchor of the same name
+				break
+			}
+			return nil, geom.Xform{}, "", fmt.Errorf("%s: element %q is private", m, comps[0])
 		}
 		acc = acc.Compose(m.frame())
 		m = c
@@ -295,6 +302,11 @@ func (s *scope) target(t spec.Term, self *node) (*node, geom.Xform, string, erro
 	case len(comps) == 0:
 	case len(comps) == 1 && anchor == "":
 		anchor = comps[0]
+	case len(comps) == 1 && isCompassMode(comps[0]):
+		// x.rot.n, x.fix.n
+		anchor = comps[0] + "." + anchor
+	case len(comps) == 2 && anchor == "" && isCompassMode(comps[0]):
+		anchor = comps[0] + "." + comps[1]
 	case m.kind == instKind:
 		return nil, geom.Xform{}, "", fmt.Errorf("%s has no element %q", m, comps[0])
 	default:
@@ -417,10 +429,16 @@ func (s *scope) place(n *node) error {
 	if n.kind == shapeKind && (n.el.From != nil || n.el.To != nil) {
 		return s.placeBetween(n)
 	}
+	if n.kind == instKind && n.def != "" && (n.el.From != nil || n.el.To != nil) {
+		return s.placeEnds(n)
+	}
 	if len(n.el.Around) > 0 {
 		return n.withField("around", func() error { return s.placeAround(n) })
 	}
 	anchor := n.el.Anchor
+	if anchor == "" && n.el.At != nil {
+		anchor = n.defAnchor
+	}
 	var target geom.Vec
 	if n.el.At != nil {
 		var t geom.Vec
@@ -550,6 +568,9 @@ func (s *scope) resolveLine(n *node) error {
 	if err := s.resolveLinePoints(n); err != nil {
 		return err
 	}
+	if err := n.applyWave(); err != nil {
+		return err
+	}
 	return n.applyWarp()
 }
 
@@ -604,6 +625,24 @@ func (s *scope) resolveLinePoints(n *node) error {
 		gs, ge := lineGaps(g, pts[0].Dist(pts[c-1]))
 		pts[0] = shorten(pts[0], pts[1], gs)
 		pts[c-1] = shorten(pts[c-1], pts[c-2], ge)
+	}
+	if f := el.Flash; f != nil && f.Enabled {
+		if route == "flash" {
+			return n.withField("flash", func() error {
+				return fmt.Errorf("%s: flash is not possible for flash routes (they zigzag each segment)", n)
+			})
+		}
+		if closed {
+			return fmt.Errorf("%s: a closed line cannot flash", n)
+		}
+		track := pts
+		if route == "curved" {
+			track = geom.Spline(pts, false, d0, dn).Flat
+		}
+		if pts, err = flashAlong(track, f.Amplitude, f.Width); err != nil {
+			return n.withField("flash", func() error { return fmt.Errorf("%s: flash: %w", n, err) })
+		}
+		route = ""
 	}
 	cnt := len(pts)
 	n.pts = pts
@@ -805,12 +844,81 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 	if !closed {
 		d0, dn = s.endDir(exprs[0], n, pts[0]), s.endDir(exprs[cnt-1], n, pts[cnt-1])
 	}
+	if (el.BendAt != nil || el.BendForm != "") && (el.Bend == nil || (route != "" && route != "straight")) {
+		return fail(n.withField("bendAt", func() error {
+			return fmt.Errorf("%s: bendAt and bendForm are only possible for bowed straight lines (with bend)", n)
+		}))
+	}
 	switch route {
 	case "", "straight":
 		if el.Bend != nil {
-			return fail(n.withField("bend", func() error {
-				return fmt.Errorf("%s: bend is only possible for manhattan, flash and curved routes", n)
-			}))
+			// a bow: through the belly at bendAt, bend to the left
+			if cnt != 2 {
+				return fail(n.withField("bend", func() error {
+					return fmt.Errorf("%s: bend is not possible with via for straight lines", n)
+				}))
+			}
+			if closed {
+				return fail(n.withField("bend", func() error { return fmt.Errorf("%s: a closed line cannot bow", n) }))
+			}
+			form := strings.ToLower(strings.TrimSpace(el.BendForm))
+			if form != "" && form != "soft" && form != "corner" {
+				return fail(n.withField("bendForm", func() error {
+					return fmt.Errorf("%s: invalid bendForm %q (use soft or corner)", n, el.BendForm)
+				}))
+			}
+			at := spec.Percent(50)
+			if el.BendAt != nil {
+				at = *el.BendAt
+			}
+			belly := func(a, b geom.Vec) geom.Vec {
+				d := b.Sub(a)
+				l := d.Len()
+				if l < 1e-9 {
+					return a
+				}
+				t := at.Apply(l) / l
+				// the left normal in the internal coordinates (y down)
+				return a.Lerp(b, t).Add(geom.Vec{X: d.Y, Y: -d.X}.Mul(el.Bend.Apply(l) / l))
+			}
+			// the ends of elements are clipped toward the belly
+			m := belly(eps[0].p, eps[1].p)
+			if eps[0].clip != nil {
+				pts[0] = eps[0].clip(m)
+			}
+			if eps[1].clip != nil {
+				pts[1] = eps[1].clip(m)
+			}
+			pts = []geom.Vec{pts[0], belly(pts[0], pts[1]), pts[1]}
+			if form != "corner" {
+				// a circular arc with the belly in the middle, sheared along
+				// the line for other positions (an elliptic arc, its tangent at
+				// the belly parallel to the line between the ends)
+				a, b := pts[0], pts[2]
+				l := a.Dist(b)
+				h := el.Bend.Apply(l)
+				if l > 1e-9 && math.Abs(h) > 1e-9 {
+					u := b.Sub(a).Mul(1 / l)
+					nv := geom.Vec{X: u.Y, Y: -u.X} // the left normal (y down)
+					m, r, s0, sweep, ok := circleThrough(a, a.Lerp(b, 0.5).Add(nv.Mul(h)), b)
+					if ok {
+						shift := pts[1].Sub(a).Dot(u) - l/2
+						arc := arcPoints(m, r, s0, sweep)
+						for i, q := range arc {
+							x, y := q.Sub(a).Dot(u), q.Sub(a).Dot(nv)
+							arc[i] = a.Add(u.Mul(x + shift*y/h)).Add(nv.Mul(y))
+						}
+						arc[0], arc[len(arc)-1] = a, b
+						if el.Gap != nil {
+							gs, ge := lineGaps(el.Gap, l)
+							arc = trimPolyline(trimPolyline(arc, gs, false), ge, true)
+						}
+						pts = arc
+						// the gaps are cut along the arc
+						route = "arc"
+					}
+				}
+			}
 		}
 	case "manhattan", "orthogonal":
 		// the stubs at the ends are long enough for the heads of block
@@ -1118,4 +1226,14 @@ func blockWidth(b *spec.Length, pts []geom.Vec) float64 {
 		return 0
 	}
 	return b.Apply(pts[0].Dist(pts[len(pts)-1]))
+}
+
+// dirTo returns the unit vector from a toward b (zero if they are equal).
+func dirTo(a, b geom.Vec) geom.Vec {
+	d := b.Sub(a)
+	l := d.Len()
+	if l < 1e-9 {
+		return geom.Vec{}
+	}
+	return d.Mul(1 / l)
 }

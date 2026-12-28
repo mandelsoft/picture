@@ -5,31 +5,23 @@ package logo
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
+	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("logo", "Logo", Logo) }
 
-// The logo of picture, drawn with picture: three shapes connected like a
-// diagram on a dark tile, and the wordmark.
+// The logo of picture, drawn with picture: the icon (the library component
+// pictureicon: three shapes connected like a diagram on a dark tile) and
+// the wordmark.
 //
 // Logo composes logo.yaml.
 func Logo() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Margin(16)
-	s1 := d.Style("shape")
-	s1.Stroke("none").Shadow(composer.Shadow().DX(0).DY(-1.5).Blur(1.5).Opacity(0.35))
-	t1 := composer.TypeOf[*composer.Line](d, "link")
-	t1.Spec().Stroke("2.4 #9fb0c4").Arrow(map[string]any{"start": map[string]any{"type": "dot", "width": 6, "color": "#cfd8e3"}, "end": map[string]any{"type": "dot", "width": 6, "color": "#cfd8e3"}})
+	d.Include("pictureicon")
 
-	g1 := d.Group("icon")
-	g1.Square("tile").Side(100).Corners(map[string]any{"size": 24, "style": "round"}).At(d.Pt("0;0")).Stroke("none").Fill(composer.Fill().Gradient(composer.Gradient("#1b2533", "#34465c").Angle(90)))
-	g1.Triangle("tr").Style("shape").Size(34, 30).Corners(map[string]any{"size": 3, "style": "round"}).At(d.Pt("tile.c + (0;21)")).With("c").Fill("gold")
-	g1.Circle("ci").Style("shape").Radius(15).At(d.Pt("tile.c + (-23;-20)")).Fill("tomato")
-	g1.Square("sq").Style("shape").Side(28).Corners(map[string]any{"size": 6, "style": "round"}).At(d.Pt("tile.c + (23;-20)")).Fill("#4f9be0")
-	t1.In(g1).From(d.Pt("tr.*")).To(d.Pt("ci.*"))
-	t1.In(g1).From(d.Pt("tr.*")).To(d.Pt("sq.*"))
-	t1.In(g1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
+	library.Pictureicon(d, "icon")
 	d.TextBox("word").With("w").At(d.Pt("icon.e + (6;12)")).Text(composer.Text("picture").Size(54).Bold().Color("#1b2533"))
 	d.TextBox().With("w").At(d.Pt("icon.e + (11;-33)")).Text(composer.Text("diagrams as code  ·  YAML → SVG").Size(13).Color("#6b7b8f"))
 	return d

@@ -73,27 +73,36 @@ example with the same name.
 | anchorbase | [anchorbase.pic](../../../examples/anchorbase.pic) | [anchorbase.yaml](../../../examples/anchorbase.yaml) | [anchorbase.png](../../../examples/anchorbase.png) | [Anchors of warped and distorted elements]({{anchor-base}}) |
 | anchors | [anchors.pic](../../../examples/anchors.pic) | [anchors.yaml](../../../examples/anchors.yaml) | [anchors.png](../../../examples/anchors.png) | [Anchors]({{anchors}}) |
 | arcs | [arcs.pic](../../../examples/arcs.pic) | [arcs.yaml](../../../examples/arcs.yaml) | [arcs.png](../../../examples/arcs.png) | [Arcs]({{arcs}}) |
+| autosize | [autosize.pic](../../../examples/autosize.pic) | [autosize.yaml](../../../examples/autosize.yaml) | [autosize.png](../../../examples/autosize.png) | [Size from the label]({{autosize}}) |
 | between | [between.pic](../../../examples/between.pic) | [between.yaml](../../../examples/between.yaml) | [between.png](../../../examples/between.png) | [Shapes between two points]({{shapes-between}}) |
 | blockarrows | [blockarrows.pic](../../../examples/blockarrows.pic) | [blockarrows.yaml](../../../examples/blockarrows.yaml) | [blockarrows.png](../../../examples/blockarrows.png) | [Block arrows]({{block-arrows}}) |
 | blockclip | [blockclip.pic](../../../examples/blockclip.pic) | [blockclip.yaml](../../../examples/blockclip.yaml) | [blockclip.png](../../../examples/blockclip.png) | [Block arrows]({{block-arrows}}) |
+| blur | [blur.pic](../../../examples/blur.pic) | [blur.yaml](../../../examples/blur.yaml) | [blur.png](../../../examples/blur.png) | [Blur]({{blur}}) |
+| blurs | [blurs.pic](../../../examples/blurs.pic) | [blurs.yaml](../../../examples/blurs.yaml) | [blurs.png](../../../examples/blurs.png) | [Blur gradients]({{blur-gradients}}) |
 | border | [border.pic](../../../examples/border.pic) | [border.yaml](../../../examples/border.yaml) | [border.png](../../../examples/border.png) | [Points]({{points}}) |
+| bows | [bows.pic](../../../examples/bows.pic) | [bows.yaml](../../../examples/bows.yaml) | [bows.png](../../../examples/bows.png) | [Bowed lines]({{bowed-lines}}) |
 | branches | [branches.pic](../../../examples/branches.pic) | [branches.yaml](../../../examples/branches.yaml) | [branches.png](../../../examples/branches.png) | [Branched lines]({{branched-lines}}) |
 | captionorient | [captionorient.pic](../../../examples/captionorient.pic) | [captionorient.yaml](../../../examples/captionorient.yaml) | [captionorient.png](../../../examples/captionorient.png) | [Captions]({{captions}}) |
+| classes | [classes.pic](../../../examples/classes.pic) | [classes.yaml](../../../examples/classes.yaml) | [classes.png](../../../examples/classes.png) | [Classes]({{classes}}) |
 | clip | [clip.pic](../../../examples/clip.pic) | [clip.yaml](../../../examples/clip.yaml) | [clip.png](../../../examples/clip.png) | [Clipping]({{clipping}}), [Points]({{points}}) |
 | compass | [compass.pic](../../../examples/compass.pic) | [compass.yaml](../../../examples/compass.yaml) | [compass.png](../../../examples/compass.png) | [Anchors of rotated elements]({{anchors-of-rotated-elements}}) |
 | components | [components.pic](../../../examples/components.pic) | [components.yaml](../../../examples/components.yaml) | [components.png](../../../examples/components.png) |  |
+| conditions | [conditions.pic](../../../examples/conditions.pic) | [conditions.yaml](../../../examples/conditions.yaml) | [conditions.png](../../../examples/conditions.png) | [Repeat and conditions]({{repeat-and-conditions}}) |
+| conicfades | [conicfades.pic](../../../examples/conicfades.pic) | [conicfades.yaml](../../../examples/conicfades.yaml) | [conicfades.png](../../../examples/conicfades.png) | [Gradient geometry]({{gradient-geometry}}) |
 | connectors | [connectors.pic](../../../examples/connectors.pic) | [connectors.yaml](../../../examples/connectors.yaml) | [connectors.png](../../../examples/connectors.png) | [Block arrows]({{block-arrows}}) |
 | crop | [crop.pic](../../../examples/crop.pic) | [crop.yaml](../../../examples/crop.yaml) | [crop.png](../../../examples/crop.png) | [Crop]({{crop}}) |
 | curvedtext | [curvedtext.pic](../../../examples/curvedtext.pic) | [curvedtext.yaml](../../../examples/curvedtext.yaml) | [curvedtext.png](../../../examples/curvedtext.png) | [Curved text]({{curved-text}}) |
+| cutcrop | [cutcrop.pic](../../../examples/cutcrop.pic) | [cutcrop.yaml](../../../examples/cutcrop.yaml) | [cutcrop.png](../../../examples/cutcrop.png) | [Cut and intersection]({{cut}}) |
 | elementlabels | [elementlabels.pic](../../../examples/elementlabels.pic) | [elementlabels.yaml](../../../examples/elementlabels.yaml) | [elementlabels.png](../../../examples/elementlabels.png) | [Elements as labels]({{elements-as-labels}}) |
 | elements/arrow | [arrow.pic](../../../examples/elements/arrow.pic) | [arrow.yaml](../../../examples/elements/arrow.yaml) | [arrow.png](../../../examples/elements/arrow.png) | [Arrow]({{arrow}}) |
 | elements/circle | [circle.pic](../../../examples/elements/circle.pic) | [circle.yaml](../../../examples/elements/circle.yaml) | [circle.png](../../../examples/elements/circle.png) | [Circle]({{circle}}) |
 | elements/component | [component.pic](../../../examples/elements/component.pic) | [component.yaml](../../../examples/elements/component.yaml) | [component.png](../../../examples/elements/component.png) | [Components]({{components}}) |
+| elements/cut | [cut.pic](../../../examples/elements/cut.pic) | [cut.yaml](../../../examples/elements/cut.yaml) | [cut.png](../../../examples/elements/cut.png) | [Cut and intersection]({{cut}}) |
 | elements/diamond | [diamond.pic](../../../examples/elements/diamond.pic) | [diamond.yaml](../../../examples/elements/diamond.yaml) | [diamond.png](../../../examples/elements/diamond.png) | [Diamond]({{diamond}}) |
 | elements/ellipse | [ellipse.pic](../../../examples/elements/ellipse.pic) | [ellipse.yaml](../../../examples/elements/ellipse.yaml) | [ellipse.png](../../../examples/elements/ellipse.png) | [Ellipse]({{ellipse}}) |
 | elements/group | [group.pic](../../../examples/elements/group.pic) | [group.yaml](../../../examples/elements/group.yaml) | [group.png](../../../examples/elements/group.png) | [Group]({{group}}) |
 | elements/image | [image.pic](../../../examples/elements/image.pic) | [image.yaml](../../../examples/elements/image.yaml) | [image.png](../../../examples/elements/image.png) | [Image]({{image}}) |
-| elements/line | [line.pic](../../../examples/elements/line.pic) | [line.yaml](../../../examples/elements/line.yaml) | [line.png](../../../examples/elements/line.png) | [Arcs]({{arcs}}) |
+| elements/line | [line.pic](../../../examples/elements/line.pic) | [line.yaml](../../../examples/elements/line.yaml) | [line.png](../../../examples/elements/line.png) | [Bowed lines]({{bowed-lines}}) |
 | elements/path | [path.pic](../../../examples/elements/path.pic) | [path.yaml](../../../examples/elements/path.yaml) | [path.png](../../../examples/elements/path.png) | [Path]({{path}}) |
 | elements/point | [point.pic](../../../examples/elements/point.pic) | [point.yaml](../../../examples/elements/point.yaml) | [point.png](../../../examples/elements/point.png) | [Point]({{point}}) |
 | elements/polygon | [polygon.pic](../../../examples/elements/polygon.pic) | [polygon.yaml](../../../examples/elements/polygon.yaml) | [polygon.png](../../../examples/elements/polygon.png) | [Polygon]({{polygon}}) |
@@ -105,6 +114,8 @@ example with the same name.
 | elements/text | [text.pic](../../../examples/elements/text.pic) | [text.yaml](../../../examples/elements/text.yaml) | [text.png](../../../examples/elements/text.png) | [Text element]({{text-element}}) |
 | elements/trapezoid | [trapezoid.pic](../../../examples/elements/trapezoid.pic) | [trapezoid.yaml](../../../examples/elements/trapezoid.yaml) | [trapezoid.png](../../../examples/elements/trapezoid.png) | [Trapezoid]({{trapezoid}}) |
 | elements/triangle | [triangle.pic](../../../examples/elements/triangle.pic) | [triangle.yaml](../../../examples/elements/triangle.yaml) | [triangle.png](../../../examples/elements/triangle.png) | [Triangle]({{triangle}}) |
+| elements/union | [union.pic](../../../examples/elements/union.pic) | [union.yaml](../../../examples/elements/union.yaml) | [union.png](../../../examples/elements/union.png) | [Union]({{union}}) |
+| ends | [ends.pic](../../../examples/ends.pic) | [ends.yaml](../../../examples/ends.yaml) | [ends.png](../../../examples/ends.png) | [Components between two points]({{components-between}}) |
 | expressions | [expressions.pic](../../../examples/expressions.pic) | [expressions.yaml](../../../examples/expressions.yaml) | [expressions.png](../../../examples/expressions.png) | [Repeat and conditions]({{repeat-and-conditions}}) |
 | fades | [fades.pic](../../../examples/fades.pic) | [fades.yaml](../../../examples/fades.yaml) | [fades.png](../../../examples/fades.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
 | flash | [flash.pic](../../../examples/flash.pic) | [flash.yaml](../../../examples/flash.yaml) | [flash.png](../../../examples/flash.png) | [Flash lines]({{flash-lines}}) |
@@ -115,30 +126,67 @@ example with the same name.
 | fourier | [fourier.pic](../../../examples/fourier.pic) | [fourier.yaml](../../../examples/fourier.yaml) | [fourier.png](../../../examples/fourier.png) | [Formulas]({{formulas}}) |
 | glow | [glow.pic](../../../examples/glow.pic) | [glow.yaml](../../../examples/glow.yaml) | [glow.png](../../../examples/glow.png) | [Shadow, glow and opacity]({{shadow-and-opacity}}) |
 | gofonts | [gofonts.pic](../../../examples/gofonts.pic) | [gofonts.yaml](../../../examples/gofonts.yaml) | [gofonts.png](../../../examples/gofonts.png) | [Fonts]({{fonts}}) |
+| gradientkinds | [gradientkinds.pic](../../../examples/gradientkinds.pic) | [gradientkinds.yaml](../../../examples/gradientkinds.yaml) | [gradientkinds.png](../../../examples/gradientkinds.png) | [Gradient geometry]({{gradient-geometry}}) |
 | gradients | [gradients.pic](../../../examples/gradients.pic) | [gradients.yaml](../../../examples/gradients.yaml) | [gradients.png](../../../examples/gradients.png) | [Fill]({{fill}}) |
 | graph | [graph.pic](../../../examples/graph.pic) | [graph.yaml](../../../examples/graph.yaml) | [graph.png](../../../examples/graph.png) | [Graph]({{graph}}) |
 | graphcollapsed | [graphcollapsed.pic](../../../examples/graphcollapsed.pic) | [graphcollapsed.yaml](../../../examples/graphcollapsed.yaml) | [graphcollapsed.png](../../../examples/graphcollapsed.png) | [Closed groups]({{closed-groups}}) |
 | graphgroups | [graphgroups.pic](../../../examples/graphgroups.pic) | [graphgroups.yaml](../../../examples/graphgroups.yaml) | [graphgroups.png](../../../examples/graphgroups.png) | [Groups of nodes]({{groups-of-nodes}}) |
 | graphnested | [graphnested.pic](../../../examples/graphnested.pic) | [graphnested.yaml](../../../examples/graphnested.yaml) | [graphnested.png](../../../examples/graphnested.png) | [Nested groups]({{nested-groups}}) |
 | graphsplit | [graphsplit.pic](../../../examples/graphsplit.pic) | [graphsplit.yaml](../../../examples/graphsplit.yaml) | [graphsplit.png](../../../examples/graphsplit.png) | [Groups of nodes]({{groups-of-nodes}}) |
+| groupframes | [groupframes.pic](../../../examples/groupframes.pic) | [groupframes.yaml](../../../examples/groupframes.yaml) | [groupframes.png](../../../examples/groupframes.png) | [Group]({{group}}) |
 | halfarrows | [halfarrows.pic](../../../examples/halfarrows.pic) | [halfarrows.yaml](../../../examples/halfarrows.yaml) | [halfarrows.png](../../../examples/halfarrows.png) | [Connectors]({{connectors}}) |
 | intro | [intro.pic](../../../examples/intro.pic) | [intro.yaml](../../../examples/intro.yaml) | [intro.png](../../../examples/intro.png) |  |
 | lanes | [lanes.pic](../../../examples/lanes.pic) | [lanes.yaml](../../../examples/lanes.yaml) | [lanes.png](../../../examples/lanes.png) | [Lanes]({{lanes}}) |
 | layout | [layout.pic](../../../examples/layout.pic) | [layout.yaml](../../../examples/layout.yaml) | [layout.png](../../../examples/layout.png) |  |
 | lengths | [lengths.pic](../../../examples/lengths.pic) | [lengths.yaml](../../../examples/lengths.yaml) | [lengths.png](../../../examples/lengths.png) | [Lengths]({{lengths}}) |
+| lens | [lens.pic](../../../examples/lens.pic) | [lens.yaml](../../../examples/lens.yaml) | [lens.png](../../../examples/lens.png) | [Lens]({{lens}}) |
 | lib/actor | [actor.pic](../../../examples/lib/actor.pic) | [actor.yaml](../../../examples/lib/actor.yaml) | [actor.png](../../../examples/lib/actor.png) | [Library: `actor`]({{library-actor}}) |
+| lib/actoranchors | [actoranchors.pic](../../../examples/lib/actoranchors.pic) | [actoranchors.yaml](../../../examples/lib/actoranchors.yaml) | [actoranchors.png](../../../examples/lib/actoranchors.png) | [Library: `actor`]({{library-actor}}) |
+| lib/bulb | [bulb.pic](../../../examples/lib/bulb.pic) | [bulb.yaml](../../../examples/lib/bulb.yaml) | [bulb.png](../../../examples/lib/bulb.png) | [Library: `bulb`]({{library-bulb}}) |
+| lib/bulbanchors | [bulbanchors.pic](../../../examples/lib/bulbanchors.pic) | [bulbanchors.yaml](../../../examples/lib/bulbanchors.yaml) | [bulbanchors.png](../../../examples/lib/bulbanchors.png) | [Library: `bulb`]({{library-bulb}}) |
 | lib/callout | [callout.pic](../../../examples/lib/callout.pic) | [callout.yaml](../../../examples/lib/callout.yaml) | [callout.png](../../../examples/lib/callout.png) | [Library: `callout`]({{library-callout}}) |
+| lib/calloutanchors | [calloutanchors.pic](../../../examples/lib/calloutanchors.pic) | [calloutanchors.yaml](../../../examples/lib/calloutanchors.yaml) | [calloutanchors.png](../../../examples/lib/calloutanchors.png) | [Library: `callout`]({{library-callout}}) |
+| lib/calloutbody | [calloutbody.pic](../../../examples/lib/calloutbody.pic) | [calloutbody.yaml](../../../examples/lib/calloutbody.yaml) | [calloutbody.png](../../../examples/lib/calloutbody.png) | [Library: `callout`]({{library-callout}}) |
 | lib/chevron | [chevron.pic](../../../examples/lib/chevron.pic) | [chevron.yaml](../../../examples/lib/chevron.yaml) | [chevron.png](../../../examples/lib/chevron.png) | [Library: `chevron`]({{library-chevron}}) |
+| lib/chevronanchors | [chevronanchors.pic](../../../examples/lib/chevronanchors.pic) | [chevronanchors.yaml](../../../examples/lib/chevronanchors.yaml) | [chevronanchors.png](../../../examples/lib/chevronanchors.png) | [Library: `chevron`]({{library-chevron}}) |
 | lib/cloud | [cloud.pic](../../../examples/lib/cloud.pic) | [cloud.yaml](../../../examples/lib/cloud.yaml) | [cloud.png](../../../examples/lib/cloud.png) | [Library: `cloud`]({{library-cloud}}) |
+| lib/cloudanchors | [cloudanchors.pic](../../../examples/lib/cloudanchors.pic) | [cloudanchors.yaml](../../../examples/lib/cloudanchors.yaml) | [cloudanchors.png](../../../examples/lib/cloudanchors.png) | [Library: `cloud`]({{library-cloud}}) |
+| lib/cloudlooks | [cloudlooks.pic](../../../examples/lib/cloudlooks.pic) | [cloudlooks.yaml](../../../examples/lib/cloudlooks.yaml) | [cloudlooks.png](../../../examples/lib/cloudlooks.png) | [Library: `cloud`]({{library-cloud}}) |
+| lib/countries | [countries.pic](../../../examples/lib/countries.pic) | [countries.yaml](../../../examples/lib/countries.yaml) | [countries.png](../../../examples/lib/countries.png) | [Library: `countries`]({{library-countries}}) |
+| lib/countriesanchors | [countriesanchors.pic](../../../examples/lib/countriesanchors.pic) | [countriesanchors.yaml](../../../examples/lib/countriesanchors.yaml) | [countriesanchors.png](../../../examples/lib/countriesanchors.png) | [Library: `countries`]({{library-countries}}) |
 | lib/database | [database.pic](../../../examples/lib/database.pic) | [database.yaml](../../../examples/lib/database.yaml) | [database.png](../../../examples/lib/database.png) | [Library: `database`]({{library-database}}) |
+| lib/databaseanchors | [databaseanchors.pic](../../../examples/lib/databaseanchors.pic) | [databaseanchors.yaml](../../../examples/lib/databaseanchors.yaml) | [databaseanchors.png](../../../examples/lib/databaseanchors.png) | [Library: `database`]({{library-database}}) |
 | lib/document | [document.pic](../../../examples/lib/document.pic) | [document.yaml](../../../examples/lib/document.yaml) | [document.png](../../../examples/lib/document.png) | [Library: `document`]({{library-document}}) |
+| lib/documentanchors | [documentanchors.pic](../../../examples/lib/documentanchors.pic) | [documentanchors.yaml](../../../examples/lib/documentanchors.yaml) | [documentanchors.png](../../../examples/lib/documentanchors.png) | [Library: `document`]({{library-document}}) |
 | lib/flag | [flag.pic](../../../examples/lib/flag.pic) | [flag.yaml](../../../examples/lib/flag.yaml) | [flag.png](../../../examples/lib/flag.png) | [Library: `flag`]({{library-flag}}) |
+| lib/flaganchors | [flaganchors.pic](../../../examples/lib/flaganchors.pic) | [flaganchors.yaml](../../../examples/lib/flaganchors.yaml) | [flaganchors.png](../../../examples/lib/flaganchors.png) | [Library: `flag`]({{library-flag}}) |
 | lib/flagicons | [flagicons.pic](../../../examples/lib/flagicons.pic) | [flagicons.yaml](../../../examples/lib/flagicons.yaml) | [flagicons.png](../../../examples/lib/flagicons.png) |  |
 | lib/flags | [flags.pic](../../../examples/lib/flags.pic) | [flags.yaml](../../../examples/lib/flags.yaml) | [flags.png](../../../examples/lib/flags.png) | [Library: `flags`]({{library-flags}}) |
+| lib/flagsanchors | [flagsanchors.pic](../../../examples/lib/flagsanchors.pic) | [flagsanchors.yaml](../../../examples/lib/flagsanchors.yaml) | [flagsanchors.png](../../../examples/lib/flagsanchors.png) | [Library: `flags`]({{library-flags}}) |
+| lib/flat | [flat.pic](../../../examples/lib/flat.pic) | [flat.yaml](../../../examples/lib/flat.yaml) | [flat.png](../../../examples/lib/flat.png) | [Include and library]({{include-and-library}}) |
+| lib/globe | [globe.pic](../../../examples/lib/globe.pic) | [globe.yaml](../../../examples/lib/globe.yaml) | [globe.png](../../../examples/lib/globe.png) | [Library: `globe`]({{library-globe}}) |
+| lib/globeanchors | [globeanchors.pic](../../../examples/lib/globeanchors.pic) | [globeanchors.yaml](../../../examples/lib/globeanchors.yaml) | [globeanchors.png](../../../examples/lib/globeanchors.png) | [Library: `globe`]({{library-globe}}) |
+| lib/globefocus | [globefocus.pic](../../../examples/lib/globefocus.pic) | [globefocus.yaml](../../../examples/lib/globefocus.yaml) | [globefocus.png](../../../examples/lib/globefocus.png) | [Library: `globe`]({{library-globe}}) |
 | lib/heart | [heart.pic](../../../examples/lib/heart.pic) | [heart.yaml](../../../examples/lib/heart.yaml) | [heart.png](../../../examples/lib/heart.png) | [Library: `heart`]({{library-heart}}) |
+| lib/heartanchors | [heartanchors.pic](../../../examples/lib/heartanchors.pic) | [heartanchors.yaml](../../../examples/lib/heartanchors.yaml) | [heartanchors.png](../../../examples/lib/heartanchors.png) | [Library: `heart`]({{library-heart}}) |
 | lib/hierarchy | [hierarchy.pic](../../../examples/lib/hierarchy.pic) | [hierarchy.yaml](../../../examples/lib/hierarchy.yaml) | [hierarchy.png](../../../examples/lib/hierarchy.png) | [Library: `hierarchy`]({{library-hierarchy}}) |
+| lib/hierarchyanchors | [hierarchyanchors.pic](../../../examples/lib/hierarchyanchors.pic) | [hierarchyanchors.yaml](../../../examples/lib/hierarchyanchors.yaml) | [hierarchyanchors.png](../../../examples/lib/hierarchyanchors.png) | [Library: `hierarchy`]({{library-hierarchy}}) |
+| lib/k8s | [k8s.pic](../../../examples/lib/k8s.pic) | [k8s.yaml](../../../examples/lib/k8s.yaml) | [k8s.png](../../../examples/lib/k8s.png) | [Library: `k8s`]({{library-k8s}}) |
+| lib/k8sanchors | [k8sanchors.pic](../../../examples/lib/k8sanchors.pic) | [k8sanchors.yaml](../../../examples/lib/k8sanchors.yaml) | [k8sanchors.png](../../../examples/lib/k8sanchors.png) | [Library: `k8s`]({{library-k8s}}) |
+| lib/magnifier | [magnifier.pic](../../../examples/lib/magnifier.pic) | [magnifier.yaml](../../../examples/lib/magnifier.yaml) | [magnifier.png](../../../examples/lib/magnifier.png) | [Library: `magnifier`]({{library-magnifier}}) |
+| lib/magnifieranchors | [magnifieranchors.pic](../../../examples/lib/magnifieranchors.pic) | [magnifieranchors.yaml](../../../examples/lib/magnifieranchors.yaml) | [magnifieranchors.png](../../../examples/lib/magnifieranchors.png) | [Library: `magnifier`]({{library-magnifier}}) |
 | lib/nationalflags | [nationalflags.pic](../../../examples/lib/nationalflags.pic) | [nationalflags.yaml](../../../examples/lib/nationalflags.yaml) | [nationalflags.png](../../../examples/lib/nationalflags.png) |  |
 | lib/note | [note.pic](../../../examples/lib/note.pic) | [note.yaml](../../../examples/lib/note.yaml) | [note.png](../../../examples/lib/note.png) | [Library: `note`]({{library-note}}) |
+| lib/noteanchors | [noteanchors.pic](../../../examples/lib/noteanchors.pic) | [noteanchors.yaml](../../../examples/lib/noteanchors.yaml) | [noteanchors.png](../../../examples/lib/noteanchors.png) | [Library: `note`]({{library-note}}) |
+| lib/paperclip | [paperclip.pic](../../../examples/lib/paperclip.pic) | [paperclip.yaml](../../../examples/lib/paperclip.yaml) | [paperclip.png](../../../examples/lib/paperclip.png) | [Library: `paperclip`]({{library-paperclip}}) |
+| lib/paperclipanchors | [paperclipanchors.pic](../../../examples/lib/paperclipanchors.pic) | [paperclipanchors.yaml](../../../examples/lib/paperclipanchors.yaml) | [paperclipanchors.png](../../../examples/lib/paperclipanchors.png) | [Library: `paperclip`]({{library-paperclip}}) |
+| lib/pictureicon | [pictureicon.pic](../../../examples/lib/pictureicon.pic) | [pictureicon.yaml](../../../examples/lib/pictureicon.yaml) | [pictureicon.png](../../../examples/lib/pictureicon.png) | [Library: `pictureicon`]({{library-pictureicon}}) |
+| lib/pictureiconanchors | [pictureiconanchors.pic](../../../examples/lib/pictureiconanchors.pic) | [pictureiconanchors.yaml](../../../examples/lib/pictureiconanchors.yaml) | [pictureiconanchors.png](../../../examples/lib/pictureiconanchors.png) | [Library: `pictureicon`]({{library-pictureicon}}) |
+| lib/prohibition | [prohibition.pic](../../../examples/lib/prohibition.pic) | [prohibition.yaml](../../../examples/lib/prohibition.yaml) | [prohibition.png](../../../examples/lib/prohibition.png) | [Library: `prohibition`]({{library-prohibition}}) |
+| lib/scroll | [scroll.pic](../../../examples/lib/scroll.pic) | [scroll.yaml](../../../examples/lib/scroll.yaml) | [scroll.png](../../../examples/lib/scroll.png) | [Library: `scroll`]({{library-scroll}}) |
+| lib/scrollanchors | [scrollanchors.pic](../../../examples/lib/scrollanchors.pic) | [scrollanchors.yaml](../../../examples/lib/scrollanchors.yaml) | [scrollanchors.png](../../../examples/lib/scrollanchors.png) | [Library: `scroll`]({{library-scroll}}) |
+| lib/seal | [seal.pic](../../../examples/lib/seal.pic) | [seal.yaml](../../../examples/lib/seal.yaml) | [seal.png](../../../examples/lib/seal.png) | [Library: `seal`]({{library-seal}}) |
+| lib/sealanchors | [sealanchors.pic](../../../examples/lib/sealanchors.pic) | [sealanchors.yaml](../../../examples/lib/sealanchors.yaml) | [sealanchors.png](../../../examples/lib/sealanchors.png) | [Library: `seal`]({{library-seal}}) |
 | lineends | [lineends.pic](../../../examples/lineends.pic) | [lineends.yaml](../../../examples/lineends.yaml) | [lineends.png](../../../examples/lineends.png) | [Hotspot and clipping]({{hotspot-and-clipping}}) |
 | linelabels | [linelabels.pic](../../../examples/linelabels.pic) | [linelabels.yaml](../../../examples/linelabels.yaml) | [linelabels.png](../../../examples/linelabels.png) | [Texts of lines]({{texts-of-lines}}) |
 | loops | [loops.pic](../../../examples/loops.pic) | [loops.yaml](../../../examples/loops.yaml) | [loops.png](../../../examples/loops.png) | [Loops]({{loops}}) |
@@ -155,6 +203,7 @@ example with the same name.
 | resizable | [resizable.pic](../../../examples/resizable.pic) | [resizable.yaml](../../../examples/resizable.yaml) | [resizable.png](../../../examples/resizable.png) | [Resizable elements]({{resizable-elements}}) |
 | richtext | [richtext.pic](../../../examples/richtext.pic) | [richtext.yaml](../../../examples/richtext.yaml) | [richtext.png](../../../examples/richtext.png) | [Formatted texts]({{formatted-texts}}) |
 | routes | [routes.pic](../../../examples/routes.pic) | [routes.yaml](../../../examples/routes.yaml) | [routes.png](../../../examples/routes.png) | [Line]({{line}}) |
+| scopes | [scopes.pic](../../../examples/scopes.pic) | [scopes.yaml](../../../examples/scopes.yaml) | [scopes.png](../../../examples/scopes.png) | [Scopes]({{scopes}}) |
 | sectoredges | [sectoredges.pic](../../../examples/sectoredges.pic) | [sectoredges.yaml](../../../examples/sectoredges.yaml) | [sectoredges.png](../../../examples/sectoredges.png) | [Sectors]({{sectors}}) |
 | showcase | [showcase.pic](../../../examples/showcase.pic) | [showcase.yaml](../../../examples/showcase.yaml) | [showcase.png](../../../examples/showcase.png) |  |
 | squareends | [squareends.pic](../../../examples/squareends.pic) | [squareends.yaml](../../../examples/squareends.yaml) | [squareends.png](../../../examples/squareends.png) | [Hotspot and clipping]({{hotspot-and-clipping}}) |
@@ -174,6 +223,7 @@ example with the same name.
 | warpable | [warpable.pic](../../../examples/warpable.pic) | [warpable.yaml](../../../examples/warpable.yaml) | [warpable.png](../../../examples/warpable.png) | [Not warpable elements]({{warpable-elements}}) |
 | warpdiamond | [warpdiamond.pic](../../../examples/warpdiamond.pic) | [warpdiamond.yaml](../../../examples/warpdiamond.yaml) | [warpdiamond.png](../../../examples/warpdiamond.png) | [Warped shapes]({{warped-shapes}}) |
 | warptexts | [warptexts.pic](../../../examples/warptexts.pic) | [warptexts.yaml](../../../examples/warptexts.yaml) | [warptexts.png](../../../examples/warptexts.png) | [Texts of warped and distorted shapes]({{texts-of-warped-shapes}}) |
+| wave | [wave.pic](../../../examples/wave.pic) | [wave.yaml](../../../examples/wave.yaml) | [wave.png](../../../examples/wave.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
 | wrap | [wrap.pic](../../../examples/wrap.pic) | [wrap.yaml](../../../examples/wrap.yaml) | [wrap.png](../../../examples/wrap.png) | [Text]({{text}}) |
 <!-- /examples -->
 
@@ -219,7 +269,7 @@ See [Syntax]({{pic-syntax}}) for the complete grammar.
 | `[name:] type ...` | an element, see [Elements]({{pic-elements}}) |
 | `[name:] [ statements ] ...` | a group |
 | `edges [ statements ]`, `groups [ statements ]` | the edges and groups of nodes in the block of a graph |
-| `setting: value` | a document setting, e.g. `background: white` |
+| `setting: value` | a document setting, e.g. `background: white`; `version: 1` states the format version (like in YAML) |
 | `let name = value` | a variable |
 | `func name(args) = expression` | a user defined function |
 | `style name: attributes` | a named style (top level, components, groups) |

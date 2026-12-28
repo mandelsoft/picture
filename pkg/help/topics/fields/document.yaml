@@ -3,6 +3,8 @@ type: Document
 fields:
     - name: background
       doc: is a color for the whole canvas.
+    - name: classes
+      doc: 'are the styles of classes: the settings of the elements of a class (field class).'
     - name: components
       doc: are parameterized graphics usable as element types.
     - name: defaults
@@ -33,5 +35,7 @@ fields:
       doc: enables the lookup of fonts in the font directories of the operating system.
     - name: types
       doc: 'are named element types: an existing type (a built-in type, a component or another type, field type) with settings and styles, used as type of elements (type: name).'
+    - name: version
+      doc: is the format version the description is written for (see FormatVersion), default the current one.
     - name: width
       doc: and Height fix the canvas size. If omitted, the canvas is computed from the bounding box of all elements plus Margin.

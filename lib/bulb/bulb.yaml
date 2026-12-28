@@ -1,0 +1,99 @@
+# bulb: a light bulb with a text, optionally with rays around it.
+#
+#   include: [bulb]
+#   elements:
+#     - {name: b, type: bulb, params: {label: Idea, rays: true, glow: true}}
+#     - {type: bulb, params: {lit: false, size: 40}}
+#     - {type: bulb, params: {flat: true, rays: true, rayLength: 20}}
+#
+# The outline of the instances is the outline of the glass; the anchors
+# light (the middle of the glass) and base (the bottom of the screw base).
+components:
+  bulb:
+    description: a light bulb with a text, optionally with rays
+    # autosize: the label fits into the element room
+    fit: {size: size, labelOutline: room}
+    params:
+      label: {type: any, default: "", description: "the label: a text or an element"}
+      size: {type: length, default: 80, description: "the width of the glass (the height is 1.5 times it)"}
+      lit: {type: bool, default: true, description: "a lit (yellow) or an unlit (grey) bulb"}
+      rays: {type: bool, default: false, description: rays around the glass}
+      count: {type: int, default: 9, description: the number of rays (over the upper three quarters)}
+      glow: {type: bool, default: false, description: the glass and the rays glow}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
+      ray: {type: any, default: "", description: "an element as ray instead of a line (centered on the ray, rotated with it, its top pointing outward)"}
+      rayGap: {type: length, default: 7, description: "the distance of the rays from the glass (for size 64, scaled with size)"}
+      rayLength: {type: length, default: 13, description: "the length of the rays (for size 64, scaled with size)"}
+      look: {type: style, default: [], description: "style of the glass (fill, stroke, text, ...), overriding the default look"}
+      rayLook: {type: style, default: [], description: style of the rays}
+    styles:
+      bulbLit:
+        fill: {gradient: {type: radial, center: [0.4, 0.65], stops: ["#fffbe0", gold, orange]}}
+        stroke: {width: 1.5, color: darkgoldenrod, join: round}
+        text: {color: "#5a3c00", bold: true}
+      bulbOff:
+        fill: {gradient: {type: radial, center: [0.4, 0.65], stops: [white, gainsboro, darkgray]}}
+        stroke: {width: 1.5, color: dimgray, join: round}
+        text: {color: dimgray, bold: true}
+      bulbFlatLit:
+        fill: gold
+        stroke: {width: 1.5, color: darkgoldenrod, join: round}
+        text: {color: "#5a3c00", bold: true}
+      bulbFlatOff:
+        fill: gainsboro
+        stroke: {width: 1.5, color: dimgray, join: round}
+        text: {color: dimgray, bold: true}
+      bulbFlatBase:
+        fill: gray
+        stroke: {width: 1, color: "#444"}
+      bulbGlow: {glow: {color: gold, radius: 8}}
+      bulbBase:
+        fill: {gradient: {angle: 0, stops: [dimgray, silver, gray]}}
+        stroke: {width: 1, color: "#444"}
+      bulbRay:
+        stroke: {width: 2.5, color: orange, cap: round}
+      rayGlow: {glow: {color: gold, radius: 4}}
+    functions:
+      k(): size / 64
+      hasRay(): "type(ray) != 'string' ? true : ray != ''"
+      glassStyle(): "flat ? (lit ? 'bulbFlatLit' : 'bulbFlatOff') : (lit ? 'bulbLit' : 'bulbOff')"
+      # the glass: a circle (radius 32 around (0;14)) narrowing to the neck
+      glass(): >-
+        format('M %g %g L %g %g C %g %g %g %g %g %g A %g %g 0 1 1 %g %g C %g %g %g %g %g %g L %g %g Z',
+          -14*k(), -26*k(), -14*k(), -20*k(), -14*k(), -16*k(), -20*k(), -13*k(), -22.6*k(), -8.6*k(),
+          32*k(), 32*k(), 22.6*k(), -8.6*k(), 20*k(), -13*k(), 14*k(), -16*k(), 14*k(), -20*k(), 14*k(), -26*k())
+      # a ray at the angle a: outside of the glass
+      r3(v): round(v * 1000) / 1000
+      ray(a, r): format('(%g;%g)', r3(r * k() * cos(a)), r3((14 + r * sin(a)) * k()))
+      angle(i): "count < 2 ? 90 : -45 + i * 270 / (count - 1)"
+    outline: glass
+    anchorsOf: glass
+    anchors:
+      light: "(0;${14 * k()})"
+      base: "(0;${-50 * k()})"
+    elements:
+      - repeat: {var: i, count: "${rays && hasRay() ? count : 0}"}
+        elements:
+          - {name: "ray${i + 1}", use: "${ray}", class: ray, at: "${ray(angle(i), 32 + rayGap + rayLength / 2)}", anchor: c, rotate: "${angle(i) - 90}"}
+      - repeat: {var: i, count: "${rays && !hasRay() ? count : 0}"}
+        elements:
+          - {type: line, class: ray, from: "${ray(angle(i), 32 + rayGap)}", to: "${ray(angle(i), 32 + rayGap + rayLength)}", style: [bulbRay, "${glow ? 'rayGlow' : 'bulbRay'}", "${rayLook}"]}
+      - name: glass
+        class: glass
+        type: path
+        at: "(0;${10 * k()})"
+        anchor: c
+        path: "${glass()}"
+        style: ["${glassStyle()}", "${lit && glow ? 'bulbGlow' : glassStyle()}", "${look}"]
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+          offset: [0, "${4 * k()}"]
+          wrap: true
+      # the room of the label in the glass (not drawn, the label fits into it)
+      - {name: room, type: ellipse, size: ["${52 * k()}", "${34 * k()}"], at: "(0;${14 * k()})", fill: none, stroke: none}
+      - {name: socket, class: base, type: box, size: ["${28 * k()}", "${19 * k()}"], at: "(0;${-35.5 * k()})", corners: {size: "${3 * k()}", style: round}, style: "${flat ? 'bulbFlatBase' : 'bulbBase'}"}
+      - repeat: {var: y, values: [-31, -35.5, -40]}
+        elements:
+          - {type: line, class: base, from: "(${-14 * k()};${y * k()})", to: "(${14 * k()};${y * k()})", stroke: {width: "${0.8 * k()}", color: "#444"}}
+      - {class: base, type: box, size: ["${12 * k()}", "${6 * k()}"], at: "(0;${-47 * k()})", corners: {size: "${3 * k()}", style: round}, fill: "#333", stroke: none}

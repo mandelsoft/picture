@@ -94,9 +94,10 @@ func IsTextType(t string) bool {
 // dynamic chain: the restyles of the enclosing elements, also outside of
 // instances).
 type Styles struct {
-	parent *Styles
-	styles map[string]*Element
-	types  map[string]*Element
+	parent  *Styles
+	styles  map[string]*Element
+	types   map[string]*Element
+	classes map[string]*Element
 	// components are the components of the document: types are not
 	// looked up for them
 	components map[string]*Component
@@ -108,12 +109,25 @@ type Styles struct {
 	// pending are the restyles given for an instance by a path, resolved
 	// in the scope of the component (see Pending)
 	pending []map[string]*Element
+	// private are the names of the private elements of a component (for
+	// the elements of its instances): no restyles by path
+	private map[string]bool
+	// owner is the component whose styles and types the scope holds
+	owner string
+}
+
+// WithOwner returns the scope s of the styles and types of the component
+// name (for restyles m:type).
+func (s *Styles) WithOwner(name string) *Styles {
+	c := *s
+	c.owner = name
+	return &c
 }
 
 // RootStyles returns the style scope of the document, without its
 // restyles (see Scope).
 func (d *Document) RootStyles() *Styles {
-	return &Styles{styles: d.Styles, types: d.Types, components: d.Components, paths: &[]*restyle{}}
+	return &Styles{styles: d.Styles, types: d.Types, classes: d.Classes, components: d.Components, paths: &[]*restyle{}}
 }
 
 // Scope returns the style scope of the elements of the document: the
@@ -126,11 +140,25 @@ func (d *Document) Scope() (*Styles, error) {
 // if there are none). They hide the styles and types of the same names of
 // the enclosing scopes, which are still used outside; restyle changes the
 // look of styles and types.
-func (s *Styles) With(styles, types map[string]*Element) (*Styles, error) {
-	if len(styles) == 0 && len(types) == 0 {
+func (s *Styles) With(styles, types, classes map[string]*Element) (*Styles, error) {
+	if len(styles) == 0 && len(types) == 0 && len(classes) == 0 {
 		return s, nil
 	}
-	return &Styles{parent: s, styles: styles, types: types, components: s.root().components, mods: s.mods, paths: s.paths}, nil
+	return &Styles{parent: s, styles: styles, types: types, classes: classes, components: s.root().components, mods: s.mods, paths: s.paths}, nil
+}
+
+// WithPrivate returns the scope s for the elements of a component with the
+// private elements names: they get no restyles by path.
+func (s *Styles) WithPrivate(names []string) *Styles {
+	if len(names) == 0 {
+		return s
+	}
+	c := *s
+	c.private = map[string]bool{}
+	for _, n := range names {
+		c.private[n] = true
+	}
+	return &c
 }
 
 // WithRestylesOf returns the scope s with the restyles of the scope o (for
@@ -169,6 +197,24 @@ func (s *Styles) Restyled(mods map[string]*Element) (*Styles, error) {
 	return &c, nil
 }
 
+// UnusedRestylesError returns an error for the first restyle of a path not
+// matching an element, nil if all match.
+func (s *Styles) UnusedRestylesError() error {
+	if s.paths == nil {
+		return nil
+	}
+	for _, p := range *s.paths {
+		if p.used {
+			continue
+		}
+		if p.ptype != "" && p.reached {
+			return fmt.Errorf("restyle %q: no element of the type %q defined in the element .%s", p.key, p.ptype, strings.Join(p.path, "."))
+		}
+		return fmt.Errorf("restyle %q: no element with this path", p.key)
+	}
+	return nil
+}
+
 // UnusedRestyles returns the paths of restyles not matching an element.
 func (s *Styles) UnusedRestyles() []string {
 	var res []string
@@ -201,6 +247,16 @@ func (s *Styles) findDef(name string) (*Element, *Styles) {
 	return nil, nil
 }
 
+// findClass searches the style of a class from this scope outwards.
+func (s *Styles) findClass(name string) (*Element, *Styles) {
+	for sc := s; sc != nil; sc = sc.parent {
+		if c, ok := sc.classes[name]; ok && c != nil {
+			return c, sc
+		}
+	}
+	return nil, nil
+}
+
 // find searches a style from this scope outwards. A style named like the
 // style skip (the style referring to it) is searched further outside, so a
 // style can be based on a style of the same name of an enclosing scope.
@@ -218,11 +274,13 @@ func (s *Styles) find(name string, skip *Element) (*Element, *Styles) {
 
 // restyle kinds
 const (
-	modStyle   = iota // a named style
-	modDef            // a type defined in types
-	modBuiltin        // a built-in type (all its aliases)
-	modComp           // a component
-	modPath           // an element given by its path
+	modStyle     = iota // a named style
+	modDef              // a type defined in types
+	modBuiltin          // a built-in type (all its aliases)
+	modComp             // a component
+	modClass            // the elements of a class (~class, type~class)
+	modPath             // an element given by its path
+	modScopedDef        // a type defined in the scope of an element or a component (.a:tag, m:tag)
 )
 
 // restyle is an entry of restyle: what it changes and the settings.
@@ -236,12 +294,22 @@ type restyle struct {
 	typ string
 	// path is the remaining path of an element
 	path []string
-	set  *Element
+	// class is the class of the elements (~class), with typ the type
+	class string
+	// ptype is the type of .path:type, defined in the scope of the element
+	ptype string
+	// owner is the component of m:type (the type defined in it)
+	owner string
+	// err is an error found while resolving the restyle
+	err error
+	set *Element
 	// sc is the scope the restyle is written in (for the styles of set)
 	sc *Styles
 	// orig is the restyle as written (for paths: the used flag)
 	orig *restyle
 	used bool
+	// reached tells that the element of .path:type was found
+	reached bool
 }
 
 // Restyles is the dynamic chain of restyles: the restyles of an element and
@@ -274,10 +342,42 @@ func (r *Restyles) with(mods map[string]*Element, s *Styles) (*Restyles, error) 
 		}
 		m := &restyle{key: key, set: set, sc: s}
 		m.orig = m
+		sel, class, isClass := strings.Cut(key, "~")
+		if isClass {
+			if !isQualifiedName(class) {
+				return nil, fmt.Errorf("restyle %q: invalid class (~class, type~class or .path~class)", key)
+			}
+			m.class = class
+		}
 		switch {
-		case strings.HasPrefix(key, "."):
+		case isClass && sel == "":
+			m.kind = modClass
+		case !strings.HasPrefix(sel, ".") && s.ownedType(m, sel):
+			// m:type: a type defined in the component m
+			if m.err != nil {
+				return nil, m.err
+			}
+			m.kind = modScopedDef
+		case isClass && !strings.HasPrefix(sel, "."):
+			if !IsElementType(sel) && s.root().components[sel] == nil {
+				if def, _ := s.findDef(sel); def == nil {
+					return nil, fmt.Errorf("restyle %q: unknown type %q (type~class: a built-in type, a component or a type)", key, sel)
+				}
+			}
+			m.kind, m.typ = modClass, sel
+			if IsElementType(sel) {
+				m.typ = canonicalType(sel)
+			}
+		case strings.HasPrefix(sel, "."):
 			m.kind = modPath
-			m.path = strings.Split(key[1:], ".")
+			path, ptype, scoped := strings.Cut(sel[1:], QualifierSeparator)
+			if scoped {
+				if !isQualifiedName(ptype) {
+					return nil, fmt.Errorf("restyle %q: invalid type (.path:type)", key)
+				}
+				m.ptype = ptype
+			}
+			m.path = strings.Split(path, ".")
 			for _, c := range m.path {
 				if c == "" || strings.ContainsAny(c, "+-*@(),% ") {
 					return nil, fmt.Errorf("restyle %q: invalid path of an element (.name.name...)", key)
@@ -306,6 +406,45 @@ func (r *Restyles) with(mods map[string]*Element, s *Styles) (*Restyles, error) 
 	return res, nil
 }
 
+// ownedType tells whether sel is m:type with a component m (not a type of
+// its own name, like a qualified type of a scope); it sets the component
+// and the type of the restyle.
+func (s *Styles) ownedType(m *restyle, sel string) bool {
+	if def, _ := s.findDef(sel); def != nil {
+		return false
+	}
+	comps := s.root().components
+	for i := strings.Index(sel, QualifierSeparator); i > 0; {
+		owner, typ := sel[:i], sel[i+len(QualifierSeparator):]
+		if c := comps[owner]; c != nil && isQualifiedName(typ) {
+			if !c.DefinesType(typ) {
+				m.err = fmt.Errorf("restyle %q: the component %q defines no type %q", m.key, owner, typ)
+			}
+			m.owner, m.typ = owner, typ
+			return true
+		}
+		j := strings.Index(typ, QualifierSeparator)
+		if j < 0 {
+			break
+		}
+		i += len(QualifierSeparator) + j
+	}
+	return false
+}
+
+// matches tells whether a restyle of a type defined in a scope (.a:tag,
+// m:tag) changes elements of the type definition t.
+func (m *restyle) matches(t typeDef) bool {
+	if m.kind != modScopedDef || m.typ != t.name {
+		return false
+	}
+	if m.owner != "" && (t.sc == nil || t.sc.owner != m.owner) {
+		return false
+	}
+	m.orig.used = true
+	return true
+}
+
 // child returns the level for the elements of the element name: the
 // restyles of the paths starting with the name, without it.
 func (r *Restyles) child(name string) *Restyles {
@@ -314,10 +453,27 @@ func (r *Restyles) child(name string) *Restyles {
 	}
 	res := &Restyles{parent: r.parent, mods: r.mods}
 	for _, p := range r.paths {
-		if name != "" && len(p.path) > 1 && p.path[0] == name {
+		if name == "" || p.path[0] != name {
+			continue
+		}
+		switch {
+		case len(p.path) > 1:
 			c := *p
 			c.path = p.path[1:]
 			res.paths = append(res.paths, &c)
+		case p.ptype != "":
+			// .path:type: the elements of the type defined in the element
+			// (used when it changes an element, see matches)
+			p.orig.reached = true
+			c := *p
+			c.path, c.kind, c.typ = nil, modScopedDef, p.ptype
+			res.mods = append(slices.Clone(res.mods), &c)
+		case p.class != "":
+			// .path~class: the elements of the class in the element
+			p.orig.used = true
+			c := *p
+			c.path, c.kind = nil, modClass
+			res.mods = append(slices.Clone(res.mods), &c)
 		}
 	}
 	return res
@@ -353,7 +509,7 @@ func (r *Restyles) forPath(name string) []*restyle {
 	}
 	var res []*restyle
 	for _, p := range r.paths {
-		if len(p.path) == 1 && p.path[0] == name {
+		if len(p.path) == 1 && p.path[0] == name && p.class == "" && p.ptype == "" {
 			p.orig.used = true
 			res = append(res, p)
 		}
@@ -397,7 +553,7 @@ func (d *Document) Expand(e *Element, s *Styles) (*Element, *Styles, error) {
 		}
 	}
 	mods := s.mods
-	s, err := s.With(e.Styles, e.Types)
+	s, err := s.With(e.Styles, e.Types, e.Classes)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -439,16 +595,72 @@ func (d *Document) Expand(e *Element, s *Styles) (*Element, *Styles, error) {
 				return nil, nil, err
 			}
 		}
-		if err := mods.apply(res, func(m *restyle) bool { return m.kind == modDef && m.ident == t.def }); err != nil {
+		if err := mods.apply(res, func(m *restyle) bool {
+			return m.kind == modDef && m.ident == t.def || m.class == "" && m.matches(t)
+		}); err != nil {
 			return nil, nil, err
+		}
+	}
+	// the classes: of the types and of the element
+	classes := slices.Clone(res.Class)
+	for _, c := range e.Class {
+		if !slices.Contains(classes, c) {
+			classes = append(classes, c)
+		}
+	}
+	for _, c := range classes {
+		if !isQualifiedName(c) {
+			return nil, nil, fmt.Errorf("class: invalid name %q", c)
+		}
+		if st, sc := s.findClass(c); st != nil {
+			if err := applyStyle(res, "~"+c, st, sc, nil, mods); err != nil {
+				return nil, nil, err
+			}
 		}
 	}
 	if err := applyRefs(res, e.Style, s, mods); err != nil {
 		return nil, nil, err
 	}
 	Merge(res, e)
-	// restyles of the element given by its path
-	paths := mods.forPath(e.Name)
+	res.Class = StringList(classes)
+	// restyles of the classes: like those of paths after the settings of
+	// the element (the parts of components are changed from outside)
+	if err := mods.apply(res, func(m *restyle) bool {
+		if m.kind == modScopedDef && m.class != "" && slices.Contains(classes, m.class) {
+			for _, t := range chain {
+				if m.matches(t) {
+					return true
+				}
+			}
+			return false
+		}
+		if m.kind != modClass || !slices.Contains(classes, m.class) {
+			return false
+		}
+		if m.typ == "" {
+			return true
+		}
+		if IsElementType(m.typ) {
+			return builtin && m.typ == canonicalType(base)
+		}
+		if m.typ == base || m.typ == typ {
+			return true
+		}
+		for _, t := range chain {
+			if t.name == m.typ {
+				return true
+			}
+		}
+		return false
+	}); err != nil {
+		return nil, nil, err
+	}
+	// restyles of the element given by its path (not for private elements)
+	name := e.Name
+	if s.private[name] {
+		name = ""
+	}
+	paths := mods.forPath(name)
 	for _, p := range paths {
 		if err := p.apply(res); err != nil {
 			return nil, nil, err
@@ -460,12 +672,14 @@ func (d *Document) Expand(e *Element, s *Styles) (*Element, *Styles, error) {
 	res.Style = nil
 	res.Styles = nil
 	res.Types = nil
+	res.Classes = nil
 	// the scope of the content: the restyles of the element and those
 	// given for it by a path; the names of the latter are those of the
 	// content (for instances: of the component)
 	content := *s
 	content.pending = nil
-	content.mods = mods.child(e.Name)
+	content.private = nil
+	content.mods = mods.child(name)
 	if content.mods, err = content.mods.with(e.Restyle, s); err != nil {
 		return nil, nil, err
 	}

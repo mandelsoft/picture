@@ -10,7 +10,10 @@ import (
 
 func init() { descriptions.Register("examples/lib", "Callout", Callout) }
 
-// Library component callout: speech bubbles pointing at elements
+// Library component callout: speech bubbles pointing at elements; with dir
+// the tail points in any direction, the anchor tip places its point; the
+// bubble as oval, cloud or an own element (body); with from and to the
+// bubble is centered on from, the tip lies on to
 //
 // Callout composes callout.yaml.
 func Callout() *composer.Document {
@@ -20,8 +23,22 @@ func Callout() *composer.Document {
 	d.Include("callout", "actor")
 
 	library.Actor(d, "a").Label("Alice")
-	library.Callout(d).Label("Hello Bob!").At(d.Pt("a.ne")).With("sw")
+	library.Callout(d).Label("Hello Bob!").At(d.Pt("a.ne + (2;2)")).With("tip")
 	library.Actor(d, "b").Label("Bob").At(d.Pt("a + (260;0)"))
-	library.Callout(d).Label("Hi!").W(60).H(36).Tail(0.75).Lean(12).At(d.Pt("b.nw")).With("se")
+	library.Callout(d).Label("Hi!").W(60).H(36).Tail(0.75).Lean(12).At(d.Pt("b.nw + (-2;2)")).With("tip")
+	// the tip at a point, the bubble pulled out in a direction
+	d.Circle("x").Radius(28).Fill("lightyellow").Text("x").At(d.Pt("a + (130;-150)"))
+	library.Callout(d).Label("up right").Dir(35).At(d.Pt("x.ne")).With("tip")
+	library.Callout(d).Label("left").Dir(180).Length(30).W(80).At(d.Pt("x.w")).With("tip")
+	library.Callout(d).Label("below").Dir(-95).W(80).H(36).At(d.Pt("x.s")).With("tip")
+	library.Callout(d).Label("right").Dir(-20).Length(26).W(80).At(d.Pt("x.e")).With("tip")
+	// other bubbles
+	library.Callout(d, "s1").Label("oval").Shape("oval").At(d.Pt("x + (0;-150)"))
+	library.Callout(d).Label("cloud").Shape("cloud").W(120).H(70).At(d.Pt("s1 + (-150;0)"))
+	library.Callout(d).Label("star").Body(map[string]any{"type": "star", "size": 46, "fill": "white"}).Dir(20).Length(24).At(d.Pt("s1 + (150;0)"))
+	// placed with from (the center of the bubble) and to (the tip)
+	d.Circle("y").Radius(22).Fill("lavender").Text("y").At(d.Pt("s1 + (0;-130)"))
+	library.Callout(d).Label("from, to").W(80).H(36).Set(composer.FieldFrom, "y + (-130;20)").Set(composer.FieldTo, "y.*")
+	library.Callout(d).Label("thinking").Shape("cloud").W(100).H(60).Thought(true).Set(composer.FieldFrom, "y + (140;10)").Set(composer.FieldTo, "y.*")
 	return d
 }

@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="331.5" height="111.5" viewBox="-80.75 -55.75 331.5 111.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="331.5" height="111.5" viewBox="-82.203 -58.263 331.5 111.5">
 <defs>
-<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#f0f8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-<linearGradient id="pic-grad-2" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#b0c4de"/><stop offset="0.5" stop-color="#f0f8ff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="-40"><stop offset="0" stop-color="#f0f8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="-40" y1="0" x2="40" y2="0"><stop offset="0" stop-color="#b0c4de"/><stop offset="0.5" stop-color="#f0f8ff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
 </defs>
-<rect x="-80.75" y="-55.75" width="331.5" height="111.5" fill="#ffffff"/>
-<g id="c.shape">
-<path d="M 48.034 26.734 C 56.425 27.844 64.462 22.201 68.082 12.657 C 71.701 3.113 70.115 -8.252 64.125 -15.693 C 58.135 -23.134 49.046 -25.03 41.452 -20.423 C 39.638 -27.309 34.675 -32.135 28.897 -32.632 C 23.12 -33.13 17.676 -29.199 15.126 -22.689 C 11.813 -33.413 3.454 -40.35 -5.725 -39.993 C -14.905 -39.636 -22.904 -32.063 -25.679 -21.103 C -28.584 -25.122 -33.049 -26.75 -37.223 -25.313 C -41.397 -23.876 -44.569 -19.618 -45.424 -14.304 C -52.06 -18.191 -59.933 -16.409 -65.063 -9.86 C -70.192 -3.31 -71.461 6.58 -68.228 14.812 C -64.995 23.043 -57.964 27.823 -50.689 26.734 C -37.267 35.624 -21.433 36.825 -7.251 30.03 C 9.71 44.458 32.245 43.115 48.034 26.734 Z" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5" stroke-linejoin="round"/>
-<g transform="translate(1.453 2.513)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Internet</tspan></text></g>
+<rect x="-82.203" y="-58.263" width="331.5" height="111.5" fill="#ffffff"/>
+<g id="c.shape" class="cloud">
+<path d="M 48.034 26.734 C 56.425 27.844 64.462 22.201 68.082 12.657 C 71.701 3.113 70.115 -8.252 64.125 -15.693 C 58.135 -23.134 49.046 -25.03 41.452 -20.423 C 39.638 -27.309 34.675 -32.135 28.897 -32.632 C 23.12 -33.13 17.676 -29.199 15.126 -22.689 C 11.813 -33.413 3.454 -40.35 -5.725 -39.993 C -14.905 -39.636 -22.904 -32.063 -25.679 -21.103 C -28.584 -25.122 -33.049 -26.75 -37.223 -25.313 C -41.397 -23.876 -44.569 -19.618 -45.424 -14.304 C -52.06 -18.191 -59.933 -16.409 -65.063 -9.86 C -70.192 -3.31 -71.461 6.58 -68.228 14.812 C -64.995 23.043 -57.964 27.823 -50.689 26.734 C -37.267 35.624 -21.433 36.825 -7.251 30.03 C 9.71 44.458 32.245 43.115 48.034 26.734 Z" transform="translate(-1.453 -2.513)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5" stroke-linejoin="round"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Internet</tspan></text></g>
 </g>
-<g id="d.body">
-<path d="M -40 -39.6 L -40 39.6 C -40 42.582 -22.091 45 0 45 C 22.091 45 40 42.582 40 39.6 L 40 -39.6 C 40 -42.582 22.091 -45 0 -45 C -22.091 -45 -40 -42.582 -40 -39.6 Z" transform="translate(200 0)" fill="url(#pic-grad-2)" stroke="#4682b4" stroke-width="1.5"/>
-<g transform="translate(200 5.4)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Orders</tspan></text></g>
+<g id="d.body" class="body">
+<path d="M -40 -39.6 L -40 39.6 C -40 42.582 -22.091 45 0 45 C 22.091 45 40 42.582 40 39.6 L 40 -39.6 C 40 -42.582 22.091 -45 0 -45 C -22.091 -45 -40 -42.582 -40 -39.6 Z" transform="translate(198.547 -2.513)" fill="url(#pic-grad-2)" stroke="#4682b4" stroke-width="1.5"/>
+<g transform="translate(198.547 2.887)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Orders</tspan></text></g>
+</g>
+<g class="top">
+<path d="M 40 0 A 40 5.4 0 1 1 -40 0 A 40 5.4 0 1 1 40 0 Z" transform="translate(198.547 -42.113)" fill="url(#pic-grad-2)" stroke="#4682b4" stroke-width="1.5"/>
 </g>
 <g>
-<path d="M 40 0 A 40 5.4 0 1 1 -40 0 A 40 5.4 0 1 1 40 0 Z" transform="translate(200 -39.6)" fill="url(#pic-grad-2)" stroke="#4682b4" stroke-width="1.5"/>
-</g>
-<g>
-<g><path d="M 78.438 0 L 151.5 0" fill="none" stroke="#000000" stroke-width="1"/>
-<path d="M 69.938 0 L 78.938 3.15 L 78.938 -3.15 Z" fill="#000000"/>
-<path d="M 160 0 L 151 -3.15 L 151 3.15 Z" fill="#000000"/>
+<g><path d="M 76.985 -2.513 L 150.047 -2.513" fill="none" stroke="#000000" stroke-width="1"/>
+<path d="M 68.485 -2.513 L 77.485 0.637 L 77.485 -5.663 Z" fill="#000000"/>
+<path d="M 158.547 -2.513 L 149.547 -5.663 L 149.547 0.637 Z" fill="#000000"/>
 </g>
 </g>
 </svg>

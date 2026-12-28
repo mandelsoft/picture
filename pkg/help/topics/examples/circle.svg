@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="249.132" height="178.3" viewBox="-83.132 -105.5 249.132 178.3">
 <defs>
-<radialGradient id="pic-grad-1" cx="0.5" cy="0.5" r="0.5" fx="0.35" fy="0.35"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#87cefa"/></radialGradient>
+<radialGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(50 0 0 50 0 0)" cx="0" cy="0" r="1" fx="-0.3" fy="-0.3"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#87cefa"/></radialGradient>
 </defs>
 <rect x="-83.132" y="-105.5" width="249.132" height="178.3" fill="#ffffff"/>
 <g id="c">

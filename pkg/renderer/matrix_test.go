@@ -27,7 +27,7 @@ var (
 		"opacity: 0.5", "shadow: true", "glow: true", "fade: [1, 0]", "crop: 5", "crop: {shape: outline, fade: 5}",
 		"sector: {from: 0, to: 90}", "warp: {points: [[0, 0], [50, 30], [100, 0]], route: arc}", "skew: [20, 0]",
 		"pull: [{at: c, by: [5, 5]}]", "project: sphere", "rotate: 30", "scale: 1.5", "corners: 5",
-		"smooth: true", "openEdges: [n]",
+		"smooth: true", "openEdges: [n]", "blur: 3", "crop: {inset: 5, blur: 4}", "flash: true",
 	}
 )
 

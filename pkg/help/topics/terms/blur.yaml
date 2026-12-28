@@ -4,3 +4,11 @@ entries:
     - text: their defaults (`3`, `-3`, `2`)
       section: Lengths
       anchor: lengths
+    - text: draws the element blurred, the radius of the blur, see Blur
+      section: Blur
+      anchor: blur
+      more: 'Blur is different from transparency: a blurred element keeps its colors but loses its details, it looks out of focus. `blur` blurs the whole element, its labels included, with a Gaussian blur of the given radius (a length, relative: of the smaller side; the edge of the blur reaches about one and a half times the radius beyond the element, the margin of the picture grows with it). It works for shapes, texts, images, lines, groups and component instances; groups and instances with a blur are closed groups.'
+    - text: 'instead of cutting: the region (with `invert` the rest) is drawn blurred, the radius of the blur (a length, relative: of the smaller side); with `transparency` also transparent; the anchors stay those of the element, see Blur'
+      section: Blur
+      anchor: blur
+      more: 'Blur is different from transparency: a blurred element keeps its colors but loses its details, it looks out of focus. `blur` blurs the whole element, its labels included, with a Gaussian blur of the given radius (a length, relative: of the smaller side; the edge of the blur reaches about one and a half times the radius beyond the element, the margin of the picture grows with it). It works for shapes, texts, images, lines, groups and component instances; groups and instances with a blur are closed groups.'

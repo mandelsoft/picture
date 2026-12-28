@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="156.417" height="221.7" viewBox="-78.54 -110.85 156.417 221.7">
+<defs>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="-2.5" y1="0" x2="2.5" y2="0"><stop offset="0" stop-color="#535353"/><stop offset="0.5" stop-color="#cccccc"/><stop offset="1" stop-color="#808080"/></linearGradient>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="-4.5" y1="0" x2="4.5" y2="0"><stop offset="0" stop-color="#535353"/><stop offset="0.5" stop-color="#cccccc"/><stop offset="1" stop-color="#808080"/></linearGradient>
+</defs>
+<rect x="-78.54" y="-110.85" width="156.417" height="221.7" fill="#ffffff"/>
+<g id="x.pole" class="pole">
+<path d="M -0.5 -80 L 0.5 -80 A 2 2 0 0 1 2.5 -78 L 2.5 78 A 2 2 0 0 1 0.5 80 L -0.5 80 A 2 2 0 0 1 -2.5 78 L -2.5 -78 A 2 2 0 0 1 -0.5 -80 Z" transform="translate(-47.352 2.25)" fill="url(#pic-grad-1)" stroke="#4d4d4d" stroke-width="0.8"/>
+</g>
+<g id="x.knob" class="knob">
+<path d="M 4.5 0 A 4.5 4.5 0 1 1 -4.5 0 A 4.5 4.5 0 1 1 4.5 0 Z" transform="translate(-47.352 -77.75)" fill="url(#pic-grad-2)" stroke="#4d4d4d" stroke-width="0.8"/>
+</g>
+<g id="x.cloth" class="cloth">
+<path d="M -46.618 -37.002 L -44.754 -36.932 L -40.665 -36.632 L -37.143 -36.154 L -33.907 -35.571 L -30.969 -34.922 L -28.373 -34.288 L -26.211 -33.719 L -24.315 -33.228 L -22.893 -32.867 L -21.625 -32.583 L -20.832 -32.425 L -20.049 -32.308 L -19.533 -32.253 L -18.991 -32.227 L -18.37 -32.228 L -17.665 -32.267 L -16.744 -32.345 L -15.417 -32.508 L -13.849 -32.724 L -11.762 -33.039 L -9.559 -33.355 L -6.693 -33.727 L -3.869 -34.012 L -0.39 -34.236 L 2.971 -34.297 L 6.855 -34.165 L 10.538 -33.83 L 14.285 -33.275 L 17.834 -32.546 L 21.183 -31.685 L 24.332 -30.72 L 27.278 -29.697 L 29.925 -28.682 L 32.447 -27.652 L 34.603 -26.725 L 36.719 -25.799 L 38.516 -25.002 L 40.273 -24.237 L 41.769 -23.598 L 43.179 -23.027 L 44.405 -22.556 L 45.619 -22.129 L 46.604 -21.813 L 47.31 -21.623 L 49.486 -21.073 L 34.409 37.002 L 32.589 36.543 L 29.32 35.643 L 26.379 34.703 L 23.706 33.761 L 21.084 32.757 L 18.674 31.779 L 16.379 30.801 L 14.358 29.92 L 12.387 29.046 L 10.727 28.32 L 9.097 27.618 L 7.803 27.091 L 6.603 26.628 L 5.655 26.299 L 4.865 26.054 L 4.222 25.889 L 3.733 25.79 L 3.403 25.744 L 2.982 25.71 L 2.747 25.703 L 1.987 25.717 L 1.354 25.761 L 0.077 25.89 L -1.143 26.052 L -3.02 26.321 L -5.009 26.621 L -7.524 26.97 L -10.288 27.307 L -13.472 27.587 L -16.884 27.754 L -20.384 27.756 L -23.958 27.583 L -27.542 27.222 L -30.836 26.735 L -34.09 26.108 L -36.842 25.489 L -39.417 24.84 L -41.511 24.297 L -43.335 23.817 L -44.743 23.475 L -45.829 23.233 L -46.649 23.088 L -47.211 23.01 L -47.232 23.017 L -49.486 22.93 L -46.714 -35.004 L -46.618 -37.002 Z" transform="translate(2.266 -35.748)" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(0 -82.65)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(0 -93.65)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">n</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(52.252 -82.65)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(60.03 -90.428)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">ne</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(52.252 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(63.252 0)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(52.252 82.65)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(60.03 90.428)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">se</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(0 82.65)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(0 93.65)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-52.252 82.65)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-60.03 90.428)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">sw</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-52.252 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-63.252 0)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">w</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-52.252 -82.65)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-60.03 -90.428)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">nw</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(8 0)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">c</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-47.352 82.25)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-27.352 90.25)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">pole.s</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-47.352 -77.75)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-29.352 -77.75)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">knob</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-0.198 -38.153)" fill="#4169e1" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-0.198 -26.153)"><text font-family="sans-serif" font-size="8" fill="#4169e1" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">cloth</tspan></text></g>
+</g>
+</svg>

@@ -276,6 +276,43 @@ func Centroid(pts []Vec) Vec {
 	return c.Mul(1 / (3 * a))
 }
 
+// CentroidOf returns the centroid of an area given by closed loops: a
+// loop inside another one is a hole (its area counts negative), whatever
+// its direction.
+func CentroidOf(loops [][]Vec) Vec {
+	var a float64
+	var c Vec
+	for i, pts := range loops {
+		n := len(pts)
+		if n < 3 {
+			continue
+		}
+		var la float64
+		var lc Vec
+		for k := 0; k < n; k++ {
+			p, q := pts[k], pts[(k+1)%n]
+			cr := p.Cross(q)
+			la += cr
+			lc = lc.Add(p.Add(q).Mul(cr))
+		}
+		if la < 0 {
+			la, lc = -la, lc.Mul(-1)
+		}
+		for j, o := range loops {
+			if j != i && len(o) >= 3 && Inside(o, pts[0]) {
+				la, lc = -la, lc.Mul(-1)
+				break
+			}
+		}
+		a += la
+		c = c.Add(lc)
+	}
+	if math.Abs(a) < 1e-9 {
+		return Centroid(loops[0])
+	}
+	return c.Mul(1 / (3 * a))
+}
+
 // Inside reports whether p lies inside the polygon (even-odd rule).
 func Inside(pts []Vec, p Vec) bool {
 	in := false

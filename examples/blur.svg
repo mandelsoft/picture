@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="487.5" height="332.5" viewBox="-80 -67.5 487.5 332.5">
+<defs>
+<pattern id="pic-pattern-1" patternUnits="userSpaceOnUse" width="40" height="40"><path d="M0 0h10v5h-10zM20 0h10v5h-10zM0 5h10v5h-10zM20 5h10v5h-10zM10 10h10v5h-10zM30 10h10v5h-10zM10 15h10v5h-10zM30 15h10v5h-10zM0 20h10v5h-10zM20 20h10v5h-10zM0 25h10v5h-10zM20 25h10v5h-10zM10 30h10v5h-10zM30 30h10v5h-10zM10 35h10v5h-10zM30 35h10v5h-10z" fill="#4682b4" shape-rendering="crispEdges"/></pattern>
+<filter id="pic-blur-2" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><feGaussianBlur stdDeviation="1.5"/></filter>
+<filter id="pic-blur-3" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><feGaussianBlur stdDeviation="4"/></filter>
+<mask id="pic-mask-4" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="white"/><path d="M 32 0 A 32 32 0 0 0 -32 0 A 32 32 0 0 0 32 0 Z" transform="translate(0 140)" fill="black"/></mask>
+<mask id="pic-mask-5" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><path d="M 32 0 A 32 32 0 0 0 -32 0 A 32 32 0 0 0 32 0 Z" transform="translate(0 140)" fill="white"/></mask>
+<filter id="pic-blur-7" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><feGaussianBlur stdDeviation="3"/></filter>
+<mask id="pic-mask-8" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><path d="M 32 0 A 32 32 0 0 0 -32 0 A 32 32 0 0 0 32 0 Z" transform="translate(160 140)" fill="white"/></mask>
+<mask id="pic-mask-9" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="white"/><path d="M 32 0 A 32 32 0 0 0 -32 0 A 32 32 0 0 0 32 0 Z" transform="translate(160 140)" fill="black"/></mask>
+<mask id="pic-mask-11" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="white"/><path d="M -65 -4.5 L 65 -4.5 L 65 45 L -65 45 L -65 -4.5 Z" transform="translate(320 140)" fill="black"/></mask>
+<mask id="pic-mask-12" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><path d="M -65 -4.5 L 65 -4.5 L 65 45 L -65 45 L -65 -4.5 Z" transform="translate(320 140)" fill="white"/></mask>
+<filter id="pic-blur-14" filterUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><feGaussianBlur stdDeviation="1"/></filter>
+</defs>
+<rect x="-80" y="-67.5" width="487.5" height="332.5" fill="#ffffff"/>
+<g id="a">
+<path d="M -65 -45 L 65 -45 L 65 45 L -65 45 L -65 -45 Z" fill="url(#pic-pattern-1)" stroke="#335577" stroke-width="1"/>
+<g><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">sharp</tspan></text></g>
+</g>
+<g>
+<g filter="url(#pic-blur-2)">
+<path d="M -65 -45 L 65 -45 L 65 45 L -65 45 L -65 -45 Z" transform="translate(160 0)" fill="url(#pic-pattern-1)" stroke="#335577" stroke-width="1"/>
+<g transform="translate(160 0)"><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">blur: 3</tspan></text></g>
+</g>
+</g>
+<g>
+<g filter="url(#pic-blur-3)">
+<path d="M -65 -45 L 65 -45 L 65 45 L -65 45 L -65 -45 Z" transform="translate(320 0)" fill="url(#pic-pattern-1)" stroke="#335577" stroke-width="1"/>
+<g transform="translate(320 0)"><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">blur: 8</tspan></text></g>
+</g>
+</g>
+<g id="g">
+<g mask="url(#pic-mask-4)"><g id="pic-smear-6">
+<path d="M -65 -45 L 65 -45 L 65 45 L -65 45 L -65 -45 Z" transform="translate(0 140)" fill="url(#pic-pattern-1)" stroke="#335577" stroke-width="1"/>
+</g></g>
+<g mask="url(#pic-mask-5)"><use href="#pic-smear-6" filter="url(#pic-blur-7)"/></g>
+<path d="M 32 0 A 32 32 0 0 0 -32 0 A 32 32 0 0 0 32 0 Z" transform="translate(0 140)" fill="none" stroke="#dc143c" stroke-width="1.5"/>
+<g transform="translate(0 140)"><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">region</tspan></text></g>
+</g>
+<g>
+<g mask="url(#pic-mask-8)"><g id="pic-smear-10">
+<path d="M -65 -45 L 65 -45 L 65 45 L -65 45 L -65 -45 Z" transform="translate(160 140)" fill="url(#pic-pattern-1)" stroke="#335577" stroke-width="1"/>
+</g></g>
+<g mask="url(#pic-mask-9)"><use href="#pic-smear-10" filter="url(#pic-blur-7)"/></g>
+<path d="M 32 0 A 32 32 0 0 0 -32 0 A 32 32 0 0 0 32 0 Z" transform="translate(160 140)" fill="none" stroke="#dc143c" stroke-width="1.5"/>
+<g transform="translate(160 140)"><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">invert</tspan></text></g>
+</g>
+<g>
+<g mask="url(#pic-mask-11)"><g id="pic-smear-13">
+<path d="M -65 -45 L 65 -45 L 65 45 L -65 45 L -65 -45 Z" transform="translate(320 140)" fill="url(#pic-pattern-1)" stroke="#335577" stroke-width="1"/>
+</g></g>
+<g mask="url(#pic-mask-12)" opacity="0.6"><use href="#pic-smear-13" filter="url(#pic-blur-7)"/></g>
+<path d="M -65 -4.5 L 65 -4.5 L 65 45 L -65 45 L -65 -4.5 Z" transform="translate(320 140)" fill="none" stroke="#ffffff" stroke-width="1"/>
+<g transform="translate(320 140)"><text font-family="sans-serif" font-size="18" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">frosted</tspan></text></g>
+</g>
+<g id="l">
+<g filter="url(#pic-blur-14)">
+<g><path d="M -65 230 L 369 230" fill="none" stroke="#ff8c00" stroke-width="4"/>
+<path d="M 385 230 L 367 223.7 L 367 236.3 Z" fill="#ff8c00"/>
+</g>
+</g>
+</g>
+<g>
+<g transform="translate(160 246)"><text font-family="sans-serif" font-size="10" fill="#808080" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">an arrow with blur: 2</tspan></text></g>
+</g>
+</svg>

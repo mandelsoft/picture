@@ -1,0 +1,31 @@
+# Library component actor: the anchors of the figure, left with, right
+# without a label (red: the compass anchors and c, blue: the parts head
+# and body and the hands and feet)
+include: [actor]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: none}
+  tag: {type: text, text: {size: 8, color: crimson}}
+  omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
+  otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
+elements:
+  - {name: x, type: actor, params: {label: Alice, h: 140}}
+  - {name: y, type: actor, params: {h: 140}, at: x.n + (260;0), anchor: n}
+  - repeat: {var: a, values: [x, y]}
+    elements:
+      - repeat: {var: k, index: i, values: "${compass}"}
+        elements:
+          - {type: mark, at: "${a}.${k}"}
+          - {type: tag, text: "${k}", at: "${a}.${k} + polar(11, ${90 - i * 45})"}
+      - {type: mark, at: "${a}.c"}
+      - {type: tag, text: c, at: "${a}.c + (8;0)"}
+      - repeat: {var: k, values: [handL, handR, footL, footR]}
+        elements:
+          - {type: omark, at: "${a}.${k}"}
+          - {type: otag, text: "${k}", at: "${a}.${k} + (${k == 'handL' || k == 'footL' ? -26 : 26};${k == 'handL' || k == 'handR' ? -12 : -6})"}
+      - {type: omark, at: "${a}.head"}
+      - {type: otag, text: head, at: "${a}.head + (40;0)"}
+      - {type: omark, at: "${a}.body"}
+      - {type: otag, text: body, at: "${a}.body + (-30;-14)"}

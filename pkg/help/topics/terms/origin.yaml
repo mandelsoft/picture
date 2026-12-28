@@ -4,3 +4,6 @@ entries:
     - text: origin of the element's coordinate system (for component instances the origin of the component)
       section: Anchors of shapes
       anchor: shape-anchors
+    - text: 'anchorsOf: the path of an inner element (`shape.bubble`) whose anchors (also the compass anchors, `c` and its named anchors) are the anchors of the instances, besides the anchors of the component and `origin`'
+      section: Components
+      anchor: components

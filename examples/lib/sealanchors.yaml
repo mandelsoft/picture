@@ -1,0 +1,24 @@
+# Library component seal: the anchors of the seal (red: the compass anchors
+# on the outline, which is the wax, and c; blue: the ends of the tails of the
+# ribbon, tail1 and tail2)
+include: [seal]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+types:
+  mark: {type: circle, radius: 3, fill: crimson, stroke: {width: 1, color: white}}
+  tag: {type: text, text: {size: 11, color: crimson}}
+  omark: {type: circle, radius: 3, fill: royalblue, stroke: {width: 1, color: white}}
+  otag: {type: text, text: {size: 11, color: royalblue, bold: true}}
+elements:
+  - {name: x, type: seal, params: {r: 60, length: 80}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(16, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: text, text: {value: c, size: 11, color: white, bold: true}, at: x.c + (10;0)}
+  - {type: omark, at: x.tail1}
+  - {type: otag, text: tail1, at: x.tail1 + (-22;0)}
+  - {type: omark, at: x.tail2}
+  - {type: otag, text: tail2, at: x.tail2 + (22;0)}

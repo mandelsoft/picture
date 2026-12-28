@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="341.677" height="189.063" viewBox="-61.934 -42.415 341.677 189.063">
 <defs>
-<linearGradient id="pic-grad-1" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#e6e6fa"/><stop offset="1" stop-color="#9370db"/></linearGradient>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#e6e6fa"/><stop offset="1" stop-color="#9370db"/></linearGradient>
 <pattern id="pic-pattern-2" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM0 2h1v1h-1zM0 4h1v1h-1zM0 6h1v1h-1z" fill="#ff8c00" shape-rendering="crispEdges"/></pattern>
 </defs>
 <rect x="-61.934" y="-42.415" width="341.677" height="189.063" fill="#ffffff"/>

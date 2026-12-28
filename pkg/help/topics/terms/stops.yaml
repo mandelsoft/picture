@@ -4,3 +4,6 @@ entries:
     - text: the opacities
       section: Gradients along lines and fades
       anchor: gradients-along-lines
+    - text: the values with optional offsets (`"navy 30%"`, `"0.5 30%"`, `"3 30%"`)
+      section: Gradient geometry
+      anchor: gradient-geometry

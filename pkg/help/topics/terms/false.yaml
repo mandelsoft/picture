@@ -7,6 +7,9 @@ entries:
     - text: constants
       section: Expressions
       anchor: expressions
+    - text: 'fit: `false`: the default size, not grown with the label'
+      section: Rectangle
+      anchor: rectangle
     - text: 'chord: closes the arc with the chord between its ends instead of the rays to the center: a circular segment (not with `inner`) · `false`'
       section: Sectors
       anchor: sectors
@@ -22,6 +25,9 @@ entries:
     - text: 'fitEnds: block arrows: `true` (default) fits flat ends to the form of the outline (also around corners, at the distance of `gap`) and moves heads back until they only touch it; `false` ends them straight at the clip points, see Block arrows'
       section: Block arrows
       anchor: block-arrows
+    - text: 'fit: autosize of the instances with their label: `{width: w, height: h, size: s, label: label, area: [70%, 60%]}` or `{..., labelOutline: room}`, the parameters for the width and the height (or `size` for both) set so that the parameter `label` (a text with a margin, or an element) fits into the part `area` of them (default `100%`) or into the element `labelOutline` of the component, unless the instance gives them; `false` switches it off; default: by the parameters `w`, `h` and `label` if the component has all of them, see Size from the label'
+      section: Size from the label
+      anchor: autosize
     - text: 'bool: `true` or `false`'
       section: Typed parameters
       anchor: typed-parameters

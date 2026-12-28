@@ -165,6 +165,14 @@ func (c common[T]) Style(names ...string) T {
 // Opacity sets the opacity (0..1).
 func (c common[T]) Opacity(o any) T { return c.set(FieldOpacity, o) }
 
+// Blur draws the element blurred: the radius of the blur.
+func (c common[T]) Blur(v any) T { return c.set(FieldBlur, v) }
+
+// Magnify makes a shape a lens showing the picture below it enlarged: a
+// factor (Percent(250), 2.5) or the settings (map with factor, distortion
+// and source).
+func (c common[T]) Magnify(v any) T { return c.set(FieldMagnify, v) }
+
 // Crop cuts the drawing of the element: a distance or a CropSpec.
 func (c common[T]) Crop(v any) T { return c.set(FieldCrop, v) }
 
@@ -247,6 +255,23 @@ func (c common[T]) AddStyles(styles ...StyleDef) T {
 	f, _ := c.n.fields.get(FieldStyles).(fields)
 	addStyles(&f, styles)
 	return c.set(FieldStyles, f)
+}
+
+// Class sets the classes of the element: their styles (classes) apply,
+// restyle ~class changes them.
+func (c common[T]) Class(names ...string) T {
+	if len(names) == 1 {
+		return c.set(FieldClass, names[0])
+	}
+	return c.set(FieldClass, names)
+}
+
+// AddClasses adds local styles of classes to the element: they are used
+// by the element and its content.
+func (c common[T]) AddClasses(styles ...StyleDef) T {
+	f, _ := c.n.fields.get(FieldClasses).(fields)
+	addStyles(&f, styles)
+	return c.set(FieldClasses, f)
 }
 
 // AddTypes adds local types to the element (typically a group or an

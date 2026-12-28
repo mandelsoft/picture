@@ -1,0 +1,38 @@
+# Library component paperclip: the anchors of clips on a sheet (red: the
+# compass anchors on the outline, the frame of the clip, and c; blue: clamp
+# where the clip passes the edge, end the outer end, tip the tip of the outer
+# loop, innerTip the one of the inner loop, hidden behind the sheet; the
+# second clip is flipped: its inner loop is in front)
+include: [paperclip]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+types:
+  mark: {type: circle, radius: 3, fill: crimson, stroke: {width: 1, color: white}}
+  tag: {type: text, text: {size: 10, color: crimson}}
+  omark: {type: circle, radius: 3, fill: royalblue, stroke: {width: 1, color: white}}
+  otag: {type: text, text: {size: 10, color: royalblue, bold: true}}
+elements:
+  - {name: p, type: rect, size: [260, 200], fill: white, stroke: "1 #BBBBBB"}
+  - {name: x, type: paperclip, params: {target: p, size: 140}, at: p.n + (-50;0)}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(14, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: tag, text: c, at: x.c + (-10;0)}
+  - repeat: {var: k, values: [clamp, end, tip, innerTip]}
+    elements:
+      - {type: omark, at: "x.${k}"}
+      - {type: otag, text: "${k}", at: "x.${k} + (-50;0)"}
+  - {name: y, type: paperclip, params: {target: p, size: 100, flip: true}, at: p.e + (0;-30), rotate: -90}
+  # the compass anchors rotate with the clip: y.n is at its end; y.fix.n is
+  # the top
+  - {type: mark, at: y.n}
+  - {type: tag, text: n, at: y.n + (12;0)}
+  - {type: mark, at: y.fix.n}
+  - {type: tag, text: fix.n, at: y.fix.n + (0;12)}
+  - repeat: {var: k, index: i, values: [clamp, end, tip, innerTip]}
+    elements:
+      - {type: omark, at: "y.${k}"}
+      - {type: otag, text: "${k}", at: "y.${k} + (0;${mod(i, 2) == 0 ? -16 : 16})"}

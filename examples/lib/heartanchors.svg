@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="125.971" height="118.884" viewBox="-63.318 -54.684 125.971 118.884">
+<defs>
+<radialGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(40 0 0 36 -8 -7.2)" cx="0" cy="0" r="1"><stop offset="0" stop-color="#ffc0cb"/><stop offset="1" stop-color="#dc143c"/></radialGradient>
+</defs>
+<rect x="-63.318" y="-54.684" width="125.971" height="118.884" fill="#ffffff"/>
+<g id="x.shape" class="heart">
+<path d="M 0 36 C -8.306 26.803 -28.657 16.043 -36.963 0.133 C -43.029 -11.159 -39.729 -25.755 -29.574 -32.552 C -19.418 -39.348 -6.212 -35.8 0 -24.605 C 6.212 -35.8 19.418 -39.348 29.574 -32.552 C 39.729 -25.755 43.029 -11.159 36.963 0.133 C 28.657 16.043 8.306 26.803 0 36 Z" fill="url(#pic-grad-1)" stroke="#8b0000" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(0 -24.605)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(0 -35.605)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">n</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(33.006 -29.706)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(40.785 -37.484)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">ne</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(37.03 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(48.03 0)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">e</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(20.766 18.689)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(28.544 26.467)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">se</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(0 36)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(0 47)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">s</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-20.766 18.689)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-28.544 26.467)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">sw</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-37.03 0)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-48.03 0)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">w</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" transform="translate(-33.006 -29.706)" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(-40.785 -37.484)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">nw</tspan></text></g>
+</g>
+<g>
+<path d="M 2.5 0 A 2.5 2.5 0 1 1 -2.5 0 A 2.5 2.5 0 1 1 2.5 0 Z" fill="#dc143c" stroke="none"/>
+</g>
+<g>
+<g transform="translate(8 0)"><text font-family="sans-serif" font-size="8" fill="#dc143c" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">c</tspan></text></g>
+</g>
+</svg>

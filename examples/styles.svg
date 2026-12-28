@@ -1,73 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="731.2" height="279.718" viewBox="-58 -46.8 731.2 279.718">
+<svg xmlns="http://www.w3.org/2000/svg" width="731.2" height="299.718" viewBox="-58 -46.8 731.2 299.718">
 <defs>
-<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-78" y="-66.8" width="771.2" height="319.718" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="2" dy="2" result="off"/><feFlood flood-color="#000000" flood-opacity="0.3"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<linearGradient id="pic-grad-2" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
-<linearGradient id="pic-grad-3" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#98fb98"/></linearGradient>
-<linearGradient id="pic-grad-4" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffdead"/></linearGradient>
+<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-78" y="-66.8" width="771.2" height="339.718" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="2" dy="2" result="off"/><feFlood flood-color="#000000" flood-opacity="0.3"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="-20"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
+<linearGradient id="pic-grad-3" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="-20"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#98fb98"/></linearGradient>
+<linearGradient id="pic-grad-4" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="-20"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffdead"/></linearGradient>
 </defs>
-<rect x="-58" y="-46.8" width="731.2" height="279.718" fill="#ffffff"/>
+<rect x="-58" y="-46.8" width="731.2" height="299.718" fill="#ffffff"/>
 <g id="ui" filter="url(#pic-shadow-1)">
 <path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" fill="url(#pic-grad-2)" stroke="#2f4f4f" stroke-width="1.2"/>
 <g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">UI</tspan></text></g>
 <g transform="translate(0 -24)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="-5.4">browser</tspan></text></g>
 </g>
+<g id="backend">
+<path d="M -55.6 -30.6 L 195.6 -30.6 L 195.6 44.8 L -55.6 44.8 L -55.6 -30.6 Z" transform="translate(168.084 11.718)" fill="none" stroke="#2f4f4f" stroke-width="1.2"/>
 <g id="backend.api" filter="url(#pic-shadow-1)">
-<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(158.084 1.718)" fill="url(#pic-grad-3)" stroke="#2f4f4f" stroke-width="1.2"/>
-<g transform="translate(158.084 1.718)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">API</tspan></text></g>
-<g transform="translate(158.084 25.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">REST service</tspan></text></g>
+<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(168.084 11.718)" fill="url(#pic-grad-3)" stroke="#2f4f4f" stroke-width="1.2"/>
+<g transform="translate(168.084 11.718)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">API</tspan></text></g>
+<g transform="translate(168.084 35.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">REST service</tspan></text></g>
 </g>
 <g id="backend.db" filter="url(#pic-shadow-1)">
-<path d="M 45 0 A 45 20 0 1 1 -45 0 A 45 20 0 1 1 45 0 Z" transform="translate(298.084 1.718)" fill="url(#pic-grad-4)" stroke="#2f4f4f" stroke-width="1.2"/>
-<g transform="translate(298.084 1.718)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">DB</tspan></text></g>
-<g transform="translate(298.084 25.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">PostgreSQL</tspan></text></g>
+<path d="M 45 0 A 45 20 0 1 1 -45 0 A 45 20 0 1 1 45 0 Z" transform="translate(308.084 11.718)" fill="url(#pic-grad-4)" stroke="#2f4f4f" stroke-width="1.2"/>
+<g transform="translate(308.084 11.718)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">DB</tspan></text></g>
+<g transform="translate(308.084 35.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">PostgreSQL</tspan></text></g>
 </g>
-<g transform="translate(228.084 40.518)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="6.6">backend</tspan></text></g>
+<g transform="translate(238.084 60.518)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="6.6">backend</tspan></text></g>
+</g>
 <g id="auth" filter="url(#pic-shadow-1)">
-<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(0 86.518)" fill="url(#pic-grad-2)" stroke="#dc143c" stroke-width="2"/>
-<g transform="translate(0 86.518)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Auth</tspan></text></g>
-<g transform="translate(0 110.518)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-style="italic"><tspan x="0" y="5.4">single sign-on</tspan></text></g>
+<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(0 106.518)" fill="url(#pic-grad-2)" stroke="#dc143c" stroke-width="2"/>
+<g transform="translate(0 106.518)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Auth</tspan></text></g>
+<g transform="translate(0 130.518)"><text font-family="sans-serif" font-size="9" fill="#dc143c" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-style="italic"><tspan x="0" y="5.4">single sign-on</tspan></text></g>
 </g>
 <g>
-<g><path d="M 45 0.489 L 104.085 1.131" fill="none" stroke="#708090" stroke-width="1.2"/>
-<path d="M 113.084 1.229 L 103.521 -2.235 L 103.448 4.484 Z" fill="#708090"/>
-</g>
-</g>
-<g>
-<g><path d="M 203.084 1.718 L 244.084 1.718" fill="none" stroke="#708090" stroke-width="1.2"/>
-<path d="M 253.084 1.718 L 243.484 -1.642 L 243.484 5.078 Z" fill="#708090"/>
+<g><path d="M 45 3.137 L 114.106 7.955" fill="none" stroke="#708090" stroke-width="1.2"/>
+<path d="M 123.084 8.581 L 113.741 4.561 L 113.274 11.265 Z" fill="#708090"/>
 </g>
 </g>
 <g>
-<g><path d="M 0 20 L 0 57.518" fill="none" stroke="#708090" stroke-width="1.2"/>
-<path d="M 0 66.518 L 3.36 56.918 L -3.36 56.918 Z" fill="#708090"/>
+<g><path d="M 213.084 11.718 L 254.084 11.718" fill="none" stroke="#708090" stroke-width="1.2"/>
+<path d="M 263.084 11.718 L 253.484 8.358 L 253.484 15.078 Z" fill="#708090"/>
+</g>
+</g>
+<g>
+<g><path d="M 0 20 L 0 77.518" fill="none" stroke="#708090" stroke-width="1.2"/>
+<path d="M 0 86.518 L 3.36 76.918 L -3.36 76.918 Z" fill="#708090"/>
 </g>
 </g>
 <g id="s1.box" filter="url(#pic-shadow-1)">
-<path d="M -43 -20 L 43 -20 L 45 -18 L 45 18 L 43 20 L -43 20 L -45 18 L -45 -18 L -43 -20 Z" transform="translate(0 187.118)" fill="url(#pic-grad-2)" stroke="#2f4f4f" stroke-width="1.2"/>
-<g transform="translate(0 187.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">server</tspan></text></g>
+<path d="M -43 -20 L 43 -20 L 45 -18 L 45 18 L 43 20 L -43 20 L -45 18 L -45 -18 L -43 -20 Z" transform="translate(0 207.118)" fill="url(#pic-grad-2)" stroke="#2f4f4f" stroke-width="1.2"/>
+<g transform="translate(0 207.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">server</tspan></text></g>
 </g>
-<g transform="translate(0 211.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">own type: no effect</tspan></text></g>
+<g transform="translate(0 231.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">own type: no effect</tspan></text></g>
 <g id="t1.box" filter="url(#pic-shadow-1)">
-<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(151.2 187.118)" fill="#98fb98" stroke="#2f4f4f" stroke-width="1.2"/>
-<g transform="translate(151.2 187.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">themed</tspan></text></g>
+<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(151.2 207.118)" fill="#98fb98" stroke="#2f4f4f" stroke-width="1.2"/>
+<g transform="translate(151.2 207.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">themed</tspan></text></g>
 </g>
-<g transform="translate(151.2 211.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">restyle node: green</tspan></text></g>
+<g transform="translate(151.2 231.718)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">restyle node: green</tspan></text></g>
 <g id="t2.box" filter="url(#pic-shadow-1)">
-<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(302.8 187.118)" fill="#ffd700" stroke="#b8860b" stroke-width="2"/>
-<g transform="translate(302.8 187.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">themed</tspan></text></g>
+<path d="M -39 -20 L 39 -20 A 6 6 0 0 1 45 -14 L 45 14 A 6 6 0 0 1 39 20 L -39 20 A 6 6 0 0 1 -45 14 L -45 -14 A 6 6 0 0 1 -39 -20 Z" transform="translate(302.8 207.118)" fill="#ffd700" stroke="#b8860b" stroke-width="2"/>
+<g transform="translate(302.8 207.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">themed</tspan></text></g>
 </g>
-<g transform="translate(302.8 212.118)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">restyle .box: gold</tspan></text></g>
+<g transform="translate(302.8 232.118)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="middle" dominant-baseline="central" font-style="italic"><tspan x="0" y="5.4">restyle .box: gold</tspan></text></g>
 <g>
-<path d="M -27 -14 L 27 -14 A 8 8 0 0 1 35 -6 L 35 6 A 8 8 0 0 1 27 14 L -27 14 A 8 8 0 0 1 -35 6 L -35 -6 A 8 8 0 0 1 -27 -14 Z" transform="translate(444.4 187.118)" fill="#b0c4de" stroke="#2f4f4f" stroke-width="1.2"/>
-<g transform="translate(444.4 187.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">default</tspan></text></g>
-</g>
-<g>
-<path d="M -27 -14 L 27 -14 A 8 8 0 0 1 35 -6 L 35 6 A 8 8 0 0 1 27 14 L -27 14 A 8 8 0 0 1 -35 6 L -35 -6 A 8 8 0 0 1 -27 -14 Z" transform="translate(536 187.118)" fill="#b0c4de" stroke="#dc143c" stroke-width="2"/>
-<g transform="translate(536 187.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">named</tspan></text></g>
+<path d="M -27 -14 L 27 -14 A 8 8 0 0 1 35 -6 L 35 6 A 8 8 0 0 1 27 14 L -27 14 A 8 8 0 0 1 -35 6 L -35 -6 A 8 8 0 0 1 -27 -14 Z" transform="translate(444.4 207.118)" fill="#b0c4de" stroke="#2f4f4f" stroke-width="1.2"/>
+<g transform="translate(444.4 207.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">default</tspan></text></g>
 </g>
 <g>
-<path d="M -27 -14 L 27 -14 A 8 8 0 0 1 35 -6 L 35 6 A 8 8 0 0 1 27 14 L -27 14 A 8 8 0 0 1 -35 6 L -35 -6 A 8 8 0 0 1 -27 -14 Z" transform="translate(627.6 187.118)" fill="#ffd700" stroke="#2f4f4f" stroke-width="1.2"/>
-<g transform="translate(627.6 187.118)"><text font-family="sans-serif" font-size="12" fill="#000080" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-style="italic"><tspan x="0" y="0">in place</tspan></text></g>
+<path d="M -27 -14 L 27 -14 A 8 8 0 0 1 35 -6 L 35 6 A 8 8 0 0 1 27 14 L -27 14 A 8 8 0 0 1 -35 6 L -35 -6 A 8 8 0 0 1 -27 -14 Z" transform="translate(536 207.118)" fill="#b0c4de" stroke="#dc143c" stroke-width="2"/>
+<g transform="translate(536 207.118)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">named</tspan></text></g>
+</g>
+<g>
+<path d="M -27 -14 L 27 -14 A 8 8 0 0 1 35 -6 L 35 6 A 8 8 0 0 1 27 14 L -27 14 A 8 8 0 0 1 -35 6 L -35 -6 A 8 8 0 0 1 -27 -14 Z" transform="translate(627.6 207.118)" fill="#ffd700" stroke="#2f4f4f" stroke-width="1.2"/>
+<g transform="translate(627.6 207.118)"><text font-family="sans-serif" font-size="12" fill="#000080" text-anchor="middle" dominant-baseline="central" font-weight="bold" font-style="italic"><tspan x="0" y="0">in place</tspan></text></g>
 </g>
 </svg>

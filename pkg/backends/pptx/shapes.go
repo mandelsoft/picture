@@ -171,7 +171,7 @@ func (w *shapeWriter) group(start int, name string) {
 func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow effects) error {
 	switch v := it.(type) {
 	case *renderer.Group:
-		sh := shadow.with(v.Shadow, v.Glow)
+		sh := shadow.with(v.Shadow, v.Glow).blurred(v.Blur)
 		if err := w.items(v.Items, opacity*v.Opacity, sh); err != nil {
 			return err
 		}
@@ -179,7 +179,7 @@ func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow effects)
 			w.textBox(v.Name, t, opacity*v.Opacity, sh)
 		}
 	case *renderer.Shape:
-		sh := shadow.with(v.Shadow, v.Glow)
+		sh := shadow.with(v.Shadow, v.Glow).blurred(v.Blur)
 		op := opacity * v.Opacity
 		var inner *renderer.Text
 		for _, t := range v.Labels {
@@ -204,7 +204,7 @@ func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow effects)
 			}
 		}
 	case *renderer.Line:
-		sh := shadow.with(v.Shadow, v.Glow)
+		sh := shadow.with(v.Shadow, v.Glow).blurred(v.Blur)
 		op := opacity * v.Opacity
 		w.line(v, op, sh)
 		if err := w.items(v.Symbols, op, sh); err != nil {
@@ -531,7 +531,11 @@ func (w *shapeWriter) paragraphs(t *renderer.Text, opacity float64, ins [4]int64
 		case script < 0:
 			rpr.WriteString(` baseline="-25000"`)
 		}
-		rpr.WriteString(` dirty="0">` + solid(c, op*opacity))
+		fill := solid(c, op*opacity)
+		if t.Gradient != nil && c == t.Color {
+			fill = gradient(t.Gradient, op*opacity)
+		}
+		rpr.WriteString(` dirty="0">` + fill)
 		if !sh.empty() {
 			rpr.WriteString(w.shadow(sh, opacity))
 		}
@@ -877,6 +881,7 @@ func (w *shapeWriter) stroke(st renderer.Stroke, opacity float64, head, tail str
 type effects struct {
 	shadow *renderer.Shadow
 	glow   *renderer.Glow
+	blur   float64
 }
 
 // with returns the effects with those of an element.
@@ -890,7 +895,15 @@ func (fx effects) with(sh *renderer.Shadow, gl *renderer.Glow) effects {
 	return fx
 }
 
-func (fx effects) empty() bool { return fx.shadow == nil && fx.glow == nil }
+func (fx effects) empty() bool { return fx.shadow == nil && fx.glow == nil && fx.blur == 0 }
+
+// blurred returns the effects with the blur of an element.
+func (fx effects) blurred(sigma float64) effects {
+	if sigma > 0 {
+		fx.blur = sigma
+	}
+	return fx
+}
 
 // shadow returns the effect list of the shadow and the glow.
 func (w *shapeWriter) shadow(fx effects, opacity float64) string {
@@ -899,6 +912,9 @@ func (w *shapeWriter) shadow(fx effects, opacity float64) string {
 	}
 	var b strings.Builder
 	b.WriteString("<a:effectLst>")
+	if fx.blur > 0 {
+		fmt.Fprintf(&b, `<a:blur rad="%d" grow="1"/>`, w.len(2*fx.blur))
+	}
 	if gl := fx.glow; gl != nil {
 		fmt.Fprintf(&b, `<a:glow rad="%d">%s</a:glow>`, w.len(gl.Radius), clr(gl.Color, gl.Opacity*opacity))
 	}

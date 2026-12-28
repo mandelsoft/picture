@@ -4,9 +4,13 @@ entries:
     - text: element type
       section: Elements
       anchor: elements
-    - text: '`linear` (default), `radial`, `along` or `across` (lines only), see the table above'
+    - text: '`linear` (default), `radial`, `conic`, `along` or `across` (lines only), see the table above'
       section: Gradients along lines and fades
       anchor: gradients-along-lines
+    - text: '`linear`, `radial` or `conic` (lines: also `along`, `across`), see Gradients along lines and fades · `linear`'
+      section: Gradients along lines and fades
+      anchor: gradients-along-lines
+      more: 'Gradients (`gradient: {type: ..., stops: [...]}`) and fades (`fade: {type: ..., stops: [...]}`) run from offset 0 (the first stop) to offset 1 (the last stop). The type decides where offset 0 and 1 are:'
     - text: 'edges: the line specification of the edges: `type` (`line`, default, or `arrow`), `style`, `stroke`, `arrow`, `route` (for example `manhattan` or `curved`), labels, ...'
       section: Tree
       anchor: tree

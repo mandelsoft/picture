@@ -68,7 +68,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PicturePreview extends UserDataHolderBase implements FileEditor {
     private static final Logger LOG = Logger.getInstance(PicturePreview.class);
     private static final Gson GSON = new Gson();
-    private static final String[] RESOURCES = {"preview.html", "picture.js", "wasm_exec.js", "picture.wasm.js"};
+    private static final String[] RESOURCES = {"preview.html", "picture.js", "wasm_exec.js", "picture.wasm.js", "doc.html"};
     private static Path pageDir;
 
     private final Project project;
@@ -82,6 +82,8 @@ public final class PicturePreview extends UserDataHolderBase implements FileEdit
     private final Set<String> loaded = ConcurrentHashMap.newKeySet();
     private volatile boolean ready;
     private volatile long quietCaret;
+    // the word whose help is shown
+    private String helpWord = "";
 
     public PicturePreview(Project project, VirtualFile file, TextEditor text) {
         this.project = project;
@@ -157,6 +159,7 @@ public final class PicturePreview extends UserDataHolderBase implements FileEdit
                 o.addProperty("line", line);
                 if (f.equals(file)) {
                     send("ide.caret(" + o + ")");
+                    help(event.getEditor().getDocument(), event.getEditor().logicalPositionToOffset(event.getNewPosition()));
                 } else if (url(f) != null && loaded.contains(url(f))) {
                     o.addProperty("url", url(f));
                     send("ide.caret(" + o + ")");
@@ -198,6 +201,7 @@ public final class PicturePreview extends UserDataHolderBase implements FileEdit
             o.addProperty("library", lib);
         }
         send("ide.render(" + o + ")");
+        helpAtCaret();
     }
 
     private void send(String js) {
@@ -205,6 +209,32 @@ public final class PicturePreview extends UserDataHolderBase implements FileEdit
             CefBrowser b = browser.getCefBrowser();
             b.executeJavaScript("if (window.ide) " + js, b.getURL(), 0);
         }
+    }
+
+    /** help shows the help for the word at an offset of the description (in the help pane). */
+    private void help(Document d, int offset) {
+        try {
+            String text = d.getText();
+            String w = PictureDocumentationProvider.wordOf(text, offset);
+            if (w.equals(helpWord)) {
+                return;
+            }
+            helpWord = w;
+            String html = w.isEmpty() ? null : PictureDocumentationProvider.helpAt(text, offset);
+            LOG.debug("help for " + w + ": " + (html == null ? "none" : html.length() + " chars"));
+            send("ide.help(" + GSON.toJson(html == null ? "" : html) + ", " + GSON.toJson(w) + ")");
+        } catch (Throwable e) {
+            LOG.warn("PicturePreview: help failed", e);
+        }
+    }
+
+    /** helpAtCaret shows the help for the word at the caret of the text editor. */
+    private void helpAtCaret() {
+        if (document == null) {
+            return;
+        }
+        helpWord = "\u0000";
+        help(document, text.getEditor().getCaretModel().getOffset());
     }
 
     /** request answers a request of the page. */
@@ -219,6 +249,9 @@ public final class PicturePreview extends UserDataHolderBase implements FileEdit
                     return new JBCefJSQuery.Response("{}");
                 case "errors":
                     problems(o.get("errors").getAsJsonArray(), o.has("stamp") ? o.get("stamp").getAsLong() : -1);
+                    return new JBCefJSQuery.Response("{}");
+                case "browse":
+                    com.intellij.ide.BrowserUtil.browse(o.get("url").getAsString());
                     return new JBCefJSQuery.Response("{}");
                 case "loaded":
                     loaded.clear();

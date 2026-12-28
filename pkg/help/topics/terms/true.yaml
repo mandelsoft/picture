@@ -25,6 +25,9 @@ entries:
     - text: 'taper: `true`: the line is a shape, thin at its ends and as wide as `block` in the middle, with the usual line ends, see Tapered lines'
       section: Tapered lines
       anchor: tapered-lines
+    - text: 'flash: draws the routed line (also an arc or a curve) as a lightning bolt with two corners: `true` (amplitude 9% of the length), the amplitude, a length, or `{amplitude: …, width: …}` (`width`: the distance of the corners along the line, default 5%), see Flash lines'
+      section: Flash lines
+      anchor: flash-lines
     - text: 'fitEnds: block arrows: `true` (default) fits flat ends to the form of the outline (also around corners, at the distance of `gap`) and moves heads back until they only touch it; `false` ends them straight at the clip points, see Block arrows'
       section: Block arrows
       anchor: block-arrows
@@ -37,6 +40,12 @@ entries:
     - text: 'bool: `true` or `false`'
       section: Typed parameters
       anchor: typed-parameters
+    - text: 'orient: turn the instances (default `true`)'
+      section: Components between two points
+      anchor: components-between
+    - text: 'sketch: `true`: a hand-drawn look, the edge drawn twice, slightly different (for lines: a slow wobble added)'
+      section: Gradients along lines and fades
+      anchor: wavy-lines
     - text: 'steps: number of bands of plain colors instead of a smooth transition; `true`: one band per stop, in the color of the stop (explicit colors)'
       section: Fill
       anchor: fill

@@ -23,9 +23,144 @@ type Component struct {
 	// entry of include), "" for components of the document: Pos is a
 	// position in it.
 	Source string
+	// Ends makes the instances placeable with from and to (see Ends).
+	Ends *Ends
+	// Fit makes the instances grow with their label (see Fit), nil: by the
+	// parameters w, h and label if the component has them.
+	Fit *Fit
 	// order of the parameters
 	names []string
 	body  *yaml.Node
+}
+
+// Fit describes how the instances of a component grow with their label
+// (autosize): the parameters for the width and the height (or one for both,
+// Size) are set so that the label (the text of the parameter Label) with a
+// margin fits into the part Area of them, unless they are given by the
+// instance. fit: false switches it off.
+type Fit struct {
+	Disabled bool
+	Width    string
+	Height   string
+	Size     string
+	Label    string
+	// Area is the part of the width and the height available for the
+	// label (default 1).
+	Area [2]float64
+	// LabelOutline is the name of an element of the component (a box,
+	// an ellipse, a circle or a diamond, usually not drawn) giving the room
+	// of the label: the parameters are set so that the label fits into it.
+	LabelOutline string
+}
+
+func (f *Fit) decode(v *yaml.Node) error {
+	if v.Kind == yaml.ScalarNode {
+		switch v.Value {
+		case "false":
+			f.Disabled = true
+			return nil
+		case "true":
+			*f = Fit{Width: "w", Height: "h", Label: "label", Area: [2]float64{1, 1}}
+			return nil
+		}
+		return fmt.Errorf("false, true or a mapping expected")
+	}
+	var raw struct {
+		Width  string    `yaml:"width"`
+		Height string    `yaml:"height"`
+		Size   string    `yaml:"size"`
+		Label  string    `yaml:"label"`
+		Area   yaml.Node `yaml:"area"`
+		Room   string    `yaml:"labelOutline"`
+	}
+	if err := decodeStrict(v, &raw); err != nil {
+		return err
+	}
+	f.Width, f.Height, f.Size, f.Label, f.LabelOutline = raw.Width, raw.Height, raw.Size, raw.Label, raw.Room
+	if f.LabelOutline != "" && raw.Area.Kind != 0 {
+		return fmt.Errorf("area or labelOutline expected, not both")
+	}
+	if f.Label == "" {
+		f.Label = "label"
+	}
+	f.Area = [2]float64{1, 1}
+	if raw.Area.Kind != 0 {
+		var vals []yaml.Node
+		if raw.Area.Kind == yaml.SequenceNode {
+			for _, c := range raw.Area.Content {
+				vals = append(vals, *c)
+			}
+		} else {
+			vals = []yaml.Node{raw.Area, raw.Area}
+		}
+		if len(vals) != 2 {
+			return fmt.Errorf("area: a percentage or two (width, height) expected")
+		}
+		for i, c := range vals {
+			var r Length
+			if err := c.Decode(&r); err != nil || !r.Relative || r.Value <= 0 || r.Value > 1 {
+				return fmt.Errorf("area: a percentage up to 100%% expected")
+			}
+			f.Area[i] = r.Value
+		}
+	}
+	if f.Size == "" && f.Width == "" && f.Height == "" {
+		return fmt.Errorf("the parameters width and height (or size) expected")
+	}
+	return nil
+}
+
+// FitOf returns the fit of the component: the declared one, else by the
+// parameters w, h and label (nil without them).
+func (d *Component) FitOf() *Fit {
+	if d.Fit != nil {
+		if d.Fit.Disabled {
+			return nil
+		}
+		return d.Fit
+	}
+	for _, p := range []string{"w", "h", "label"} {
+		if d.Params[p] == nil {
+			return nil
+		}
+	}
+	return &Fit{Width: "w", Height: "h", Label: "label", Area: [2]float64{1, 1}}
+}
+
+// Ends are the anchors of the instances of a component placed with from
+// and to: the instance is built with the distance and the direction of
+// the points (the variables lineLength and lineAngle, lineSet is true)
+// and placed so that its anchor From lies on from; with Orient (default)
+// it is turned so that the direction from From to To is that of the
+// points, else the component itself points its anchor To at to.
+type Ends struct {
+	From   string `yaml:"from"`
+	To     string `yaml:"to"`
+	Orient *bool  `yaml:"orient"`
+}
+
+// DefinesType tells whether the component defines the type name in its
+// types (true if the names of its types are computed).
+func (c *Component) DefinesType(name string) bool {
+	if c.body == nil || c.body.Kind != yaml.MappingNode {
+		return false
+	}
+	for i := 0; i+1 < len(c.body.Content); i += 2 {
+		if c.body.Content[i].Value != "types" {
+			continue
+		}
+		t := c.body.Content[i+1]
+		if t.Kind != yaml.MappingNode {
+			return true
+		}
+		for j := 0; j+1 < len(t.Content); j += 2 {
+			k := t.Content[j].Value
+			if k == name || strings.Contains(k, "${") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Param is a parameter of a component.
@@ -65,12 +200,24 @@ type ComponentBody struct {
 	// Outline is the element whose outline is the outline of the instances
 	// (for clip mode and the compass anchors), default: the bounding box.
 	Outline string `yaml:"outline"`
+	// AnchorsOf is the path of an inner element (like shape.bubble) whose
+	// named anchors the instances also offer.
+	AnchorsOf string `yaml:"anchorsOf"`
+	// Private are the names of elements of the component that are not
+	// visible outside: references to them (x.name) and restyles by their
+	// path (.name) are not possible from outside the instances.
+	Private StringList `yaml:"private"`
+	// Anchor is the default anchor of the instances: the anchor put onto
+	// the point given by at when the instance gives no anchor.
+	Anchor string `yaml:"anchor"`
 	// Styles are named styles for the elements of the component. They
 	// hide styles of the same name of the document.
 	Styles map[string]*Element `yaml:"styles"`
 	// Types are named element types for the elements of the component.
 	// They hide types of the same name of the document.
 	Types map[string]*Element `yaml:"types"`
+	// Classes are styles of classes for the elements of the component.
+	Classes map[string]*Element `yaml:"classes"`
 	// Restyle changes the look of styles and types for the elements of the
 	// component, like restyle of elements.
 	Restyle map[string]*Element `yaml:"restyle"`
@@ -142,7 +289,22 @@ func (d *Component) UnmarshalYAML(n *yaml.Node) error {
 			}
 		case "description":
 			d.Description = v.Value
-		case "flow", "gap", "anchors", "outline", "elements", "vars", "functions", "styles", "types", "restyle", "exports":
+		case "fit":
+			var f Fit
+			if err := f.decode(v); err != nil {
+				return Errorf(PosOf(v), "fit: %s", err)
+			}
+			d.Fit = &f
+		case "ends":
+			var e Ends
+			if err := decodeStrict(v, &e); err != nil {
+				return Errorf(PosOf(v), "ends: %s", err)
+			}
+			if e.From == "" || e.To == "" {
+				return Errorf(PosOf(v), "ends: the anchors from and to expected")
+			}
+			d.Ends = &e
+		case "flow", "gap", "anchors", "anchorsOf", "private", "anchor", "outline", "elements", "vars", "functions", "styles", "types", "classes", "restyle", "exports":
 			d.body.Content = append(d.body.Content, k, v)
 		default:
 			return Errorf(PosOf(k), "unknown field %q in component", k.Value)
@@ -275,7 +437,7 @@ func (p *Param) check(n *yaml.Node, name string, given bool, resolve ElementReso
 			return nil, err
 		}
 		if given {
-			n = MarkOuter(n)
+			n = withName(MarkOuter(n), name)
 		}
 		return n, nil
 	case "elements":
@@ -322,7 +484,23 @@ func (p *Param) check(n *yaml.Node, name string, given bool, resolve ElementReso
 		}
 		return res, nil
 	}
+	if p.Type == "any" && given && n.Kind == yaml.MappingNode && (mapGet(n, "type") != nil || mapGet(n, "elements") != nil) {
+		// an element: reachable by the name of the parameter
+		v = expr.FromNode(withName(n, name))
+	}
 	return v, nil
+}
+
+// withName gives an element specification given as parameter value without
+// a name the name of the parameter: x.label is the element given for the
+// parameter label of the instance x.
+func withName(n *yaml.Node, name string) *yaml.Node {
+	if n.Kind != yaml.MappingNode || mapGet(n, "name") != nil {
+		return n
+	}
+	c := *n
+	c.Content = append([]*yaml.Node{{Kind: yaml.ScalarNode, Tag: "!!str", Value: "name"}, {Kind: yaml.ScalarNode, Tag: "!!str", Value: name}}, n.Content...)
+	return &c
 }
 
 // asList returns a single value as list.
@@ -408,12 +586,15 @@ func checkStyleValue(n *yaml.Node) error {
 // StyleSpecs returns the styles and types defined by the component
 // (without parameter substitution), for measuring element specifications
 // before the instantiation.
-func (d *Component) StyleSpecs() (styles, types map[string]*Element) {
+func (d *Component) StyleSpecs() (styles, types, classes map[string]*Element) {
 	if s := mapGet(d.body, "styles"); s != nil {
 		_ = s.Decode(&styles)
 	}
 	if t := mapGet(d.body, "types"); t != nil {
 		_ = t.Decode(&types)
 	}
-	return styles, types
+	if c := mapGet(d.body, "classes"); c != nil {
+		_ = c.Decode(&classes)
+	}
+	return styles, types, classes
 }

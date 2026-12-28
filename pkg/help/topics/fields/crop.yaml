@@ -3,6 +3,8 @@ type: Crop
 fields:
     - name: adjustAnchors
       doc: 'makes the visible part the outline of the element (default): anchors, the clipping of lines, the size and the labels refer to it; false keeps those of the uncropped element.'
+    - name: blur
+      doc: 'draws the region (with Invert the rest) blurred instead of cutting: the radius of the blur; the anchors stay those of the element. With Transparency the blurred part is also transparent.'
     - name: border
       doc: draws the edge of the region with this stroke.
     - name: corners

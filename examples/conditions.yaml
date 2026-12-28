@@ -1,0 +1,17 @@
+# Conditional elements: if with then and else (each a list of elements or
+# an element); vars of the conditional element are visible in both
+# branches, the elements become part of the enclosing list
+background: white
+vars: {mode: light, n: 3}
+elements:
+  - {name: a, type: box, text: start}
+  - if: "${mode == 'dark'}"
+    vars: {c: navy}
+    then:
+      - {name: b, type: circle, fill: "${c}", at: a.e + (60;0), text: {value: dark, color: white}}
+    else:
+      - {name: b, type: circle, fill: gold, at: a.e + (60;0), text: light}
+      - {type: text, text: "(else)", at: b.s + (0;-14)}
+  - {type: arrow, from: a.*, to: b.*}
+  - if: "${n > 2}"
+    then: {type: star, at: b.e + (50;0), radius: 20, fill: crimson}

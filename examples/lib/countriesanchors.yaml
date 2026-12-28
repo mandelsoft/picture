@@ -1,0 +1,21 @@
+# Library countries: the anchors of a country (red: the compass anchors of
+# the outline and c, blue: label, a point inside the country, and capital)
+include: [{name: countries, ref: countries}]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: "1 white"}
+  tag: {type: text, text: {size: 10, color: crimson}}
+elements:
+  - {name: x, type: countries:france, params: {size: 220}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(12, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: tag, text: c, at: x.c + (9;-6)}
+  - {type: circle, radius: 3, fill: royalblue, stroke: "1 white", at: x.label}
+  - {type: text, text: {value: label, size: 10, color: royalblue, bold: true}, at: x.label + (0;10)}
+  - {type: circle, radius: 3, fill: royalblue, stroke: "1 white", at: x.capital}
+  - {type: text, text: {value: capital, size: 10, color: royalblue, bold: true}, at: x.capital + (0;10)}

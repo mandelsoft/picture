@@ -15,6 +15,10 @@ entries:
     - text: 'the radius of the rounded corners of `rect` (relative: of the smaller side)'
       section: Crop
       anchor: crop
+    - text: corners of the frame, see Corners
+      section: Corners
+      anchor: corners
+      more: 'Vertices of polygonal shapes (and inner points of lines) can be cut off or rounded. `size` is the distance from the vertex along the adjacent edges:'
     - text: cut or rounded corners at the `via` points
       section: Line
       anchor: line

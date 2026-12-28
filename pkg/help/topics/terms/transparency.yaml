@@ -4,3 +4,6 @@ entries:
     - text: 'instead of cutting: the transparency of the region (with `invert` of the rest), `100%` removes it, `70%` keeps it 30% visible; the anchors stay those of the element'
       section: Crop
       anchor: crop
+    - text: 'blur: instead of cutting: the region (with `invert` the rest) is drawn blurred, the radius of the blur (a length, relative: of the smaller side); with `transparency` also transparent; the anchors stay those of the element, see Blur'
+      section: Blur
+      anchor: blur

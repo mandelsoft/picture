@@ -1,5 +1,6 @@
 <idea-plugin>
     <extensions defaultExtensionNs="com.intellij">
         <externalAnnotator language="yaml" implementationClass="org.mandelsoft.picture.ide.PictureErrorAnnotator"/>
+        <lang.documentationProvider language="yaml" order="first" implementationClass="org.mandelsoft.picture.ide.PictureDocumentationProvider"/>
     </extensions>
 </idea-plugin>

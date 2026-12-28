@@ -1,0 +1,29 @@
+# Components between two points: a component with ends is placed with
+# from and to. Its instances are built with the distance and the direction
+# of the points (lineLength, lineAngle; lineSet is true) and placed with
+# the anchor ends.from on from; with orient (default) they are turned so
+# that ends.to points to to, else the component points it there itself.
+background: white
+components:
+  # drawn along the x axis from (0;0) to (lineLength;0), turned by orient
+  zipper:
+    ends: {from: start, to: end}
+    anchors: {start: (0;0), end: "(${lineLength};0)"}
+    elements:
+      - {type: line, from: (0;0), to: "(${lineLength};0)", stroke: "6 silver"}
+      - repeat: {var: i, count: "${floor(lineLength / 8)}"}
+        elements:
+          - {type: box, size: [4, 10], at: "(${4 + i * 8};0)", fill: dimgray, stroke: none}
+  # not turned: the component uses lineAngle itself
+  pointer:
+    ends: {from: c, to: tip, orient: false}
+    anchors: {c: (0;0), tip: "(0;0) + ${lineLength}@${lineAngle}"}
+    elements:
+      - {type: circle, radius: 14, at: (0;0), fill: gold, text: "${str(round(lineLength))}"}
+      - {type: arrow, from: "(0;0) + 14@${lineAngle}", to: "(0;0) + ${lineLength}@${lineAngle}"}
+elements:
+  - {name: a, type: box, text: a}
+  - {name: b, type: box, text: b, at: a + (220;-60)}
+  - {type: zipper, from: a.*, to: b.*}
+  - {type: pointer, from: a + (0;-110), to: a.s}
+  - {type: pointer, from: b + (-60;-90), to: b.s}

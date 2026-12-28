@@ -4,6 +4,9 @@ entries:
     - text: the font size
       section: Lengths
       anchor: lengths
+    - text: 'distance of the frame from the elements, a length or a pair `[x, y]` (`%`: of the width and height of the content) · 10'
+      section: Group
+      anchor: group
     - text: 'text: the text; `side`: `center` (default: the path through the middle of the text), `above`, `below`, `left` or `right`, `position` and `gap` as for texts of lines; `padding`: the room around the text in the band (default 15% of the font size)'
       section: Curved text
       anchor: curved-text

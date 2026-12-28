@@ -14,6 +14,8 @@
       <li>The caret in the description, or in an included description, highlights the elements
           of its line.</li>
       <li>A click on an error goes to its line; the errors are also marked in the text.</li>
+      <li>Help for the words of descriptions (element types, fields, functions, values) with
+          Ctrl+Q (Quick Documentation) and on hover, with a link to the online help.</li>
       <li>PIC files are highlighted (comments, strings, templates, numbers, keywords,
           element types, attributes and names).</li>
     </ul>
@@ -27,11 +29,12 @@
     <depends optional="true" config-file="picture-json.xml">com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <fileType name="Picture PIC" implementationClass="org.mandelsoft.picture.ide.PicFileType" fieldName="INSTANCE" extensions="pic"/>
+        <fileType name="Picture PIC" language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.PicFileType" fieldName="INSTANCE" extensions="pic"/>
         <lang.parserDefinition language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicParserDefinition"/>
         <lang.syntaxHighlighterFactory language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicSyntaxHighlighterFactory"/>
         <lang.commenter language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicCommenter"/>
         <lang.braceMatcher language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.pic.PicBraceMatcher"/>
+        <lang.documentationProvider language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.PictureDocumentationProvider"/>
         <externalAnnotator language="PicturePIC" implementationClass="org.mandelsoft.picture.ide.PictureErrorAnnotator"/>
         <fileIconProvider implementation="org.mandelsoft.picture.ide.PictureIconProvider"/>
         <fileEditorProvider implementation="org.mandelsoft.picture.ide.PictureEditorProvider"/>

@@ -4,6 +4,6 @@ entries:
     - text: 'closes the line chain (from the last point back to `from`): a closed line is filled with `fill`'
       section: Line
       anchor: line
-    - text: 'group: ordering context: `open` or `closed` · open, closed with `opacity`/`shadow`/`glow`'
+    - text: 'group: ordering context: `open` or `closed` · open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow`'
       section: Group
       anchor: group

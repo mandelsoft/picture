@@ -3,6 +3,7 @@ package renderer
 import (
 	"fmt"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -36,24 +37,29 @@ const (
 // system; center, rot and scale map it into the coordinate system of the
 // scope. Lines are described directly in scope coordinates.
 type node struct {
-	fixedCompass    bool // compass anchors in the directions of the scope
-	upright         bool // drawn with the orientation relative to the canvas
-	keepSize        bool // drawn with the size relative to the canvas
+	fixedCompass    bool   // compass anchors in the directions of the scope
+	defAnchor       string // instances: the default anchor of the component
+	upright         bool   // drawn with the orientation relative to the canvas
+	keepSize        bool   // drawn with the size relative to the canvas
 	built, building bool
 	// outward is set for groups whose elements refer to elements outside of
 	// the group: such groups are positioned by their content.
-	outward string
-	field   string                // field currently evaluated (for errors)
-	def     string                // component name of instances
-	defPos  spec.Pos              // position of the component
-	exports map[string]expr.Value // exported values of instances
-	idx     int
-	scope   *scope
-	el      *spec.Element
-	styles  *spec.Styles // style scope of the element and its content
-	name    string
-	typ     string
-	kind    kind
+	outward     string
+	field       string                // field currently evaluated (for errors)
+	def         string                // component name of instances
+	outlineName string                // instances: the element giving the outline
+	anchorsOf   string                // instances: the element offering further named anchors
+	private     map[string]bool       // instances: the private elements of the component
+	endsAt      *endsPlacement        // instances placed with from and to
+	defPos      spec.Pos              // position of the component
+	exports     map[string]expr.Value // exported values of instances
+	idx         int
+	scope       *scope
+	el          *spec.Element
+	styles      *spec.Styles // style scope of the element and its content
+	name        string
+	typ         string
+	kind        kind
 
 	w, h    float64
 	lc      geom.Vec   // local center (origin, except for instances)
@@ -146,7 +152,13 @@ type node struct {
 	// arranged describes the elements of align and table elements
 	arranged *arrangement
 	open     bool // elements are ordered in the enclosing context
-	anchors  map[string]*spec.Point
+	// framed: a group with fill or stroke, its outline is a frame drawn
+	// below its elements
+	framed  bool
+	anchors map[string]*spec.Point
+	// fixed are named anchors given as fixed points (paths: points of
+	// their path data, transformed like the path)
+	fixed map[string]geom.Vec
 }
 
 // path returns the qualified name of the node.
@@ -212,6 +224,148 @@ func dims(el *spec.Element, dw, dh float64) (float64, float64) {
 	return w, h
 }
 
+// fitLabel returns the default size of a shape (dw x dh) grown so that its
+// label fits inside with a margin (autosize, like PIC): only the sides not
+// given (width, height, size, radius) grow, a box with a wrapped label only
+// in its height; not with fit: false, for a label outside, along the
+// outline or rotated, or an element as label. form is the outline: rect, square, circle, ellipse or diamond.
+//
+// form poly: a convex polygon, the vertices for a size w x h by verts.
+func (n *node) fitLabel(dw, dh float64, form string, verts ...func(w, h float64) []geom.Vec) (float64, float64, error) {
+	el := n.el
+	t := el.Text
+	if t == nil || t.Value == "" || t.Element != nil ||
+		(t.Along != nil && *t.Along) || (t.Follow != nil && *t.Follow) || strings.EqualFold(el.Fit, "false") ||
+		n.scope == nil || n.scope.l == nil {
+		return dw, dh, nil
+	}
+	switch strings.ToLower(t.Position) {
+	case "", "c", "center", "middle":
+	default:
+		return dw, dh, nil
+	}
+	fixedW := el.Width != nil || el.Size != nil || el.Radius != nil
+	fixedH := el.Height != nil || el.Size != nil || el.Radius != nil
+	if t.Wrap != nil && (form != "rect" || fixedH) {
+		// a wrapped text: only a box grows, in its height
+		return dw, dh, nil
+	}
+	var avail []float64
+	if t.Wrap != nil {
+		aw, _ := dims(el, dw, dh)
+		avail = []float64{aw}
+	}
+	b, err := n.scope.l.layoutText(t, false, n.styles, avail...)
+	if err != nil {
+		return 0, 0, fmt.Errorf("%s: %w", n, err)
+	}
+	// the text with a margin to the outline: the padding of the text (in
+	// the text box already), else half the font size
+	m := 0.5 * b.fs.size
+	if t.Padding != nil {
+		m = 0
+	}
+	cw := (b.bw + 2*m) * b.fs.sx
+	ch := (b.bh + 2*m) * b.fs.sy
+	if t.Scale != nil {
+		cw *= t.Scale.W
+		ch *= t.Scale.H
+	}
+	if t.Rotate != nil {
+		// a rotated label: the box around the rotated text
+		a := t.Rotate.Degrees() * math.Pi / 180
+		c, s := math.Abs(math.Cos(a)), math.Abs(math.Sin(a))
+		cw, ch = c*cw+s*ch, s*cw+c*ch
+	}
+	w, h := dw, dh
+	switch form {
+	case "rect":
+		h = math.Max(dh, ch)
+		if t.Wrap == nil {
+			w = math.Max(dw, cw)
+		}
+	case "square":
+		d := math.Max(dw, math.Max(cw, ch))
+		return d, d, nil
+	case "circle":
+		d := math.Max(dw, math.Hypot(cw, ch))
+		return d, d, nil
+	case "poly":
+		// the corners of the text box in the polygon: the free sides
+		// scaled until they fit
+		aw, ah := dims(el, dw, dh)
+		size := func(k float64) (float64, float64) {
+			w, h := aw, ah
+			if !fixedW {
+				w = dw * k
+			}
+			if !fixedH {
+				h = dh * k
+			}
+			return w, h
+		}
+		fits := func(k float64) bool {
+			w, h := size(k)
+			// the label is placed at the centroid (the visual center)
+			vs := verts[0](w, h)
+			return boxInConvex(vs, geom.Centroid(vs), cw/2, ch/2)
+		}
+		if (fixedW && fixedH) || fits(1) {
+			return dw, dh, nil
+		}
+		hi := 2.0
+		for !fits(hi) {
+			if hi > 64 {
+				return dw, dh, nil // no size fits (a fixed side too small)
+			}
+			hi *= 2
+		}
+		lo := hi / 2
+		for i := 0; i < 40; i++ {
+			k := (lo + hi) / 2
+			if fits(k) {
+				hi = k
+			} else {
+				lo = k
+			}
+		}
+		w, h := size(hi)
+		if fixedW {
+			w = dw
+		}
+		if fixedH {
+			h = dh
+		}
+		return w, h, nil
+	case "ellipse", "diamond":
+		// the corners of the text box on the outline: x/a + y/b <= 1
+		// (diamond) or (x/a)² + (y/b)² <= 1 (ellipse)
+		other := func(c, fixed, oc float64) float64 {
+			if c >= fixed {
+				return oc * 2
+			}
+			if form == "diamond" {
+				return oc / (1 - c/fixed)
+			}
+			return oc / math.Sqrt(1-(c/fixed)*(c/fixed))
+		}
+		k := math.Sqrt2
+		if form == "diamond" {
+			k = 2
+		}
+		switch {
+		case fixedW && !fixedH && el.Width != nil:
+			h = math.Max(dh, other(cw, el.Width.Value, ch))
+		case fixedH && !fixedW && el.Height != nil:
+			w = math.Max(dw, other(ch, el.Height.Value, cw))
+		default:
+			// both free: grown in the ratio of the text box
+			w, h = math.Max(dw, k*cw), math.Max(dh, k*ch)
+		}
+	}
+	return w, h, nil
+}
+
 func diameter(el *spec.Element, def float64) float64 {
 	switch {
 	case el.Radius != nil:
@@ -252,6 +406,9 @@ func (n *node) build() error {
 		return err
 	}
 	if n.kind != lineKind {
+		if err := n.applyWave(); err != nil {
+			return err
+		}
 		// lines are deformed when their points are known
 		if err := n.applyWarp(); err != nil {
 			return err
@@ -363,8 +520,11 @@ func (n *node) buildShape() error {
 	if !arranged && el.Gap != nil && el.Around == nil && el.From == nil && el.To == nil && n.typ != "line" && n.typ != "arrow" && n.typ != "connector" {
 		return fmt.Errorf("%s: gap is only possible with around, for lines, shapes between two points and for align and table", n)
 	}
-	if n.typ != "group" && !arranged && (el.Elements != nil || len(el.Anchors) > 0 || el.Flow != "" || el.FlowGap != nil) {
-		return fmt.Errorf("%s: elements, anchors, flow and flowGap are only possible for groups (type group)", n)
+	if n.typ != "group" && n.typ != "path" && !arranged && len(el.Anchors) > 0 {
+		return fmt.Errorf("%s: anchors are only possible for groups and paths (paths: points of their path data)", n)
+	}
+	if n.typ != "group" && !isBoolean(n.typ) && !arranged && (el.Elements != nil || el.Flow != "" || el.FlowGap != nil) {
+		return fmt.Errorf("%s: elements, flow and flowGap are only possible for groups, unions, cuts and intersections", n)
 	}
 	if (el.Spots != nil || el.Thickness != nil) && (el.From == nil || el.To == nil) {
 		return fmt.Errorf("%s: spots and thickness are only possible for shapes with from and to", n)
@@ -383,10 +543,18 @@ func (n *node) buildShape() error {
 		n.outline = &geom.Path{}
 		return nil
 	case "rect", "rectangle", "box":
-		n.w, n.h = dims(el, 80, 50)
+		dw, dh, err := n.fitLabel(80, 50, "rect")
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		n.verts = rectVerts(n.w, n.h)
 	case "square":
-		d := diameter(el, 50)
+		dw, _, err := n.fitLabel(50, 50, "square")
+		if err != nil {
+			return err
+		}
+		d := diameter(el, dw)
 		n.w, n.h = d, d
 		n.verts = rectVerts(d, d)
 	case "text":
@@ -398,18 +566,40 @@ func (n *node) buildShape() error {
 		n.w, n.h = dims(el, w, h)
 		n.verts = rectVerts(n.w, n.h)
 	case "circle":
-		d := diameter(el, 50)
+		dw, _, err := n.fitLabel(50, 50, "circle")
+		if err != nil {
+			return err
+		}
+		d := diameter(el, dw)
 		n.w, n.h = d, d
 		ellipse = true
 	case "ellipse", "oval":
-		n.w, n.h = dims(el, 80, 50)
+		dw, dh, err := n.fitLabel(80, 50, "ellipse")
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		ellipse = true
 	case "triangle":
-		n.w, n.h = dims(el, 60, 50)
 		apex := f(el.Apex, 0.5)
+		dw, dh, err := n.fitLabel(60, 50, "poly", func(w, h float64) []geom.Vec {
+			return []geom.Vec{{X: -w/2 + apex*w, Y: -h / 2}, {X: w / 2, Y: h / 2}, {X: -w / 2, Y: h / 2}}
+		})
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		n.verts = []geom.Vec{{-n.w/2 + apex*n.w, -n.h / 2}, {n.w / 2, n.h / 2}, {-n.w / 2, n.h / 2}}
 	case "trapezoid":
-		n.w, n.h = dims(el, 80, 50)
+		dw, dh, err := n.fitLabel(80, 50, "poly", func(w, h float64) []geom.Vec {
+			top := spec.LengthOf(el.TopWidth, 0.6*w, w)
+			bottom := spec.LengthOf(el.BottomWidth, w, w)
+			return []geom.Vec{{X: -top / 2, Y: -h / 2}, {X: top / 2, Y: -h / 2}, {X: bottom / 2, Y: h / 2}, {X: -bottom / 2, Y: h / 2}}
+		})
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		top := spec.LengthOf(el.TopWidth, 0.6*n.w, n.w)
 		bottom := spec.LengthOf(el.BottomWidth, n.w, n.w)
 		if top < 0 || bottom < 0 || top > n.w+1e-9 || bottom > n.w+1e-9 || top+bottom <= 0 {
@@ -423,7 +613,11 @@ func (n *node) buildShape() error {
 			n.verts = n.verts[:3]
 		}
 	case "diamond", "rhombus":
-		n.w, n.h = dims(el, 60, 60)
+		dw, dh, err := n.fitLabel(60, 60, "diamond")
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		n.verts = []geom.Vec{{0, -n.h / 2}, {n.w / 2, 0}, {0, n.h / 2}, {-n.w / 2, 0}}
 	case "polygon", "ngon", "pentagon", "hexagon", "octagon":
 		if len(el.Points) > 0 {
@@ -442,7 +636,13 @@ func (n *node) buildShape() error {
 		if sides < 3 {
 			return fmt.Errorf("%s: a polygon needs at least 3 sides", n)
 		}
-		n.w, n.h = dims(el, 60, 60)
+		dw, dh, err := n.fitLabel(60, 60, "poly", func(w, h float64) []geom.Vec {
+			return regularVerts(sides, w, h, spec.AngleOf(el.StartAngle, 90))
+		})
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		n.verts = regularVerts(sides, n.w, n.h, spec.AngleOf(el.StartAngle, 90))
 	case "star":
 		sides := 5
@@ -452,8 +652,15 @@ func (n *node) buildShape() error {
 		if sides < 2 {
 			return fmt.Errorf("%s: a star needs at least 2 points", n)
 		}
-		n.w, n.h = dims(el, 60, 60)
 		inner := f(el.Inner, 0.5)
+		// the label in the polygon of the inner corners
+		dw, dh, err := n.fitLabel(60, 60, "poly", func(w, h float64) []geom.Vec {
+			return regularVerts(sides, w*inner, h*inner, spec.AngleOf(el.StartAngle, 90)-180/float64(sides))
+		})
+		if err != nil {
+			return err
+		}
+		n.w, n.h = dims(el, dw, dh)
 		outer := regularVerts(sides, n.w, n.h, spec.AngleOf(el.StartAngle, 90))
 		in := regularVerts(sides, n.w*inner, n.h*inner, spec.AngleOf(el.StartAngle, 90)-180/float64(sides))
 		for i := range outer {
@@ -482,6 +689,8 @@ func (n *node) buildShape() error {
 		}
 	case "group":
 		return n.buildGroup()
+	case "union", "cut", "intersection":
+		return n.buildUnion()
 	case "align", "table":
 		return n.buildArranged()
 	case "tree":
@@ -632,16 +841,71 @@ func (n *node) border(dir geom.Vec) geom.Vec {
 }
 
 // localAnchor returns an anchor of a shape or instance in local coordinates.
+// gradientAnchor returns an anchor of the element in its coordinates,
+// optionally with an offset: ne, @30, c + (10;-5).
+func (n *node) gradientAnchor(s string) (geom.Vec, error) {
+	s = strings.TrimSpace(s)
+	name, off := s, geom.Vec{}
+	if m := gradientAnchorRE.FindStringSubmatch(s); m != nil {
+		name = m[1]
+		x, err1 := strconv.ParseFloat(m[3], 64)
+		y, err2 := strconv.ParseFloat(m[4], 64)
+		if err1 != nil || err2 != nil {
+			return geom.Vec{}, fmt.Errorf("gradient: invalid offset in %q", s)
+		}
+		// the offset in the directions of the picture (y up)
+		off = geom.Vec{X: x, Y: -y}
+		if m[2] == "-" {
+			off = off.Mul(-1)
+		}
+	}
+	p, err := n.localAnchor(name)
+	if err != nil {
+		return geom.Vec{}, fmt.Errorf("gradient: %w", err)
+	}
+	return p.Add(off), nil
+}
+
+var gradientAnchorRE = regexp.MustCompile(`^(@-?[0-9.]+|[^+\-\s(]+)\s*([+-])\s*\(\s*(-?[0-9.]+)\s*;\s*(-?[0-9.]+)\s*\)$`)
+
 func (n *node) localAnchor(a string) (geom.Vec, error) {
 	a = strings.TrimSpace(a)
 	if n.kind == pointKind {
 		return geom.Vec{}, nil
+	}
+	if p, ok := n.fixed[a]; ok {
+		return p, nil
 	}
 	if p, ok := n.anchors[a]; ok {
 		return n.inner.eval(p, nil)
 	}
 	if p, ok, err := n.originalAnchor(a); ok {
 		return p, err
+	}
+	if rest, mode, ok := compassMode(a); ok {
+		// rot.<anchor>, fix.<anchor>, abs.<anchor>: the compass anchors
+		// rotated with the element, in the directions of the scope or in
+		// those of the whole picture, whatever compass says
+		saved, rot := n.fixedCompass, n.rot
+		n.fixedCompass = mode != "rot"
+		if mode == "abs" && n.scope != nil {
+			// the rotation of the element in the picture
+			n.rot += n.scope.xform().Rot
+		}
+		defer func() { n.fixedCompass, n.rot = saved, rot }()
+		return n.localAnchor(rest)
+	}
+	if n.anchorsOf != "" && !strings.EqualFold(a, "origin") {
+		// all anchors of the element given by anchorsOf
+		m, x, err := n.anchorsElement()
+		if err != nil {
+			return geom.Vec{}, err
+		}
+		p, err := m.localAnchor(a)
+		if err != nil {
+			return p, fmt.Errorf("%s: unknown anchor %q", n, a)
+		}
+		return x.Apply(p), nil
 	}
 	a = strings.ToLower(a)
 	switch {
@@ -666,6 +930,20 @@ func (n *node) localAnchor(a string) (geom.Vec, error) {
 		return n.extreme(d), nil
 	}
 	if d, ok := compass[a]; ok {
+		if n.outlineName != "" && n.outline != nil {
+			// an instance with an own outline: the compass anchors of the
+			// outline (from its middle, scaled by its box)
+			ob := pathBox(n.outline.Flat)
+			oc := ob.Min.Lerp(ob.Max, 0.5)
+			dir := geom.Vec{X: d.X * ob.Width() / 2, Y: d.Y * ob.Height() / 2}
+			if dir.IsZero() {
+				return oc, nil
+			}
+			if t, ok := geom.RayHit(oc, dir, n.outline.Flat, true); ok {
+				return oc.Add(dir.Mul(t)), nil
+			}
+			return oc, nil
+		}
 		return n.border(geom.Vec{X: d.X * n.w / 2, Y: d.Y * n.h / 2}), nil
 	}
 	if strings.HasPrefix(a, "v") {
@@ -682,6 +960,24 @@ func (n *node) localAnchor(a string) (geom.Vec, error) {
 		}
 	}
 	return geom.Vec{}, fmt.Errorf("%s: unknown anchor %q", n, a)
+}
+
+// compassMode splits the prefix rot., fix. or abs. off an anchor name: the
+// anchor with the compass anchors rotated with the element (rot), in the
+// directions of the scope (fix) or in those of the picture (abs).
+func compassMode(a string) (string, string, bool) {
+	l := strings.ToLower(a)
+	for _, m := range []string{"rot", "fix", "abs"} {
+		if strings.HasPrefix(l, m+".") {
+			return a[len(m)+1:], m, true
+		}
+	}
+	return a, "", false
+}
+
+// isCompassMode tells whether a name is the prefix rot or fix of an anchor.
+func isCompassMode(c string) bool {
+	return strings.EqualFold(c, "rot") || strings.EqualFold(c, "fix") || strings.EqualFold(c, "abs")
 }
 
 // anchor returns an anchor in scope coordinates.
@@ -758,6 +1054,10 @@ func (n *node) centroid() geom.Vec {
 		return n.lc
 	}
 	c := geom.Centroid(n.outline.Flat)
+	if parts, _ := n.outline.Parts(); len(parts) > 1 {
+		// several loops (holes): the centroid of the area
+		c = geom.CentroidOf(parts)
+	}
 	// symmetric shapes with curved corners: deviations caused by the
 	// flattening of the outline are no visual offset
 	if c.Dist(n.lc) < 1e-4*math.Max(n.w, n.h) {
@@ -863,6 +1163,15 @@ func (s *scope) scalesTexts() bool {
 func (n *node) checkFields() error {
 	el := n.el
 	smooth := el.Smooth != nil && *el.Smooth
+	if el.Flash != nil && n.kind != lineKind {
+		return fmt.Errorf("%s: flash is only possible for lines", n)
+	}
+	if el.Magnify != nil && n.kind != shapeKind {
+		return fmt.Errorf("%s: magnify is only possible for shapes (a lens has one outline)", n)
+	}
+	if el.Padding != nil && n.kind != instKind {
+		return fmt.Errorf("%s: padding is only possible for groups and scopes with fill or stroke (the distance of the frame)", n)
+	}
 	switch {
 	case n.kind == lineKind:
 		switch {
@@ -891,4 +1200,29 @@ func (n *node) checkFields() error {
 		}
 	}
 	return nil
+}
+
+// boxInConvex reports whether the box of the half extents hx, hy around c
+// lies in the convex polygon verts.
+func boxInConvex(verts []geom.Vec, c geom.Vec, hx, hy float64) bool {
+	n := len(verts)
+	if n < 3 {
+		return false
+	}
+	area := 0.0
+	for i := range verts {
+		a, b := verts[i], verts[(i+1)%n]
+		area += a.X*b.Y - b.X*a.Y
+	}
+	for _, d := range []geom.Vec{{X: -hx, Y: -hy}, {X: hx, Y: -hy}, {X: hx, Y: hy}, {X: -hx, Y: hy}} {
+		c := c.Add(d)
+		for i := range verts {
+			a, b := verts[i], verts[(i+1)%n]
+			cr := (b.X-a.X)*(c.Y-a.Y) - (b.Y-a.Y)*(c.X-a.X)
+			if cr*area < -1e-9 {
+				return false
+			}
+		}
+	}
+	return true
 }

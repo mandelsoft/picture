@@ -212,6 +212,7 @@ func (r *renderer) context(s *scope) error {
 		return err
 	}
 	for _, it := range items {
+		r.lensScene(s, it)
 		if it.label {
 			if err := r.labels(it.n); err != nil {
 				return err
@@ -223,4 +224,18 @@ func (r *renderer) context(s *scope) error {
 		}
 	}
 	return nil
+}
+
+// lensScene puts the picture drawn so far into a group shown by the lenses
+// of a top level item (they show the picture below them).
+func (r *renderer) lensScene(s *scope, it *item) {
+	if s != r.l.root || it.label || !it.n.hasLens() {
+		return
+	}
+	r.scenes++
+	r.sceneID = fmt.Sprintf("pic-scene-%d", r.scenes)
+	body := r.body.String()
+	r.body.Reset()
+	fmt.Fprintf(&r.body, `<g id="%s">`+"\n%s%s</g>\n", r.sceneID, r.bgRect, body)
+	r.bgRect = ""
 }

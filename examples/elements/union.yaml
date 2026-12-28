@@ -1,0 +1,35 @@
+# Union: the outlines of the elements are joined to one shape, filled and
+# stroked once (no inner edges); of instances the elements besides their
+# outline are drawn above it (the creases of the cloud).
+include: [cloud]
+background: white
+elements:
+  - name: u
+    type: union
+    fill: lightyellow
+    stroke: "2 darkgoldenrod"
+    shadow: true
+    text: ellipse + triangle
+    elements:
+      - {type: ellipse, size: [150, 70]}
+      - {type: line, from: (-10;-30), via: [(-40;-80)], to: (20;-30), closed: true}
+  - name: v
+    type: union
+    at: u + (220;0)
+    fill: lavender
+    stroke: "1.5 slateblue"
+    caption: cloud + triangle
+    elements:
+      - {type: cloud, params: {shape: classic, w: 140, h: 85}}
+      - {type: line, from: (-20;-35), via: [(-50;-90)], to: (30;-35), closed: true}
+  - name: w
+    type: union
+    at: v + (210;0)
+    fill: honeydew
+    stroke: "2 seagreen"
+    caption: boxes + circle
+    elements:
+      - {type: box, size: [80, 40]}
+      - {type: box, size: [40, 80]}
+      - {type: circle, radius: 18, at: (40;40)}
+  - {type: arrow, from: w.e + (70;-40), to: w.*}

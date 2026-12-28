@@ -2,12 +2,16 @@
 # Flash lines (route: flash, also lightning): each segment of the line as
 # a zigzag like a lightning; bend gives the amplitude (a number or a
 # percentage of the length of the segment, default 15%). Flash lines can
-# have line ends, be block arrows and branch.
+# have line ends, be block arrows and branch. flash: true (or an amplitude)
+# turns any routed line into a single lightning bolt, also an arc; width
+# gives the distance of its corners along the line.
 background: white
 
 type node: box 60x30 fill: aliceblue stroke: "1 steelblue"
+type note: text text: {size: 10, color: gray}
 
-a: node "A"
+note "route: flash (each segment)" at (180,45)
+a: node "A" at (0,0)
 b: node "B" at a.c + (180,-60)
 arrow from a.* to b.* flash stroke: "1.5 darkorange"
 c: node "C" at a.c + (0,-140)
@@ -17,3 +21,18 @@ e: node "E" at a.c + (340,0)
 f: node "F" at e.c + (-70,-120)
 g: node "G" at e.c + (70,-120)
 arrow from e.* to ["f.*", "g.*"] flash bend: 8
+# flash: one lightning bolt along a routed line, also an arc or a curve
+h: node "H" at c.c + (0,-130)
+note "flash: true (one bolt along the line)" at h.c + (180,45)
+i: node "I" at h.c + (180,0)
+arrow from h.* to i.* route: "arc" bend: -35% flash: true stroke: "2 crimson"
+j: node "J" at i.c + (160,0)
+arrow from i.s via j.s + (-40,-40) to j.s curved flash: 8 stroke: "2 purple"
+# the distance of the corners along the line: default 5%, wider ones
+k: node "K" at h.c + (0,-130)
+l: node "L" at k.c + (180,0)
+x1: arrow from k.* to l.* flash: true stroke: "2 seagreen"
+note "flash: true" at x1.c + (0,-26)
+m: node "M" at l.c + (160,0)
+x2: arrow from l.* to m.* flash: {amplitude: 15%, width: 25%} stroke: "2 seagreen"
+note "{amplitude: 15%, width: 25%}" at x2.c + (0,-26)

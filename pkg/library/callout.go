@@ -42,7 +42,7 @@ func (i *CalloutInstance) H(v any) *CalloutInstance {
 	return i
 }
 
-// Tail sets the position of the tail as fraction of the width from the left (default 0.3).
+// Tail sets the without dir: position of the tail as fraction of the width from the left (default 0.3).
 func (i *CalloutInstance) Tail(v any) *CalloutInstance {
 	i.Param("tail", v)
 	return i
@@ -54,9 +54,21 @@ func (i *CalloutInstance) Length(v any) *CalloutInstance {
 	return i
 }
 
-// Lean sets the horizontal offset of the tip of the tail (default -10).
+// Lean sets the without dir: horizontal offset of the tip of the tail (default -10).
 func (i *CalloutInstance) Lean(v any) *CalloutInstance {
 	i.Param("lean", v)
+	return i
+}
+
+// Dir sets the direction from the tip to the bubble in degrees (0: right, 90: up); empty: tail at the bottom.
+func (i *CalloutInstance) Dir(v any) *CalloutInstance {
+	i.Param("dir", v)
+	return i
+}
+
+// Base sets the half width of the tail at the bubble (default 8).
+func (i *CalloutInstance) Base(v any) *CalloutInstance {
+	i.Param("base", v)
 	return i
 }
 
@@ -73,5 +85,23 @@ func (i *CalloutInstance) Look(v any) *CalloutInstance {
 		v = s.Name()
 	}
 	i.Param("look", v)
+	return i
+}
+
+// Shape sets the the bubble: rect (rounded rectangle), oval or cloud (default rect).
+func (i *CalloutInstance) Shape(v any) *CalloutInstance {
+	i.Param("shape", v)
+	return i
+}
+
+// Body sets the an own element as bubble (instead of shape): its outline joined with the tail, drawn with the look.
+func (i *CalloutInstance) Body(v any) *CalloutInstance {
+	i.Param("body", v)
+	return i
+}
+
+// Thought sets the the tail of a thought bubble: three circles (default false).
+func (i *CalloutInstance) Thought(v any) *CalloutInstance {
+	i.Param("thought", v)
 	return i
 }

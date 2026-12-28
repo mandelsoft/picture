@@ -1,0 +1,31 @@
+# Blur gradients: like fades, with radii as stops: linear (in a direction),
+# centered, radial (inside out or outside in), with several stops, along a
+# line and across its stroke
+background: white
+gap: 30
+types:
+  pic: {type: box, size: [130, 90], fill: {pattern: grid, color: steelblue, background: aliceblue, scale: 2}, stroke: "1.5 navy", text: {value: "Sharp & blurred", bold: true, size: 15, color: navy}}
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {name: a, type: pic, blur: {radius: 8, type: linear}}
+  - {name: b, type: pic, blur: {radius: 8, type: linear, angle: 90}}
+  - {name: c, type: pic, blur: {radius: 8, centered: true}}
+  - {name: d, type: pic, blur: [8, 0, 8]}
+  - {name: e, type: pic, blur: {radius: 8, type: radial}, at: a.c + (0;-140)}
+  - {name: f, type: pic, blur: {stops: [8, 0], type: radial}}
+  - {name: g, type: pic, blur: {stops: ["0", "0 60%", "10"], type: radial}}
+  - {name: h, type: pic, blur: ["0", "3 30%", "10"]}
+  - {name: l1, type: arrow, from: e.c + (-60;-120), to: e.c + (200;-120), via: [e.c + (70;-160)], route: curved,
+     stroke: {width: 8, color: crimson}, blur: {radius: 6, type: along}}
+  - {name: l2, type: line, from: g.c + (-60;-120), to: g.c + (190;-120),
+     stroke: {width: 22, color: darkorange, cap: round}, blur: {radius: 8, type: across}}
+  - {type: cap, text: "linear (radius: 8)", at: a.s + (0;-12)}
+  - {type: cap, text: "angle: 90", at: b.s + (0;-12)}
+  - {type: cap, text: "centered: true", at: c.s + (0;-12)}
+  - {type: cap, text: "[8, 0, 8]", at: d.s + (0;-12)}
+  - {type: cap, text: "radial", at: e.s + (0;-12)}
+  - {type: cap, text: "radial, stops: [8, 0]", at: f.s + (0;-12)}
+  - {type: cap, text: "radial, sharp inside 60%", at: g.s + (0;-12)}
+  - {type: cap, text: "[0, 3 30%, 10]", at: h.s + (0;-12)}
+  - {type: cap, text: "along a line", at: e.c + (70;-190)}
+  - {type: cap, text: "across the stroke", at: g.c + (65;-150)}

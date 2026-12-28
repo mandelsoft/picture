@@ -8,6 +8,6 @@ entries:
     - text: ✓ · the fraction · error · error
       section: Expressions
       anchor: value-types
-    - text: 'group: ordering context: `open` or `closed` · open, closed with `opacity`/`shadow`/`glow`'
+    - text: 'group: ordering context: `open` or `closed` · open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow`'
       section: Group
       anchor: group

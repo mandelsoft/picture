@@ -132,3 +132,32 @@ var _ = Describe("open edges of sectors", func() {
 		Expect(renderError("elements:\n  - {type: circle, sector: {from: 0, to: 360, inner: 0.5}, openEdges: [arc]}\n")).To(MatchError(ContainSubstring("not possible for full sectors")))
 	})
 })
+
+var _ = Describe("flash lines", func() {
+	It("draws a routed line as a lightning bolt with two corners", func() {
+		l := layoutOf("elements:\n  - {name: a, type: line, from: (0;0), to: (100;0), flash: true}\n  - {name: b, type: line, from: (0;0), to: (100;0), route: arc, flash: 10}\n")
+		a := l.root.byName["a"]
+		// forward beyond the middle on one side, back to the other side
+		var maxY, minY float64
+		for _, p := range a.pts {
+			maxY, minY = math.Max(maxY, p.Y), math.Min(minY, p.Y)
+		}
+		Expect(maxY - minY).To(BeNumerically("~", 18, 1e-6))
+		Expect(a.pts[0]).To(Equal(geom.Vec{}))
+		Expect(a.pts[len(a.pts)-1].X).To(BeNumerically("~", 100, 1e-9))
+		Expect(len(l.root.byName["b"].pts)).To(BeNumerically(">", 4))
+		// the corners closer together
+		c := layoutOf("elements:\n  - {name: c, type: line, from: (0;0), to: (100;0), flash: {amplitude: 10, width: 4%}}\n").root.byName["c"]
+		var xs []float64
+		for _, p := range c.pts {
+			if math.Abs(math.Abs(p.Y)-10) < 1e-9 {
+				xs = append(xs, p.X)
+			}
+		}
+		Expect(xs).To(HaveLen(2))
+		Expect(xs[0] - xs[1]).To(BeNumerically("~", 4, 1e-9))
+		Expect(renderError("elements:\n  - {type: line, from: (0;0), to: (100;0), flash: {width: 120%}}\n")).To(MatchError(ContainSubstring("width must be between")))
+		Expect(renderError("elements:\n  - {type: box, flash: true}\n")).To(MatchError(ContainSubstring("flash is only possible for lines")))
+		Expect(renderError("elements:\n  - {type: line, from: (0;0), to: (100;0), route: flash, flash: true}\n")).To(MatchError(ContainSubstring("not possible for flash routes")))
+	})
+})

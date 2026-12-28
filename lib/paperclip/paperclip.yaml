@@ -1,0 +1,89 @@
+# paperclip: a paper clip clamped to an element: the element sits in the
+# clip, between its outer loop (in front) and its inner loop (behind).
+#
+#   include: [paperclip]
+#   elements:
+#     - {name: p, type: rect, size: [120, 160], fill: white}
+#     - {type: paperclip, params: {target: p}, at: p.n + (30;0)}
+#     - {type: paperclip, params: {target: p, flip: true}, at: p.e + (0;-40), rotate: -90}
+#
+# The origin of the instances is the point where the clip passes the edge
+# of the element: at: p.n + (30;0) clamps it at the top edge, rotate turns
+# it (rotate: -90 at the right edge). As with a real clip the bend joining
+# both loops and the ends of the wire are outside of the element; the inner
+# loop behind the element is hidden by it, except where it is outside.
+components:
+  paperclip:
+    description: a paper clip clamped to an element
+    params:
+      target: {type: elementref, default: ~, description: the element the clip is clamped to}
+      size: {type: length, default: 64, description: length of the clip}
+      shape: {type: string, default: pointed, description: "the ends of the loops: pointed or round"}
+      flip: {type: bool, default: false, description: "the inner loop in front and the outer loop behind the element"}
+      color: {type: color, default: "#8C9399", description: color of the wire}
+      width: {type: length, default: "${size * 0.0375}", description: "thickness of the wire (default 3.75% of size: 2.4 at 64)"}
+    functions:
+      # the clip in units of a clip of length 100: u along it from the outer
+      # end (the bend, outside of the element) to the tip, v across it; the
+      # edge of the element at u = E
+      E(): 38
+      k(): size / 100
+      p(u, v): "format('%g %g', v * k(), (E() - u) * k())"
+      a(r): "format('A %g %g 0 0 1', r * k(), r * k())"
+      rnd(): shape == 'round'
+      # the outer loop: from the end of the wire to the bend
+      outer(): >-
+        format('M %s L %s ', p(6, 16), p(rnd() ? 84 : 90, 16)) +
+        (rnd() ? format('%s %s ', a(16), p(84, -16)) : format('L %s L %s ', p(100, 0), p(90, -16))) +
+        format('L %s ', p(4, -16))
+      # the bend joining both loops
+      bend(): "format('M %s %s %s L %s %s %s ', p(4, -16), a(4), p(0, -12), p(0, 6), a(4), p(4, 10))"
+      # the inner loop: from the bend to the other end of the wire
+      inner(): >-
+        format('M %s L %s ', p(4, 10), p(rnd() ? 66.5 : 70, 10)) +
+        (rnd() ? format('%s %s ', a(9.5), p(66.5, -9)) : format('L %s L %s ', p(76, 0.5), p(64, -9))) +
+        format('L %s ', p(14, -9))
+      # the part in front of the element: its loop, the bend and the other
+      # loop down to the edge of the element (where it goes behind it), so
+      # no end of the front lies on the visible wire
+      front(): >-
+        flip ? format('M %s L %s ', p(E(), -16), p(4, -16)) + bend() + inner()
+        : outer() + bend() + format('M %s L %s ', p(4, 10), p(E(), 10))
+      wire(): outer() + bend() + inner()
+      # the centers of the bounds of the parts (a path is placed by them)
+      c(u, v): "format('(%g;%g)', v * k(), (E() - u) * k())"
+      cfront(): "flip ? c(38, -3) : c(50, 0)"
+      # the end of the front at the edge of the element is cut off there (a
+      # hole below the edge, relative to the center of the front), so its cap
+      # does not lie on the element
+      hv(): "flip ? -16 : 10"
+      hx(d): "(hv() + d - (flip ? -3 : 0)) * k()"
+      hy(d): "((flip ? 38 : 50) - E() - d) * k()"
+      hole(): "[format('(%g;%g)', hx(-3), hy(0)), format('(%g;%g)', hx(3), hy(0)), format('(%g;%g)', hx(3), hy(5)), format('(%g;%g)', hx(-3), hy(5))]"
+    styles:
+      wireDark:
+        fill: none
+        stroke: {width: "${width}", color: "${darken(color, 0.35)}", cap: round, join: round}
+      wireLight:
+        fill: none
+        stroke: {width: "${width * 0.45}", color: "${lighten(color, 0.55)}", cap: round, join: round}
+    outline: box
+    # instances are placed with the point where the clip passes the edge
+    anchor: clamp
+    private: [box, back, front]
+    anchors:
+      # where the clip passes the edge of the element, the outer end (the
+      # bend), the tip of the outer loop and the tip of the inner loop
+      clamp: (0;0)
+      end: "(0;${E() * k()})"
+      tip: "(0;${(E() - 100) * k()})"
+      innerTip: "(${0.5 * k()};${(E() - 76) * k()})"
+    elements:
+      # the frame of the clip (invisible)
+      - {name: box, type: box, size: ["${32 * k()}", "${100 * k()}"], at: "(0;${(E() - 50) * k()})", fill: none, stroke: none}
+      # the whole wire behind the element
+      - {class: wire, name: back, type: path, path: "${wire()}", at: "${c(50, 0)}", anchor: origin, below: target, style: wireDark}
+      - {class: [wire, highlight], type: path, path: "${wire()}", at: "${c(50, 0)}", anchor: origin, below: target, style: wireLight}
+      # the loop in front of it
+      - {class: wire, name: front, type: path, path: "${front()}", at: "${cfront()}", anchor: origin, above: target, crop: {points: "${hole()}", invert: true, adjustAnchors: false}, style: wireDark}
+      - {class: [wire, highlight], type: path, path: "${front()}", at: "${cfront()}", anchor: origin, above: front, crop: {points: "${hole()}", invert: true, adjustAnchors: false}, style: wireLight}

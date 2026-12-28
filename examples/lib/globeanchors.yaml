@@ -1,0 +1,30 @@
+# Library component globe: the anchors of an instance (red: the compass
+# anchors on the outline and c; blue: the middles of the continents, on the
+# horizon if they are on the far side; orange: some of the countries)
+include: [globe]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+  conts: [europe, africa, asia, namerica, samerica, australia, antarctica]
+  lands: [germany, unitedKingdom, spain, egypt, nigeria, turkey, brazil, kenya]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: "1 white"}
+  tag: {type: text, text: {size: 10, color: crimson}}
+  omark: {type: circle, radius: 3, fill: royalblue, stroke: "1 white"}
+  otag: {type: text, text: {size: 10, color: white, bold: true}, fill: "#1b4f8acc", stroke: none, corners: {size: 3, style: round}}
+elements:
+  - {name: x, type: globe, params: {size: 280}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(14, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: tag, text: c, at: x.c + (8;-6)}
+  - repeat: {var: c, values: "${conts}"}
+    elements:
+      - {type: omark, at: "x.${c}"}
+      - {type: otag, text: "${c}", at: "x.${c} + (0;-13)"}
+  - repeat: {var: c, values: "${lands}"}
+    elements:
+      - {type: circle, radius: 2.5, fill: darkorange, stroke: "1 white", at: "x.${c}"}
+      - {type: text, text: {value: "${c}", size: 8, color: white, bold: true}, at: "x.${c} + (0;9)"}

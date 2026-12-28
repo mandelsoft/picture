@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="609.71" height="150" viewBox="-89.155 -63 609.71 150">
+<defs>
+<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-123.155" y="-97" width="677.71" height="218" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dx="6" dy="6" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="pic-clip-2"><path d="M -310 -290 L 310 -290 L 310 290 L -310 290 L -310 -290 Z M 30 0 A 30 30 0 0 0 -30 0 A 30 30 0 0 0 30 0 Z" transform="translate(200 0)" clip-rule="evenodd"/></clipPath>
+<mask id="pic-mask-3" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="white"/><path d="M 30 0 A 30 30 0 0 0 -30 0 A 30 30 0 0 0 30 0 Z" transform="translate(400 0)" fill="black" fill-opacity="0.7"/></mask>
+</defs>
+<rect x="-89.155" y="-63" width="609.71" height="150" fill="#f4f6fa"/>
+<g id="a" filter="url(#pic-shadow-1)">
+<path d="M -70 -50 L 70 -50 L 70 50 L -70 50 Z M 29.971 1.309 L 30 0 L 29.971 -1.309 L 29.886 -2.615 L 29.743 -3.916 L 29.544 -5.209 L 29.289 -6.493 L 28.978 -7.765 L 28.612 -9.021 L 28.191 -10.261 L 27.716 -11.481 L 27.189 -12.679 L 26.61 -13.852 L 25.981 -15 L 25.302 -16.119 L 24.575 -17.207 L 23.801 -18.263 L 22.981 -19.284 L 22.118 -20.268 L 21.213 -21.213 L 20.268 -22.118 L 19.284 -22.981 L 18.263 -23.801 L 17.207 -24.575 L 16.119 -25.302 L 15 -25.981 L 13.852 -26.61 L 12.679 -27.189 L 11.481 -27.716 L 10.261 -28.191 L 9.021 -28.612 L 7.765 -28.978 L 6.493 -29.289 L 5.209 -29.544 L 3.916 -29.743 L 2.615 -29.886 L 1.309 -29.971 L 0 -30 L -1.309 -29.971 L -2.615 -29.886 L -3.916 -29.743 L -5.209 -29.544 L -6.493 -29.289 L -7.765 -28.978 L -9.021 -28.612 L -10.261 -28.191 L -11.481 -27.716 L -12.679 -27.189 L -13.852 -26.61 L -15 -25.981 L -16.119 -25.302 L -17.207 -24.575 L -18.263 -23.801 L -19.284 -22.981 L -20.268 -22.118 L -21.213 -21.213 L -22.118 -20.268 L -22.981 -19.284 L -23.801 -18.263 L -24.575 -17.207 L -25.302 -16.119 L -25.981 -15 L -26.61 -13.852 L -27.189 -12.679 L -27.716 -11.481 L -28.191 -10.261 L -28.612 -9.021 L -28.978 -7.765 L -29.289 -6.493 L -29.544 -5.209 L -29.743 -3.916 L -29.886 -2.615 L -29.971 -1.309 L -30 0 L -29.971 1.309 L -29.886 2.615 L -29.743 3.916 L -29.544 5.209 L -29.289 6.493 L -28.978 7.765 L -28.612 9.021 L -28.191 10.261 L -27.716 11.481 L -27.189 12.679 L -26.61 13.852 L -25.981 15 L -25.302 16.119 L -24.575 17.207 L -23.801 18.263 L -22.981 19.284 L -22.118 20.268 L -21.213 21.213 L -20.268 22.118 L -19.284 22.981 L -18.263 23.801 L -17.207 24.575 L -16.119 25.302 L -15 25.981 L -13.852 26.61 L -12.679 27.189 L -11.481 27.716 L -10.261 28.191 L -9.021 28.612 L -7.765 28.978 L -6.493 29.289 L -5.209 29.544 L -3.916 29.743 L -2.615 29.886 L -1.309 29.971 L 0 30 L 1.309 29.971 L 2.615 29.886 L 3.916 29.743 L 5.209 29.544 L 6.493 29.289 L 7.765 28.978 L 9.021 28.612 L 10.261 28.191 L 11.481 27.716 L 12.679 27.189 L 13.852 26.61 L 15 25.981 L 16.119 25.302 L 17.207 24.575 L 18.263 23.801 L 19.284 22.981 L 20.268 22.118 L 21.213 21.213 L 22.118 20.268 L 22.981 19.284 L 23.801 18.263 L 24.575 17.207 L 25.302 16.119 L 25.981 15 L 26.61 13.852 L 27.189 12.679 L 27.716 11.481 L 28.191 10.261 L 28.612 9.021 L 28.978 7.765 L 29.289 6.493 L 29.544 5.209 L 29.743 3.916 L 29.886 2.615 Z" fill="#b0c4de" stroke="#4682b4" stroke-width="2"/>
+</g>
+<g id="b">
+<g clip-path="url(#pic-clip-2)">
+<g filter="url(#pic-shadow-1)">
+<path d="M -70 -50 L 70 -50 L 70 50 L -70 50 L -70 -50 Z" transform="translate(200 0)" fill="#b0c4de" stroke="#4682b4" stroke-width="2"/>
+</g>
+</g>
+</g>
+<g id="c">
+<g mask="url(#pic-mask-3)">
+<g filter="url(#pic-shadow-1)">
+<path d="M -70 -50 L 70 -50 L 70 50 L -70 50 L -70 -50 Z" transform="translate(400 0)" fill="#b0c4de" stroke="#4682b4" stroke-width="2"/>
+</g>
+</g>
+</g>
+<g>
+<g transform="translate(0 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">cut: shadow and stroke at the hole</tspan></text></g>
+</g>
+<g>
+<g transform="translate(200 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">crop invert: no shadow at the hole</tspan></text></g>
+</g>
+<g>
+<g transform="translate(400 68)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">crop transparency 70%: no shadow at the region</tspan></text></g>
+</g>
+</svg>

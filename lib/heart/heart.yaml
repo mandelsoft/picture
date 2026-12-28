@@ -9,19 +9,27 @@
 components:
   heart:
     description: a heart with a text
+    # autosize: the room of the label in the size
+    fit: {width: w, height: h, area: [62%, 45%]}
     params:
       label: {type: any, default: "", description: "the label: a text or an element"}
       w: {type: length, default: 80, description: width}
       h: {type: length, default: 72, description: height}
       look: {type: style, default: [], description: "style of the heart (fill, stroke, text, ...), overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
     styles:
       heartLook:
         fill: {gradient: {type: radial, center: [0.4, 0.6], stops: [pink, crimson]}}
         stroke: {width: 1.5, color: darkred, join: round}
         text: {color: white, bold: true}
+      heartFlat:
+        fill: crimson
+        stroke: {width: 1.5, color: darkred, join: round}
+        text: {color: white, bold: true}
     outline: shape
     elements:
       - name: shape
+        class: heart
         type: path
         at: (0;0)
         anchor: c
@@ -34,7 +42,7 @@ components:
           - [A, 26, 26, 0, 0, 1, 44.5, -1]
           - [C, 34.5, -18.3, 10, -30, 0, -40]
           - Z
-        style: [heartLook, "${look}"]
+        style: ["${flat ? 'heartFlat' : 'heartLook'}", "${look}"]
         text:
           value: "${type(label) == 'mapping' ? '' : label}"
           element: "${type(label) == 'mapping' ? label : null}"

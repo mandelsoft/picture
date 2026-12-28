@@ -10,3 +10,6 @@ entries:
     - text: 'pull: list of pulls: `at` (a point of the element: an anchor `ne`, `s`, `v2`, `@30`, …, a point expression `c + (30;0)` or an anchor of a part `d.c`), `by` (the vector `[x, y]`, y up) and `radius` (a length, `%` of the distance of the farthest point: the points within it follow, the less the farther they are; default the distance of the farthest point of the outline: the whole shape follows, only that point stays)'
       section: Distorted shapes
       anchor: distorted-shapes
+    - text: 'center: center of radial and conic gradients: fractions of the box from its lower left corner (`[0.2, 0.3]`: left, below the middle) or an anchor of the element, optionally with an offset (`ne`, `@30`, `v1`, `c + (10;-5)`) · `[0.5, 0.5]`'
+      section: Gradient geometry
+      anchor: gradient-geometry

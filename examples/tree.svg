@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="989.176" height="322.1" viewBox="-324.088 -161.05 989.176 322.1">
 <defs>
-<linearGradient id="pic-grad-1" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#b0c4de"/><stop offset="0.5" stop-color="#f0f8ff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="20" y2="0"><stop offset="0" stop-color="#b0c4de"/><stop offset="0.5" stop-color="#f0f8ff"/><stop offset="1" stop-color="#b0c4de"/></linearGradient>
 </defs>
 <rect x="-324.088" y="-161.05" width="989.176" height="322.1" fill="#ffffff"/>
 <g id="org.node_1">
@@ -59,10 +59,10 @@
 <path d="M -30 -15 L 30 -15 A 5 5 0 0 1 35 -10 L 35 10 A 5 5 0 0 1 30 15 L -30 15 A 5 5 0 0 1 -35 10 L -35 -10 A 5 5 0 0 1 -30 -15 Z" transform="translate(226.412 124.75)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
 <g transform="translate(226.412 124.75)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">C11</tspan></text></g>
 </g>
-<g id="org.node_11.head">
+<g id="org.node_11.head" class="head">
 <path d="M 5.76 0 A 5.76 5.76 0 1 1 -5.76 0 A 5.76 5.76 0 1 1 5.76 0 Z" transform="translate(297.75 104.21)" fill="#000000" stroke="none"/>
 </g>
-<g id="org.node_11.body">
+<g id="org.node_11.body" class="body">
 <path d="M -8.64 -1.758 L 0 -9.491 L 8.64 -1.758 M 0 -9.96 L 0 1.758 M -8.64 9.96 L 0 1.758 L 8.64 9.96" transform="translate(297.75 120.53)" fill="none" stroke="#000000" stroke-width="4.08" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(297.75 136.65)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="7.2">owner</tspan></text></g>
 </g>
@@ -122,11 +122,11 @@
 <path d="M -30 -15 L 30 -15 A 5 5 0 0 1 35 -10 L 35 10 A 5 5 0 0 1 30 15 L -30 15 A 5 5 0 0 1 -35 10 L -35 -10 A 5 5 0 0 1 -30 -15 Z" transform="translate(619.588 -5.125)" fill="#f0f8ff" stroke="#4682b4" stroke-width="1"/>
 <g transform="translate(619.588 -5.125)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">y1</tspan></text></g>
 </g>
-<g>
+<g class="body">
 <path d="M -20 -17.6 L -20 17.6 C -20 18.925 -11.046 20 0 20 C 11.046 20 20 18.925 20 17.6 L 20 -17.6 C 20 -18.925 11.046 -20 0 -20 C -11.046 -20 -20 -18.925 -20 -17.6 Z" transform="translate(619.588 39.875)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
 <g transform="translate(619.588 42.275)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">y2</tspan></text></g>
 </g>
-<g>
+<g class="top">
 <path d="M 20 0 A 20 2.4 0 1 1 -20 0 A 20 2.4 0 1 1 20 0 Z" transform="translate(619.588 22.275)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5"/>
 </g>
 <g>

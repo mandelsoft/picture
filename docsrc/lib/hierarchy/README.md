@@ -61,6 +61,15 @@ See also: [tree]({{tree}}), [exports]({{exports}}),
 {{include}{../../../examples/lib/hierarchy.yaml}}
 ```
 
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the node `n` and the children `c0`, `c1`, … (of subtrees: `c0.n`) (blue):
+
+<p align="center"><img src="../../examples/lib/hierarchyanchors.png" alt="hierarchy anchors"></p>
+
+```yaml
+{{include}{../../../examples/lib/hierarchyanchors.yaml}}
+```
+
 ## Go
 
 Package [pkg/library](../../pkg/library/hierarchy.go) offers the component for

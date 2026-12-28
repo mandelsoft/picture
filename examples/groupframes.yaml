@@ -1,0 +1,30 @@
+# Frames of groups and scopes: with fill or stroke a group (or scope) has
+# a frame around its elements, padding away from them (default 10), with
+# corners, shadow and label; the frame is its outline: lines end at it.
+background: white
+gap: 40
+elements:
+  - type: group
+    name: g
+    fill: aliceblue
+    stroke: "1.5 steelblue"
+    corners: {size: 10, style: round}
+    shadow: true
+    text: {value: group, position: n, anchor: s, gap: 4, bold: true, color: steelblue}
+    elements:
+      - {name: a, type: box, text: a}
+      - {name: b, type: circle, text: b}
+  - type: scope
+    name: s
+    fill: lightyellow
+    stroke: {width: 1, dash: [4, 3], color: darkgoldenrod}
+    padding: [24, 8]
+    text: {value: "scope s", position: n, anchor: s, gap: 4, bold: true, color: darkgoldenrod}
+    styles:
+      node: {fill: gold}
+    elements:
+      - {type: box, style: node, text: inside}
+  - {name: x, type: circle, radius: 16, text: x, at: g + (0;-110)}
+  - {type: arrow, from: x.*, to: g.*}
+  - {type: arrow, from: x.*, to: s.*}
+  - {type: group, at: s + (0;-110), elements: [{type: box, text: "no frame"}]}

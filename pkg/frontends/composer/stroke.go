@@ -53,5 +53,9 @@ func (s *StrokeSpec) Scale(f any) *StrokeSpec { return s.set(FieldScale, f) }
 // Rotate rotates the pattern or bitmap (an angle).
 func (s *StrokeSpec) Rotate(a any) *StrokeSpec { return s.set(FieldRotate, a) }
 
+// Wave makes the edge or the line wavy: true or a map with form,
+// amplitude, length, heights, spacing, seed and sketch.
+func (s *StrokeSpec) Wave(v any) *StrokeSpec { return s.set(FieldWave, v) }
+
 // Tile sets an element pattern.
 func (s *StrokeSpec) Tile(t *TileSpec) *StrokeSpec { return s.set(FieldTile, t) }

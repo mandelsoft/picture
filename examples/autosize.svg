@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="963.341" height="447.414" viewBox="-58.397 -52.5 963.341 447.414">
+<defs>
+<linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="-40"><stop offset="0" stop-color="#f0f8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<radialGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" gradientTransform="matrix(54.101 0 0 60.909 -10.82 -18.273)" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.5" stop-color="#ffd700"/><stop offset="1" stop-color="#ffa500"/></radialGradient>
+<linearGradient id="pic-grad-3" gradientUnits="userSpaceOnUse" x1="-23.669" y1="0" x2="23.669" y2="0"><stop offset="0" stop-color="#696969"/><stop offset="0.5" stop-color="#c0c0c0"/><stop offset="1" stop-color="#808080"/></linearGradient>
+</defs>
+<g id="a">
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">x</tspan></text></g>
+</g>
+<g id="b">
+<path d="M -54.024 -25 L 54.024 -25 L 54.024 25 L -54.024 25 L -54.024 -25 Z" transform="translate(124.024 0)" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g transform="translate(124.024 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a rather long label</tspan></text></g>
+</g>
+<g id="c">
+<path d="M -40 -42 L 40 -42 L 40 42 L -40 42 L -40 -42 Z" transform="translate(248.048 0)" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g transform="translate(248.048 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-28.8">five</tspan><tspan x="0" y="-14.4">lines</tspan><tspan x="0" y="0">of text</tspan><tspan x="0" y="14.4">in a</tspan><tspan x="0" y="28.8">box</tspan></text></g>
+</g>
+<g id="d">
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(358.048 0)" fill="#ffe4e1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(358.048 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">not fitted (fit: false)</tspan></text></g>
+</g>
+<g id="e">
+<path d="M 34.005 0 A 34.005 34.005 0 1 1 -34.005 0 A 34.005 34.005 0 1 1 34.005 0 Z" transform="translate(462.053 0)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(462.053 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">in a circle</tspan></text></g>
+</g>
+<g id="f">
+<path d="M 64.607 0 A 64.607 25 0 1 1 -64.607 0 A 64.607 25 0 1 1 64.607 0 Z" transform="translate(590.664 0)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(590.664 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">an ellipse label</tspan></text></g>
+</g>
+<g id="g">
+<path d="M 0 -30 L 54.024 0 L 0 30 L -54.024 0 L 0 -30 Z" transform="translate(739.295 0)" fill="#fffacd" stroke="#000000" stroke-width="1"/>
+<g transform="translate(739.295 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">decide?</tspan></text></g>
+</g>
+<g id="h">
+<path d="M -35 -34.8 L 35 -34.8 L 35 34.8 L -35 34.8 L -35 -34.8 Z" transform="translate(858.319 0)" fill="#e6e6fa" stroke="#000000" stroke-width="1"/>
+<g transform="translate(858.319 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="-21.6">a fixed</tspan><tspan x="0" y="-7.2">width box</tspan><tspan x="0" y="7.2">grows in</tspan><tspan x="0" y="21.6">height</tspan></text></g>
+</g>
+<g>
+<g transform="translate(0 37)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">default size</tspan></text></g>
+</g>
+<g>
+<g transform="translate(124.024 37)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">wider</tspan></text></g>
+</g>
+<g>
+<g transform="translate(248.048 54)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">higher</tspan></text></g>
+</g>
+<g>
+<g transform="translate(358.048 37)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">fit: false</tspan></text></g>
+</g>
+<g>
+<g transform="translate(462.053 46.005)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">circle</tspan></text></g>
+</g>
+<g>
+<g transform="translate(590.664 37)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">ellipse</tspan></text></g>
+</g>
+<g>
+<g transform="translate(739.295 42)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">diamond</tspan></text></g>
+</g>
+<g>
+<g transform="translate(858.319 46.8)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">width: 70, wrap</tspan></text></g>
+</g>
+<g id="i">
+<path d="M 0 -48.248 L 57.897 48.248 L -57.897 48.248 L 0 -48.248 Z" transform="translate(10 133.917)" fill="#f5fffa" stroke="#000000" stroke-width="1"/>
+<g transform="translate(10 150)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a triangle</tspan></text></g>
+</g>
+<g id="j">
+<path d="M 0 -55.841 L 48.36 -27.921 L 48.36 27.921 L 0 55.841 L -48.36 27.921 L -48.36 -27.921 L 0 -55.841 Z" transform="translate(128.949 133.917)" fill="#f5fffa" stroke="#000000" stroke-width="1"/>
+<g transform="translate(128.949 133.917)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g id="k">
+<path d="M 0 -36.482 L 25.796 -25.796 L 36.482 0 L 25.796 25.796 L 0 36.482 L -25.796 25.796 L -36.482 0 L -25.796 -25.796 L 0 -36.482 Z" transform="translate(252.309 133.917)" fill="#ffe4e1" stroke="#000000" stroke-width="1"/>
+<g transform="translate(252.309 133.917)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">stop here</tspan></text></g>
+</g>
+<g id="l">
+<path d="M 0 -59.472 L 17.478 -24.057 L 56.561 -18.378 L 28.281 9.189 L 34.957 48.114 L 0 29.736 L -34.957 48.114 L -28.281 9.189 L -56.561 -18.378 L -17.478 -24.057 L 0 -59.472 Z" transform="translate(373.79 133.917)" fill="#ffffe0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(373.79 133.917)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a star</tspan></text></g>
+</g>
+<g id="m">
+<path d="M -39.854 -41.515 L 39.854 -41.515 L 66.424 41.515 L -66.424 41.515 L -39.854 -41.515 Z" transform="translate(511.498 130.458)" fill="#e6e6fa" stroke="#000000" stroke-width="1"/>
+<g transform="translate(511.498 133.917)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a trapezoid label</tspan></text></g>
+</g>
+<g id="o">
+<path d="M -45.356 -25 L 45.356 -25 L 45.356 25 L -45.356 25 L -45.356 -25 Z" transform="translate(659.637 130.458)" fill="#f0f8ff" stroke="#000000" stroke-width="1"/>
+<g transform="translate(659.637 130.458)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">padding: 14</tspan></text></g>
+</g>
+<g>
+<g transform="translate(10 194.165)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">triangle</tspan></text></g>
+</g>
+<g>
+<g transform="translate(128.949 201.759)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">hexagon</tspan></text></g>
+</g>
+<g>
+<g transform="translate(252.309 182.399)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">octagon</tspan></text></g>
+</g>
+<g>
+<g transform="translate(373.79 175.653)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">star</tspan></text></g>
+</g>
+<g>
+<g transform="translate(511.498 183.973)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">trapezoid</tspan></text></g>
+</g>
+<g>
+<g transform="translate(659.637 167.458)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a larger margin</tspan></text></g>
+</g>
+<g id="p.sheet" class="sheet">
+<path d="M -84.75 -30 L 70.75 -30 L 84.75 -16 L 84.75 30 L -84.75 30 Z" transform="translate(50 283.917)" fill="#ffffe0" stroke="#daa520" stroke-width="1.2" stroke-linejoin="round"/>
+<g transform="translate(49.221 284.164)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a note with a rather long label</tspan></text></g>
+</g>
+<g class="fold">
+<path d="M -7 -7 L -7 7 L 7 7 Z" transform="translate(127.75 260.917)" fill="#ffffe0" stroke="#daa520" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+<g class="fold">
+<path d="M -7 -7 L -7 7 L 7 7 Z" transform="translate(127.75 260.917)" fill="#000000" fill-opacity="0.12" stroke="none"/>
+</g>
+<g id="q.shape" class="cloud">
+<path d="M 59.185 26.734 C 69.524 27.844 79.427 22.201 83.887 12.657 C 88.346 3.113 86.392 -8.252 79.011 -15.693 C 71.631 -23.134 60.431 -25.03 51.075 -20.423 C 48.84 -27.309 42.725 -32.135 35.606 -32.632 C 28.487 -33.13 21.78 -29.199 18.638 -22.689 C 14.555 -33.413 4.256 -40.35 -7.054 -39.993 C -18.365 -39.636 -28.221 -32.063 -31.641 -21.103 C -35.22 -25.122 -40.721 -26.75 -45.864 -25.313 C -51.007 -23.876 -54.916 -19.618 -55.969 -14.304 C -64.146 -18.191 -73.846 -16.409 -80.167 -9.86 C -86.487 -3.31 -88.051 6.58 -84.067 14.812 C -80.083 23.043 -71.42 27.823 -62.456 26.734 C -45.918 35.624 -26.408 36.825 -8.934 30.03 C 11.964 44.458 39.73 43.115 59.185 26.734 Z" transform="translate(262.96 281.405)" fill="url(#pic-grad-1)" stroke="#4682b4" stroke-width="1.5" stroke-linejoin="round"/>
+<g transform="translate(264.75 283.917)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">the internet of things</tspan></text></g>
+</g>
+<g id="r.glass" class="glass">
+<path d="M -23.669 60.909 L -23.669 50.765 C -23.669 44.003 -33.813 38.931 -38.208 31.492 C -53.708 16.03 -58.36 -7.25 -49.994 -27.482 C -41.628 -47.714 -21.893 -60.909 0 -60.909 C 21.893 -60.909 41.628 -47.714 49.994 -27.482 C 58.36 -7.25 53.708 16.03 38.208 31.492 C 33.813 38.931 23.669 44.003 23.669 50.765 L 23.669 60.909 Z" transform="translate(439.134 283.476)" fill="url(#pic-grad-2)" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/>
+<g transform="translate(439.134 274.642)"><text font-family="sans-serif" font-size="12" fill="#5a3c00" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">a bright idea</tspan></text></g>
+</g>
+<g id="r.room">
+<path d="M 43.956 0 A 43.956 28.741 0 1 1 -43.956 0 A 43.956 28.741 0 1 1 43.956 0 Z" transform="translate(439.134 276.714)" fill="none" stroke="none"/>
+</g>
+<g id="r.socket" class="base">
+<path d="M -18.597 -16.061 L 18.597 -16.061 A 5.072 5.072 0 0 1 23.669 -10.989 L 23.669 10.989 A 5.072 5.072 0 0 1 18.597 16.061 L -18.597 16.061 A 5.072 5.072 0 0 1 -23.669 10.989 L -23.669 -10.989 A 5.072 5.072 0 0 1 -18.597 -16.061 Z" transform="translate(439.134 360.399)" fill="url(#pic-grad-3)" stroke="#444444" stroke-width="1"/>
+</g>
+<g class="base">
+<g transform="translate(439.134 300.382)"><path d="M -23.669 52.409 L 23.669 52.409" fill="none" stroke="#444444" stroke-width="1.353"/>
+</g>
+</g>
+<g class="base">
+<g transform="translate(439.134 300.382)"><path d="M -23.669 60.017 L 23.669 60.017" fill="none" stroke="#444444" stroke-width="1.353"/>
+</g>
+</g>
+<g class="base">
+<g transform="translate(439.134 300.382)"><path d="M -23.669 67.625 L 23.669 67.625" fill="none" stroke="#444444" stroke-width="1.353"/>
+</g>
+</g>
+<g class="base">
+<path d="M -5.072 -5.072 L 5.072 -5.072 A 5.072 5.072 0 0 1 10.144 0 A 5.072 5.072 0 0 1 5.072 5.072 L -5.072 5.072 A 5.072 5.072 0 0 1 -10.144 0 A 5.072 5.072 0 0 1 -5.072 -5.072 Z" transform="translate(439.134 379.842)" fill="#333333" stroke="none"/>
+</g>
+<g id="s.sheet" class="sheet">
+<path d="M -50 -30 L 36 -30 L 50 -16 L 50 30 L -50 30 Z" transform="translate(582.788 283.476)" fill="#ffffe0" stroke="#daa520" stroke-width="1.2" stroke-linejoin="round"/>
+<g transform="translate(582.035 283.897)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">short</tspan></text></g>
+</g>
+<g class="fold">
+<path d="M -7 -7 L -7 7 L 7 7 Z" transform="translate(625.788 260.476)" fill="#ffffe0" stroke="#daa520" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+<g class="fold">
+<path d="M -7 -7 L -7 7 L 7 7 Z" transform="translate(625.788 260.476)" fill="#000000" fill-opacity="0.12" stroke="none"/>
+</g>
+<g>
+<g transform="translate(50 325.917)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">note</tspan></text></g>
+</g>
+<g>
+<g transform="translate(262.96 328.459)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">cloud</tspan></text></g>
+</g>
+<g>
+<g transform="translate(582.788 325.476)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">note, short label</tspan></text></g>
+</g>
+<g id="t">
+<path d="M -40 -42.69 L 40 -42.69 L 40 42.69 L -40 42.69 L -40 -42.69 Z" transform="translate(702.788 283.476)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(702.788 283.476) rotate(-90)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">turned by 90°</tspan></text></g>
+</g>
+<g id="u">
+<path d="M 61.618 0 A 61.618 46.353 0 1 1 -61.618 0 A 61.618 46.353 0 1 1 61.618 0 Z" transform="translate(822.788 283.476)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<g transform="translate(822.788 283.476) rotate(-30)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">turned by 30°</tspan></text></g>
+</g>
+<g>
+<g transform="translate(702.788 338.166)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotate: 90</tspan></text></g>
+</g>
+<g>
+<g transform="translate(822.788 341.829)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotate: 30</tspan></text></g>
+</g>
+</svg>

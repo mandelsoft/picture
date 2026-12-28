@@ -7,7 +7,7 @@ import (
 // Container is a list of elements: the elements of the document, of a
 // group, an align element, a component, a repetition or a table row.
 type Container struct {
-	items []any // element, *repeat, string (expressions, cells), nil (empty cells)
+	items []any // element, *repeat, *Cond, string (expressions, cells), nil (empty cells)
 }
 
 func addElem[T Element](c *Container, e T) T {
@@ -114,6 +114,14 @@ func (c *Container) Repeat(s Spec) *Container {
 	return r.body
 }
 
+// If adds a conditional element: the elements of Then() if cond is true,
+// else those of Else().
+func (c *Container) If(cond Expr) *Cond {
+	r := &Cond{cond: cond}
+	c.items = append(c.items, r)
+	return r
+}
+
 // Append adds elements created with the New... functions (or taken from
 // another container).
 func (c *Container) Append(elems ...Element) *Container {
@@ -136,6 +144,12 @@ func (c *Container) node(cells bool) (*yaml.Node, error) {
 		switch it := it.(type) {
 		case Element:
 			n, err := it.base().yaml()
+			if err != nil {
+				return nil, err
+			}
+			seq.Content = append(seq.Content, n)
+		case *Cond:
+			n, err := it.node(cells)
 			if err != nil {
 				return nil, err
 			}

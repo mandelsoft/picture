@@ -25,6 +25,8 @@ fields:
       doc: ""
     - name: gap
       doc: is the distance of a caption from the element's bounding box (default 4), of a line text from the line (default 2) or of a label from its position, away from its anchor (default 0).
+    - name: gradient
+      doc: paints the text with a color gradient over its box (instead of Color).
     - name: inside
       doc: places a caption inside the bounding box of its element at its position (elements with around make room for it).
     - name: italic

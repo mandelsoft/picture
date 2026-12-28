@@ -4,6 +4,6 @@ entries:
     - text: '`tip` · the point of the head · ends at the hotspot'
       section: Arrow
       anchor: arrow
-    - text: 'group: ordering context: `open` or `closed` · open, closed with `opacity`/`shadow`/`glow`'
+    - text: 'group: ordering context: `open` or `closed` · open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow`'
       section: Group
       anchor: group

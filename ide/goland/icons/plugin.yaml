@@ -1,17 +1,6 @@
-# The icon of the plugin (META-INF/pluginIcon.svg, 40x40): the icon of picture.
+# The icon of the plugin (META-INF/pluginIcon.svg, 40x40): the icon of
+# picture, the library component pictureicon.
 margin: 4
-styles:
-  shape: {stroke: none, shadow: {dx: 0, dy: -1.5, blur: 1.5, opacity: 0.35}}
-types:
-  link: {type: line, stroke: "2.4 #9fb0c4", arrow: {start: {type: dot, width: 6, color: "#cfd8e3"}, end: {type: dot, width: 6, color: "#cfd8e3"}}}
+include: [pictureicon]
 elements:
-  - name: icon
-    elements:
-      - {name: tile, type: square, size: 100, corners: {size: 24, style: round}, at: 0;0, stroke: none,
-         fill: {gradient: {angle: 90, stops: ["#1b2533", "#34465c"]}}}
-      - {name: tr, style: shape, type: triangle, size: [34, 30], corners: {size: 3, style: round}, at: tile.c + (0;21), anchor: c, fill: gold}
-      - {name: ci, style: shape, type: circle, radius: 15, at: tile.c + (-23;-20), fill: tomato}
-      - {name: sq, style: shape, type: square, size: 28, corners: {size: 6, style: round}, at: tile.c + (23;-20), fill: "#4f9be0"}
-      - {type: link, from: tr.*, to: ci.*}
-      - {type: link, from: tr.*, to: sq.*}
-      - {type: link, from: ci.*, to: sq.*}
+  - {name: icon, type: pictureicon}

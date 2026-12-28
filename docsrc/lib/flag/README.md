@@ -32,6 +32,7 @@ elements:
 | `pole` | length | `160` | height of the pole (0: without pole) |
 | `poleColor` | color | `gray` | color of the pole (shaded) |
 | `look` | style | `[]` | a style for fill and stroke of the pole, overriding the default look |
+| `flat` | bool | `false` | a flat pole: plain colors, no gradients |
 
 
 | parameter of `stripes` | type | default | meaning |
@@ -39,6 +40,8 @@ elements:
 | `colors` | list | | the colors of the stripes (from top to bottom or left to right) |
 | `vertical` | bool | `false` | vertical stripes |
 | `w`, `h` | length | `90`, `60` | width and height |
+The parts have [classes]({{classes}}) to change them from outside with
+restyle (`restyle: {"~pole": {...}}`): `pole`, `knob`, `cloth` (of the flag), `stripe` (the stripes of a cloth of stripes).
 <!-- --- end doc --- -->
 
 See also: [warped shapes]({{warped-shapes}}), [include and library]({{include-and-library}}).
@@ -49,6 +52,15 @@ See also: [warped shapes]({{warped-shapes}}), [include and library]({{include-an
 {{include}{../../../examples/lib/flag.yaml}}
 ```
 
+The anchors of an instance: the compass anchors on the outline and `c`
+(red), the parts `pole`, `knob` and `cloth` (blue):
+
+<p align="center"><img src="../../examples/lib/flaganchors.png" alt="flag anchors"></p>
+
+```yaml
+{{include}{../../../examples/lib/flaganchors.yaml}}
+```
+
 ## Go
 
 Package [pkg/library](../../pkg/library/flag.go) offers the components for
@@ -57,7 +69,7 @@ the Go API ([composer](../../pkg/frontends/composer/README.md)), including
 
 - `library.Flag(d, name...)` adds a flag to the document `d`, `library.NewFlag(d, name...)`
   returns one for groups and components (`Append`); `*library.FlagInstance` has a
-  setter per parameter: `Cloth`, `W`, `Waves`, `Wave`, `Droop`, `Side`, `Back`, `Pole`, `PoleColor`, `Look`.
+  setter per parameter: `Cloth`, `W`, `Waves`, `Wave`, `Droop`, `Side`, `Back`, `Pole`, `PoleColor`, `Look`, `Flat`.
 - `library.Stripes(d, name...)` adds stripes (setters `Colors`, `Vertical`, `W`, `H`).
 
 All setters accept values and expressions (`composer.MustEval("w * 2")`), see

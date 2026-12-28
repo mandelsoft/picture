@@ -57,3 +57,9 @@ func (i *DatabaseInstance) Look(v any) *DatabaseInstance {
 	i.Param("look", v)
 	return i
 }
+
+// Flat sets the a flat shape: plain colors without gradients (default false).
+func (i *DatabaseInstance) Flat(v any) *DatabaseInstance {
+	i.Param("flat", v)
+	return i
+}

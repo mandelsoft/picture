@@ -1,0 +1,204 @@
+# scroll: a sheet of parchment rolled up at two ends, with a text, shaped
+# like the scroll shapes of presentation programs.
+#
+#   include: [scroll]
+#   elements:
+#     - {name: s, type: scroll, params: {label: "Charter"}}
+#     - {type: seal, at: s.roll2}
+#     - {type: scroll, params: {label: Wide, w: 220, h: 90, orient: horizontal}}
+#
+# orient selects where the rolls are: vertical (default: at the top and the
+# bottom, the sheet hangs down) or horizontal (left and right). roll is the
+# diameter of the rolls. roll1 and roll2 select whether the upper (left)
+# and the lower (right) roll lie above the sheet (in front of it, starting
+# at the side of the sheet, its end shows on the sheet) or below it (behind
+# the sheet, which rolls around its front, its end shows beyond the side);
+# default: above, below. side selects the end of the rolls that shows
+# (start: left or bottom, end: right or top). The anchors roll1 (upper or
+# left roll) and roll2 (lower or right roll) are the middles of the rolls,
+# for example for a seal; the element area is the visible part of the sheet
+# between the rolls (its anchors: s.area.nw, s.area.n, ...).
+#
+# The outline of the instances is the outline of sheet and rolls.
+components:
+  scroll:
+    description: a rolled sheet of parchment with a text
+    # autosize: the label fits into its box on the visible part of the sheet
+    fit: {width: w, height: h, labelOutline: body}
+    params:
+      label: {type: any, default: "", description: "the label: a text or an element"}
+      w: {type: length, default: 140, description: width}
+      h: {type: length, default: 170, description: height}
+      roll: {type: length, default: 24, description: diameter of the rolls}
+      side: {type: string, default: start, description: "the end of the rolls that shows: start (left of a vertical, bottom of a horizontal scroll) or end (right or top)"}
+      roll1: {type: string, default: above, description: "the upper (left) roll: above the sheet (in front of it, starting at the side of the sheet, its end shows on the sheet) or below it (behind the sheet, which rolls around its front, its end shows beyond the side)"}
+      roll2: {type: string, default: below, description: "the lower (right) roll: above or below the sheet"}
+      orient: {type: string, default: vertical, description: "where the rolls are: vertical (top and bottom) or horizontal (left and right)"}
+      look: {type: style, default: [], description: "style of the sheet (fill, stroke, text, ...), overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
+      rollLook: {type: style, default: [], description: "style of the rolls, overriding the default look of the rolls"}
+    functions:
+      hor(): "orient == 'horizontal' ? true : orient == 'vertical' ? false : error(format('scroll: unknown orient %q (use vertical or horizontal)', orient))"
+      # the size along the rolls (a) and across them (c), the radius r of the rolls
+      a(): "hor() ? h : w"
+      c(): "hor() ? w : h"
+      r(): clamp(roll / 2, 2, min(a() / 8, c() / 6))
+      m(): "side == 'end' ? -1 : side == 'start' ? 1 : error(format('scroll: unknown side %q (use start or end)', side))"
+      up(v, n): "v == 'above' ? true : v == 'below' ? false : error(format('scroll: unknown %s %q (use above or below)', n, v))"
+      up1(): up(roll1, 'roll1')
+      up2(): up(roll2, 'roll2')
+      # The drawing in the coordinates of the vertical scroll with the
+      # showing ends at the left: x along the rolls, y across them (up).
+      # y1, y2 are the axes of the rolls, L and R the sides of the sheet. A
+      # roll above the sheet reaches from L beyond R, a roll below it from
+      # beyond L to R (by its diameter; a roll above it by o).
+      y1(): c() / 2 - r()
+      y2(): -c() / 2 + r()
+      L(): "-a() / 2 + (up1() && up2() ? 0 : 2 * r())"
+      R(): "a() / 2 - (up1() || up2() ? o() : 0)"
+      # the overhang of a roll above the sheet beyond R
+      o(): 1.5 * r()
+      # a point, mirrored to the showing end and mapped to the orientation;
+      # px, py its coordinates; s(f) the sweep flag of an arc (1 clockwise)
+      p(x, y): "hor() ? format('%g %g', -y, m() * x) : format('%g %g', m() * x, y)"
+      px(x, y): "hor() ? -y : m() * x"
+      py(x, y): "hor() ? m() * x : y"
+      s(f): "m() > 0 ? f : 1 - f"
+      # the sweep flags at a roll (k = 1 upper, -1 lower roll)
+      f(k): "s(k > 0 ? 1 : 0)"
+      g(k): "s(k > 0 ? 0 : 1)"
+      # two tiny lines at the corners of the frame: the bounds of every path
+      # are those of the instance (placed with anchor origin at (0;0))
+      frame(): >-
+        format('M %s L %s M %s L %s ', p(-a() / 2, -c() / 2), p(-a() / 2 + 0.01, -c() / 2), p(a() / 2, c() / 2), p(a() / 2 - 0.01, c() / 2))
+      # the middle of a roll along it
+      mid(u): "u ? (L() + R() + o()) / 2 : (L() + R()) / 2 - r()"
+      # the middle of the bounds of the drawn roll (a roll above the sheet
+      # starts with its curl)
+      fmid(u): "u ? (L() + r() / 2 + R() + o()) / 2 : mid(false)"
+      # a roll above the sheet at the axis yc (k = 1 upper, -1 lower roll):
+      # the sheet runs over the outer side of its end at L and curls into it
+      # (the curl and the quarter of the end at the inner side belong to the
+      # roll, the rest of the end to the sheet)
+      frontFill(yc, k): >-
+        format('M %s L %s A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s Z ',
+        p(L() + r(), yc + k * r()), p(R() + o() - r(), yc + k * r()), r(), r(), f(k), p(R() + o() - r(), yc - k * r()),
+        p(L() + r(), yc - k * r()), r() / 2, r() / 2, f(k), p(L() + r(), yc), p(L() + 2 * r(), yc),
+        r(), r(), g(k), p(L() + r(), yc + k * r()))
+      # the end of the sheet at a roll above it, from L to R (k = 1) or back
+      frontSheet(yc, k): >-
+        k > 0 ?
+        format('A %g %g 0 0 %d %s A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s L %s ',
+        r(), r(), s(1), p(L() + r(), yc + r()), r(), r(), s(1), p(L() + 2 * r(), yc), p(L() + r(), yc),
+        r() / 2, r() / 2, s(0), p(L() + r(), yc - r()), p(R(), yc - r())) :
+        format('L %s A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s A %g %g 0 0 %d %s ',
+        p(L() + r(), yc + r()), r() / 2, r() / 2, s(0), p(L() + r(), yc), p(L() + 2 * r(), yc),
+        r(), r(), s(1), p(L() + r(), yc - r()), r(), r(), s(1), p(L(), yc))
+      frontEdges(yc, k): >-
+        format('M %s A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s L %s M %s A %g %g 0 0 %d %s M %s L %s M %s A %g %g 0 0 %d %s ',
+        p(L(), yc), r(), r(), f(k), p(L() + r(), yc + k * r()), p(R() + o() - r(), yc + k * r()),
+        r(), r(), f(k), p(R() + o() - r(), yc - k * r()), p(L() + r(), yc - k * r()),
+        p(L() + r(), yc + k * r()), r(), r(), f(k), p(L() + r(), yc - k * r()),
+        p(L() + r(), yc), p(L() + 2 * r(), yc),
+        p(L() + r(), yc - k * r()), r() / 2, r() / 2, f(k), p(L() + r(), yc))
+      # a roll below the sheet at the axis yc: behind the sheet, its end
+      # beyond L, the sheet runs around its outer side
+      backFill(yc): >-
+        format('M %s L %s A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s Z ',
+        p(L() - r(), yc + r()), p(R() - r(), yc + r()), r(), r(), s(1), p(R() - r(), yc - r()),
+        p(L() - r(), yc - r()), r(), r(), s(1), p(L() - r(), yc + r()))
+      backEdges(yc, k): >-
+        format('M %s A %g %g 0 1 %d %s M %s L %s M %s L %s M %s A %g %g 0 0 %d %s M %s A %g %g 0 0 %d %s L %s ',
+        p(L() - r(), yc - k * r()), r(), r(), f(k), p(L(), yc),
+        p(L() - r(), yc - k * r()), p(L(), yc - k * r()),
+        p(L() - r(), yc), p(L(), yc),
+        p(L() - r(), yc - k * r()), r() / 2, r() / 2, g(k), p(L() - r(), yc),
+        p(R(), yc), r(), r(), g(k), p(R() - r(), yc + k * r()), p(L() - r(), yc + k * r()))
+      # the sheet: between the sides, to the axes of the rolls above it, at a
+      # roll below it around its outer side (not over its end)
+      top(): >-
+        up1() ? frontSheet(y1(), 1) :
+        format('A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s ', r(), r(), s(0), p(L() - r(), y1() + r()), p(R() - r(), y1() + r()), r(), r(), s(1), p(R(), y1()))
+      bottom(): >-
+        up2() ? format('L %s ', p(R(), y2() + r())) + frontSheet(y2(), -1) :
+        format('A %g %g 0 0 %d %s L %s A %g %g 0 0 %d %s ', r(), r(), s(1), p(R() - r(), y2() - r()), p(L() - r(), y2() - r()), r(), r(), s(0), p(L(), y2()))
+      sheet(): "format('M %s ', p(L(), y1())) + top() + (up2() ? '' : format('L %s ', p(R(), y2()))) + bottom() + 'Z '"
+      # the drawn edges: the sides of the sheet and the rolls
+      sides(): >-
+        format('M %s L %s M %s L %s ', p(L(), y2()), p(L(), y1()),
+        p(R(), up2() ? y2() + r() : y2()), p(R(), up1() ? y1() - r() : y1()))
+      edges(): >-
+        frame() + sides() + (up1() ? frontEdges(y1(), 1) : backEdges(y1(), 1)) + (up2() ? frontEdges(y2(), -1) : backEdges(y2(), -1))
+      roll1Fill(): "up1() ? frontFill(y1(), 1) : backFill(y1())"
+      roll2Fill(): "up2() ? frontFill(y2(), -1) : backFill(y2())"
+      # the visible part of the sheet across the rolls: to the inner sides of
+      # the rolls above the sheet, to the axes of those below it
+      t1(): "up1() ? y1() - r() : y1()"
+      t2(): "up2() ? y2() + r() : y2()"
+      tm(): (t1() + t2()) / 2
+      tl(): t1() - t2()
+    styles:
+      scrollLook:
+        fill: {gradient: {angle: 90, stops: [oldlace, wheat]}}
+        stroke: {width: 1.5, color: "#8B6B3A", join: round}
+        text: {color: "#4A3520"}
+      scrollFlat:
+        fill: "#f8ecd4"
+        stroke: {width: 1.5, color: "#8B6B3A", join: round}
+        text: {color: "#4A3520"}
+      scrollRollLook:
+        fill: {gradient: {angle: "${hor() ? 0 : 90}", stops: ["#E8C98F", wheat, "#C9A365"]}}
+        stroke: {width: 1.5, color: "#8B6B3A", join: round}
+      scrollRollFlat:
+        fill: "#E0C48C"
+        stroke: {width: 1.5, color: "#8B6B3A", join: round}
+    outline: shape
+    # outside only the anchors and area are visible
+    private: [shape, sheet, edges, roll1, roll2, body]
+    anchors:
+      # the middles of the rolls: roll1 the upper (vertical) or left
+      # (horizontal) one, roll2 the lower or right one
+      roll1: "(${px(mid(up1()), y1())};${py(mid(up1()), y1())})"
+      roll2: "(${px(mid(up2()), y2())};${py(mid(up2()), y2())})"
+    elements:
+      # the silhouette of sheet and rolls (not drawn): the outline
+      - name: shape
+        type: union
+        elements:
+          - {type: path, at: (0;0), anchor: origin, path: "${frame() + sheet()}"}
+          - {type: path, at: (0;0), anchor: origin, path: "${frame() + roll1Fill()}"}
+          - {type: path, at: (0;0), anchor: origin, path: "${frame() + roll2Fill()}"}
+        fill: none
+        stroke: none
+      # rolls below the sheet are drawn before it, the others after it, the
+      # edges after all
+      - if: "${!up1()}"
+        then: {class: roll, name: roll1, type: path, at: "(${px(fmid(up1()), y1())};${py(fmid(up1()), y1())})", anchor: origin, path: "${roll1Fill()}", style: ["${flat ? 'scrollRollFlat' : 'scrollRollLook'}", "${rollLook}"], stroke: none}
+      - if: "${!up2()}"
+        then: {class: roll, name: roll2, type: path, at: "(${px(fmid(up2()), y2())};${py(fmid(up2()), y2())})", anchor: origin, path: "${roll2Fill()}", style: ["${flat ? 'scrollRollFlat' : 'scrollRollLook'}", "${rollLook}"], stroke: none}
+      - {class: sheet, name: sheet, type: path, at: (0;0), anchor: origin, path: "${frame() + sheet()}", style: ["${flat ? 'scrollFlat' : 'scrollLook'}", "${look}"], stroke: none}
+      - if: "${up1()}"
+        then: {class: roll, name: roll1, type: path, at: "(${px(fmid(up1()), y1())};${py(fmid(up1()), y1())})", anchor: origin, path: "${roll1Fill()}", style: ["${flat ? 'scrollRollFlat' : 'scrollRollLook'}", "${rollLook}"], stroke: none}
+      - if: "${up2()}"
+        then: {class: roll, name: roll2, type: path, at: "(${px(fmid(up2()), y2())};${py(fmid(up2()), y2())})", anchor: origin, path: "${roll2Fill()}", style: ["${flat ? 'scrollRollFlat' : 'scrollRollLook'}", "${rollLook}"], stroke: none}
+      - {class: edge, name: edges, type: path, at: (0;0), anchor: origin, path: "${edges()}", style: ["${flat ? 'scrollRollFlat' : 'scrollRollLook'}", "${rollLook}"], fill: none}
+      # the visible part of the sheet between the rolls (not drawn): its
+      # anchors are anchors of the instances (s.area.nw, ...)
+      - name: area
+        type: box
+        at: "(${px((L() + R()) / 2, tm())};${py((L() + R()) / 2, tm())})"
+        size: ["${hor() ? tl() : R() - L()}", "${hor() ? R() - L() : tl()}"]
+        fill: none
+        stroke: none
+      # the label on the free part of the sheet
+      - name: body
+        type: box
+        at: area.c
+        size: ["${hor() ? tl() : R() - L() - r()}", "${hor() ? R() - L() - r() : tl()}"]
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+          wrap: true
+        style: ["${flat ? 'scrollFlat' : 'scrollLook'}", "${look}"]
+        fill: none
+        stroke: none

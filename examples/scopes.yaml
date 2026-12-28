@@ -1,0 +1,37 @@
+# Scopes: a scope element is written like a document (styles, types,
+# classes, components, include, restyle, elements and further scopes);
+# its definitions have the qualified names name:def outside of it
+# (ui:button, ui:forms:field), inside the local names, which hide those of
+# the enclosing scopes. Its elements are drawn like a group (ui.b).
+background: white
+gap: 30
+styles:
+  node: {fill: lightsteelblue, stroke: "1 steelblue"}
+elements:
+  - {name: a, type: box, style: node, size: [80, 40], text: outer}
+  - type: scope
+    name: ui
+    gap: 20
+    styles:
+      node: {fill: gold, stroke: "1 darkgoldenrod"}   # hides node of the document
+    classes:
+      warn: {stroke: "3 crimson"}
+    types:
+      button: {type: box, style: node, corners: {size: 8, style: round}, size: [90, 34]}
+    components:
+      card:
+        elements:
+          - {type: button, text: card, class: warn}
+    elements:
+      - {name: b, type: button, text: "button"}
+      - {type: card}
+      - type: scope
+        name: forms
+        types:
+          field: {type: button, fill: palegreen}       # based on ui:button
+        elements:
+          - {type: field, text: field}
+  - {name: c, type: ui:button, text: "ui:button", class: "ui:warn", at: a + (0;-80)}
+  - {type: ui:forms:field, text: "ui:forms:field"}
+  - {type: ui:card}
+  - {type: arrow, from: a.*, to: ui.b.*}

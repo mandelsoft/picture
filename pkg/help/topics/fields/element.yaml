@@ -22,9 +22,15 @@ fields:
     - name: below
       doc: ""
     - name: bend
-      doc: 'is the position of the cross bar of a manhattan route over two corners (z and u forms): the length of its first segment, a length (a number or a percentage of the distance of the ends in the direction of the first segment, default 50%); for flash routes the amplitude of the zigzag (a number or a percentage of the length of a segment, default 15%).'
+      doc: 'is the position of the cross bar of a manhattan route over two corners (z and u forms): the length of its first segment, a length (a number or a percentage of the distance of the ends in the direction of the first segment, default 50%); for flash routes the amplitude of the zigzag (a number or a percentage of the length of a segment, default 15%); for straight lines the height of a bow: the distance of its belly from the line between the ends (a number or a percentage of the distance of the ends, positive to the left of the direction of the line, negative to the right).'
+    - name: bendAt
+      doc: is the position of the belly of a bowed straight line (bend) along the line, a percentage of the distance of the ends or a number from the start (default 50%).
+    - name: bendForm
+      doc: 'is the form of a bowed straight line: soft (a round curve through the belly: a circular arc with the belly in the middle, else an elliptic arc, default) or corner (two straight segments with a corner at the belly).'
     - name: block
       doc: 'draws a line as a block arrow of this width: a filled outline around the line with wide heads (the arrow heads: size is the length, width the width; notch notches a line end, none ends it flat), a length (relative: of the distance of the ends, for branched lines of the longest arm).'
+    - name: blur
+      doc: 'draws the element blurred: the radius of the blur (a length, relative: of the smaller side of the element), or a blur gradient.'
     - name: bottomWidth
       doc: TopWidth and BottomWidth are the edges of a trapezoid (lengths, % of the width).
     - name: caption
@@ -35,6 +41,10 @@ fields:
       doc: 'is the default anchor of the elements of a table: their position in the cell (default c).'
     - name: children
       doc: 'are the child nodes of a node of a tree (type tree): elements, again with children.'
+    - name: class
+      doc: 'are the classes of the element (a name or a list): their styles (classes) are applied after the type styles, before the styles of the element; restyle ~class changes the elements of a class. In SVG they are the class attribute.'
+    - name: classes
+      doc: are styles of classes for this element and the elements written in it, like the classes of the document.
     - name: closed
       doc: 'closes a line: the line chain (or the curve) returns to its start and can be filled.'
     - name: collapsed
@@ -58,9 +68,11 @@ fields:
     - name: fill
       doc: ""
     - name: fit
-      doc: 'is the placement of an image in its box: contain (default, keep the aspect ratio), cover (keep the aspect ratio, clipped) or fill (stretched).'
+      doc: 'is the placement of an image in its box: contain (default, keep the aspect ratio), cover (keep the aspect ratio, clipped) or fill (stretched). For boxes, squares, circles, ellipses and diamonds false keeps their default size (else they grow with their label, autosize).'
     - name: fitEnds
       doc: 'fits the ends of a block arrow at elements in clip mode to their outlines: flat ends follow the outline, heads only touch it (default true); false ends them straight at the clip points.'
+    - name: flash
+      doc: 'draws the routed line (also an arc or a curve) as a lightning bolt: one zigzag with two corners along the whole line; true: the default amplitude 15% of the length, else the amplitude (a length, relative: of the length of the line, negative: mirrored).'
     - name: flow
       doc: is the flow direction of the elements of a group.
     - name: flowGap
@@ -101,6 +113,8 @@ fields:
       doc: annotates the shared parts of split edges with the number of the edges they connect, for each direction at its start.
     - name: loop
       doc: 'is the loop of a line from an element to itself (from: a.*, to: a.*): its position at the element (a compass direction, default n) and its radius.'
+    - name: magnify
+      doc: 'makes a shape a lens: inside its outline it shows the picture below it enlarged.'
     - name: members
       doc: 'are the members of a group of a graph: names of nodes and groups.'
     - name: minHeight
@@ -119,6 +133,8 @@ fields:
       doc: ""
     - name: openEdges
       doc: 'are the edges of a polygonal shape without stroke (the fill is kept): compass directions (the edges facing them) or edge numbers (edge i from vertex i to vertex i+1).'
+    - name: padding
+      doc: is the distance of the frame of a group or scope (with fill or stroke) from its elements, per axis (default 10).
     - name: params
       doc: are the parameters for an instance of a component.
     - name: path

@@ -107,3 +107,74 @@ func (r *repeat) node(cells bool) (*yaml.Node, error) {
 	m.Content = append(m.Content, key(k), body)
 	return m, nil
 }
+
+// Cond is a conditional element: the elements of Then if the condition is
+// true, else those of Else. Both open a scope for its variables and
+// functions; the elements become part of the enclosing list.
+type Cond struct {
+	cond  Expr
+	then  *Container
+	els   *Container
+	vars  fields
+	funcs fields
+}
+
+// Then returns the elements added if the condition is true.
+func (c *Cond) Then() *Container {
+	if c.then == nil {
+		c.then = &Container{}
+	}
+	return c.then
+}
+
+// Else returns the elements added if the condition is false.
+func (c *Cond) Else() *Container {
+	if c.els == nil {
+		c.els = &Container{}
+	}
+	return c.els
+}
+
+// Var defines a variable of the conditional element (also for the
+// condition).
+func (c *Cond) Var(name string, v any) *Cond {
+	c.vars = append(c.vars, field{name, v})
+	return c
+}
+
+// Func defines a function of the conditional element.
+func (c *Cond) Func(name string, params []string, body Expr) *Cond {
+	c.funcs = append(c.funcs, field{signature(name, params), body.src()})
+	return c
+}
+
+func (c *Cond) node(cells bool) (*yaml.Node, error) {
+	m := mapping()
+	if err := add(m, "if", c.cond); err != nil {
+		return nil, err
+	}
+	if len(c.vars) > 0 {
+		if err := add(m, "vars", c.vars); err != nil {
+			return nil, err
+		}
+	}
+	if len(c.funcs) > 0 {
+		if err := add(m, "functions", c.funcs); err != nil {
+			return nil, err
+		}
+	}
+	for _, b := range []struct {
+		k string
+		c *Container
+	}{{"then", c.then}, {"else", c.els}} {
+		if b.c == nil {
+			continue
+		}
+		n, err := b.c.node(cells)
+		if err != nil {
+			return nil, err
+		}
+		m.Content = append(m.Content, key(b.k), n)
+	}
+	return m, nil
+}

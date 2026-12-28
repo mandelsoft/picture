@@ -81,6 +81,7 @@
   #messages .error[data-line] { cursor: pointer; }
   #messages .error[data-line]:hover { background: #fdecea; }
   #messages .ok { color: var(--ok); }
+  #messages .info { color: #555; }
 
   #code { position: relative; }
   .popup { position: fixed; z-index: 10; background: #fff; border: 1px solid var(--line); border-radius: 8px;
@@ -98,6 +99,8 @@
   #complete div { padding: 0 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 14px; }
   #complete div small { color: var(--muted); font-family: system-ui, sans-serif; }
   #complete div.on { background: #e7f0fa; color: var(--accent); }
+  /* the options show the descriptions, the closed menus only their start */
+  #libs, #example { max-width: 15em; }
 </style>
 </head>
 <body>
@@ -109,6 +112,7 @@
     </select>
   </label>
   <select id="example"><option value="">load an example …</option></select>
+  <select id="libs" title="include an entry of the library into the description"><option value="">include a library …</option></select>
   <span id="filebar" title="the files of the directory edited (hack/serve -edit)">
     <select id="open" title="open a description file of the directory"><option value="">open …</option></select>
     <button id="save" title="save into the file (Ctrl+S)">Save</button>
@@ -154,6 +158,7 @@
 <!-- the module as base64 only for files (file://), else dist/picture.wasm is fetched -->
 <script>if (location.protocol === "file:") document.write('<script src="dist/picture.wasm.js"><' + '/script>');</script>
 <script src="dist/examples.js"></script>
+<script src="dist/libraries.js"></script>
 <script src="picture.js"></script>
 <script>
 "use strict";
@@ -176,16 +181,41 @@ function viewerCountry() {
   return "";
 }
 const country = viewerCountry();
+// the language of the viewer (ISO 639-1): the first preferred language
+function viewerLanguage() {
+  for (const l of navigator.languages || [navigator.language]) {
+    try {
+      const g = new Intl.Locale(l).language;
+      if (/^[a-z]{2,3}$/.test(g || "")) return g;
+    } catch (e) { /* an invalid language tag */ }
+  }
+  return "en";
+}
+const language = viewerLanguage();
 const initial = `# Edit the description: the picture is rendered while you type.
 # Click an element of the picture to go to its description (the stack below
 # shows its nesting), hover a word for help, type "a." to complete anchors.
 # Type "type: flags:" for the national flags of the library.
 background: white
 gap: 40
-include: [{name: flags, ref: flags}]
+include: [{name: flags, ref: flags}, globe]
 vars:
   # your country (from the language of the browser)
   country: "${country}"
+  # the continent of some countries (else Europe) for the globe
+  continents: {US: namerica, CA: namerica, MX: namerica, BR: samerica, AR: samerica, CL: samerica,
+    CO: samerica, PE: samerica, AU: australia, NZ: australia, JP: asia, CN: asia, KR: asia, IN: asia,
+    ID: asia, TH: asia, VN: asia, TW: asia, ZA: africa, EG: africa, NG: africa, KE: africa, MA: africa}
+  here: "\${has(continents, country) ? continents[country] : 'europe'}"
+  # the anchor of the globe: your country (all of the flags), else your continent
+  spot: "\${has(flagCodes, country) ? flagCodes[country] : here}"
+  # "you are here" in your language (from the browser)
+  language: "${language}"
+  youAreHere: {de: Du bist hier, en: You are here, fr: Vous êtes ici, es: Estás aquí, it: Sei qui,
+    pt: Você está aqui, nl: Je bent hier, pl: Jesteś tutaj, sv: Du är här, da: Du er her, nb: Du er her,
+    no: Du er her, fi: Olet tässä, cs: Jste zde, hu: Itt vagy, ro: Sunteți aici, tr: Buradasınız,
+    el: Είστε εδώ, ru: Вы здесь, uk: Ви тут, ja: 現在地, zh: 你在这里, ko: 현재 위치}
+  views: {namerica: america, samerica: america, australia: australia, asia: asia}
 styles:
   shape: {stroke: none}
 types:
@@ -225,6 +255,15 @@ elements:
   # in front, in the middle: the flag of picture
   - {name: hello, type: standing, params: {cloth: hello, w: 150, waves: 2},
      at: floor.c + (0;-35), anchor: origin}
+  # the world next to your flag: you are here (your country, highlighted on
+  # the side of the globe showing it best)
+  - {name: world, type: globe, params: {size: 100, view: "\${has(views, here) ? views[here] : 'europe'}", look: {stroke: none},
+       focus: "\${has(flagCodes, country) ? flagCodes[country] : ''}", showCountry: true, focusLook: {fill: gold}},
+     at: floor.c + (-107;170)}
+  - {name: you, type: text, at: "(x(world.\${spot}); y(world.s)) + (0;-28)",
+     text: {value: "\${has(youAreHere, language) ? youAreHere[language] : youAreHere.en}", size: 17, italic: true, color: crimson,
+       font: "Georgia, Palatino, serif"}}
+  - {type: arrow, from: you.n, to: "world.\${spot}", stroke: "2 crimson", gap: [3, 7]}
 `;
 let picture = null, timer = 0, lastSVG = "", badLine = 0;
 
@@ -283,6 +322,9 @@ function jump(line, col) {
 }
 
 let renderCount = 0;
+// libNote is the message of the last change of the include (by the menu),
+// shown with the next rendering
+let libNote = "";
 async function render() {
   clearTimeout(timer);
   save();
@@ -316,7 +358,12 @@ async function render() {
       message("error", l, lm && +lm[1], lm && lm[2] && +lm[2]);
     }
   }
+  if (libNote) {
+    message("info", libNote);
+    libNote = "";
+  }
   updateUsedEntries(picture.loaded);
+  updateLibMenu();
   updateGutter();
 }
 
@@ -325,6 +372,7 @@ function setFormat(format, convert) {
   if (convert && picture && old !== format) {
     try {
       src.value = picture.convert(src.value, { input: old, output: format });
+      recordEdit(false);
     } catch (e) {
       $("format").value = old;
       $("messages").innerHTML = "";
@@ -977,10 +1025,49 @@ $("tip").addEventListener("click", (e) => {
   }
 }
 
-src.oninput = () => { updateGutter(); clearTimeout(timer); timer = setTimeout(render, 300); };
+// undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z): an own history, the one of
+// the browser is lost when the text is set by the editor (examples,
+// includes, conversions, completions). Typing within a second is one step.
+const edits = { undo: [], redo: [], last: null, time: 0 };
+function editState() { return { text: src.value, a: src.selectionStart, b: src.selectionEnd }; }
+function resetEdits() { edits.undo = []; edits.redo = []; edits.last = editState(); edits.time = 0; }
+// recordEdit records a change of the text: grouped with the edits before
+// within a second (typing), else a step of its own.
+function recordEdit(group) {
+  const now = Date.now();
+  if (edits.last && edits.last.text !== src.value) {
+    if (!group || now - edits.time > 1000) {
+      edits.undo.push(edits.last);
+      if (edits.undo.length > 500) edits.undo.shift();
+    }
+    edits.redo = [];
+  }
+  edits.time = group ? now : 0;
+  edits.last = editState();
+}
+function applyEdit(from, to) {
+  if (!from.length) return;
+  to.push(editState());
+  const st = from.pop();
+  src.value = st.text;
+  src.setSelectionRange(st.a, st.b);
+  edits.last = st;
+  edits.time = 0;
+  updateGutter();
+  clearTimeout(timer);
+  timer = setTimeout(render, 300);
+}
+src.oninput = () => { recordEdit(true); updateGutter(); clearTimeout(timer); timer = setTimeout(render, 300); };
 src.onscroll = syncGutter;
 new ResizeObserver(syncGutter).observe(src);
 src.onkeydown = (e) => {
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "z" || k === "y")) {
+    e.preventDefault();
+    if (k === "z" && !e.shiftKey) applyEdit(edits.undo, edits.redo);
+    else applyEdit(edits.redo, edits.undo);
+    return;
+  }
   if (e.key === "Tab") {
     e.preventDefault();
     src.setRangeText("  ", src.selectionStart, src.selectionEnd, "end");
@@ -1020,12 +1107,208 @@ $("example").onchange = (e) => {
   const format = $("format").value;
   if (v === "#initial") {
     src.value = format === "yaml" ? initial : picture.convert(initial, { input: "yaml", output: format });
+    recordEdit(false);
     updateGutter();
     render();
     return;
   }
   if (!ex) return;
-  src.value = format === "json" ? ex.description : picture.convert(ex.description, { input: "json", output: format });
+  // as written (with the includes of the library, loaded by URL; not for
+  // pages opened as files, they cannot load it), else resolved
+  src.value = ex.source && location.protocol !== "file:" ? (format === "yaml" ? ex.source : picture.convert(ex.source, { input: "yaml", output: format }))
+    : format === "json" ? ex.description : picture.convert(ex.description, { input: "json", output: format });
+  recordEdit(false);
+  updateGutter();
+  render();
+};
+
+// the library: an entry chosen is added to the include of the description
+// (with the elements of its example), an entry included already (checked)
+// is removed from it
+const libraries = globalThis.pictureLibraries || [];
+for (const l of libraries) {
+  const o = document.createElement("option");
+  o.value = l.name;
+  l.option = o;
+  $("libs").appendChild(o);
+}
+if (!libraries.length) $("libs").style.display = "none";
+// includedLibs returns the names of the library entries in the include of a
+// YAML description (flow, single or block style).
+function includedLibs(text) {
+  const lines = text.split("\n");
+  const i = lines.findIndex((x) => /^include\s*:/.test(x));
+  if (i < 0) return new Set();
+  let v = lines[i].replace(/^include\s*:/, "").replace(/#.*$/, "");
+  if (!v.trim()) {
+    for (let j = i + 1; j < lines.length && (/^\s+/.test(lines[j]) || !lines[j].trim()); j++) v += " " + lines[j].replace(/#.*$/, "");
+  }
+  v = v.replace(/\{\s*name:\s*([\w-]+)[^}]*\}/g, " $1 ");
+  return new Set(v.split(/[\s,\[\]-]+/).filter((x) => x));
+}
+// updateLibMenu marks the included entries of the library in the menu.
+function updateLibMenu() {
+  if (!libraries.length) return;
+  let text = src.value;
+  const format = $("format").value;
+  if (format !== "yaml" && picture) {
+    try { text = picture.convert(text, { input: format, output: "yaml" }); } catch (e) { text = ""; }
+  }
+  const inc = includedLibs(text);
+  for (const l of libraries) {
+    l.option.textContent = (inc.has(l.name) ? "✓ " : "\u2003 ") + l.name + (l.description ? " – " + l.description : "");
+  }
+}
+// removeInclude removes the include of a library entry from a YAML
+// description (an include left empty is removed).
+function removeInclude(text, l) {
+  const lines = text.split("\n");
+  const i = lines.findIndex((x) => /^include\s*:/.test(x));
+  if (i < 0) return text;
+  const item = new RegExp("^(\\{\\s*name:\\s*" + l.name + "\\b[^}]*\\}|" + l.name + ")$");
+  const m = lines[i].match(/^include\s*:\s*(.*?)\s*(#.*)?$/);
+  const val = m[1], comment = m[2] ? " " + m[2] : "";
+  if (val) {
+    // flow or single: split at the top level commas
+    const inner = val.startsWith("[") ? val.slice(1, val.lastIndexOf("]")) : val;
+    const parts = [];
+    let depth = 0, cur = "";
+    for (const c of inner) {
+      if (c === "{" || c === "[") depth++;
+      if (c === "}" || c === "]") depth--;
+      if (c === "," && depth === 0) { parts.push(cur.trim()); cur = ""; } else cur += c;
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    const rest = parts.filter((x) => !item.test(x));
+    if (rest.length === parts.length) return text;
+    if (rest.length) lines[i] = "include: [" + rest.join(", ") + "]" + comment;
+    else lines.splice(i, 1);
+    return lines.join("\n");
+  }
+  // a block list: the item (and the lines continuing it)
+  let j = i + 1, n = 0;
+  while (j < lines.length && /^\s+/.test(lines[j])) {
+    const d = lines[j].match(/^(\s+)-\s*(.*?)\s*$/);
+    if (d) {
+      n++;
+      let k = j + 1;
+      let val = d[2];
+      while (k < lines.length && /^\s+/.test(lines[k]) && !/^\s+-/.test(lines[k])) val += " " + lines[k].trim(), k++;
+      if (item.test(val.replace(/\s+/g, " ").replace(/\{ /, "{"))) {
+        lines.splice(j, k - j);
+        n--;
+        if (n === 0 && !(j < lines.length && /^\s+-/.test(lines[j]))) lines.splice(i, 1);
+        return lines.join("\n");
+      }
+      j = k;
+    } else j++;
+  }
+  return text;
+}
+// addSample adds the elements of the example of a library entry to the
+// elements of a YAML description (block style), renaming names in use.
+function addSample(text, l) {
+  if (!l.sample || !l.sample.length) return text;
+  let items = l.sample.slice();
+  for (const m of items.join("\n").matchAll(/name:\s*([A-Za-z_]\w*)/g)) {
+    const n = m[1];
+    if (!new RegExp("name:\\s*" + n + "\\b").test(text)) continue;
+    let k = 2;
+    while (new RegExp("name:\\s*" + n + k + "\\b").test(text)) k++;
+    const re = new RegExp("(name:\\s*|[\\s(\\[,{]|^)" + n + "(?=\\b[^:]|$)", "g");
+    items = items.map((x) => x.replace(re, "$1" + n + k));
+  }
+  const lines = text.split("\n");
+  const i = lines.findIndex((x) => /^elements\s*:/.test(x));
+  if (i < 0) {
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    lines.push("elements:", ...items.map((x) => "  " + x));
+    return lines.join("\n") + "\n";
+  }
+  if (/^elements\s*:\s*\[/.test(lines[i])) return null; // flow style
+  let j = i + 1, indent = "  ";
+  while (j < lines.length && (/^\s+\S/.test(lines[j]) || (!lines[j].trim() && j + 1 < lines.length && /^\s+\S/.test(lines[j + 1])))) {
+    const d = lines[j].match(/^(\s+)-/);
+    if (d && j === i + 1) indent = d[1];
+    j++;
+  }
+  lines.splice(j, 0, ...items.map((x) => indent + x));
+  return lines.join("\n");
+}
+// addInclude adds the include of a library entry to a YAML description: to
+// the list of include (flow or block style), or as new include after the
+// leading comments; unchanged if it is included already.
+function addInclude(text, l) {
+  const entry = l.named ? "{name: " + l.name + ", ref: " + l.name + "}" : l.name;
+  const has = (s) => new RegExp("(^|[\\s\\[,{:-])" + l.name + "([\\s\\],}]|$)").test(s);
+  const lines = text.split("\n");
+  const i = lines.findIndex((x) => /^include\s*:/.test(x));
+  if (i < 0) {
+    let k = 0;
+    while (k < lines.length && /^\s*(#.*)?$/.test(lines[k])) k++;
+    lines.splice(k, 0, "include: [" + entry + "]");
+    return lines.join("\n");
+  }
+  const m = lines[i].match(/^include\s*:\s*(.*?)\s*(#.*)?$/);
+  const val = m[1], comment = m[2] ? " " + m[2] : "";
+  if (val.startsWith("[")) {
+    if (has(val)) return text;
+    const inner = val.slice(1, val.lastIndexOf("]")).trim();
+    lines[i] = "include: [" + (inner ? inner + ", " : "") + entry + "]" + comment;
+  } else if (val) {
+    // a single entry
+    if (has(val)) return text;
+    lines[i] = "include: [" + val + ", " + entry + "]" + comment;
+  } else {
+    // a block list: after its last item
+    let j = i + 1, indent = "  ";
+    while (j < lines.length && (/^\s+-/.test(lines[j]) || /^\s+\S/.test(lines[j]) && j > i + 1 || /^\s*$/.test(lines[j]) && j + 1 < lines.length && /^\s+-/.test(lines[j + 1]))) {
+      const d = lines[j].match(/^(\s+)-/);
+      if (d) indent = d[1];
+      j++;
+    }
+    if (has(lines.slice(i + 1, j).join("\n"))) return text;
+    lines.splice(j, 0, indent + "- " + entry);
+  }
+  return lines.join("\n");
+}
+$("libs").onchange = (e) => {
+  const l = libraries.find((x) => x.name === e.target.value);
+  e.target.value = "";
+  if (!l || !picture) return;
+  const format = $("format").value;
+  let text = src.value, note = "";
+  try {
+    if (format !== "yaml") text = picture.convert(text, { input: format, output: "yaml" });
+    if (includedLibs(text).has(l.name)) {
+      text = removeInclude(text, l);
+      note = l.name + " removed from the include (elements using it remain)";
+    } else {
+      text = addInclude(text, l);
+      const inc = includedLibs(text);
+      for (const n of l.needs || []) {
+        const d = libraries.find((x) => x.name === n);
+        if (d && !inc.has(n)) text = addInclude(text, d);
+      }
+      const t = addSample(text, l);
+      if (t === null) note = l.name + " included (the elements are in flow style: no example added)";
+      else {
+        text = t;
+        note = l.name + " included" + (l.sample && l.sample.length ? ", with an example element" : "");
+      }
+    }
+    if (format !== "yaml") text = picture.convert(text, { input: "yaml", output: format });
+  } catch (err) {
+    message("error", "cannot change the include of " + l.name + ": " + (err.message || err));
+    return;
+  }
+  if (text === src.value) {
+    message("info", note || l.name + ": nothing changed");
+    return;
+  }
+  libNote = note;
+  src.value = text;
+  recordEdit(false);
   updateGutter();
   render();
 };
@@ -1075,10 +1358,14 @@ function dropIncludes() {
 async function openFile(f, force) {
   if (!force && isDirty() && !confirm(curFile + " is not saved: discard the changes?")) return false;
   const r = await fileAPI("file?path=" + encodeURIComponent(f));
+  // the same file loaded again (changed on the disk): the change is a step
+  // of the history (undo returns to the text before)
+  const again = f === curFile;
   curFile = f;
   savedText = r.exists ? r.text : "";
   fileMtime = r.mtime || 0;
   src.value = savedText;
+  if (again) recordEdit(false); else resetEdits();
   $("format").value = $("format").dataset.current = formatOfFile(f);
   history.replaceState(null, "", "?token=" + encodeURIComponent(fileToken) + "&file=" + encodeURIComponent(f));
   dropIncludes();
@@ -1173,6 +1460,7 @@ if (fileMode) {
 } else {
   const saved = JSON.parse(localStorage.getItem(store) || "null");
   src.value = saved ? saved.text : initial;
+  resetEdits();
   $("format").value = $("format").dataset.current = saved ? saved.format : "yaml";
 }
 updateGutter();

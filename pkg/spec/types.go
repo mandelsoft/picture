@@ -13,6 +13,9 @@ import (
 
 // Document is a complete picture description.
 type Document struct {
+	// Version is the format version the description is written for (see
+	// FormatVersion), default the current one.
+	Version *int `yaml:"version"`
 	// Width and Height fix the canvas size. If omitted, the canvas is
 	// computed from the bounding box of all elements plus Margin.
 	Width  *float64 `yaml:"width"`
@@ -39,6 +42,9 @@ type Document struct {
 	// component or another type, field type) with settings and styles,
 	// used as type of elements (type: name).
 	Types map[string]*Element `yaml:"types"`
+	// Classes are the styles of classes: the settings of the elements of a
+	// class (field class).
+	Classes map[string]*Element `yaml:"classes"`
 	// Restyle changes the look of styles and types for all elements of the
 	// document, also inside of instances: keys are names of styles or
 	// types (also of included descriptions), or paths of elements (.a.b),
@@ -150,7 +156,8 @@ type Element struct {
 	Src string `yaml:"src"`
 	// Fit is the placement of an image in its box: contain (default, keep
 	// the aspect ratio), cover (keep the aspect ratio, clipped) or fill
-	// (stretched).
+	// (stretched). For boxes, squares, circles, ellipses and diamonds false
+	// keeps their default size (else they grow with their label, autosize).
 	Fit string `yaml:"fit" values:"contain,cover,fill"`
 	// Vector draws an SVG image as paths instead of an image: they can be
 	// warped, pulled and skewed like shapes (a flag of flag-icons as cloth of
@@ -205,8 +212,25 @@ type Element struct {
 	// number or a percentage of the distance of the ends in the direction of the
 	// first segment, default 50%); for flash routes the amplitude of the
 	// zigzag (a number or a percentage of the length of a segment, default
-	// 15%).
+	// 15%); for straight lines the height of a bow: the distance of its
+	// belly from the line between the ends (a number or a percentage of the
+	// distance of the ends, positive to the left of the direction of the
+	// line, negative to the right).
 	Bend *Length `yaml:"bend"`
+	// BendAt is the position of the belly of a bowed straight line (bend)
+	// along the line, a percentage of the distance of the ends or a number
+	// from the start (default 50%).
+	BendAt *Length `yaml:"bendAt"`
+	// BendForm is the form of a bowed straight line: soft (a round curve
+	// through the belly: a circular arc with the belly in the middle, else
+	// an elliptic arc, default) or corner (two straight segments with a
+	// corner at the belly).
+	BendForm string `yaml:"bendForm" values:"soft,corner"`
+	// Flash draws the routed line (also an arc or a curve) as a lightning
+	// bolt: one zigzag with two corners along the whole line; true: the
+	// default amplitude 15% of the length, else the amplitude (a length,
+	// relative: of the length of the line, negative: mirrored).
+	Flash *Flash `yaml:"flash"`
 	// Loop is the loop of a line from an element to itself (from: a.*, to:
 	// a.*): its position at the element (a compass direction, default n)
 	// and its radius.
@@ -290,11 +314,20 @@ type Element struct {
 
 	// appearance
 	Corners Corners `yaml:"corners"`
+	// Padding is the distance of the frame of a group or scope (with fill
+	// or stroke) from its elements, per axis (default 10).
+	Padding *Gap    `yaml:"padding"`
 	Stroke  *Stroke `yaml:"stroke"`
 	Fill    *Fill   `yaml:"fill"`
 	Shadow  *Shadow `yaml:"shadow" flag:"true"`
 	// Glow is a soft colored light around the element.
-	Glow    *Glow    `yaml:"glow" flag:"true"`
+	Glow *Glow `yaml:"glow" flag:"true"`
+	// Blur draws the element blurred: the radius of the blur (a length,
+	// relative: of the smaller side of the element), or a blur gradient.
+	Blur *Blur `yaml:"blur"`
+	// Magnify makes a shape a lens: inside its outline it shows the
+	// picture below it enlarged.
+	Magnify *Magnify `yaml:"magnify"`
 	Opacity *float64 `yaml:"opacity"`
 	Text    *Text    `yaml:"text"`
 	// Caption is a text outside of the element, by default below its
@@ -312,6 +345,14 @@ type Element struct {
 	// written in it, like the types of the document. They hide types of
 	// the same name of enclosing scopes.
 	Types map[string]*Element `yaml:"types"`
+	// Classes are styles of classes for this element and the elements
+	// written in it, like the classes of the document.
+	Classes map[string]*Element `yaml:"classes"`
+	// Class are the classes of the element (a name or a list): their
+	// styles (classes) are applied after the type styles, before the
+	// styles of the element; restyle ~class changes the elements of a
+	// class. In SVG they are the class attribute.
+	Class StringList `yaml:"class"`
 	// Restyle changes the look of styles and types for all nested elements
 	// of this element, also inside of instances: keys are names of styles
 	// or types, or paths of nested elements (.a.b), values are element
@@ -392,6 +433,28 @@ func (l *Layer) UnmarshalYAML(n *yaml.Node) error {
 	return decodeStrict(n, (*plain)(l))
 }
 
+// FormatVersion is the format version of the picture descriptions (YAML,
+// JSON and PIC) this program reads: descriptions may state the version they
+// are written for with version: 1, a newer one is an error.
+const FormatVersion = 1
+
+// checkVersion checks the format version of a description (the mapping of
+// the document).
+func checkVersion(m *yaml.Node) error {
+	v := mapGet(m, "version")
+	if v == nil {
+		return nil
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(v.Value))
+	if v.Kind != yaml.ScalarNode || err != nil || n < 1 {
+		return errorf(v, "version: the format version must be a whole number from 1 (current: %d)", FormatVersion)
+	}
+	if n > FormatVersion {
+		return errorf(v, "version: the description is written for format version %d, this program reads up to version %d (use a newer picture)", n, FormatVersion)
+	}
+	return nil
+}
+
 // Parse parses a YAML picture description. Before decoding, the
 // variables and functions are defined and the expressions are evaluated,
 // except for the components, which are processed for every instance.
@@ -423,10 +486,16 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 	if m.Kind != yaml.MappingNode {
 		return nil, errorf(m, "the picture description must be a mapping")
 	}
+	if err := checkVersion(m); err != nil {
+		return nil, err
+	}
 	// the images relative to the description
 	resolveSources(m, dir)
 	m, sources, err := resolveIncludes(m, dir, nil)
 	if err != nil {
+		return nil, err
+	}
+	if m, err = resolveScopes(m, dir, nil); err != nil {
 		return nil, err
 	}
 	doc.Include = nil
@@ -481,6 +550,143 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+
+// Flash is the lightning bolt of a line: true (the default amplitude) or
+// the amplitude.
+type Flash struct {
+	// Amplitude is the distance of the corners from the line (relative: of
+	// its length, default 9%).
+	Amplitude *Length `yaml:"amplitude"`
+	// Width is the distance of the corners along the line (relative: of
+	// its length, default 5%): smaller values give a narrower zigzag.
+	Width   *Length `yaml:"width"`
+	Enabled bool    `yaml:"-"`
+}
+
+func (f *Flash) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.MappingNode {
+		type plain Flash
+		if err := decodeStrict(n, (*plain)(f)); err != nil {
+			return err
+		}
+		f.Enabled = true
+		return nil
+	}
+	var b bool
+	if err := decodeScalar(n, &b); err == nil && n.Kind == yaml.ScalarNode {
+		f.Enabled = b
+		return nil
+	}
+	var l Length
+	if err := l.UnmarshalYAML(n); err != nil {
+		return fmt.Errorf("flash: true, false, an amplitude (a length) or {amplitude: ..., width: ...} expected")
+	}
+	f.Enabled, f.Amplitude = true, &l
+	return nil
+}
+
+// MarshalYAML returns true or the amplitude.
+func (f Flash) MarshalYAML() (any, error) {
+	switch {
+	case f.Width != nil:
+		type plain Flash
+		return plain(f), nil
+	case f.Amplitude != nil:
+		return f.Amplitude, nil
+	}
+	return f.Enabled, nil
+}
+
+// Wave makes the edges of shapes and the lines wavy (true or the
+// settings): regular waves or waves of different heights and lengths.
+type Wave struct {
+	// Form is the form of the waves: sine (default), zigzag or scallop
+	// (arcs on the outer side).
+	Form string `yaml:"form" values:"sine,zigzag,scallop"`
+	// Amplitude is the (largest) height of the waves (default 3, relative:
+	// of the wavelength).
+	Amplitude *Length `yaml:"amplitude"`
+	// Length is the wavelength (default 14, relative: of the length of the
+	// edge or line); it is adapted to fit a whole number of waves.
+	Length *Length `yaml:"length"`
+	// Heights varies the heights of the waves: a fraction (60%: between
+	// 40% and 100% of the amplitude) or the interval [min, max] (lengths,
+	// relative: of the amplitude).
+	Heights *Heights `yaml:"heights"`
+	// Spacing varies the lengths of the waves (a fraction, 30%: between
+	// 70% and 130% of the wavelength).
+	Spacing *Length `yaml:"spacing"`
+	// Seed selects the pattern of irregular waves (default 1).
+	Seed *int `yaml:"seed"`
+	// Sketch draws a second, slightly different wave on top: a
+	// hand-drawn look.
+	Sketch  *bool `yaml:"sketch"`
+	Enabled bool  `yaml:"-"`
+}
+
+func (w *Wave) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.MappingNode {
+		type plain Wave
+		if err := decodeStrict(n, (*plain)(w)); err != nil {
+			return err
+		}
+		w.Enabled = true
+		return nil
+	}
+	var b bool
+	if err := decodeScalar(n, &b); err == nil && n.Kind == yaml.ScalarNode {
+		w.Enabled = b
+		return nil
+	}
+	return fmt.Errorf("wave: true, false or {form: ..., amplitude: ..., length: ..., heights: ...} expected")
+}
+
+// MarshalYAML returns true, false or the settings.
+func (w Wave) MarshalYAML() (any, error) {
+	if w.Form == "" && w.Amplitude == nil && w.Length == nil && w.Heights == nil && w.Spacing == nil && w.Seed == nil && w.Sketch == nil {
+		return w.Enabled, nil
+	}
+	type plain Wave
+	return plain(w), nil
+}
+
+// Heights are the heights of waves: a variation (a fraction of the
+// amplitude) or the interval [min, max].
+type Heights struct {
+	Variation *Length
+	Min, Max  *Length
+}
+
+func (h *Heights) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.SequenceNode {
+		if len(n.Content) != 2 {
+			return fmt.Errorf("heights: the interval [min, max] expected")
+		}
+		var lo, hi Length
+		if err := lo.UnmarshalYAML(n.Content[0]); err != nil {
+			return fmt.Errorf("heights: %w", err)
+		}
+		if err := hi.UnmarshalYAML(n.Content[1]); err != nil {
+			return fmt.Errorf("heights: %w", err)
+		}
+		h.Min, h.Max = &lo, &hi
+		return nil
+	}
+	var l Length
+	if err := l.UnmarshalYAML(n); err != nil {
+		return fmt.Errorf("heights: a variation (60%%) or the interval [min, max] expected")
+	}
+	h.Variation = &l
+	return nil
+}
+
+// MarshalYAML returns the variation or the interval.
+func (h Heights) MarshalYAML() (any, error) {
+	if h.Min != nil {
+		return []*Length{h.Min, h.Max}, nil
+	}
+	return h.Variation, nil
+}
 
 // StringList is a single string or a list of strings.
 type StringList []string
@@ -537,6 +743,68 @@ func (v *Vec2) UnmarshalYAML(n *yaml.Node) error {
 	x, y, err := decodePair(n, coordinate)
 	v.X, v.Y = x, y
 	return err
+}
+
+// Magnify are the settings of a lens: the factor of the enlargement (200%
+// or 2, in the middle), the point of the picture shown in the middle of
+// the lens (default the center of the lens) and the distortion.
+type Magnify struct {
+	Factor *Length `yaml:"factor"`
+	Source *Point  `yaml:"source"`
+	// Distortion lets the enlargement decrease towards the edge (like a
+	// real lens): 30% is 30% less enlargement at the edge than in the
+	// middle, 0 (default) a plain enlargement.
+	Distortion *Length `yaml:"distortion"`
+}
+
+// UnmarshalYAML reads the factor alone or the settings.
+func (m *Magnify) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		var l Length
+		if err := n.Decode(&l); err != nil {
+			return err
+		}
+		m.Factor = &l
+		return nil
+	}
+	type plain Magnify
+	return decodeStrict(n, (*plain)(m))
+}
+
+// GradientPoint is the center or the focus of a radial or conic gradient:
+// a pair of fractions of the box (from its lower left corner) or an anchor
+// of the element, optionally with an offset (ne, @30, c + (10;-5)).
+type GradientPoint struct {
+	Frac   *Vec2
+	Anchor string
+}
+
+// UnmarshalYAML reads a pair of fractions or an anchor.
+func (p *GradientPoint) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		if strings.TrimSpace(n.Value) == "" {
+			return fmt.Errorf("line %d:%d: an anchor or a pair of fractions expected", n.Line, n.Column)
+		}
+		p.Anchor = strings.TrimSpace(n.Value)
+		return nil
+	}
+	var v Vec2
+	if err := n.Decode(&v); err != nil {
+		return err
+	}
+	p.Frac = &v
+	return nil
+}
+
+// MarshalYAML writes the anchor or the pair.
+func (p GradientPoint) MarshalYAML() (any, error) {
+	if p.Anchor != "" {
+		return p.Anchor, nil
+	}
+	if p.Frac == nil {
+		return nil, nil
+	}
+	return []float64{p.Frac.X, p.Frac.Y}, nil
 }
 
 // Skew are the angles of a shear: of the vertical (x) and horizontal (y)
@@ -855,6 +1123,9 @@ type Stroke struct {
 	// (default 2 times the width), a length (relative: of the width).
 	Lines   *Lines  `yaml:"lines"`
 	Spacing *Length `yaml:"spacing"`
+	// Wave makes the edge of a shape or the line wavy: true or the form,
+	// heights and wavelength.
+	Wave *Wave `yaml:"wave"`
 }
 
 // multiLines are the names of multiple lines in stroke shorthands.
@@ -970,10 +1241,10 @@ type Gradient struct {
 	// the next one (0: plain bands, default; 1: no plain parts).
 	Blend *float64 `yaml:"blend"`
 	// Cyclic returns to the first color at the end of the gradient.
-	Cyclic *bool    `yaml:"cyclic"`
-	Center *Vec2    `yaml:"center"`
-	Radius *float64 `yaml:"radius"`
-	Focus  *Vec2    `yaml:"focus"`
+	Cyclic *bool          `yaml:"cyclic"`
+	Center *GradientPoint `yaml:"center"`
+	Radius *Length        `yaml:"radius"`
+	Focus  *GradientPoint `yaml:"focus"`
 	// Centered measures along gradients from the middle of the line to
 	// both ends.
 	Centered *bool `yaml:"centered"`
@@ -1098,11 +1369,14 @@ type Text struct {
 	// Size is the font size, a length: a relative size refers to the size
 	// that applies without it (of the defaults and styles, else the default
 	// size 12, for captions 10).
-	Size      *Length `yaml:"size"`
-	Color     string  `yaml:"color"`
-	Bold      *bool   `yaml:"bold"`
-	Italic    *bool   `yaml:"italic"`
-	Underline *bool   `yaml:"underline"`
+	Size  *Length `yaml:"size"`
+	Color string  `yaml:"color"`
+	// Gradient paints the text with a color gradient over its box (instead
+	// of Color).
+	Gradient  *Gradient `yaml:"gradient"`
+	Bold      *bool     `yaml:"bold"`
+	Italic    *bool     `yaml:"italic"`
+	Underline *bool     `yaml:"underline"`
 	// LineHeight is the line distance as factor of the font size (default 1.2).
 	LineHeight *float64 `yaml:"lineHeight"`
 	// Scale stretches the text: a single factor or [sx, sy].
@@ -1222,6 +1496,10 @@ type Crop struct {
 	Transparency *float64 `yaml:"transparency"`
 	// Fade is the width of a soft edge of the region.
 	Fade *Length `yaml:"fade"`
+	// Blur draws the region (with Invert the rest) blurred instead of
+	// cutting: the radius of the blur; the anchors stay those of the
+	// element. With Transparency the blurred part is also transparent.
+	Blur *Length `yaml:"blur"`
 	// Border draws the edge of the region with this stroke.
 	Border *Stroke `yaml:"border"`
 }
@@ -1599,7 +1877,7 @@ var ElementTypes = []string{
 	"line", "arrow", "connector", "point", "coordinate",
 	"rect", "rectangle", "box", "square", "text", "curvedtext", "circle", "ellipse", "oval",
 	"triangle", "trapezoid", "diamond", "rhombus", "polygon", "ngon", "pentagon", "hexagon",
-	"octagon", "star", "path", "image", "picture", "group", "align", "table", "tree", "graph",
+	"octagon", "star", "path", "image", "picture", "group", "union", "cut", "intersection", "align", "table", "tree", "graph",
 }
 
 // IsElementType reports whether name is a built-in element type.
@@ -1862,10 +2140,17 @@ func (l StyleRefs) Names() []string {
 // the middle to both ends. The short forms are a list of stops or a
 // single opacity (fading from 1 to it).
 type Fade struct {
-	Type     string     `yaml:"type" values:"linear,radial,along,across"`
+	Type     string     `yaml:"type" values:"linear,radial,conic,along,across"`
 	Angle    *Angle     `yaml:"angle"`
 	Stops    []FadeStop `yaml:"stops"`
 	Centered *bool      `yaml:"centered"`
+	// Center, Radius, Focus, Steps, Blend and Cyclic like for gradients.
+	Center *GradientPoint `yaml:"center"`
+	Radius *Length        `yaml:"radius"`
+	Focus  *GradientPoint `yaml:"focus"`
+	Steps  *Steps         `yaml:"steps"`
+	Blend  *float64       `yaml:"blend"`
+	Cyclic *bool          `yaml:"cyclic"`
 }
 
 func (f *Fade) UnmarshalYAML(n *yaml.Node) error {
@@ -1882,6 +2167,84 @@ func (f *Fade) UnmarshalYAML(n *yaml.Node) error {
 	}
 	type plain Fade
 	return decodeStrict(n, (*plain)(f))
+}
+
+// Blur is the blur of an element: a radius (the short form, the element
+// evenly blurred) or a blur gradient like a fade: linear (default, in
+// direction angle), radial (from the center), along (lines: from the start
+// to the end) or across (lines: from the middle to the edges of the
+// stroke), the stops are radii (a list is the short form of a linear
+// gradient). Radius alone with a type is the gradient from sharp to
+// blurred with this radius.
+type Blur struct {
+	Radius   *Length    `yaml:"radius"`
+	Type     string     `yaml:"type" values:"linear,radial,conic,along,across"`
+	Angle    *Angle     `yaml:"angle"`
+	Stops    []BlurStop `yaml:"stops"`
+	Centered *bool      `yaml:"centered"`
+	// Center, Focus, Steps, Blend and Cyclic like for gradients (Radius is
+	// the blur radius: the radius of a radial blur is Extent).
+	Center *GradientPoint `yaml:"center"`
+	Extent *Length        `yaml:"extent"`
+	Focus  *GradientPoint `yaml:"focus"`
+	Steps  *Steps         `yaml:"steps"`
+	Blend  *float64       `yaml:"blend"`
+	Cyclic *bool          `yaml:"cyclic"`
+}
+
+func (b *Blur) UnmarshalYAML(n *yaml.Node) error {
+	switch n.Kind {
+	case yaml.ScalarNode:
+		b.Radius = &Length{}
+		return n.Decode(b.Radius)
+	case yaml.SequenceNode:
+		return n.Decode(&b.Stops)
+	}
+	type plain Blur
+	return decodeStrict(n, (*plain)(b))
+}
+
+// MarshalYAML writes an even blur as its radius.
+func (b Blur) MarshalYAML() (any, error) {
+	if b.Type == "" && b.Angle == nil && b.Stops == nil && b.Centered == nil && b.Center == nil && b.Extent == nil && b.Focus == nil && b.Steps == nil && b.Blend == nil && b.Cyclic == nil && b.Radius != nil {
+		return b.Radius, nil
+	}
+	type plain Blur
+	return plain(b), nil
+}
+
+// IsGradient tells whether the blur is a gradient.
+func (b *Blur) IsGradient() bool {
+	return b != nil && (b.Type != "" || b.Angle != nil || b.Stops != nil || b.Centered != nil)
+}
+
+// BlurStop is a stop of a blur gradient: a radius (a length) with an
+// optional offset ("6 30%").
+type BlurStop struct {
+	Radius Length   `yaml:"radius"`
+	Offset *float64 `yaml:"offset"`
+}
+
+func (s *BlurStop) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		f := strings.Fields(n.Value)
+		if len(f) == 0 || len(f) > 2 {
+			return fmt.Errorf("blur stop %q: a radius and an optional offset expected", n.Value)
+		}
+		if err := (&yaml.Node{Kind: yaml.ScalarNode, Value: f[0]}).Decode(&s.Radius); err != nil {
+			return fmt.Errorf("blur stop %q: invalid radius", n.Value)
+		}
+		if len(f) == 2 {
+			o, err := ParseOffset(f[1])
+			if err != nil {
+				return fmt.Errorf("blur stop %q: invalid offset", n.Value)
+			}
+			s.Offset = &o
+		}
+		return nil
+	}
+	type plain BlurStop
+	return decodeStrict(n, (*plain)(s))
 }
 
 // FadeStop is a stop of a fade: an opacity (0.5 or 50%) with an optional

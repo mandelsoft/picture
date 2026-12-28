@@ -1,0 +1,69 @@
+# pictureicon: the icon of picture (three shapes connected like a diagram on a
+# tile) as a component, with a dark (default), a light or a transparent
+# background (then with a frame, frame: false omits it, for example to use
+# the shapes alone on an own background), and an optional label below it.
+#
+#   include: [pictureicon]
+#   elements:
+#     - {type: pictureicon}
+#     - {type: pictureicon, params: {size: 48, background: light, label: docs}}
+#
+# The outline of the instances is the tile.
+components:
+  pictureicon:
+    description: the icon of picture
+    params:
+      size: {type: length, default: 100, description: size of the tile}
+      background: {type: string, default: dark, description: "the background of the tile: dark, light or none (transparent, with a frame)"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
+      frame: {type: bool, default: true, description: "draw the frame of a light or transparent tile"}
+      label: {type: string, default: "", description: a label below the icon}
+    functions:
+      k(): size / 100
+      dark(): background == 'dark'
+      check(): "background == 'dark' || background == 'light' || background == 'none' ? '' : error(format('pictureicon: unknown background %q (use dark, light or none)', background))"
+      linkColor(): "dark() ? '#9fb0c4' : '#7d8ea3'"
+    styles:
+      iconShape: {stroke: none, shadow: {dx: 0, dy: "${-1.5 * k()}", blur: "${1.5 * k()}", opacity: "${dark() ? 0.35 : 0.2}"}}
+      iconLink:
+        stroke: {width: "${2.4 * k()}", color: "${linkColor()}"}
+        arrow: {start: {type: dot, width: "${6 * k()}", color: "#9fb0c4"}, end: {type: dot, width: "${6 * k()}", color: "#9fb0c4"}}
+    outline: tile
+    elements:
+      # the tile: dark with a gradient, light or transparent with a frame
+      - if: "${dark() && !flat}"
+        name: tile
+        class: tile
+        type: square
+        size: "${size}"
+        corners: {size: "${24 * k()}", style: round}
+        at: (0;0)
+        stroke: none
+        fill: {gradient: {angle: 90, stops: ["#1b2533", "#34465c"]}}
+        caption: "${label + check()}"
+      - if: "${dark() && flat}"
+        name: tile
+        class: tile
+        type: square
+        size: "${size}"
+        corners: {size: "${24 * k()}", style: round}
+        at: (0;0)
+        stroke: none
+        fill: "#26344a"
+        caption: "${label + check()}"
+      - if: "${!dark()}"
+        name: tile
+        class: tile
+        type: square
+        size: "${size}"
+        corners: {size: "${24 * k()}", style: round}
+        at: (0;0)
+        stroke: "${frame ? format('%g #6e7f94', 2 * k()) : 'none'}"
+        fill: "${background == 'light' ? '#f4f6f9' : 'none'}"
+        caption: "${label + check()}"
+      - {class: shape, name: tr, style: iconShape, type: triangle, size: ["${34 * k()}", "${30 * k()}"], corners: {size: "${3 * k()}", style: round}, at: "tile.c + (0;${21 * k()})", anchor: c, fill: gold}
+      - {class: shape, name: ci, style: iconShape, type: circle, radius: "${15 * k()}", at: "tile.c + (${-23 * k()};${-20 * k()})", fill: tomato}
+      - {class: shape, name: sq, style: iconShape, type: square, size: "${28 * k()}", corners: {size: "${6 * k()}", style: round}, at: "tile.c + (${23 * k()};${-20 * k()})", fill: "#4f9be0"}
+      - {class: link, type: line, style: iconLink, from: tr.*, to: ci.*}
+      - {class: link, type: line, style: iconLink, from: tr.*, to: sq.*}
+      - {class: link, type: line, style: iconLink, from: ci.*, to: sq.*}

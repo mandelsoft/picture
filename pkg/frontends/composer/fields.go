@@ -105,6 +105,8 @@ func toNode(v any) (*yaml.Node, error) {
 		return v.base().yaml()
 	case *yaml.Node:
 		return v, nil
+	case *componentSet:
+		return v.node()
 	case fields:
 		m := mapping()
 		return m, addFields(m, v)

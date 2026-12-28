@@ -275,6 +275,9 @@ func processElement(e *yaml.Node, env *expr.Env) ([]*yaml.Node, error) {
 		if mapGet(e, "repeat") != nil {
 			return processRepeat(e, env)
 		}
+		if mapGet(e, "then") != nil || mapGet(e, "else") != nil {
+			return processCond(e, env)
+		}
 		local := expr.NewEnv(env)
 		m, err := defineScope(e, local)
 		if err != nil {
@@ -335,6 +338,49 @@ func merge(base, over *yaml.Node) *yaml.Node {
 		}
 	}
 	return r
+}
+
+// processCond processes a conditional element: the elements of then if
+// the condition is true, else those of else. Both open a scope (vars,
+// functions); the elements become part of the enclosing list.
+func processCond(e *yaml.Node, env *expr.Env) ([]*yaml.Node, error) {
+	for i := 0; i+1 < len(e.Content); i += 2 {
+		switch k := e.Content[i]; k.Value {
+		case "if", "then", "else", "vars", "functions":
+		default:
+			return nil, errorf(k, "unknown field %q in a conditional element (use if, then, else, vars and functions)", k.Value)
+		}
+	}
+	c := mapGet(e, "if")
+	if c == nil {
+		return nil, errorf(e, "then and else require if")
+	}
+	local := expr.NewEnv(env)
+	if _, err := defineScope(e, local); err != nil {
+		return nil, err
+	}
+	ok, err := condition(c, local)
+	if err != nil {
+		return nil, err
+	}
+	branch := mapGet(e, "else")
+	if ok {
+		branch = mapGet(e, "then")
+	}
+	switch {
+	case branch == nil:
+		return nil, nil
+	case branch.Kind == yaml.MappingNode:
+		// a single element
+		branch = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq", Line: branch.Line, Column: branch.Column, Content: []*yaml.Node{branch}}
+	case branch.Kind != yaml.SequenceNode:
+		return nil, errorf(branch, "then and else: a list of elements or an element expected")
+	}
+	r, err := processElements(branch, local)
+	if err != nil {
+		return nil, err
+	}
+	return r.Content, nil
 }
 
 func condition(c *yaml.Node, env *expr.Env) (bool, error) {

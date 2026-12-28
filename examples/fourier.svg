@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="228" height="228" viewBox="-111 -111 228 228">
 <defs>
 <filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-133" y="-133" width="272" height="272" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<radialGradient id="pic-grad-2" cx="0.35" cy="0.3" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#b0c4de"/><stop offset="1" stop-color="#4682b4"/></radialGradient>
+<radialGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" gradientTransform="matrix(100 0 0 100 -30 -40)" cx="0" cy="0" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#b0c4de"/><stop offset="1" stop-color="#4682b4"/></radialGradient>
 </defs>
 <rect x="-111" y="-111" width="228" height="228" fill="#ffffff"/>
 <g id="ball" filter="url(#pic-shadow-1)">

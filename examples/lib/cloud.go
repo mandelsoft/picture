@@ -30,6 +30,7 @@ func Cloud() *composer.Document {
 	d.ArrowLine().From(d.Pt("net.*")).To(d.Pt("sat.*")).Arrow("both").Stroke("1.5 darkorange")
 	// the shape variants
 	library.Cloud(d, "v1").Label("round").Shape("round").W(120).H(70).Look(map[string]any{"fill": "#111111", "stroke": "none", "text": map[string]any{"color": "white", "bold": true}}).At(d.Pt("sat + (-220;-20)"))
+	library.Cloud(d).Label("classic").Shape("classic").W(150).H(90).At(d.Pt("net + (-280;-190)"))
 	library.Cloud(d).Label("flat").Shape("flat").W(120).H(70).Left(0.8).Right(0.7).Peak("55%").Look(map[string]any{"fill": "lightsteelblue", "stroke": "none"}).At(d.Pt("sat + (220;-20)"))
 	// a white cloud fading out at its outer part, in front of a blue sky
 	d.Box("sky").At(d.Pt("net + (0;-190)")).Size(300, 160).Stroke("none").Fill(composer.Fill().Gradient(composer.Gradient("steelblue", "lightskyblue").Angle(90)))

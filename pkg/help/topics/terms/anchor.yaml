@@ -5,6 +5,9 @@ entries:
       section: Placement
       anchor: placement
       more: 'An element is positioned by putting its own `anchor` onto the point `at`. Without `anchor` the reference point is the `centroid`, the visual center (for triangles at a third of the height, for symmetric shapes and instances the center of the box; `c` is always the center of the box). Rotated elements are rotated around their center; the anchor rotates with the element:'
+    - text: 'the default anchor of the instances: the anchor put onto the point given by `at` when an instance gives no `anchor` (`anchor: clamp`)'
+      section: Components
+      anchor: components
     - text: 'at: position: the `anchor` of the element is put onto the point `at`, see Placement'
       section: Placement
       anchor: placement

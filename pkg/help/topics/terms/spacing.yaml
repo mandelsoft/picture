@@ -4,3 +4,6 @@ entries:
     - text: the stroke width
       section: Lengths
       anchor: lengths
+    - text: 'irregular lengths: the variation of the wavelengths (`30%`: between 70% and 130%)'
+      section: Gradients along lines and fades
+      anchor: wavy-lines
