@@ -96,7 +96,10 @@ type textBlock struct {
 	bw, bh float64 // box including padding
 	// rich are the runs of the lines of a text with markup (nil for plain
 	// texts), lineH their heights
-	rich  [][]run
+	rich [][]run
+	// lift is the downwards shift of the baselines of the lines by
+	// formulas higher than the line
+	lift  []float64
 	lineH []float64
 }
 

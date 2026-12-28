@@ -45,6 +45,7 @@ const (
 	OptSlide     = "slide"
 	OptKeepTitle = "keeptitle"
 	OptShapes    = "shapes"
+	OptMath      = "math"
 )
 
 // Backend is the PowerPoint backend.
@@ -63,6 +64,7 @@ func (backend) Options() []backends.Option {
 		{Name: OptSlide, Usage: "number of the slide of the template replaced by the picture (1 for the first slide)", Check: checkSlide},
 		{Name: OptKeepTitle, Usage: "keep the title of the replaced slide, the picture is placed below", Bool: true, Check: checkBool},
 		{Name: OptShapes, Usage: "the picture as PowerPoint shapes (editable) instead of an SVG picture", Bool: true, Check: checkBool},
+		{Name: OptMath, Usage: "formulas of the shapes: outline (drawn as outlines, default) or omml (editable PowerPoint formulas)", Check: checkMath},
 	}
 }
 
@@ -74,6 +76,13 @@ func checkFile(v string) error {
 func checkSlide(v string) error {
 	if n, err := strconv.Atoi(v); err != nil || n < 1 {
 		return fmt.Errorf("slide number expected, found %q", v)
+	}
+	return nil
+}
+
+func checkMath(v string) error {
+	if v != "outline" && v != "omml" {
+		return fmt.Errorf("outline or omml expected, found %q", v)
 	}
 	return nil
 }
@@ -91,6 +100,8 @@ func (backend) CheckSettings(s map[string]string) error {
 		return fmt.Errorf("backend %s: option %s: the slide to replace is missing (option %s)", Name, OptTemplate, OptSlide)
 	case slide && !template:
 		return fmt.Errorf("backend %s: option %s: the presentation is missing (option %s)", Name, OptSlide, OptTemplate)
+	case s[OptMath] != "" && s[OptShapes] == "":
+		return fmt.Errorf("backend %s: option %s: only for shapes (option %s)", Name, OptMath, OptShapes)
 	case s[OptKeepTitle] != "" && !template:
 		return fmt.Errorf("backend %s: option %s: only for a slide of a presentation (option %s)", Name, OptKeepTitle, OptTemplate)
 	}
@@ -114,7 +125,7 @@ func (b backend) Render(doc *spec.Document, opts backends.Options) ([]byte, erro
 		if err != nil {
 			return nil, err
 		}
-		c = drawing{scene: sc, name: "picture"}
+		c = drawing{scene: sc, name: "picture", omml: s[OptMath] == "omml"}
 	} else {
 		pic, err := newPicture(doc, opts)
 		if err != nil {

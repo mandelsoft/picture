@@ -23,6 +23,8 @@ import (
 type drawing struct {
 	scene *renderer.Scene
 	name  string
+	// omml: formulas as PowerPoint formulas instead of outlines
+	omml bool
 }
 
 func (d drawing) size() (float64, float64) {
@@ -38,6 +40,7 @@ func (d drawing) shapes(p *ooxml.Package, part string, rels *ooxml.Relationships
 		origin: d.scene.Canvas.Min,
 		off:    geom.Vec{X: float64(area.X), Y: float64(area.Y)},
 		id:     id + 1,
+		omml:   d.omml,
 	}
 	w.conn = newConnection(d.scene.Items)
 	if bg := d.scene.Background; bg != nil {
@@ -72,6 +75,9 @@ type shapeWriter struct {
 	off    geom.Vec
 	id     int
 	conn   *connection
+	// omml: formulas as PowerPoint formulas, choice: writing the choice
+	// of the formulas (else their fallback)
+	omml, choice, fallback bool
 }
 
 func esc(s string) string {
@@ -177,7 +183,7 @@ func (w *shapeWriter) element(it renderer.Item, opacity float64, shadow effects)
 		op := opacity * v.Opacity
 		var inner *renderer.Text
 		for _, t := range v.Labels {
-			if t.Inner && v.Geometry != "" && embeddable(v, t) {
+			if t.Inner && v.Geometry != "" && embeddable(v, t) && !hasFormula(t) {
 				inner = t
 			}
 		}
@@ -360,8 +366,54 @@ func (w *shapeWriter) pathPart(part geomPart, bx box) {
 ////////////////////////////////////////////////////////////////////////////////
 // texts
 
+// hasFormula reports whether a text contains formulas.
+func hasFormula(t *renderer.Text) bool {
+	return len(t.Outline) > 0 || len(t.Strokes) > 0
+}
+
 // textBox writes a text as text box.
 func (w *shapeWriter) textBox(owner string, t *renderer.Text, opacity float64, sh effects) {
+	if hasFormula(t) {
+		if !w.omml {
+			// the formulas as outlines: the box without text, the text as
+			// filled outlines and the lines of the formulas
+			c := *t
+			c.Outline, c.Strokes, c.Runs, c.Lines = nil, nil, nil, make([]string, len(t.Lines))
+			if !c.Background.None || !c.Border.None || len(c.Band) > 0 {
+				w.textBox(owner, &c, opacity, sh)
+			}
+			name := "text"
+			if owner != "" {
+				name = owner + " text"
+			}
+			paint := renderer.Paint{Color: t.Color, Opacity: t.Opacity}
+			if len(t.Outline) > 0 {
+				w.shape(name, t.Outline, "", geom.Identity(), 0, geom.Rect{}, paint, renderer.Stroke{None: true}, sh, nil, opacity)
+			}
+			for _, s := range t.Strokes {
+				w.shape(name+" line", s.Path, "", geom.Identity(), 0, geom.Rect{}, renderer.Paint{None: true},
+					renderer.Stroke{Color: t.Color, Opacity: t.Opacity, Width: s.Width, Cap: "round", Join: "round"}, sh, nil, opacity)
+			}
+			return
+		}
+		if !w.choice && !w.fallback {
+			// editable formulas, the source texts as fallback
+			id := w.id
+			w.b.WriteString(`<mc:AlternateContent xmlns:mc="` + nsMC + `"><mc:Choice xmlns:a14="` + nsA14 + `" Requires="a14">`)
+			w.choice = true
+			w.textBox(owner, t, opacity, sh)
+			w.choice = false
+			w.b.WriteString(`</mc:Choice><mc:Fallback>`)
+			end := w.id
+			w.id = id
+			w.fallback = true
+			w.textBox(owner, t, opacity, sh)
+			w.fallback = false
+			w.id = end
+			w.b.WriteString(`</mc:Fallback></mc:AlternateContent>`)
+			return
+		}
+	}
 	if len(t.Band) > 0 {
 		// the background of a text set along a curve: a shape of its own
 		name := "text band"
@@ -500,8 +552,15 @@ func (w *shapeWriter) paragraphs(t *renderer.Text, opacity float64, ins [4]int64
 				if r.Script != 0 {
 					size = r.BaseSize
 				}
-				fmt.Fprintf(b, `<a:r><a:rPr %s</a:rPr><a:t>%s</a:t></a:r>`,
-					rprOf(r.Family, size, r.Bold, r.Italic, r.Underline, r.Color, r.Opacity, r.Script), esc(r.Text))
+				rp := rprOf(r.Family, size, r.Bold, r.Italic, r.Underline, r.Color, r.Opacity, r.Script)
+				switch {
+				case r.Formula != nil && w.choice:
+					b.WriteString(`<a14:m>` + omml(r.Formula, strings.Replace(rp, `<a:latin typeface=`, `<a:latin typeface="Cambria Math"/><a:ea typeface=`, 1)) + `</a14:m>`)
+				case r.Formula != nil:
+					fmt.Fprintf(b, `<a:r><a:rPr %s</a:rPr><a:t>%s</a:t></a:r>`, rp, esc(r.Text))
+				default:
+					fmt.Fprintf(b, `<a:r><a:rPr %s</a:rPr><a:t>%s</a:t></a:r>`, rp, esc(r.Text))
+				}
 			}
 		case l != "":
 			fmt.Fprintf(b, `<a:r><a:rPr %s</a:rPr><a:t>%s</a:t></a:r>`, rpr, esc(l))

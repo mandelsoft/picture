@@ -115,6 +115,8 @@ example with the same name.
 | follow | [follow.pic](../../../examples/follow.pic) | [follow.yaml](../../../examples/follow.yaml) | [follow.png](../../../examples/follow.png) | [Texts following lines](../../../README.md#texts-following-lines) |
 | followlabels | [followlabels.pic](../../../examples/followlabels.pic) | [followlabels.yaml](../../../examples/followlabels.yaml) | [followlabels.png](../../../examples/followlabels.png) | [Texts following lines](../../../README.md#texts-following-lines) |
 | fonts | [fonts.pic](../../../examples/fonts.pic) | [fonts.yaml](../../../examples/fonts.yaml) | [fonts.png](../../../examples/fonts.png) |  |
+| formulas | [formulas.pic](../../../examples/formulas.pic) | [formulas.yaml](../../../examples/formulas.yaml) | [formulas.png](../../../examples/formulas.png) | [Formulas](../../../README.md#formulas) |
+| fourier | [fourier.pic](../../../examples/fourier.pic) | [fourier.yaml](../../../examples/fourier.yaml) | [fourier.png](../../../examples/fourier.png) | [Formulas](../../../README.md#formulas) |
 | glow | [glow.pic](../../../examples/glow.pic) | [glow.yaml](../../../examples/glow.yaml) | [glow.png](../../../examples/glow.png) | [Shadow, glow and opacity](../../../README.md#shadow-and-opacity) |
 | gofonts | [gofonts.pic](../../../examples/gofonts.pic) | [gofonts.yaml](../../../examples/gofonts.yaml) | [gofonts.png](../../../examples/gofonts.png) | [Fonts](../../../README.md#fonts) |
 | gradients | [gradients.pic](../../../examples/gradients.pic) | [gradients.yaml](../../../examples/gradients.yaml) | [gradients.png](../../../examples/gradients.png) | [Fill](../../../README.md#fill) |

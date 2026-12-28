@@ -434,7 +434,28 @@ func (n *node) outlineText() (*wholeText, error) {
 		return nil, fmt.Errorf("%s: %w", n, err)
 	}
 	if b.rich != nil {
-		return nil, fmt.Errorf("%s: a text with markup cannot be warped as outline (warpTexts: outline)", n)
+		// a text with markup: the outlines of its parts, the lines of its
+		// formulas as filled polygons
+		tl, err := b.topLeft("")
+		if err != nil {
+			return nil, err
+		}
+		polys, strokes, err := b.outlines(tl)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", n, err)
+		}
+		for _, s := range strokes {
+			polys = append(polys, strokePolys(s, b.fs.size/12)...)
+		}
+		res := &wholeText{b: b}
+		for _, poly := range polys {
+			m := make([]geom.Vec, len(poly))
+			for k, p := range poly {
+				m[k] = n.lc.Add(geom.Vec{X: p.X * b.fs.sx, Y: p.Y * b.fs.sy})
+			}
+			res.polys = append(res.polys, m)
+		}
+		return res, nil
 	}
 	fs := b.fs
 	file, italic, bold := fs.font.File, fs.font.SyntheticItalic, fs.font.SyntheticBold

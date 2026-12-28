@@ -476,6 +476,8 @@ The Go versions of the examples, with the sections of the
 | follow | [follow.go](../../../examples/follow.go) | [follow.yaml](../../../examples/follow.yaml) | [follow.png](../../../examples/follow.png) | [Texts following lines](../../../README.md#texts-following-lines) |
 | followlabels | [followlabels.go](../../../examples/followlabels.go) | [followlabels.yaml](../../../examples/followlabels.yaml) | [followlabels.png](../../../examples/followlabels.png) | [Texts following lines](../../../README.md#texts-following-lines) |
 | fonts | [fonts.go](../../../examples/fonts.go) | [fonts.yaml](../../../examples/fonts.yaml) | [fonts.png](../../../examples/fonts.png) |  |
+| formulas | [formulas.go](../../../examples/formulas.go) | [formulas.yaml](../../../examples/formulas.yaml) | [formulas.png](../../../examples/formulas.png) | [Formulas](../../../README.md#formulas) |
+| fourier | [fourier.go](../../../examples/fourier.go) | [fourier.yaml](../../../examples/fourier.yaml) | [fourier.png](../../../examples/fourier.png) | [Formulas](../../../README.md#formulas) |
 | glow | [glow.go](../../../examples/glow.go) | [glow.yaml](../../../examples/glow.yaml) | [glow.png](../../../examples/glow.png) | [Shadow, glow and opacity](../../../README.md#shadow-and-opacity) |
 | gofonts | [gofonts.go](../../../examples/gofonts.go) | [gofonts.yaml](../../../examples/gofonts.yaml) | [gofonts.png](../../../examples/gofonts.png) | [Fonts](../../../README.md#fonts) |
 | gradients | [gradients.go](../../../examples/gradients.go) | [gradients.yaml](../../../examples/gradients.yaml) | [gradients.png](../../../examples/gradients.png) | [Fill](../../../README.md#fill) |
@@ -485,6 +487,7 @@ The Go versions of the examples, with the sections of the
 | graphnested | [graphnested.go](../../../examples/graphnested.go) | [graphnested.yaml](../../../examples/graphnested.yaml) | [graphnested.png](../../../examples/graphnested.png) | [Nested groups](../../../README.md#nested-groups) |
 | graphsplit | [graphsplit.go](../../../examples/graphsplit.go) | [graphsplit.yaml](../../../examples/graphsplit.yaml) | [graphsplit.png](../../../examples/graphsplit.png) | [Groups of nodes](../../../README.md#groups-of-nodes) |
 | halfarrows | [halfarrows.go](../../../examples/halfarrows.go) | [halfarrows.yaml](../../../examples/halfarrows.yaml) | [halfarrows.png](../../../examples/halfarrows.png) | [Connectors](../../../README.md#connectors) |
+| intro | [intro.go](../../../examples/intro.go) | [intro.yaml](../../../examples/intro.yaml) | [intro.png](../../../examples/intro.png) |  |
 | lanes | [lanes.go](../../../examples/lanes.go) | [lanes.yaml](../../../examples/lanes.yaml) | [lanes.png](../../../examples/lanes.png) | [Lanes](../../../README.md#lanes) |
 | layout | [layout.go](../../../examples/layout.go) | [layout.yaml](../../../examples/layout.yaml) | [layout.png](../../../examples/layout.png) |  |
 | lengths | [lengths.go](../../../examples/lengths.go) | [lengths.yaml](../../../examples/lengths.yaml) | [lengths.png](../../../examples/lengths.png) | [Lengths](../../../README.md#lengths) |

@@ -4,3 +4,6 @@ entries:
     - text: draw the picture with PowerPoint shapes, editable in PowerPoint
       section: picture
       anchor: pptx-options
+    - text: 'math: with `shapes`: formulas as outlines (`outline`, default, looks like the SVG) or as PowerPoint formulas (`omml`, editable in PowerPoint)'
+      section: picture
+      anchor: pptx-options

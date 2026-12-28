@@ -83,10 +83,13 @@ elements:
 `)
 		Expect(svg).NotTo(ContainSubstring("<text"))
 		Expect(svg).To(MatchRegexp(`<path d="M[^"]+Z" fill="#000000"`))
-		Expect(renderError(`
+		// texts with markup and formulas, too
+		rich := renderString(`
 elements:
-  - {type: box, text: {value: "*x*", markup: true}, warpTexts: outline, skew: [20, 0]}
-`)).To(MatchError(ContainSubstring("markup cannot be warped as outline")))
+  - {type: box, text: {value: "*x* $sqrt{y}$", markup: true}, warpTexts: outline, skew: [20, 0]}
+`)
+		Expect(rich).NotTo(ContainSubstring("<text"))
+		Expect(rich).To(MatchRegexp(`<path d="M[^"]+Z" fill="#000000"`))
 		Expect(renderError(`
 elements:
   - {type: box, text: x, warpTexts: round, skew: [20, 0]}

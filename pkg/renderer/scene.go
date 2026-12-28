@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/mandelsoft/picture/pkg/color"
+	"github.com/mandelsoft/picture/pkg/formula"
 	"github.com/mandelsoft/picture/pkg/geom"
 	"github.com/mandelsoft/picture/pkg/spec"
 )
@@ -159,6 +160,11 @@ type Text struct {
 	// texts), LineHeights the heights of the lines.
 	Runs        [][]Run
 	LineHeights []float64
+	// Outline is a text with formulas as filled outlines (canvas
+	// coordinates, in the color of the text), Strokes its stroked lines:
+	// an alternative to Runs for outputs without formulas.
+	Outline Path
+	Strokes []OutlineStroke
 }
 
 // Run is a part of a line of a text with markup with uniform settings.
@@ -176,6 +182,9 @@ type Run struct {
 	// baseline shift (up, in text units).
 	Script int
 	Shift  float64
+	// Formula is the parsed formula of a run with a formula ($...$, Text
+	// is its source).
+	Formula formula.Node
 }
 
 // Center returns the center of the text box in canvas coordinates.
@@ -602,12 +611,41 @@ func sceneLabels(nd *node) ([]*Text, error) {
 			var rs []Run
 			for _, r := range line {
 				rs = append(rs, Run{Text: r.text, Family: r.fs.family, Size: r.fs.size, BaseSize: r.base, Bold: r.fs.bold,
-					Italic: r.fs.italic, Underline: r.fs.underline, Color: r.fs.color, Opacity: r.fs.opacity, Script: r.level, Shift: r.shift})
+					Italic: r.fs.italic, Underline: r.fs.underline, Color: r.fs.color, Opacity: r.fs.opacity, Script: r.level, Shift: r.shift,
+					Formula: r.formula})
 			}
 			l.Runs = append(l.Runs, rs)
 		}
 		if b.rich != nil {
 			l.LineHeights = b.lineH
+		}
+		if b.hasMath() {
+			polys, strokes, err := b.outlines(lb.tl)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", nd, err)
+			}
+			canvas := func(p geom.Vec) geom.Vec { return lb.x.Apply(geom.Vec{X: p.X * fs.sx, Y: p.Y * fs.sy}) }
+			for _, poly := range polys {
+				for k, p := range poly {
+					op := byte('L')
+					if k == 0 {
+						op = 'M'
+					}
+					l.Outline = append(l.Outline, Segment{Op: op, Points: []geom.Vec{canvas(p)}})
+				}
+				l.Outline = append(l.Outline, Segment{Op: 'Z'})
+			}
+			for _, s := range strokes {
+				var p Path
+				for _, sg := range s.Path {
+					pts := make([]geom.Vec, len(sg.Points))
+					for i, q := range sg.Points {
+						pts[i] = canvas(q)
+					}
+					p = append(p, Segment{Op: sg.Op, Points: pts})
+				}
+				l.Strokes = append(l.Strokes, OutlineStroke{Path: p, Width: s.Width * lb.x.S * fs.sx})
+			}
 		}
 		t := b.t
 		if lb.band != nil {

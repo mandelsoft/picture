@@ -6,8 +6,11 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/mandelsoft/picture/pkg/font"
+	"github.com/mandelsoft/picture/pkg/formula"
 	"github.com/mandelsoft/picture/pkg/geom"
 	"github.com/mandelsoft/picture/pkg/spec"
+	"golang.org/x/image/font/sfnt"
 )
 
 // script sizes and baseline shifts (fractions of the size of the
@@ -28,6 +31,33 @@ type run struct {
 	valign string    // vertical alignment in the line: baseline, top, middle, bottom
 	w      float64
 	id     int // the span the run is part of
+	// math is the typeset formula of a run with a formula ($...$, text is
+	// its source), formula its parsed form, mfs the fonts of its variants
+	math    *formula.Box
+	formula formula.Node
+	mfs     *mathFonts
+}
+
+// mathFonts are the fonts of the variants of a formula.
+type mathFonts [4]fontStyle
+
+func (m *mathFonts) Width(text string, v formula.Variant, size float64) float64 {
+	return m[v].font.Face.Width(text) * size
+}
+
+// mathFontsOf returns the fonts of the variants of a formula in a text.
+func (l *layout) mathFontsOf(st *spec.Text) (*mathFonts, error) {
+	var res mathFonts
+	for v, bi := range [][2]bool{{false, true}, {false, false}, {true, false}, {true, true}} {
+		t := *st
+		t.Bold, t.Italic = ptr(bi[0]), ptr(bi[1])
+		fs, err := l.fontOf(&t)
+		if err != nil {
+			return nil, err
+		}
+		res[v] = fs
+	}
+	return &res, nil
 }
 
 // central returns the distance of the central baseline from the
@@ -76,6 +106,19 @@ func (l *layout) layoutRich(b *textBlock, styles *spec.Styles, textElement bool,
 			level = d
 			fs.size *= scriptScale
 		}
+		if sp.math {
+			n, err := formula.Parse(sp.text)
+			if err != nil {
+				return fmt.Errorf("text: $%s$: %w", sp.text, err)
+			}
+			mfs, err := l.mathFontsOf(&st)
+			if err != nil {
+				return err
+			}
+			box := formula.Layout(n, fs.size, mfs, formulaFont())
+			lines[len(lines)-1] = append(lines[len(lines)-1], run{text: sp.text, fs: fs, base: base, shift: shift, level: level, valign: valign, id: id, math: box, formula: n, mfs: mfs})
+			continue
+		}
 		for i, part := range strings.Split(sp.text, "\n") {
 			if i > 0 {
 				lines = append(lines, nil)
@@ -100,15 +143,38 @@ func (l *layout) layoutRich(b *textBlock, styles *spec.Styles, textElement bool,
 	for _, line := range lines {
 		var text strings.Builder
 		w, h := 0.0, 0.0
+		big, k := 0.0, b.fs.central()
+		asc, desc := 0.0, 0.0
 		for i := range line {
-			line[i].w = line[i].fs.width(line[i].text)
-			w += line[i].w
-			h = math.Max(h, factor*line[i].base)
-			text.WriteString(line[i].text)
+			r := &line[i]
+			if r.math != nil {
+				r.w = r.math.W
+				asc = math.Max(asc, r.math.Asc+r.shift)
+				desc = math.Max(desc, r.math.Desc-r.shift)
+			} else {
+				r.w = r.fs.width(r.text)
+			}
+			w += r.w
+			h = math.Max(h, factor*r.base)
+			if r.base > big {
+				big, k = r.base, r.fs.central()
+			}
+			text.WriteString(r.text)
 		}
 		if h == 0 {
 			h = b.fs.lh
 		}
+		// formulas higher than the line: the baseline moves down, the line
+		// gets higher
+		lift := 0.0
+		if off := h/2 + k*big; asc+0.1*big > off {
+			lift = asc + 0.1*big - off
+			h += lift
+		}
+		if off := h/2 + k*big + lift/2; off+desc+0.1*big > h {
+			h = off + desc + 0.1*big
+		}
+		b.lift = append(b.lift, lift)
 		b.lines = append(b.lines, text.String())
 		b.widths = append(b.widths, w)
 		b.lineH = append(b.lineH, h)
@@ -156,6 +222,16 @@ func wrapRuns(line []run, width float64) [][]run {
 	}
 	var pieces []piece
 	for _, r := range line {
+		if r.math != nil {
+			// a formula is not broken
+			if n := len(pieces); n > 0 && !pieces[n-1].space {
+				pieces[n-1].runs = append(pieces[n-1].runs, r)
+				pieces[n-1].w += r.math.W
+				continue
+			}
+			pieces = append(pieces, piece{runs: []run{r}, w: r.math.W})
+			continue
+		}
 		for _, tok := range splitSpaces(r.text) {
 			p := r
 			p.text = tok
@@ -201,7 +277,7 @@ func wrapRuns(line []run, width float64) [][]run {
 	for i, l := range res {
 		var joined []run
 		for _, r := range l {
-			if n := len(joined); n > 0 && joined[n-1].id == r.id {
+			if n := len(joined); n > 0 && joined[n-1].id == r.id && r.math == nil {
 				joined[n-1].text += r.text
 				continue
 			}
@@ -242,6 +318,10 @@ func (b *textBlock) richLines(tl geom.Vec, f func(r run, x, base float64) error)
 			}
 		}
 		base := y + h/2 + k*big
+		if i < len(b.lift) {
+			// a formula higher than the line
+			base = y + (h-b.lift[i])/2 + k*big + b.lift[i]
+		}
 		x := tl.X + b.pad
 		switch b.fs.align {
 		case "middle":
@@ -278,10 +358,49 @@ func (b *textBlock) richLines(tl geom.Vec, f func(r run, x, base float64) error)
 
 // richText renders a text with markup.
 func (r *renderer) richText(b *textBlock, tl geom.Vec) error {
-	out := &r.body
 	fit := b.t.Fit != nil && *b.t.Fit
 	return b.richLines(tl, func(rn run, x, base float64) error {
-		fs := rn.fs
+		if rn.math != nil {
+			return r.formula(rn, x, base)
+		}
+		return r.runText(rn.fs, rn.text, rn.w, x, base, fit)
+	})
+}
+
+// formula draws a typeset formula with the start of its baseline at x,
+// base.
+func (r *renderer) formula(rn run, x, base float64) error {
+	out := &r.body
+	c := rn.fs.color.Hex() + `"` + opacityAttr("fill-opacity", rn.fs.opacity)
+	for _, it := range rn.math.Items {
+		switch it.Kind {
+		case formula.Glyphs:
+			fs := rn.mfs[it.Variant]
+			fs.size = it.Size
+			fs.color, fs.opacity, fs.underline = rn.fs.color, rn.fs.opacity, false
+			if err := r.runText(fs, it.Text, fs.width(it.Text), x+it.X, base+it.Y, false); err != nil {
+				return err
+			}
+		case formula.Glyph:
+			fmt.Fprintf(out, `<path d="%s" fill="%s/>`, font.Math().GlyphOutline(sfnt.GlyphIndex(it.Glyph), it.Size, x+it.X, base+it.Y), c)
+		case formula.Rule:
+			fmt.Fprintf(out, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s/>`, n(x+it.X), n(base+it.Y), n(it.W), n(it.H), c)
+		case formula.Stroke:
+			fmt.Fprintf(out, `<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round"%s/>`,
+				formula.MovePath(it.Path, x, base), rn.fs.color.Hex(), n(it.Width), opacityAttr("stroke-opacity", rn.fs.opacity))
+		}
+	}
+	return nil
+}
+
+// runText draws a text of a line of a text with markup.
+func (r *renderer) runText(fs fontStyle, text string, w, x, base float64, fit bool) error {
+	out := &r.body
+	rn := struct {
+		text string
+		w    float64
+	}{text, w}
+	{
 		if fs.outline() {
 			file := fs.font.File
 			paint := fmt.Sprintf(` fill="%s"%s`, fs.color.Hex(), opacityAttr("fill-opacity", fs.opacity))
@@ -328,5 +447,5 @@ func (r *renderer) richText(b *textBlock, tl geom.Vec) error {
 		}
 		fmt.Fprintf(out, ">%s</text>", esc(rn.text))
 		return nil
-	})
+	}
 }

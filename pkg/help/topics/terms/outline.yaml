@@ -7,6 +7,9 @@ entries:
     - text: 'the element whose outline is the outline of the instances (default: the bounding box)'
       section: Components
       anchor: components
+    - text: 'math: with `shapes`: formulas as outlines (`outline`, default, looks like the SVG) or as PowerPoint formulas (`omml`, editable in PowerPoint)'
+      section: picture
+      anchor: pptx-options
     - text: 'warpTexts: how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see Texts of warped and distorted shapes'
       section: Warped shapes
       anchor: texts-of-warped-shapes

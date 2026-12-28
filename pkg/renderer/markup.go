@@ -17,6 +17,8 @@ type span struct {
 	text   string
 	set    spec.Text
 	shifts []int
+	// math is set for a formula ($...$): text is its source
+	math bool
 }
 
 // markupParser parses the inline markup of a text.
@@ -45,7 +47,7 @@ func (p *markupParser) add(text string, set spec.Text, shifts []int) {
 	if text == "" {
 		return
 	}
-	if n := len(p.res); n > 0 && sameSpan(p.res[n-1], set, shifts) {
+	if n := len(p.res); n > 0 && !p.res[n-1].math && sameSpan(p.res[n-1], set, shifts) {
 		p.res[n-1].text += text
 		return
 	}
@@ -116,6 +118,23 @@ func (p *markupParser) seq(set spec.Text, shifts []int, end string) error {
 			if err := p.bracket(set, shifts); err != nil {
 				return err
 			}
+		case c == '$':
+			flush()
+			start := p.pos
+			p.pos++
+			var f strings.Builder
+			for p.pos < len(p.src) && p.src[p.pos] != '$' {
+				if p.src[p.pos] == '\\' && p.pos+1 < len(p.src) && p.src[p.pos+1] == '$' {
+					p.pos++
+				}
+				f.WriteRune(p.src[p.pos])
+				p.pos++
+			}
+			if p.pos >= len(p.src) {
+				return fmt.Errorf("missing $ of the formula at position %d", start)
+			}
+			p.pos++
+			p.res = append(p.res, span{text: f.String(), set: set, shifts: shifts, math: true})
 		default:
 			buf.WriteRune(c)
 			p.pos++

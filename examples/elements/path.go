@@ -17,7 +17,7 @@ func Path() *composer.Document {
 	d.Background("white")
 	d.Gap(25)
 
-	d.Typed("path", "heart").Set(composer.FieldPath, []any{[]any{"M", 0, -40}, []any{"C", -10, -30, -50, -10, -50, 15}, []any{"A", 25, 25, 0, 0, 1, 0, 15}, []any{"A", 25, 25, 0, 0, 1, 50, 15}, "C 50 -10 10 -30 0 -40", "Z"}).Fill(composer.Fill().Gradient(composer.RadialGradient("pink", "crimson").Center(0.4, 0.6))).Stroke("1.5 darkred").Caption("C and A")
+	d.Typed("path", "heart").Set(composer.FieldPath, []any{[]any{"M", 0, -40}, []any{"C", -14.2, -33.5, -27, -17.6, -38.6, -8}, []any{"A", 26, 26, 0, 1, 1, 0, 25.9}, []any{"A", 26, 26, 0, 1, 1, 38.6, -8}, "C 27 -17.6 14.2 -33.5 0 -40", "Z"}).Fill(composer.Fill().Gradient(composer.RadialGradient("pink", "crimson").Center(0.4, 0.6))).Stroke("1.5 darkred").Caption("C and A")
 	d.Typed("path", "wave").Set(composer.FieldPath, "M 0 0 Q 20 30 40 0 T 80 0 T 120 0 L 120 -20 L 0 -20 Z").Fill("lightskyblue").Caption("Q and T")
 	d.Typed("path", "drop").Set(composer.FieldPath, "M 0 50 C 10 30 30 15 30 -5 A 30 30 0 0 1 -30 -5 C -30 15 -10 30 0 50 Z").Size(40, 60).Fill("steelblue").Text(composer.Text("size").Color("white")).Caption("scaled by size")
 	d.Typed("path", "open").Set(composer.FieldPath, "M 0 0 C 20 40 40 -40 60 0 S 100 40 120 0").Fill("none").Stroke("2 seagreen").Caption("open path")

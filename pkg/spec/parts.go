@@ -9,7 +9,7 @@ import (
 )
 
 // MarkupChars are the characters escaped in texts with markup.
-const MarkupChars = `\*_^[]{}`
+const MarkupChars = `\*_^[]{}$`
 
 // EscapeMarkup escapes the characters with a meaning in texts with markup.
 func EscapeMarkup(s string) string {

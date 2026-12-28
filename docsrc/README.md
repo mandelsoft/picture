@@ -145,6 +145,7 @@ the library.
 - [Text]({{text}})
   - [Elements as labels]({{elements-as-labels}})
   - [Formatted texts]({{formatted-texts}})
+    - [Formulas]({{formulas}})
 - [Fonts]({{fonts}})
 - [PIC like format]({{pic-like-format}})
 - [Go API]({{go-api}})
@@ -213,6 +214,7 @@ flag) and checked by the backend (listed by `picture -h`). The backend
 | `slide=n` | the number of the slide to replace (1 for the first slide) |
 | `keeptitle` | keep the title of the slide: the picture is placed into the content area of the layout of the slide, or below the title |
 | `shapes` | draw the picture with PowerPoint shapes, editable in PowerPoint |
+| `math` | with `shapes`: [formulas](#formulas) as outlines (`outline`, default, looks like the SVG) or as PowerPoint formulas (`omml`, editable in PowerPoint) |
 
 By default the picture is embedded as SVG (with a PNG for viewers before
 PowerPoint 2016, rendered if a browser is available): it stays a vector
@@ -1299,7 +1301,8 @@ the result.
 With `outline` the outlines come from the font file; texts with fonts without a file
 (the built-in metrics, for example the default `sans-serif`) are drawn
 with the Go font (Go Regular or Go Bold, italic slanted). Texts with
-markup cannot be warped as outline.
+markup are warped as outline with all their parts, [formulas]({{formulas}})
+included.
 
 <p align="center"><img src="examples/warptexts.png" alt="warptexts"></p>
 
@@ -3985,7 +3988,8 @@ With `markup: true` the value of a text contains inline formatting:
 | `^{text}` | superscript (0.7 × size, raised) |
 | `_{text}` | subscript (0.7 × size, lowered) |
 | `[text]{settings}` | text settings like `{color: red, size: 16, font: serif, bold: false}`, or a named style: `{style: warn}` (its text settings) |
-| `\c` | the character `c` itself, for example `\*`, `\_`, `\[` |
+| `$formula$` | a [formula](#formulas), for example `$x = frac{a}{b}$` |
+| `\c` | the character `c` itself, for example `\*`, `\_`, `\[`, `\$` |
 
 Formats can be nested (`***bold italic***`, `e^{-x^{2}}`, `[**a**]{color: red}`).
 The settings of the text are the base of all parts. Lines (`\n`) and
@@ -4032,6 +4036,64 @@ runs).
 
 ```yaml
 {{include}{../examples/textparts.yaml}}
+```
+
+{{formulas}}
+#### Formulas
+
+<p align="center"><img src="examples/fourier.png" alt="fourier"></p>
+
+In a text with markup, `$...$` is a mathematical formula. Formulas are set
+like in LaTeX, but the known commands are written without backslash
+(`\frac` is possible, too): `$x = frac{-b pm sqrt{b^2 - 4ac}}{2a}$`.
+Other words are variables, one per letter (`ab` is *a* times *b*),
+written in italics; numbers and operators are upright, texts are quoted
+(`$v = "distance" / "time"$`). A formula is part of the line like a word:
+it is not broken, and lines with high formulas get higher.
+
+| notation | meaning |
+|----------|---------|
+| `x^2`, `x_i`, `x_i^2`, `x^{n+1}` | super- and subscripts (braces group) |
+| `x'`, `f''(x)` | primes |
+| `frac{a}{b}`, `binom{n}{k}` | fraction, binomial coefficient |
+| `sqrt{x}`, `sqrt[3]{x}` | square root, root with index |
+| `sum`, `prod`, `int`, `iint`, `oint`, `bigcup` … with `_{…}^{…}` | big operators: limits below and above (integrals: at the side) |
+| `sin`, `cos`, `log`, `ln`, `exp`, `lim`, `max`, `min`, `det` … | functions, upright (`lim_{n -> infty}`: limit below) |
+| `left( … right)`, also `[ ] { } \| < > .` | brackets growing with their content (`.`: none) |
+| `pmatrix{a & b; c & d}` | matrix: `&` separates the columns, `;` the rows; `matrix` (no brackets), `bmatrix` `[ ]`, `Bmatrix` `{ }`, `vmatrix` `\| \|`, `Vmatrix` `‖ ‖` |
+| `cases{1 & x >= 0; 0 & "else"}` | case distinction |
+| `hat{x}`, `bar{x}`, `vec{v}`, `dot{x}`, `ddot{x}`, `tilde{x}`, `overline{ab}`, `underline{x}` | accents |
+| `alpha` … `omega`, `Gamma` … `Omega` | Greek letters |
+| `pm`, `times`, `cdot`, `div`, `cup`, `cap` …, `+ - * /` | binary operators (`*` is `·`) |
+| `le`, `ge`, `ne`, `approx`, `equiv`, `in`, `subset`, `to`, `implies`, `iff` …, `<= >= != -> => <=>` | relations |
+| `infty`, `partial`, `nabla`, `forall`, `exists`, `emptyset`, `dots`, `cdots` … | symbols |
+| `mathbb{R}`, `mathcal{L}`, `mathbf{x}`, `mathrm{d}`, `text{…}`, `operatorname{tr}` | letter styles, upright texts and names |
+| `quad`, `qquad`, `\,` | spaces |
+
+Formulas are set with the math font STIX Two Math (SIL Open Font
+License, built in): its glyphs, the constants of its MATH table and the
+size variants of brackets, roots and big operators. Quoted texts use the
+font of the text. A formula takes the size and color of its text and is
+drawn as outlines, so no font has to be installed or embedded. Texts
+[following lines]({{texts-following-lines}}) and [curved texts]({{curved-text}})
+have no markup and so no formulas; a text with formulas can be
+[warped]({{warped-shapes}}) along a path instead (it is warped as outline). In PowerPoint
+shapes (`-O shapes`) the texts with formulas are drawn as outlines by
+default (they look like the SVG); with `-O math=omml` the formulas become
+PowerPoint formulas, editable and set by PowerPoint itself (older versions
+show the source of the formula).
+
+<p align="center"><img src="examples/formulas.png" alt="formulas"></p>
+
+```yaml
+{{include}{../examples/formulas.yaml}}
+```
+
+The sphere at the beginning is a text with formulas
+[projected]({{projections}}) onto a sphere:
+
+```yaml
+{{include}{../examples/fourier.yaml}}
 ```
 
 {{fonts}}

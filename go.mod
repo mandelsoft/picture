@@ -3,6 +3,7 @@ module github.com/mandelsoft/picture
 go 1.25.0
 
 require (
+	github.com/go-fonts/stix v0.2.2
 	github.com/mandelsoft/goutils v0.0.0-20260407151801-9d4576be49b3
 	github.com/onsi/ginkgo/v2 v2.28.1
 	github.com/onsi/gomega v1.39.0

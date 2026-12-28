@@ -14,6 +14,9 @@ entries:
       section: Expressions
       anchor: value-types
       example: sector
+    - text: relations
+      section: Formulas
+      anchor: formulas
     - text: 'from: angles in degrees (counterclockwise, 0 is east), the sector runs counterclockwise from `from` to `to`'
       section: Sectors
       anchor: sectors

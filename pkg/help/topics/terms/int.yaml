@@ -4,6 +4,9 @@ entries:
     - text: number, integral number
       section: Typed parameters
       anchor: typed-parameters
+    - text: 'big operators: limits below and above (integrals: at the side)'
+      section: Formulas
+      anchor: formulas
     - text: 'params: the parameters: name and default value, or `{type: .., default: .., description: ..}` (types `any`, `number`, `length`, `int`, `string`, `bool`, `color`, `point`, `list`, `element`, `elements`, `elementref`, `elementrefs`, `style`); a parameter without default (`~`) is required'
       section: Components
       anchor: components

@@ -184,6 +184,19 @@ elements:
 		Expect(ok).To(BeFalse())
 	})
 
+	It("writes formulas as outlines or as PowerPoint formulas", func() {
+		doc := Must(spec.Parse([]byte("elements:\n  - {name: f, type: text, text: {markup: true, value: 'area $A = pi r^2$ and $sqrt{x}$'}}\n")))
+		slide := part(Must(ooxml.Open(Must(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true"}})))), "ppt/slides/slide1.xml")
+		// outlines: the text as filled shape
+		Expect(slide).To(ContainSubstring(`name="f text"`))
+		Expect(slide).NotTo(ContainSubstring("a14:m"))
+		slide = part(Must(ooxml.Open(Must(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true", OptMath: "omml"}})))), "ppt/slides/slide1.xml")
+		Expect(slide).To(MatchRegexp(`<mc:AlternateContent [^>]*><mc:Choice [^>]*Requires="a14">.*<a14:m><m:oMath [^>]*>.*<m:sSup><m:e>.*>r</m:t>.*<m:rad>.*</mc:Choice><mc:Fallback>.*>A = pi r\^2</a:t>.*</mc:Fallback></mc:AlternateContent>`))
+		Expect(slide).To(ContainSubstring(`<a:t>area </a:t>`))
+		Expect(Backend.Render(doc, backends.Options{Settings: map[string]string{OptMath: "omml"}})).Error().To(MatchError(ContainSubstring("only for shapes")))
+		Expect(Backend.Render(doc, backends.Options{Settings: map[string]string{OptShapes: "true", OptMath: "tex"}})).Error().To(MatchError(ContainSubstring("outline or omml expected")))
+	})
+
 	It("writes glows as effects", func() {
 		doc := Must(pic.Parse([]byte(`
 a: box "glowing" glow: {color: red, radius: 6} shadow
