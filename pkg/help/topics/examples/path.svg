@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="472.659" height="114.726" viewBox="-58.704 -43.755 472.659 114.726">
+<svg xmlns="http://www.w3.org/2000/svg" width="473.062" height="115.04" viewBox="-58.906 -43.62 473.062 115.04">
 <defs>
 <radialGradient id="pic-grad-1" cx="0.4" cy="0.4" r="0.5"><stop offset="0" stop-color="#ffc0cb"/><stop offset="1" stop-color="#dc143c"/></radialGradient>
 </defs>
-<rect x="-58.704" y="-43.755" width="472.659" height="114.726" fill="#ffffff"/>
+<rect x="-58.906" y="-43.62" width="473.062" height="115.04" fill="#ffffff"/>
 <g id="heart">
-<path d="M 0 38.988 C -14.2 32.488 -27 16.588 -38.6 6.988 C -46.481 0.421 -49.765 -10.166 -46.982 -20.04 C -44.199 -29.914 -35.87 -37.229 -25.72 -38.713 C -15.569 -40.198 -5.494 -35.575 0 -26.912 C 5.494 -35.575 15.569 -40.198 25.72 -38.713 C 35.87 -37.229 44.199 -29.914 46.982 -20.04 C 49.765 -10.166 46.481 0.421 38.6 6.988 C 27 16.588 14.2 32.488 0 38.988 Z" transform="translate(0 5.983)" fill="url(#pic-grad-1)" stroke="#8b0000" stroke-width="1.5"/>
-<g transform="translate(0 48.971)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">C and A</tspan></text></g>
+<path d="M 0 39.145 C -10 29.145 -34.5 17.445 -44.5 0.145 C -51.802 -12.134 -47.83 -28.005 -35.604 -35.395 C -23.377 -42.786 -7.478 -38.928 0 -26.755 C 7.478 -38.928 23.377 -42.786 35.604 -35.395 C 47.83 -28.005 51.802 -12.134 44.5 0.145 C 34.5 17.445 10 29.145 0 39.145 Z" transform="translate(0 6.275)" fill="url(#pic-grad-1)" stroke="#8b0000" stroke-width="1.5"/>
+<g transform="translate(0 49.42)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">C and A</tspan></text></g>
 </g>
 <g id="wave">
-<path d="M -60 -2.5 C -46.667 -22.5 -33.333 -22.5 -20 -2.5 C -6.667 17.5 6.667 17.5 20 -2.5 C 33.333 -22.5 46.667 -22.5 60 -2.5 L 60 17.5 L -60 17.5 Z" transform="translate(132.954 5.983)" fill="#87cefa" stroke="#000000" stroke-width="1"/>
-<g transform="translate(132.954 27.483)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">Q and T</tspan></text></g>
+<path d="M -60 -2.5 C -46.667 -22.5 -33.333 -22.5 -20 -2.5 C -6.667 17.5 6.667 17.5 20 -2.5 C 33.333 -22.5 46.667 -22.5 60 -2.5 L 60 17.5 L -60 17.5 Z" transform="translate(133.156 6.275)" fill="#87cefa" stroke="#000000" stroke-width="1"/>
+<g transform="translate(133.156 27.775)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">Q and T</tspan></text></g>
 </g>
 <g id="drop">
-<path d="M 0 -30 C 6.667 -15.882 20 -5.294 20 8.824 C 20 20.519 11.046 30 0 30 C -11.046 30 -20 20.519 -20 8.824 C -20 -5.294 -6.667 -15.882 0 -30 Z" transform="translate(237.954 5.983)" fill="#4682b4" stroke="#000000" stroke-width="1"/>
-<g transform="translate(237.954 11.01)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">size</tspan></text></g>
-<g transform="translate(237.954 39.983)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">scaled by size</tspan></text></g>
+<path d="M 0 -30 C 6.667 -15.882 20 -5.294 20 8.824 C 20 20.519 11.046 30 0 30 C -11.046 30 -20 20.519 -20 8.824 C -20 -5.294 -6.667 -15.882 0 -30 Z" transform="translate(238.156 6.275)" fill="#4682b4" stroke="#000000" stroke-width="1"/>
+<g transform="translate(238.156 11.302)"><text font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">size</tspan></text></g>
+<g transform="translate(238.156 40.275)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">scaled by size</tspan></text></g>
 </g>
 <g id="open">
-<path d="M -60 9.227 C -40 -30.773 -20 49.227 0 9.227 C 20 -30.773 40 -30.773 60 9.227" transform="translate(342.954 5.983)" fill="none" stroke="#2e8b57" stroke-width="2"/>
-<g transform="translate(342.954 30.756)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">open path</tspan></text></g>
+<path d="M -60 9.227 C -40 -30.773 -20 49.227 0 9.227 C 20 -30.773 40 -30.773 60 9.227" transform="translate(343.156 6.275)" fill="none" stroke="#2e8b57" stroke-width="2"/>
+<g transform="translate(343.156 31.048)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="6">open path</tspan></text></g>
 </g>
 </svg>
