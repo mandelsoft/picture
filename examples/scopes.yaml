@@ -2,7 +2,8 @@
 # classes, components, include, restyle, elements and further scopes);
 # its definitions have the qualified names name:def outside of it
 # (ui:button, ui:forms:field), inside the local names, which hide those of
-# the enclosing scopes. Its elements are drawn like a group (ui.b).
+# the enclosing scopes. A scope is a namespace, not an object: its elements
+# are elements of the enclosing level (in its flow), named ui:b outside.
 background: white
 gap: 30
 styles:
@@ -11,7 +12,6 @@ elements:
   - {name: a, type: box, style: node, size: [80, 40], text: outer}
   - type: scope
     name: ui
-    gap: 20
     styles:
       node: {fill: gold, stroke: "1 darkgoldenrod"}   # hides node of the document
     classes:
@@ -34,4 +34,4 @@ elements:
   - {name: c, type: ui:button, text: "ui:button", class: "ui:warn", at: a + (0;-80)}
   - {type: ui:forms:field, text: "ui:forms:field"}
   - {type: ui:card}
-  - {type: arrow, from: a.*, to: ui.b.*}
+  - {type: arrow, from: a.*, to: ui:b.*}

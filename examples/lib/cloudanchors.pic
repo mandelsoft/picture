@@ -2,7 +2,7 @@
 # Library component cloud: the anchors of the cloud shapes (red: the compass
 # anchors on the outline, labeled inside, and c, blue: lobe1, lobe2, ... the outermost points
 # of the lobes, clockwise starting with the top one)
-include: ["cloud"]
+include: ["std/cloud"]
 background: white
 
 let compass = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
@@ -12,7 +12,7 @@ type tag: text text: {size: 8, color: crimson}
 type lmark: circle radius: 2.5 fill: royalblue stroke: none
 type ltag: text text: {size: 8, color: royalblue, bold}
 
-a: cloud params: {shape: "puffs", w: 190, h: 110} caption: {value: "puffs", gap: 22}
+a: cloud:cloud params: {shape: "puffs", w: 190, h: 110} caption: {value: "puffs", gap: 22}
 repeat k, i in compass {
   mark at a.${k}
   tag text: k at a.${k} - polar(11, ${90 - i * 45})
@@ -23,7 +23,8 @@ repeat i in [1, 2, 3, 4, 5] {
   lmark at a.lobe${i}
   ltag "lobe${i}" at a.lobe${i} + (a.lobe${i} - a.c) * 0.25
 }
-b: cloud at a + (300,0) params: {shape: "round", w: 190, h: 110} caption: {value: "round", gap: 22}
+b: cloud:cloud at a + (300,0) params: {shape: "round", w: 190, h: 110} caption: {value: "round", \
+    gap: 22}
 repeat k, i in compass {
   mark at b.${k}
   tag text: k at b.${k} - polar(11, ${90 - i * 45})
@@ -34,7 +35,8 @@ repeat i in [1, 2, 3, 4, 5, 6, 7] {
   lmark at b.lobe${i}
   ltag "lobe${i}" at b.lobe${i} + (b.lobe${i} - b.c) * 0.25
 }
-c: cloud at a + (0,-200) params: {shape: "flat", w: 190, h: 110} caption: {value: "flat", gap: 22}
+c: cloud:cloud at a + (0,-200) params: {shape: "flat", w: 190, h: 110} caption: {value: "flat", \
+    gap: 22}
 repeat k, i in compass {
   mark at c.${k}
   tag text: k at c.${k} - polar(11, ${90 - i * 45})
@@ -45,8 +47,8 @@ repeat i in [1, 2, 3] {
   lmark at c.lobe${i}
   ltag "lobe${i}" at c.lobe${i} + (c.lobe${i} - c.c) * 0.25
 }
-d: cloud at b + (0,-200) params: {shape: "classic", w: 190, h: 110} caption: {value: "classic", \
-    gap: 22}
+d: cloud:cloud at b + (0,-200) params: {shape: "classic", w: 190, h: 110} \
+    caption: {value: "classic", gap: 22}
 repeat k, i in compass {
   mark at d.${k}
   tag text: k at d.${k} - polar(11, ${90 - i * 45})

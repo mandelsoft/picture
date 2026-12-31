@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Scrollanchors", Scrollanchors) }
@@ -18,7 +17,7 @@ func init() { descriptions.Register("examples/lib", "Scrollanchors", Scrollancho
 // Scrollanchors composes scrollanchors.yaml.
 func Scrollanchors() *composer.Document {
 	d := composer.New()
-	d.Include("scroll")
+	d.Include("std/scroll")
 	d.Background("white")
 	d.Gap(120)
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
@@ -35,7 +34,7 @@ func Scrollanchors() *composer.Document {
 	t6 := composer.TypeOf[*composer.TextBox](d, "atag")
 	t6.Spec().Text(map[string]any{"size": 8, "color": "seagreen"})
 
-	library.Scroll(d, "v").W(140).H(170)
+	d.Typed("scroll:scroll", "v").Param("w", 140).Param("h", 170)
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("a", "i"))
 	t1.In(r1).At(d.Pt("v.${a}"))
 	t3.In(r1).Text(d.Ex("a")).At(d.Pt("v.${a} + polar(12, ${90 - i * 45})"))
@@ -61,7 +60,7 @@ func Scrollanchors() *composer.Document {
 	t6.In(d).Text("area.w").At(d.Pt("v.area.w + (18;0)"))
 	t5.In(d).At(d.Pt("v.area.nw"))
 	t6.In(d).Text("area.nw").At(d.Pt("v.area.nw + (20;-8)"))
-	library.Scroll(d, "h").W(220).H(100).Orient("horizontal").At(d.Pt("v + (300;0)"))
+	d.Typed("scroll:scroll", "h").At(d.Pt("v + (300;0)")).Param("w", 220).Param("h", 100).Param("orient", "horizontal")
 	r2 := d.Repeat(composer.Each(d.Ex("compass")).As("a", "i"))
 	t1.In(r2).At(d.Pt("h.${a}"))
 	t3.In(r2).Text(d.Ex("a")).At(d.Pt("h.${a} + polar(12, ${90 - i * 45})"))

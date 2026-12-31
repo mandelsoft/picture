@@ -68,11 +68,13 @@ fields:
     - name: fill
       doc: ""
     - name: fit
-      doc: 'is the placement of an image in its box: contain (default, keep the aspect ratio), cover (keep the aspect ratio, clipped) or fill (stretched). For boxes, squares, circles, ellipses and diamonds false keeps their default size (else they grow with their label, autosize).'
+      doc: 'is the placement of an image in its box: contain (default, keep the aspect ratio), cover (keep the aspect ratio, clipped) or fill (stretched). For shapes and instances of components who adapts when the label does not fit: the shape (shape, the default, also true), the label (label: scaled) or nothing (none, also false), or per side ({width: label, height: shape, shape: grow, label: shrink, min: 6}).'
     - name: fitEnds
       doc: 'fits the ends of a block arrow at elements in clip mode to their outlines: flat ends follow the outline, heads only touch it (default true); false ends them straight at the clip points.'
     - name: flash
       doc: 'draws the routed line (also an arc or a curve) as a lightning bolt: one zigzag with two corners along the whole line; true: the default amplitude 15% of the length, else the amplitude (a length, relative: of the length of the line, negative: mirrored).'
+    - name: flip
+      doc: 'mirrors the element at an axis through its center: horizontal (left and right swapped), vertical (top and bottom swapped), diagonal (at the rising diagonal), antidiagonal (at the falling diagonal) or the angle of the axis.'
     - name: flow
       doc: is the flow direction of the elements of a group.
     - name: flowGap
@@ -129,12 +131,14 @@ fields:
       doc: ""
     - name: nodes
       doc: are the nodes of a graph.
+    - name: omitFlip
+      doc: 'lists the paints that are not mirrored with the element (also in its parts): fill, stroke, text, fade and blur (their gradients), default: all are mirrored.'
     - name: opacity
       doc: ""
     - name: openEdges
       doc: 'are the edges of a polygonal shape without stroke (the fill is kept): compass directions (the edges facing them) or edge numbers (edge i from vertex i to vertex i+1).'
     - name: padding
-      doc: is the distance of the frame of a group or scope (with fill or stroke) from its elements, per axis (default 10).
+      doc: is the distance of the frame of a group (with fill or stroke) from its elements, per axis (default 10).
     - name: params
       doc: are the parameters for an instance of a component.
     - name: path
@@ -163,6 +167,8 @@ fields:
       doc: scales shapes and instances of components (including strokes).
     - name: scaleTexts
       doc: 'makes the text elements of a group or component instance resizable (default for texts without resizable: false).'
+    - name: scope
+      doc: makes the definitions of the component of an instance (its local types, styles, classes and components, with the parameters of the instance) usable as scope with this name (s:chip), like a scope with from; the instance is drawn as usual.
     - name: sector
       doc: cuts the shape to the sector between two angles seen from its center (pie slices of circles and ellipses, or of any other shape); groups and instances are clipped to the sector of their box.
     - name: shadow

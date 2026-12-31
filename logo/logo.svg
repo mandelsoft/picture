@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="352.391" height="142.6" viewBox="-66 -76.6 352.391 142.6">
+<svg xmlns="http://www.w3.org/2000/svg" width="355.264" height="142.6" viewBox="-66 -76.6 355.264 142.6">
 <defs>
 <linearGradient id="pic-grad-1" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="-50"><stop offset="0" stop-color="#1b2533"/><stop offset="1" stop-color="#34465c"/></linearGradient>
-<filter id="pic-shadow-2" filterUnits="userSpaceOnUse" x="-82" y="-92.6" width="384.391" height="174.6" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0" dy="1.5" result="off"/><feFlood flood-color="#000000" flood-opacity="0.35"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="pic-shadow-2" filterUnits="userSpaceOnUse" x="-82" y="-92.6" width="387.264" height="174.6" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/><feOffset dx="0" dy="1.5" result="off"/><feFlood flood-color="#000000" flood-opacity="0.35"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect x="-66" y="-76.6" width="352.391" height="142.6" fill="#ffffff"/>
+<rect x="-66" y="-76.6" width="355.264" height="142.6" fill="#ffffff"/>
 <g id="icon.tile" class="tile">
 <path d="M -26 -50 L 26 -50 A 24 24 0 0 1 50 -26 L 50 26 A 24 24 0 0 1 26 50 L -26 50 A 24 24 0 0 1 -50 26 L -50 -26 A 24 24 0 0 1 -26 -50 Z" fill="url(#pic-grad-1)" stroke="none"/>
 </g>
@@ -39,6 +39,6 @@
 <g transform="translate(162.218 -12)"><text font-family="sans-serif" font-size="54" fill="#1b2533" text-anchor="middle" dominant-baseline="central" font-weight="bold"><tspan x="0" y="0">picture</tspan></text></g>
 </g>
 <g>
-<g transform="translate(165.696 33)"><text font-family="sans-serif" font-size="13" fill="#6b7b8f" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">diagrams as code  ·  YAML → SVG</tspan></text></g>
+<g transform="translate(167.132 33)"><text font-family="sans-serif" font-size="13" fill="#6b7b8f" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">diagrams as code  ·  YAML → SVG</tspan></text></g>
 </g>
 </svg>

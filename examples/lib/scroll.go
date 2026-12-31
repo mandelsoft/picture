@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Scroll", Scroll) }
@@ -19,11 +18,11 @@ func init() { descriptions.Register("examples/lib", "Scroll", Scroll) }
 func Scroll() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.Include("scroll", "seal", "pictureicon")
+	d.Include("std/scroll", "std/seal", "std/pictureicon")
 
-	library.Scroll(d, "s").Label("The Charter of the Picture Library").W(180)
-	library.Seal(d).R(28).Label(map[string]any{"type": "pictureicon", "params": map[string]any{"size": 32, "background": "none", "frame": false}}).At(d.Pt("s.area.s + (15;8)"))
-	library.Scroll(d, "h").Label("Wide and horizontal").W(230).H(100).Orient("horizontal").Roll2("above").Look(map[string]any{"text": map[string]any{"italic": true}}).At(d.Pt("s + (270;20)"))
-	library.Scroll(d).Label("Grey").W(200).H(80).Orient("horizontal").Roll(18).Side("end").Roll1("below").Look(map[string]any{"fill": "whitesmoke", "stroke": "1.5 dimgray", "text": map[string]any{"color": "black"}}).RollLook(map[string]any{"fill": map[string]any{"gradient": map[string]any{"stops": []any{"silver", "white", "gray"}}}, "stroke": "1.5 dimgray"}).At(d.Pt("h + (0;-150)"))
+	d.Typed("scroll:scroll", "s").Param("label", "The Charter of the Picture Library").Param("w", 180)
+	d.Typed("seal:seal").Param("r", 28).Param("label", map[string]any{"type": "pictureicon:pictureicon", "params": map[string]any{"size": 32, "background": "none", "frame": false}}).At(d.Pt("s.area.s + (15;8)"))
+	d.Typed("scroll:scroll", "h").At(d.Pt("s + (270;20)")).Param("label", "Wide and horizontal").Param("w", 230).Param("h", 100).Param("orient", "horizontal").Param("roll2", "above").Param("look", map[string]any{"text": map[string]any{"italic": true}})
+	d.Typed("scroll:scroll").At(d.Pt("h + (0;-150)")).Param("label", "Grey").Param("w", 200).Param("h", 80).Param("orient", "horizontal").Param("roll", 18).Param("side", "end").Param("roll1", "below").Param("look", map[string]any{"fill": "whitesmoke", "stroke": "1.5 dimgray", "text": map[string]any{"color": "black"}}).Param("rollLook", map[string]any{"fill": map[string]any{"gradient": map[string]any{"stops": []any{"silver", "white", "gray"}}}, "stroke": "1.5 dimgray"})
 	return d
 }

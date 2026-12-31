@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "K8sanchors", K8sanchors) }
@@ -16,7 +15,7 @@ func init() { descriptions.Register("examples/lib", "K8sanchors", K8sanchors) }
 // K8sanchors composes k8sanchors.yaml.
 func K8sanchors() *composer.Document {
 	d := composer.New()
-	d.Include("k8s")
+	d.Include("std/k8s")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
@@ -28,7 +27,7 @@ func K8sanchors() *composer.Document {
 	t4 := composer.TypeOf[*composer.TextBox](d, "otag")
 	t4.Spec().Text(map[string]any{"size": 8, "color": "royalblue", "bold": true})
 
-	library.K8s(d, "x").Size(90)
+	d.Typed("k8s:k8s", "x").Param("size", 90)
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r1).At(d.Pt("x.${k}"))
 	t2.In(r1).Text(d.Ex("k")).At(d.Pt("x.${k} + polar(11, ${90 - i * 45})"))

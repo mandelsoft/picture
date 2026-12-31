@@ -17,7 +17,7 @@ func init() { descriptions.Register("examples/lib", "Nationalflags", Nationalfla
 func Nationalflags() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.IncludeAs("flags", "flags")
+	d.Include("std/flags")
 
 	g1 := d.Group().Flow("down").FlowGap(10)
 	g2 := g1.Group().Flow("right").FlowGap(10)

@@ -1,0 +1,40 @@
+# note: a sticky note with a folded corner and a text.
+#
+#   include: [std/note]
+#   elements:
+#     - {name: n, type: note:note, params: {label: "remember the milk"}}
+#     - {type: line, from: n.*, to: (200;0), stroke: {dash: dashed}}
+#
+# The outline of the instances is the outline of the note.
+name: std/note
+version: v1.0.0
+components:
+  note:
+    description: a note with a folded corner and a text
+    params:
+      label: {type: any, default: "", description: "the label: a text or an element"}
+      w: {type: length, default: 100, description: width}
+      h: {type: length, default: 60, description: height}
+      fold: {type: length, default: 14, description: size of the folded corner}
+      look: {type: style, default: [], description: "a style (or a style specification) for fill, stroke and text, overriding the default look"}
+    styles:
+      noteLook:
+        fill: lightyellow
+        stroke: {width: 1.2, color: goldenrod, join: round}
+    outline: sheet
+    elements:
+      - name: sheet
+        class: sheet
+        type: path
+        at: (0;0)
+        anchor: c
+        path: "M ${-w / 2} ${h / 2} H ${w / 2 - fold} L ${w / 2} ${h / 2 - fold} V ${-h / 2} H ${-w / 2} Z"
+        style: [noteLook, "${look}"]
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+          wrap: true
+      - {class: fold, type: path, path: "M ${w / 2 - fold} ${h / 2} V ${h / 2 - fold} H ${w / 2} Z",
+         at: "(${w / 2 - fold / 2};${h / 2 - fold / 2})", anchor: c, style: [noteLook, "${look}"], text: ""}
+      - {class: fold, type: path, path: "M ${w / 2 - fold} ${h / 2} V ${h / 2 - fold} H ${w / 2} Z",
+         at: "(${w / 2 - fold / 2};${h / 2 - fold / 2})", anchor: c, fill: {color: black, opacity: 0.12}, stroke: none}

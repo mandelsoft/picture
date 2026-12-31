@@ -1,0 +1,78 @@
+# flag: a waving flag on a pole with any element as cloth, and stripes, a
+# rectangle of stripes.
+#
+#   include: [std/flag]
+#   elements:
+#     - {type: flag:flag, params: {cloth: {type: box, size: [90, 60], fill: gold, text: Hello}}}
+#     - {type: flag:flag, params: {cloth: {type: flag:stripes, params: {colors: [black, red, gold]}}, side: left}}
+#
+# The cloth is laid over a wave (warp), its width stretched to w: boxes with
+# texts, components or any other element, the texts of the cloth wave with
+# it (a text alone: a box without fill and stroke with a text). Its upper
+# corner at the pole stays at the top of the pole. The national flags of
+# the library flags (which includes this one) are cloths for it.
+name: std/flag
+version: v1.0.0
+components:
+  flag:
+    description: a waving flag on a pole, any element as cloth
+    params:
+      cloth: {type: element, default: {type: box, size: [90, 60], fill: white}, description: "the cloth: a component, a box with a text, `stripes`, a national flag of flags or any other element"}
+      w: {type: length, default: 90, description: width of the cloth along the wave}
+      waves: {type: number, default: 1.5, description: number of waves along the cloth}
+      wave: {type: length, default: 7, description: "height of the waves at the end of the cloth (0: a flat cloth), less at the pole; a high cloth needs low waves, else it folds"}
+      droop: {type: length, default: 8, description: how far the end of the cloth falls}
+      side: {type: string, default: right, description: "the side the flag flies to: right or left"}
+      back: {type: bool, default: true, description: "flying to the left, show the back side: the cloth mirrored, its hoist at the pole like at a real flag (false: readable, its hoist at the end)"}
+      pole: {type: length, default: 160, description: height of the pole (0 without pole)}
+      poleColor: {type: color, default: gray, description: color of the pole}
+      look: {type: style, default: [], description: "style of the pole (fill, stroke), overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
+    functions:
+      # the distance from the pole of the k-th point of the wave (0..1)
+      s(k): "side == 'left' ? 1 - k / 24 : k / 24"
+      # the phase: the waves get longer to the end of the cloth
+      ph(s): 360 * waves * (s + 0.25 * s * (1 - s))
+      # the displacement of the cloth: it falls to the end, the waves grow
+      dy(s): "-droop * s * s - wave * (0.4 + 0.6 * s) / 2 * (1 - cos(ph(s)))"
+      px(k): "side == 'left' ? (k / 24 - 1) * w : k / 24 * w"
+    styles:
+      poleLook:
+        fill: {gradient: ["${darken(poleColor, 0.35)}", "${lighten(poleColor, 0.6)}", "${poleColor}"]}
+        stroke: {width: 0.8, color: "${darken(poleColor, 0.4)}"}
+      poleFlat:
+        fill: "${poleColor}"
+        stroke: {width: 0.8, color: "${darken(poleColor, 0.4)}"}
+    elements:
+      - {class: pole, name: pole, type: box, size: [5, "${max(pole, 1)}"], at: (0;0), anchor: s, corners: {size: 2, style: round}, style: ["${flat ? 'poleFlat' : 'poleLook'}", "${look}"], if: "${pole > 0}"}
+      - {class: knob, name: knob, type: circle, radius: 4.5, at: "(0;${pole})", style: ["${flat ? 'poleFlat' : 'poleLook'}", "${look}"], if: "${pole > 0}"}
+      # the cloth: its upper corner at the pole is fixed, its texts wave with it
+      - use: "${cloth}"
+        name: cloth
+        class: cloth
+        at: "(${side == 'left' ? -3 : 3};${pole - 5})"
+        anchor: "${side == 'left' && !back ? 'ne' : 'nw'}"
+        anchorBase: original
+        warp:
+          points: "${[[px(0), dy(s(0))], [px(1), dy(s(1))], [px(2), dy(s(2))], [px(3), dy(s(3))], [px(4), dy(s(4))], [px(5), dy(s(5))], [px(6), dy(s(6))], [px(7), dy(s(7))], [px(8), dy(s(8))], [px(9), dy(s(9))], [px(10), dy(s(10))], [px(11), dy(s(11))], [px(12), dy(s(12))], [px(13), dy(s(13))], [px(14), dy(s(14))], [px(15), dy(s(15))], [px(16), dy(s(16))], [px(17), dy(s(17))], [px(18), dy(s(18))], [px(19), dy(s(19))], [px(20), dy(s(20))], [px(21), dy(s(21))], [px(22), dy(s(22))], [px(23), dy(s(23))], [px(24), dy(s(24))]]}"
+          route: curved
+          mirror: "${side == 'left' && back}"
+  stripes:
+    description: a rectangle of stripes of equal width
+    params:
+      colors: {type: list, description: the colors of the stripes}
+      vertical: {type: bool, default: false, description: "vertical stripes (from left to right), else horizontal ones (from top to bottom)"}
+      w: {type: length, default: 90, description: "width of the cloth along the wave"}
+      h: {type: length, default: 60, description: height}
+    outline: frame
+    elements:
+      - {name: frame, type: box, size: ["${w}", "${h}"], at: (0;0), fill: none, stroke: none}
+      - repeat: {var: c, index: k, values: "${colors}"}
+        elements:
+          - type: box
+            class: stripe
+            stroke: none
+            fill: "${c}"
+            size: "${vertical ? [w / len(colors), h] : [w, h / len(colors)]}"
+            at: "${vertical ? format('frame.w + (%g;0)', (k + 0.5) * w / len(colors)) : format('frame.n - (0;%g)', (k + 0.5) * h / len(colors))}"
+      - {type: box, size: ["${w}", "${h}"], at: (0;0), fill: none, stroke: {width: 0.5, color: "#0003"}}

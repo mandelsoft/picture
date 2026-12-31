@@ -1,6 +1,6 @@
 # Library component hierarchy: the anchors of a tree, blue: the node n and the children c0, c1 (subtrees: c0.n is the node of the subtree c0) (red: the
 # compass anchors on the outline and c, blue: further anchors)
-include: [hierarchy]
+include: [std/hierarchy]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10,7 +10,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: hierarchy, params: {node: {type: box, size: [60, 24], text: ''}, children: [{type: box, size: [50, 24], text: ''}, {type: box, size: [50, 24], text: ''}]}}
+  - {name: x, type: hierarchy:hierarchy, params: {node: {type: box, size: [60, 24], text: ''}, children: [{type: box, size: [50, 24], text: ''}, {type: box, size: [50, 24], text: ''}]}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}

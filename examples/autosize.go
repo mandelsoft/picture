@@ -5,7 +5,6 @@ package examples
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples", "Autosize", Autosize) }
@@ -18,7 +17,7 @@ func init() { descriptions.Register("examples", "Autosize", Autosize) }
 // Autosize composes autosize.yaml.
 func Autosize() *composer.Document {
 	d := composer.New()
-	d.Include("note", "cloud", "bulb")
+	d.Include("std/note", "std/cloud", "std/bulb")
 	d.Gap(30)
 	t1 := composer.TypeOf[*composer.TextBox](d, "cap")
 	t1.Spec().Text(map[string]any{"size": 10, "color": "dimgray"})
@@ -53,10 +52,10 @@ func Autosize() *composer.Document {
 	t1.In(d).Text("trapezoid").At(d.Pt("m.s + (0;-12)"))
 	t1.In(d).Text("a larger margin").At(d.Pt("o.s + (0;-12)"))
 	// instances of components grow by their parameters (w, h, size)
-	library.Note(d, "p").Label("a note with a rather long label").At(d.Pt("i.c + (40;-150)"))
-	library.Cloud(d, "q").Label("the internet of things").At(d.Pt("p.e + (130;0)"))
-	library.Bulb(d, "r").Label("a bright idea").At(d.Pt("q.e + (90;0)"))
-	library.Note(d, "s").Label("short").At(d.Pt("r.e + (90;0)"))
+	d.Typed("note:note", "p").Param("label", "a note with a rather long label").At(d.Pt("i.c + (40;-150)"))
+	d.Typed("cloud:cloud", "q").Param("label", "the internet of things").At(d.Pt("p.e + (130;0)"))
+	d.Typed("bulb:bulb", "r").Param("label", "a bright idea").At(d.Pt("q.e + (90;0)"))
+	d.Typed("note:note", "s").Param("label", "short").At(d.Pt("r.e + (90;0)"))
 	t1.In(d).Text("note").At(d.Pt("p.s + (0;-12)"))
 	t1.In(d).Text("cloud").At(d.Pt("q.s + (0;-12)"))
 	t1.In(d).Text("note, short label").At(d.Pt("s.s + (0;-12)"))

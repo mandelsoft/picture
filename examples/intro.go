@@ -5,7 +5,6 @@ package examples
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples", "Intro", Intro) }
@@ -20,24 +19,24 @@ func Intro() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(50)
-	d.Include("actor", "database", "bulb", "globe")
+	d.Include("std/actor", "std/database", "std/bulb", "std/globe")
 	s1 := d.Style("box")
 	s1.Corners(map[string]any{"size": 10, "style": "round"}).Fill(composer.Fill().Gradient(composer.Gradient("white", "lightsteelblue").Angle(90))).Stroke("1.5 steelblue").Shadow()
 	t1 := composer.TypeOf[*composer.Line](d, "link", "arrow")
 	t1.Spec().Stroke("2 slategray")
 
-	library.Actor(d, "me").H(110)
-	library.Bulb(d, "idea").Label("Idea").Size(40).Rays(true).RayGap(12).RayLength(16).Glow(true).At(d.Pt("me.n + (44;34)")).Rotate(-15)
+	d.Typed("actor:actor", "me").Param("h", 110)
+	d.Typed("bulb:bulb", "idea").Param("label", "Idea").Param("size", 40).Param("rays", true).Param("rayGap", 12).Param("rayLength", 16).Param("glow", true).At(d.Pt("me.n + (44;34)")).Rotate(-15)
 	d.Box("yaml").Size(90, 50).Text("YAML").At(d.Pt("me.c + (170;0)"))
 	d.Box("pic").Size(90, 50).Text("picture").At(d.Pt("yaml.c + (140;0)"))
-	library.Database(d, "out").Label("SVG\nPNG\nPPTX").W(80).H(70).At(d.Pt("pic.c + (150;0)"))
+	d.Typed("database:database", "out").Param("label", "SVG\nPNG\nPPTX").Param("w", 80).Param("h", 70).At(d.Pt("pic.c + (150;0)"))
 	t1.In(d).From(d.Pt("me.*")).To(d.Pt("yaml.*"))
 	t1.In(d).From(d.Pt("yaml.*")).To(d.Pt("pic.*"))
 	t1.In(d).From(d.Pt("pic.*")).To(d.Pt("out.*"))
 	// one start, three directions: three sides of the world
-	library.Globe(d, "w1").Size(50).View("america").Look(map[string]any{"stroke": "none"}).At(d.Pt("out.c + (150;70)"))
-	library.Globe(d, "w2").Size(50).View("europe").Look(map[string]any{"stroke": "none"}).At(d.Pt("out.c + (165;0)"))
-	library.Globe(d, "w3").Size(50).View("asia").Look(map[string]any{"stroke": "none"}).At(d.Pt("out.c + (150;-70)"))
+	d.Typed("globe:globe", "w1").Param("size", 50).Param("view", "america").Param("look", map[string]any{"stroke": "none"}).At(d.Pt("out.c + (150;70)"))
+	d.Typed("globe:globe", "w2").Param("size", 50).Param("view", "europe").Param("look", map[string]any{"stroke": "none"}).At(d.Pt("out.c + (165;0)"))
+	d.Typed("globe:globe", "w3").Param("size", 50).Param("view", "asia").Param("look", map[string]any{"stroke": "none"}).At(d.Pt("out.c + (150;-70)"))
 	t1.In(d).From(d.Pt("out.e")).To(d.Pt("w1.*")).Stroke(composer.Stroke().Width(2.5).Color("slategray").Dash("rounddot"))
 	t1.In(d).From(d.Pt("out.e")).To(d.Pt("w2.*")).Stroke(composer.Stroke().Width(2.5).Color("slategray").Dash("rounddot"))
 	t1.In(d).From(d.Pt("out.e")).To(d.Pt("w3.*")).Stroke(composer.Stroke().Width(2.5).Color("slategray").Dash("rounddot"))

@@ -30,7 +30,7 @@ func (n *node) buildVector(img *imageData, w, h float64) error {
 	c := vb.Min.Lerp(vb.Max, 0.5)
 	sx, sy := w/vw, h/vh
 	win := vb
-	switch strings.ToLower(n.el.Fit) {
+	switch n.el.FitValue() {
 	case "fill":
 	case "cover":
 		s := math.Max(sx, sy)
@@ -95,7 +95,7 @@ func (n *node) buildVector(img *imageData, w, h float64) error {
 		els = append(els, box(nil, n.el.Stroke))
 	}
 	el := *n.el
-	el.Type, el.Src, el.Fit, el.Vector = "group", "", "", nil
+	el.Type, el.Src, el.Fit, el.Vector = "group", "", nil, nil
 	el.Width, el.Height, el.Size, el.Fill, el.Stroke = nil, nil, nil, nil, nil
 	el.Elements = els
 	n.el = &el

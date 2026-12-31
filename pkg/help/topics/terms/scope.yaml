@@ -4,4 +4,4 @@ entries:
     - text: a namespace for definitions, drawn like a group
       section: Elements
       anchor: scopes
-      more: 'An element of type `scope` is a namespace: it is written like a document (`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle`, `gap`, `flow` and `elements`, among them further scopes) and needs a `name`. Its definitions are used'
+      more: 'An element of type `scope` is a namespace: it is written like a document (`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle` and `elements`, among them further scopes) and needs a `name`. Its definitions are used'

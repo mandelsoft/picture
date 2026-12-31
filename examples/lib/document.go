@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Document", Document) }
@@ -17,10 +16,10 @@ func Document() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(30)
-	d.Include("document")
+	d.Include("std/document")
 
-	library.Document(d).Label("Report")
-	library.Document(d).Label("Copies").Stack(2)
-	library.Document(d).Label("Spec\nv2").W(70).H(90).Wave(0.2).Look(map[string]any{"fill": "honeydew", "stroke": "1.5 seagreen"})
+	d.Typed("document:document").Param("label", "Report")
+	d.Typed("document:document").Param("label", "Copies").Param("stack", 2)
+	d.Typed("document:document").Param("label", "Spec\nv2").Param("w", 70).Param("h", 90).Param("wave", 0.2).Param("look", map[string]any{"fill": "honeydew", "stroke": "1.5 seagreen"})
 	return d
 }

@@ -198,7 +198,7 @@ const initial = `# Edit the description: the picture is rendered while you type.
 # Type "type: flags:" for the national flags of the library.
 background: white
 gap: 40
-include: [{name: flags, ref: flags}, globe]
+include: [std/flags, std/globe]
 vars:
   # your country (from the language of the browser)
   country: "${country}"
@@ -257,7 +257,7 @@ elements:
      at: floor.c + (0;-35), anchor: origin}
   # the world next to your flag: you are here (your country, highlighted on
   # the side of the globe showing it best)
-  - {name: world, type: globe, params: {size: 100, view: "\${has(views, here) ? views[here] : 'europe'}", look: {stroke: none},
+  - {name: world, type: globe:globe, params: {size: 100, view: "\${has(views, here) ? views[here] : 'europe'}", look: {stroke: none},
        focus: "\${has(flagCodes, country) ? flagCodes[country] : ''}", showCountry: true, focusLook: {fill: gold}},
      at: floor.c + (-107;170)}
   - {name: you, type: text, at: "(x(world.\${spot}); y(world.s)) + (0;-28)",
@@ -516,7 +516,7 @@ function updateTabs(loaded) {
   for (const u of loaded || []) {
     const t = picture.includes[u];
     if (typeof t !== "string" || t.startsWith("data:") || !/\.(ya?ml|pic|json)(\?.*)?$/i.test(u)) continue;
-    const m = /\/lib\/([^/]+)\/[^/]+$/.exec(u) || /([^/]+?)(\.[^./]*)?$/.exec(u);
+    const m = /\/lib\/std\/([^/]+)\/[^/]+$/.exec(u) || /([^/]+?)(\.[^./]*)?$/.exec(u);
     res[u] = { name: m[1], text: t };
   }
   libs = res;
@@ -564,13 +564,12 @@ libsrc.onscroll = syncLibGutter;
 new ResizeObserver(syncLibGutter).observe(libsrc);
 
 // urlOfEntry returns the URL of the included description of an entry of
-// include (flags, lib/cloud.yaml, ../x) among the loaded ones, or ""
+// include (std/flags, ./lib/cloud.yaml, ../x) among the loaded ones, or ""
 function urlOfEntry(entry) {
-  const e = entry.replace(/\.(ya?ml|pic|json)$/i, "").replace(/^(\.\.?\/)+/, "");
-  const last = e.split("/").pop();
+  const e = entry.replace(/@.*$/, "").replace(/\.(ya?ml|pic|json)$/i, "").replace(/^(\.\.?\/)+/, "");
   for (const u of Object.keys(libs)) {
     const p = u.split("?")[0].replace(/\.(ya?ml|pic|json)$/i, "");
-    if (p.endsWith("/" + e) || p.endsWith("/" + e + "/" + last)) return u;
+    if (p.endsWith("/" + e) || p.endsWith("/" + e + "/piclib")) return u;
   }
   return "";
 }
@@ -705,11 +704,11 @@ function helpHTML(w) {
     if (info && info.description) parts.push(`<p>${esc(info.description)}</p>`);
     parts.push(`<p>${from ? "a component of the included description <b>" + esc(from) + "</b>" : "a component of this description"}</p>`);
     // the section of a description of the library, else the includes
-    // the page of the library entry (lib/<name>/README.html), else its
+    // the page of the library (lib/std/<name>/README.html), else its
     // section in the documentation or the includes
-    const entry = from ? from.replace(/\.(ya?ml|pic|json)$/i, "").split("/").pop() : "";
-    if (from) parts.push(usedEntries[entry] ? link("", "Library: " + entry, usedEntries[entry])
-      : /^[a-z]+$/.test(from) ? link("library-" + from, "Library: " + from) : link("include-and-library", "Include and library"));
+    const entry = from ? from.replace(/@.*$/, "").replace(/\.(ya?ml|pic|json)$/i, "").split("/").pop() : "";
+    if (from) parts.push(usedEntries[entry] ? link("", "Library: std/" + entry, usedEntries[entry])
+      : /^std\/[a-z]+$/.test(from) ? link("library-" + entry, "Library: " + from) : link("include-and-library", "Include and library"));
   } else {
     if (help.types.includes(w.word) && w.ctx !== "field") kind = "element type";
     else if (fields.length) kind = "field";
@@ -728,8 +727,9 @@ function helpHTML(w) {
     }
     const ex = terms.find((t) => t.example);
     if (ex && help.examples[ex.example]) parts.push(`<div class="example">${help.examples[ex.example]}</div>`);
-    // the name of a library entry used (include: [flags]): its page
-    if (usedEntries[w.word]) parts.push(link("", "Library: " + w.word, usedEntries[w.word]));
+    // the name of a library entry used (include: [std/flags]): its page
+    const lw = w.word.replace(/^std\//, "");
+    if (usedEntries[lw]) parts.push(link("", "Library: std/" + lw, usedEntries[lw]));
     if (terms.length) parts.push(link(terms[0].anchor, "Online help: " + terms[0].section));
     else if (fn) parts.push(link("functions", "Online help: Functions"));
   }
@@ -934,8 +934,8 @@ drag($("divider2"), (p) => $("split").style.setProperty("--doc", Math.min(70, Ma
 
 // the documentation view: doc.html (README.md, built by make web) with the
 // anchors of the help, or the documentation of a library entry used by the
-// description (lib/<name>/README.html beside its description, built by make
-// web from lib/<name>/README.md)
+// description (lib/std/<name>/README.html beside its description, built by
+// make web from lib/std/<name>/README.md)
 const docStore = "picture-editor-doc";
 const repository = "https://github.com/mandelsoft/picture/blob/main/";
 const docURL = () => (help && help.url) || repository + "README.md";
@@ -959,14 +959,14 @@ function openDoc(anchor, title, page) {
 }
 
 // the library entries used by the last description rendered: their pages
-// (README.html in the directory of an entry .../lib/<name>/, if there is
-// one) by name
+// (README.html in the directory of a library .../lib/std/<name>/, if there
+// is one) by the last element of the name
 const docPageExists = {};
 let usedEntries = {};
 async function updateUsedEntries(loaded) {
   const entries = {};
   for (const u of loaded || []) {
-    const m = /^(.*\/lib\/([^/]+)\/)[^/]+\.(ya?ml|pic)$/.exec(u);
+    const m = /^(.*\/lib\/std\/([^/]+)\/)[^/]+\.(ya?ml|pic)$/.exec(u);
     if (!m || entries[m[2]]) continue;
     const page = m[1] + "README.html";
     if (!(page in docPageExists)) {
@@ -982,7 +982,7 @@ function updateDocPages() {
   const names = Object.keys(usedEntries).sort();
   if (docPage && !Object.values(usedEntries).includes(docPage)) {
     // the shown page stays selectable
-    const m = /\/lib\/([^/]+)\/README\.html$/.exec(docPage);
+    const m = /\/lib\/std\/([^/]+)\/README\.html$/.exec(docPage);
     if (m && !names.includes(m[1])) names.push(m[1]);
   }
   const page = (n) => usedEntries[n] || docPage;
@@ -1143,8 +1143,9 @@ function includedLibs(text) {
   if (!v.trim()) {
     for (let j = i + 1; j < lines.length && (/^\s+/.test(lines[j]) || !lines[j].trim()); j++) v += " " + lines[j].replace(/#.*$/, "");
   }
-  v = v.replace(/\{\s*name:\s*([\w-]+)[^}]*\}/g, " $1 ");
-  return new Set(v.split(/[\s,\[\]-]+/).filter((x) => x));
+  // the libraries: name, label: name, {..., ref: name, ...}, also with @range
+  v = v.replace(/\{[^}]*\bref:\s*([^,}\s]+)[^}]*\}/g, " $1 ");
+  return new Set(v.split(/[\s,\[\]]+/).map((x) => x.replace(/^-$/, "").replace(/@.*$/, "")).filter((x) => x && !x.endsWith(":")));
 }
 // updateLibMenu marks the included entries of the library in the menu.
 function updateLibMenu() {
@@ -1165,7 +1166,8 @@ function removeInclude(text, l) {
   const lines = text.split("\n");
   const i = lines.findIndex((x) => /^include\s*:/.test(x));
   if (i < 0) return text;
-  const item = new RegExp("^(\\{\\s*name:\\s*" + l.name + "\\b[^}]*\\}|" + l.name + ")$");
+  // the entry: name, label: name, {name: label, ref: name}, also with @range
+  const item = new RegExp("^(\\{[^}]*\\bref:\\s*" + l.name + "(@[^,}]*)?\\s*[,}][^}]*\\}?|(\\w+:\\s*)?" + l.name + "(@\\S*)?)$");
   const m = lines[i].match(/^include\s*:\s*(.*?)\s*(#.*)?$/);
   const val = m[1], comment = m[2] ? " " + m[2] : "";
   if (val) {
@@ -1239,7 +1241,8 @@ function addSample(text, l) {
 // the list of include (flow or block style), or as new include after the
 // leading comments; unchanged if it is included already.
 function addInclude(text, l) {
-  const entry = l.named ? "{name: " + l.name + ", ref: " + l.name + "}" : l.name;
+  // the default label is the name: the components are used as name:component
+  const entry = l.name;
   const has = (s) => new RegExp("(^|[\\s\\[,{:-])" + l.name + "([\\s\\],}]|$)").test(s);
   const lines = text.split("\n");
   const i = lines.findIndex((x) => /^include\s*:/.test(x));

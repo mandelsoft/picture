@@ -1,0 +1,51 @@
+# prohibition: a prohibition sign, a red ring with a bar across a symbol.
+#
+#   include: [std/prohibition]
+#   elements:
+#     - {name: p, type: prohibition:prohibition, params: {label: "P"}}
+#
+# The symbol (a text or an element) is drawn in the inner circle, under the
+# bar; the sign grows so that it fits into the inner circle (autosize). The
+# outline of the instances is the outer circle.
+name: std/prohibition
+version: v1.0.0
+components:
+  prohibition:
+    description: a prohibition sign with a symbol
+    # autosize: the symbol fits into the inner circle
+    fit: {size: size, labelOutline: room}
+    params:
+      label: {type: any, default: "", description: "the symbol: a text or an element"}
+      size: {type: length, default: 80, description: the diameter of the sign}
+      color: {type: color, default: "#d0021b", description: the color of the ring and the bar}
+      bar: {type: bool, default: true, description: "the bar across the symbol (without it a ring, like a mandatory sign)"}
+      look: {type: style, default: [], description: "a style (or a style specification) for the inner circle and the text, overriding the default look"}
+    styles:
+      prohibitionLook:
+        fill: white
+        stroke: none
+        text: {color: "#222", bold: true}
+    functions:
+      # the width of the ring and the bar
+      t(): size * 0.1
+    outline: ring
+    elements:
+      - {name: ring, class: ring, type: circle, radius: "${size / 2}", at: (0;0), fill: "${color}", stroke: none}
+      - name: room
+        class: room
+        type: circle
+        radius: "${size / 2 - t()}"
+        at: (0;0)
+        style: [prohibitionLook, "${look}"]
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+      - if: "${bar}"
+        name: bar
+        class: bar
+        type: box
+        size: ["${size - 2 * t()}", "${t() * 0.9}"]
+        rotate: -45
+        at: (0;0)
+        fill: "${color}"
+        stroke: none

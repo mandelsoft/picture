@@ -2,7 +2,7 @@
 # Elements as labels: placed like texts at shapes, rotated elements and lines
 background: white
 gap: 60
-include: ["cloud"]
+include: ["std/cloud"]
 
 type note: text fill: lightyellow stroke: "1 goldenrod" corners: {size: 4, round} text: {size: 10, \
     bold}
@@ -12,7 +12,7 @@ a: rect 100x60 fill: aliceblue text: {element: {type: "note", text: "note"}, pos
     {element: {type: circle, radius: 6, fill: crimson, stroke: none}, position: "sw"}]
 b: rect 100x60 rotate: 30 fill: honeydew labels: [{element: {type: star, size: 18, fill: gold}, \
     position: "ne"}, {element: {type: "note", text: "upright"}, position: "s", n, upright}]
-c: cloud params: {label: {type: "star", size: 26, fill: gold}, w: 110, h: 65}
+c: cloud:cloud params: {label: {type: "star", size: 26, fill: gold}, w: 110, h: 65}
 arrow from a.s - (0,40) to c.s - (0,60) labels: [{element: {type: circle, radius: 8, fill: tomato, \
     text: {value: 1, size: 9, color: white}}, position: 30%, side: center}, \
     {element: {type: "note", text: "along"}, position: 70%, along}]

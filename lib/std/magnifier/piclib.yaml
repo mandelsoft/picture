@@ -1,0 +1,113 @@
+# magnifier: a magnifying glass, a lens showing the picture below its
+# middle enlarged, with a rim and a handle.
+#
+#   include: [std/magnifier]
+#   elements:
+#     - {type: magnifier:magnifier, params: {factor: 250%}}
+#     - {type: magnifier:magnifier, params: {shape: rect, w: 120, h: 60, handle: none}}
+#     - {type: magnifier:magnifier, params: {handle: turned, distortion: 40%}}
+#
+# The outline of the instances is the outline of the lens; the anchors
+# lens (the middle of the lens, use anchor: lens to place the lens) and
+# grip (the end of the handle). The lens shows the picture below it
+# (magnify), PowerPoint shapes cannot show it (use pptx as image).
+name: std/magnifier
+version: v1.0.0
+components:
+  magnifier:
+    description: a magnifying glass showing the picture below it enlarged
+    params:
+      factor: {type: any, default: 200%, description: "the enlargement (in the middle of the lens): 200% or 2"}
+      distortion: {type: any, default: 0, description: "the enlargement decreases towards the edge by this share (like a real lens), 0: none"}
+      offset: {type: point, default: (0;0), description: "the point shown in the middle of the lens, relative to the middle of the lens: (-90;40) shows a point 90 left and 40 up"}
+      shape: {type: any, default: circle, description: "the lens: circle, oval, rect or an own shape element"}
+      w: {type: length, default: 80, description: the width of the lens}
+      h: {type: length, default: 0, description: "the height of the lens (0: like w, for circles always w)"}
+      rim: {type: bool, default: true, description: a rim around the lens}
+      rimWidth: {type: length, default: 5, description: the width of the rim}
+      handle: {type: any, default: straight, description: "the handle: `none`, `straight`, `curved`, `turned` (wood) or an own element, lying along the x axis with its left end `w` at the lens"}
+      length: {type: length, default: 0, description: "the length of the handle (0: 1.3 times w)"}
+      angle: {type: number, default: -45, description: "the direction of the handle in degrees (counterclockwise from the x axis, -45: down to the right)"}
+      tint: {type: any, default: "#bfe0ff22", description: "the tint of the glass, none: clear"}
+      look: {type: style, default: [], description: "style of the rim (stroke)"}
+      handleLook: {type: style, default: [], description: "style of the handle (fill, stroke)"}
+    styles:
+      magRim:
+        stroke: {width: 5, color: "#3c3c3c", join: round}
+      magHandle:
+        fill: {gradient: {angle: 90, stops: ["#2b2b2b", "#5a5a5a", "#2b2b2b"]}}
+        stroke: {width: 1, color: "#1a1a1a"}
+      magWood:
+        fill: {gradient: {angle: 90, stops: ["#6b3e1c", "#b07a45", "#6b3e1c"]}}
+        stroke: {width: 1, color: "#4a2a10"}
+      magMetal:
+        fill: {gradient: {angle: 90, stops: [dimgray, silver, gray]}}
+        stroke: {width: 1, color: "#444"}
+    functions:
+      hh(): "shape == 'circle' ? w : (h > 0 ? h : w)"
+      own(): "type(shape) != 'string'"
+      ownHandle(): "type(handle) != 'string'"
+      lensType(): "shape == 'circle' ? 'circle' : (shape == 'oval' ? 'ellipse' : 'box')"
+      hl(): "length > 0 ? length : 1.3 * w"
+    outline: lens
+    anchors:
+      lens: lens.c
+      grip: "hold.end"
+    elements:
+      # the handle, below the lens
+      # (without handle empty: grip is the edge of the lens then)
+      - name: hold
+        type: group
+        class: handle
+        at: "lens.@${angle}"
+        anchor: origin
+        rotate: "${angle}"
+        anchors: {end: "(${!ownHandle() && handle == 'none' ? 0 : hl()};0)"}
+        elements:
+          - if: "${ownHandle()}"
+            use: "${handle}"
+            at: (0;0)
+            anchor: w
+          - if: "${!ownHandle() && handle == 'straight'}"
+            at: (0;0)
+            anchor: origin
+            elements:
+              - {type: box, size: ["${hl() * 0.22}", 9], at: "(${hl() * 0.11};0)", style: [magMetal]}
+              - {type: box, size: ["${hl() * 0.8}", 14], at: "(${hl() * 0.6};0)", corners: {size: 7, style: round}, style: [magHandle, "${handleLook}"]}
+          - if: "${!ownHandle() && handle == 'curved'}"
+            at: (0;0)
+            anchor: origin
+            elements:
+              - {type: box, size: ["${hl() * 0.2}", 9], at: "(${hl() * 0.1};0)", style: [magMetal]}
+              - {type: line, from: "(${hl() * 0.18};0)", to: "(${hl()};0)", bend: 15%, stroke: {width: 13, color: "#3a3a3a", cap: round}, style: ["${handleLook}"]}
+          - if: "${!ownHandle() && handle == 'turned'}"
+            at: (0;0)
+            anchor: origin
+            elements:
+              - {type: box, size: ["${hl() * 0.16}", 9], at: "(${hl() * 0.08};0)", style: [magMetal]}
+              - {type: ellipse, size: ["${hl() * 0.08}", 16], at: "(${hl() * 0.18};0)", style: [magWood, "${handleLook}"]}
+              - {type: box, size: ["${hl() * 0.1}", 10], at: "(${hl() * 0.26};0)", style: [magWood, "${handleLook}"]}
+              - {type: ellipse, size: ["${hl() * 0.1}", 15], at: "(${hl() * 0.33};0)", style: [magWood, "${handleLook}"]}
+              - {type: ellipse, size: ["${hl() * 0.5}", 17], at: "(${hl() * 0.62};0)", style: [magWood, "${handleLook}"]}
+              - {type: ellipse, size: ["${hl() * 0.08}", 13], at: "(${hl() * 0.89};0)", style: [magWood, "${handleLook}"]}
+              - {type: circle, radius: 8, at: "(${hl() - 8};0)", style: [magWood, "${handleLook}"]}
+          - if: "${!ownHandle() && handle != 'none' && handle != 'straight' && handle != 'curved' && handle != 'turned'}"
+            type: text
+            text: "${error(format('magnifier: unknown handle %q (use none, straight, curved, turned or an element)', handle))}"
+      # the lens
+      - if: "${!own()}"
+        name: lens
+        class: lens
+        type: "${lensType()}"
+        size: ["${w}", "${hh()}"]
+        at: (0;0)
+        magnify: {factor: "${factor}", distortion: "${distortion}", source: "${offset}"}
+        fill: "${tint}"
+        stroke: {width: "${rim ? rimWidth : 0}", color: "${rim ? '#3c3c3c' : 'none'}", join: round}
+        style: ["${look}"]
+      - if: "${own()}"
+        name: lens
+        class: lens
+        use: "${shape}"
+        at: (0;0)
+        magnify: {factor: "${factor}", distortion: "${distortion}", source: "${offset}"}

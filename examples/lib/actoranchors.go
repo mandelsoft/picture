@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Actoranchors", Actoranchors) }
@@ -17,7 +16,7 @@ func init() { descriptions.Register("examples/lib", "Actoranchors", Actoranchors
 // Actoranchors composes actoranchors.yaml.
 func Actoranchors() *composer.Document {
 	d := composer.New()
-	d.Include("actor")
+	d.Include("std/actor")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
@@ -29,8 +28,8 @@ func Actoranchors() *composer.Document {
 	t4 := composer.TypeOf[*composer.TextBox](d, "otag")
 	t4.Spec().Text(map[string]any{"size": 8, "color": "royalblue", "bold": true})
 
-	library.Actor(d, "x").Label("Alice").H(140)
-	library.Actor(d, "y").H(140).At(d.Pt("x.n + (260;0)")).With("n")
+	d.Typed("actor:actor", "x").Param("label", "Alice").Param("h", 140)
+	d.Typed("actor:actor", "y").Param("h", 140).At(d.Pt("x.n + (260;0)")).With("n")
 	r1 := d.Repeat(composer.Each([]any{"x", "y"}).As("a"))
 	r2 := r1.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r2).At(d.Pt("${a}.${k}"))

@@ -2,7 +2,9 @@ package font
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
+	"sync"
 )
 
 // Builtin is a font face with built-in metrics of the standard PDF fonts
@@ -14,6 +16,33 @@ type Builtin struct {
 	special map[rune]int
 	asc     float64
 	desc    float64
+	// ext are the widths of the runes beyond ASCII (from the metric
+	// compatible Liberation fonts, see extWidths)
+	extOnce sync.Once
+	ext     map[rune]int
+}
+
+// extended returns the widths of the runes beyond ASCII.
+func (b *Builtin) extended() map[rune]int {
+	b.extOnce.Do(func() {
+		b.ext = map[rune]int{}
+		for _, run := range strings.Split(extWidths[b.Name], ";") {
+			first, ws, ok := strings.Cut(run, ":")
+			if !ok {
+				continue
+			}
+			r, err := strconv.ParseInt(first, 16, 32)
+			if err != nil {
+				continue
+			}
+			for i, w := range strings.Fields(ws) {
+				if v, err := strconv.Atoi(w); err == nil {
+					b.ext[rune(r)+rune(i)] = v
+				}
+			}
+		}
+	})
+	return b.ext
 }
 
 func (b *Builtin) String() string { return b.Name }
@@ -24,6 +53,9 @@ func (b *Builtin) Descent() float64 { return b.desc }
 func (b *Builtin) rune(r rune) int {
 	if r >= 32 && r <= 126 {
 		return b.widths[r-32]
+	}
+	if w, ok := b.extended()[r]; ok {
+		return w
 	}
 	if w, ok := b.special[r]; ok {
 		return w

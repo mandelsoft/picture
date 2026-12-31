@@ -197,6 +197,19 @@ func (c common[T]) Pull(v ...any) T { return c.set(FieldPull, v) }
 // Skew skews the element by two angles.
 func (c common[T]) Skew(x, y any) T { return c.set(FieldSkew, []any{x, y}) }
 
+// Flip mirrors the element at an axis through its center: "horizontal",
+// "vertical", "diagonal", "antidiagonal" or the angle of the axis.
+func (c common[T]) Flip(axis any) T { return c.set(FieldFlip, axis) }
+
+// OmitFlip lists the gradients not mirrored with Flip: fill, stroke, text,
+// fade and blur.
+func (c common[T]) OmitFlip(paints ...string) T {
+	if len(paints) == 1 {
+		return c.set(FieldOmitFlip, paints[0])
+	}
+	return c.set(FieldOmitFlip, paints)
+}
+
 // Sector restricts the element to a sector (a SectorSpec).
 func (c common[T]) Sector(v any) T { return c.set(FieldSector, v) }
 

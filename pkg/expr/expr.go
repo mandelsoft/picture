@@ -13,6 +13,10 @@ const maxDepth = 200
 type ctx struct {
 	env   *Env
 	depth int
+	// app is the scope the evaluation started in: its functions provided
+	// by the application (natives) are also visible in the user defined
+	// functions called (defined in outer scopes)
+	app *Env
 	// base is the base of the place the value is used (nil: unknown, values
 	// depending on it are kept as Relative)
 	base *Quantity
@@ -504,13 +508,21 @@ func (n call) eval(c *ctx) (Value, error) {
 		for i, p := range f.Params {
 			env.Set(p, args[i])
 		}
-		v, err := f.body.eval(&ctx{env: env, depth: c.depth + 1, base: c.base})
+		app := c.app
+		if app == nil {
+			app = c.env
+		}
+		v, err := f.body.eval(&ctx{env: env, depth: c.depth + 1, base: c.base, app: app})
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", n.name, err)
 		}
 		return v, nil
 	}
-	if f, ok := c.env.lookupNative(n.name); ok {
+	f, ok := c.env.lookupNative(n.name)
+	if !ok && c.app != nil {
+		f, ok = c.app.lookupNative(n.name)
+	}
+	if ok {
 		if hasRelative(args...) {
 			return nil, fmt.Errorf("%s: %w", n.name, errRelative)
 		}

@@ -47,6 +47,8 @@ fields:
       doc: 'is the anchor of the element the text is attached to (shapes: center, n, ne, @30, ...; lines: start, mid, end, 30%).'
     - name: radius
       doc: 'rounds the corners of the text box, a length (relative: of the smaller side of the box, 50%: round ends).'
+    - name: resizable
+      doc: selects whether the label is scaled with its element when enclosing groups or instances are scaled (default true); false keeps its size relative to the canvas.
     - name: rotate
       doc: rotates the text relative to the element.
     - name: scale

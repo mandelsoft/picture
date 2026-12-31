@@ -1,6 +1,6 @@
 # The icon of picture (favicon, avatar): the tile of the logo, the library
 # component pictureicon.
 margin: 4
-include: [pictureicon]
+include: [std/pictureicon]
 elements:
-  - {name: icon, type: pictureicon}
+  - {name: icon, type: pictureicon:pictureicon}

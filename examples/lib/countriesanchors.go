@@ -15,7 +15,7 @@ func init() { descriptions.Register("examples/lib", "Countriesanchors", Countrie
 // Countriesanchors composes countriesanchors.yaml.
 func Countriesanchors() *composer.Document {
 	d := composer.New()
-	d.IncludeAs("countries", "countries")
+	d.Include("std/countries")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")

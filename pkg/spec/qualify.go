@@ -141,12 +141,13 @@ func (q *qualifier) rewrite(m *yaml.Node, key string, f func(*yaml.Node) *yaml.N
 	return &res
 }
 
-// localStyles returns the names of the styles and types defined by a
-// mapping (styles: ..., types: ...) added to hidden; the names of types
-// have the prefix typePrefix.
+// localStyles returns the names of the styles, types and local components
+// defined by a mapping (styles: ..., types: ..., components: ...) added to
+// hidden; the names of types and components have the prefix typePrefix.
 func localStyles(m *yaml.Node, hidden map[string]bool) map[string]bool {
-	s, t := mapGet(m, "styles"), mapGet(m, "types")
-	if (s == nil || s.Kind != yaml.MappingNode || len(s.Content) == 0) && (t == nil || t.Kind != yaml.MappingNode || len(t.Content) == 0) {
+	s, t, c := mapGet(m, "styles"), mapGet(m, "types"), mapGet(m, "components")
+	empty := func(n *yaml.Node) bool { return n == nil || n.Kind != yaml.MappingNode || len(n.Content) == 0 }
+	if empty(s) && empty(t) && empty(c) {
 		return hidden
 	}
 	res := map[string]bool{}
@@ -158,9 +159,12 @@ func localStyles(m *yaml.Node, hidden map[string]bool) map[string]bool {
 			res[s.Content[i].Value] = true
 		}
 	}
-	if t != nil && t.Kind == yaml.MappingNode {
-		for i := 0; i+1 < len(t.Content); i += 2 {
-			res[typePrefix+t.Content[i].Value] = true
+	// local types and local components (components of a component)
+	for _, d := range []*yaml.Node{t, c} {
+		if d != nil && d.Kind == yaml.MappingNode {
+			for i := 0; i+1 < len(d.Content); i += 2 {
+				res[typePrefix+d.Content[i].Value] = true
+			}
 		}
 	}
 	return res

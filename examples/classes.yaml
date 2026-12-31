@@ -7,7 +7,7 @@
 # parts with classes (the ribbon of a seal: ~ribbon).
 background: white
 gap: 30
-include: [seal]
+include: [std/seal]
 classes:
   warn: {stroke: {width: 3, color: crimson}}
   done: {fill: honeydew, stroke: {color: seagreen}}
@@ -37,6 +37,6 @@ elements:
       - {name: w, type: box, size: [100, 34], text: "warn here", class: warn}
       - {type: steps, at: w + (130;-46)}
   # the parts of library components have classes
-  - {type: seal, at: scoped + (260;0), params: {r: 24}, caption: {value: seal, gap: 50}}
-  - {type: seal, at: scoped + (340;0), params: {r: 24}, restyle: {"~ribbon": {fill: navy}, "~ring": {stroke: {color: gold}}},
+  - {type: seal:seal, at: scoped + (260;0), params: {r: 24}, caption: {value: seal, gap: 50}}
+  - {type: seal:seal, at: scoped + (340;0), params: {r: 24}, restyle: {"~ribbon": {fill: navy}, "~ring": {stroke: {color: gold}}},
      caption: {value: "~ribbon, ~ring", gap: 50}}

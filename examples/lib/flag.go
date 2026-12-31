@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Flag", Flag) }
@@ -21,7 +20,7 @@ func Flag() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.Include("flag")
+	d.Include("std/flag")
 	s1 := d.Style("shape")
 	s1.Stroke("none")
 	t1 := composer.TypeOf[*composer.Line](d, "link")
@@ -39,8 +38,8 @@ func Flag() *composer.Document {
 	t1.In(c1).From(d.Pt("ci.*")).To(d.Pt("sq.*"))
 	c1.Box().Size(140, 26).At(d.Pt("cloth.s + (0;20)")).Fill("none").Stroke("none").Text(composer.Text("Hello Picture").Size(18).Bold().Color("#1b2533"))
 
-	library.Flag(d, "hello").Cloth("hello").W(150).Pole(200).Waves(2)
-	library.Flag(d, "st").Cloth(map[string]any{"type": "stripes", "params": map[string]any{"colors": []any{"gold", "seagreen", "gold"}, "vertical": true}}).Side("left").PoleColor("saddlebrown").Pole(140)
-	library.Flag(d, "word").Cloth(map[string]any{"type": "box", "size": []any{130, 36}, "fill": "none", "stroke": "none", "text": map[string]any{"value": "WELCOME", "size": 22, "bold": true, "color": "crimson"}}).W(130).Waves(2.5).Wave(9).Droop(4).Pole(110).PoleColor("steelblue")
+	d.Typed("flag:flag", "hello").Param("cloth", "hello").Param("w", 150).Param("pole", 200).Param("waves", 2)
+	d.Typed("flag:flag", "st").Param("cloth", map[string]any{"type": "flag:stripes", "params": map[string]any{"colors": []any{"gold", "seagreen", "gold"}, "vertical": true}}).Param("side", "left").Param("poleColor", "saddlebrown").Param("pole", 140)
+	d.Typed("flag:flag", "word").Param("cloth", map[string]any{"type": "box", "size": []any{130, 36}, "fill": "none", "stroke": "none", "text": map[string]any{"value": "WELCOME", "size": 22, "bold": true, "color": "crimson"}}).Param("w", 130).Param("waves", 2.5).Param("wave", 9).Param("droop", 4).Param("pole", 110).Param("poleColor", "steelblue")
 	return d
 }

@@ -3,7 +3,7 @@
 # anchor label, places at geographic coordinates (Karlsruhe; Madrid is
 # outside of Germany and left out), a style by look, and a restyle of the
 # class country
-include: [{name: countries, ref: countries}]
+include: [std/countries]
 background: white
 types:
   cap: {type: text, text: {size: 11, color: dimgray}}

@@ -19,14 +19,18 @@ fields:
       doc: are additional directories searched for fonts.
     - name: fonts
       doc: maps font family names to font files.
+    - name: formatVersion
+      doc: is the format version the description is written for (vMAJOR.MINOR, see FormatVersion), default the current one.
     - name: gap
       doc: is the distance between elements placed by flow.
     - name: height
       doc: Width and Height fix the canvas size. If omitted, the canvas is computed from the bounding box of all elements plus Margin.
     - name: include
-      doc: 'are descriptions whose definitions (variables, functions, styles, components and fonts) are used by this description: names of the library, files (relative to the description, else searched in the search path PICTURE_LIB; without extension .yaml, .pic, ... are tried) or URLs. They are resolved when parsing.'
+      doc: 'are descriptions whose definitions (variables, functions, styles, types, classes, components and fonts) are used by this description, each in a namespace (label: path, default the last element of the name): libraries (std/cloud of the standard library, team/shapes of the search roots PICTURE_LIB, with a range of versions std/cloud@^v1.2), files relative to the description (./shapes.yaml), absolute files or URLs. They are resolved when parsing.'
     - name: margin
       doc: 'is a length: a relative margin refers to the larger side of the bounding box of all elements.'
+    - name: name
+      doc: 'is the name of a library (like cloud or team/shapes), Version its version (vMAJOR.MINOR.PATCH): the description is a version of a library. Both are optional, a version needs the name.'
     - name: restyle
       doc: 'changes the look of styles and types for all elements of the document, also inside of instances: keys are names of styles or types (also of included descriptions), or paths of elements (.a.b), values are element settings without type.'
     - name: styles
@@ -36,6 +40,6 @@ fields:
     - name: types
       doc: 'are named element types: an existing type (a built-in type, a component or another type, field type) with settings and styles, used as type of elements (type: name).'
     - name: version
-      doc: is the format version the description is written for (see FormatVersion), default the current one.
+      doc: 'Name is the name of a library (like cloud or team/shapes), Version its version (vMAJOR.MINOR.PATCH): the description is a version of a library. Both are optional, a version needs the name.'
     - name: width
       doc: and Height fix the canvas size. If omitted, the canvas is computed from the bounding box of all elements plus Margin.

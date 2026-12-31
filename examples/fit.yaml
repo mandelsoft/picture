@@ -1,0 +1,94 @@
+# Fit: who adapts to whom. Every row has the same shapes without a size
+# (the default sizes) and the same labels, only fit differs: the first row
+# adapts nothing (the labels stand out of the outlines), the shapes follow
+# their labels (shape, the default), the labels are scaled to the shapes
+# (label), or per side (width, height: shape, label or none) and in a
+# direction (shape and label: grow, shrink or both).
+background: white
+styles:
+  cell: {fill: "#dbe9f6b0", stroke: "1 steelblue"}
+types:
+  title: {type: text, text: {size: 11, bold: true, align: right}, anchor: e}
+  note: {type: text, text: {size: 9, color: dimgray, align: right}, anchor: e}
+elements:
+  # fit: none
+  - {type: title, text: "fit: none", at: (-20;8)}
+  - {type: note, text: "the default sizes: the labels stand out", at: (-20;-8)}
+  - {type: box, style: cell, text: "Hi", fit: none, at: (80;0)}
+  - {type: box, style: cell, text: "a much longer label", fit: none, at: (230;0)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: none, at: (380;0)}
+  - {type: circle, style: cell, text: "long label", fit: none, at: (530;0)}
+  - {type: diamond, style: cell, text: "label", fit: none, at: (680;0)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: none, at: (830;0)}
+  # fit: shape (default)
+  - {type: title, text: "fit: shape (default)", at: (-20;-102)}
+  - {type: note, text: "the shapes grow with the label", at: (-20;-118)}
+  - {type: box, style: cell, text: "Hi", fit: shape, at: (80;-110)}
+  - {type: box, style: cell, text: "a much longer label", fit: shape, at: (230;-110)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: shape, at: (380;-110)}
+  - {type: circle, style: cell, text: "long label", fit: shape, at: (530;-110)}
+  - {type: diamond, style: cell, text: "label", fit: shape, at: (680;-110)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: shape, at: (830;-110)}
+  # fit: label
+  - {type: title, text: "fit: label", at: (-20;-212)}
+  - {type: note, text: "the labels are scaled to the default sizes", at: (-20;-228)}
+  - {type: box, style: cell, text: "Hi", fit: label, at: (80;-220)}
+  - {type: box, style: cell, text: "a much longer label", fit: label, at: (230;-220)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: label, at: (380;-220)}
+  - {type: circle, style: cell, text: "long label", fit: label, at: (530;-220)}
+  - {type: diamond, style: cell, text: "label", fit: label, at: (680;-220)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: label, at: (830;-220)}
+  # {label: shrink}
+  - {type: title, text: "{label: shrink}", at: (-20;-322)}
+  - {type: note, text: "only labels too large get smaller", at: (-20;-338)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: label, label: shrink}, at: (80;-330)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: label, label: shrink}, at: (230;-330)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: label, label: shrink}, at: (380;-330)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: label, label: shrink}, at: (530;-330)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: label, label: shrink}, at: (680;-330)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: label, label: shrink}, at: (830;-330)}
+  # {label: shrink, min: 10}
+  - {type: title, text: "{label: shrink, min: 10}", at: (-20;-432)}
+  - {type: note, text: "not below 10: they may stand out", at: (-20;-448)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: label, label: shrink, min: 10}, at: (80;-440)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: label, label: shrink, min: 10}, at: (230;-440)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: label, label: shrink, min: 10}, at: (380;-440)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: label, label: shrink, min: 10}, at: (530;-440)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: label, label: shrink, min: 10}, at: (680;-440)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: label, label: shrink, min: 10}, at: (830;-440)}
+  # {label: grow}
+  - {type: title, text: "{label: grow}", at: (-20;-542)}
+  - {type: note, text: "only labels too small get larger", at: (-20;-558)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: label, label: grow}, at: (80;-550)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: label, label: grow}, at: (230;-550)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: label, label: grow}, at: (380;-550)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: label, label: grow}, at: (530;-550)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: label, label: grow}, at: (680;-550)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: label, label: grow}, at: (830;-550)}
+  # {shape: both}
+  - {type: title, text: "{shape: both}", at: (-20;-652)}
+  - {type: note, text: "the shapes just fit: also smaller", at: (-20;-668)}
+  - {type: box, style: cell, text: "Hi", fit: {shape: both}, at: (80;-660)}
+  - {type: box, style: cell, text: "a much longer label", fit: {shape: both}, at: (230;-660)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {shape: both}, at: (380;-660)}
+  - {type: circle, style: cell, text: "long label", fit: {shape: both}, at: (530;-660)}
+  - {type: diamond, style: cell, text: "label", fit: {shape: both}, at: (680;-660)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {shape: both}, at: (830;-660)}
+  # {width: label, height: shape}
+  - {type: title, text: "{width: label, height: shape}", at: (-20;-762)}
+  - {type: note, text: "the label fills the width, the height follows", at: (-20;-778)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: shape}, at: (80;-770)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: shape}, at: (230;-770)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: shape}, at: (380;-770)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: shape}, at: (530;-770)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: shape}, at: (680;-770)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: shape}, at: (830;-770)}
+  # {width: shape, height: none}
+  - {type: title, text: "{width: shape, height: none}", at: (-20;-872)}
+  - {type: note, text: "only the width grows", at: (-20;-888)}
+  - {type: box, style: cell, text: "Hi", fit: {width: shape, height: none}, at: (80;-880)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: shape, height: none}, at: (230;-880)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: shape, height: none}, at: (380;-880)}
+  - {type: circle, style: cell, text: "long label", fit: {width: shape, height: none}, at: (530;-880)}
+  - {type: diamond, style: cell, text: "label", fit: {width: shape, height: none}, at: (680;-880)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: shape, height: none}, at: (830;-880)}

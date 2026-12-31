@@ -1071,7 +1071,7 @@ func (r *renderer) shape(nd *node, fill string, st strokeStyle) error {
 				mx = attr("transform", iw.m.SVG())
 				rect, par = nd.imageRectOf(pathBox(iw.outline.Flat))
 			}
-			if len(nd.el.Corners) > 0 || nd.el.Sector != nil || strings.EqualFold(nd.el.Fit, "cover") {
+			if len(nd.el.Corners) > 0 || nd.el.Sector != nil || nd.el.FitValue() == "cover" {
 				clip = fmt.Sprintf(` clip-path="url(#%s)"`, r.def("clip", `<clipPath id="@ID@"><path d="`+d+`"/></clipPath>`+"\n"))
 			}
 			fmt.Fprintf(b, `<g%s%s><image href="%s" x="%s" y="%s" width="%s" height="%s" preserveAspectRatio="%s"%s/></g>`+"\n",
@@ -1197,7 +1197,7 @@ func (r *renderer) frame(nd *node) (sourceFrame, bool) {
 	// the innermost instance: the element is a part of its component
 	for o := nd.scope.owner; o != nil; o = o.scope.owner {
 		if o.def != "" {
-			if c := r.l.component(o.def); c != nil {
+			if c := o.defComp; c != nil {
 				f.In = c.Source
 			}
 			break

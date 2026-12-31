@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Bulb", Bulb) }
@@ -16,15 +15,15 @@ func init() { descriptions.Register("examples/lib", "Bulb", Bulb) }
 // Bulb composes bulb.yaml.
 func Bulb() *composer.Document {
 	d := composer.New()
-	d.Include("bulb")
+	d.Include("std/bulb")
 	d.Background("white")
 	d.Gap(55)
 
-	library.Bulb(d).Label("Idea").Caption(composer.Text("default").Gap(36))
-	library.Bulb(d).Label("Idea").Rays(true).Glow(true).Caption(composer.Text("rays, glow").Gap(36))
-	library.Bulb(d).Label("off").Lit(false).Caption(composer.Text("lit: false").Gap(36))
-	library.Bulb(d).Label("flat").Flat(true).Rays(true).RayLength(20).RayLook(map[string]any{"stroke": map[string]any{"color": "darkgoldenrod"}}).Caption(composer.Text("flat, rayLength: 20").Gap(36))
-	library.Bulb(d).Size(30).Rays(true).Count(5).RayLook(map[string]any{"stroke": map[string]any{"color": "crimson"}}).Caption(composer.Text("count: 5").Gap(16))
-	library.Bulb(d).Label("stars").Rays(true).Count(7).RayGap(10).RayLength(12).Ray(map[string]any{"type": "star", "sides": 5, "radius": 7, "fill": "gold", "stroke": "1 darkorange"}).Caption(composer.Text("ray: a star").Gap(36))
+	d.Typed("bulb:bulb").Param("label", "Idea").Caption(composer.Text("default").Gap(36))
+	d.Typed("bulb:bulb").Param("label", "Idea").Param("rays", true).Param("glow", true).Caption(composer.Text("rays, glow").Gap(36))
+	d.Typed("bulb:bulb").Param("label", "off").Param("lit", false).Caption(composer.Text("lit: false").Gap(36))
+	d.Typed("bulb:bulb").Param("label", "flat").Param("flat", true).Param("rays", true).Param("rayLength", 20).Param("rayLook", map[string]any{"stroke": map[string]any{"color": "darkgoldenrod"}}).Caption(composer.Text("flat, rayLength: 20").Gap(36))
+	d.Typed("bulb:bulb").Param("size", 30).Param("rays", true).Param("count", 5).Param("rayLook", map[string]any{"stroke": map[string]any{"color": "crimson"}}).Caption(composer.Text("count: 5").Gap(16))
+	d.Typed("bulb:bulb").Param("label", "stars").Param("rays", true).Param("count", 7).Param("rayGap", 10).Param("rayLength", 12).Param("ray", map[string]any{"type": "star", "sides": 5, "radius": 7, "fill": "gold", "stroke": "1 darkorange"}).Caption(composer.Text("ray: a star").Gap(36))
 	return d
 }

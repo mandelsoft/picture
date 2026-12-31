@@ -2,7 +2,7 @@
 # Union: the outlines of the elements are joined to one shape, filled and
 # stroked once (no inner edges); of instances the elements besides their
 # outline are drawn above it (the creases of the cloud).
-include: ["cloud"]
+include: ["std/cloud"]
 background: white
 
 u: union [
@@ -10,7 +10,7 @@ u: union [
   line from (-10,-30) via (-40,-80) to (20,-30) closed
 ] "ellipse + triangle" fill: lightyellow stroke: "2 darkgoldenrod" shadow
 v: union [
-  cloud params: {shape: "classic", w: 140, h: 85}
+  cloud:cloud params: {shape: "classic", w: 140, h: 85}
   line from (-20,-35) via (-50,-90) to (30,-35) closed
 ] at u + (220,0) fill: lavender stroke: "1.5 slateblue" caption: "cloud + triangle"
 w: union [

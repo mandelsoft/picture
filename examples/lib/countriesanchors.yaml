@@ -1,6 +1,6 @@
 # Library countries: the anchors of a country (red: the compass anchors of
 # the outline and c, blue: label, a point inside the country, and capital)
-include: [{name: countries, ref: countries}]
+include: [std/countries]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]

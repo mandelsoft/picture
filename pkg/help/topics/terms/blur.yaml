@@ -12,3 +12,6 @@ entries:
       section: Blur
       anchor: blur
       more: 'Blur is different from transparency: a blurred element keeps its colors but loses its details, it looks out of focus. `blur` blurs the whole element, its labels included, with a Gaussian blur of the given radius (a length, relative: of the smaller side; the edge of the blur reaches about one and a half times the radius beyond the element, the margin of the picture grows with it). It works for shapes, texts, images, lines, groups and component instances; groups and instances with a blur are closed groups.'
+    - text: 'omitFlip: the gradients not mirrored with `flip`: `fill`, `stroke`, `text`, `fade`, `blur` (a list or separated by commas), see Mirroring'
+      section: Mirroring
+      anchor: flip

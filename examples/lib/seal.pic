@@ -3,11 +3,11 @@
 # with the shapes of the picture icon (pictureicon without frame) as label
 background: white
 gap: 40
-include: ["seal", "pictureicon"]
+include: ["std/seal", "std/pictureicon"]
 
-a: seal params: {label: "P"}
-seal params: {label: "★", color: royalblue, ribbonColor: gold, r: 30, angle: 30}
-seal params: {label: "OK", color: seagreen, ribbonColor: darkgreen, length: 30}
-seal params: {ribbon: false, r: 18}
-seal params: {r: 34, color: "#2c3e50", ribbonColor: "#4f9be0", label: {type: "pictureicon", \
-    params: {size: 39, background: none, frame: false}}}
+a: seal:seal params: {label: "P"}
+seal:seal params: {label: "★", color: royalblue, ribbonColor: gold, r: 30, angle: 30}
+seal:seal params: {label: "OK", color: seagreen, ribbonColor: darkgreen, length: 30}
+seal:seal params: {ribbon: false, r: 18}
+seal:seal params: {r: 34, color: "#2c3e50", ribbonColor: "#4f9be0", \
+    label: {type: "pictureicon:pictureicon", params: {size: 39, background: none, frame: false}}}

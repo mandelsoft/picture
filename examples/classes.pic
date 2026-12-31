@@ -8,7 +8,7 @@
 # parts with classes (the ribbon of a seal: ~ribbon).
 background: white
 gap: 30
-include: ["seal"]
+include: ["std/seal"]
 classes: {warn: {stroke: {width: 3, color: crimson}}, done: {fill: honeydew, \
     stroke: {color: seagreen}}, note: {text: {italic, color: dimgray}}}
 
@@ -34,6 +34,6 @@ scoped: [
 ] at a + (0,-170) caption: "classes at a group" classes: {warn: {stroke: {width: 3, \
     color: royalblue}}}
 # the parts of library components have classes
-seal at scoped + (260,0) params: {r: 24} caption: {value: "seal", gap: 50}
-seal at scoped + (340,0) params: {r: 24} restyle: {"~ribbon": {fill: navy}, \
+seal:seal at scoped + (260,0) params: {r: 24} caption: {value: "seal", gap: 50}
+seal:seal at scoped + (340,0) params: {r: 24} restyle: {"~ribbon": {fill: navy}, \
     "~ring": {stroke: {color: gold}}} caption: {value: "~ribbon, ~ring", gap: 50}

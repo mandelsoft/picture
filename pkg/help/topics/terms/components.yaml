@@ -5,3 +5,7 @@ entries:
       section: Components
       anchor: components
       more: 'Components are parameterized graphics declared in `components` of the document (or of an included description): a map from the name of the component to its definition. Instances are elements whose type is the name of the component; they can be positioned, rotated and scaled like any other element (`at`, `anchor`, `rotate`, `scale`, also `opacity`, `shadow` and `text`), and get their parameter values with `params`. The name of a component must not be a built-in element type (like `star` or `box`, also with different case): this is reported as an error.'
+    - text: 'local components for the elements: they see the parameters of the instance, see Local components'
+      section: Local components
+      anchor: local-components
+      more: 'A component may define components in its `components`, like the document. They are used by the elements of the component (and of its local components) with their local names, hide components of the same name outside, and are not directly visible outside of it (only through a scope, see below). A local component sees the parameters of the instance of the enclosing component besides its own: here `chip` uses `color` of `kit` and its own `r`.'

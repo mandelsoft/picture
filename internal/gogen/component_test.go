@@ -9,7 +9,7 @@ import (
 
 const pipeline = `# A pipeline
 vars: {color: gold}
-include: [k8s]
+include: [std/k8s]
 background: white
 styles:
   step: {fill: "${color}"}
@@ -28,7 +28,7 @@ func TestComponent(t *testing.T) {
 	}
 	for _, s := range []string{
 		"package diagrams", `const ComponentMyPipe = "my-pipe"`, "func DefineMyPipe(d *composer.Document)",
-		"if d.HasComponent(ComponentMyPipe)", `d.Include("k8s")`, `c1.Param("color", "", "gold")`,
+		"if d.HasComponent(ComponentMyPipe)", `d.Include("std/k8s")`, `c1.Param("color", "", "gold")`,
 		`c1.Description("A pipeline")`, `c1.Set(composer.FieldOutline, "a")`, `c1.Typed("k8s")`,
 		"func MyPipe(d *composer.Document, name ...string) *MyPipeInstance",
 		"func (i *MyPipeInstance) Color(v any) *MyPipeInstance",

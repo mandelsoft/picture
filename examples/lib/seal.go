@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Seal", Seal) }
@@ -18,12 +17,12 @@ func Seal() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.Include("seal", "pictureicon")
+	d.Include("std/seal", "std/pictureicon")
 
-	library.Seal(d, "a").Label("P")
-	library.Seal(d).Label("★").Color("royalblue").RibbonColor("gold").R(30).Angle(30)
-	library.Seal(d).Label("OK").Color("seagreen").RibbonColor("darkgreen").Length(30)
-	library.Seal(d).Ribbon(false).R(18)
-	library.Seal(d).R(34).Color("#2c3e50").RibbonColor("#4f9be0").Label(map[string]any{"type": "pictureicon", "params": map[string]any{"size": 39, "background": "none", "frame": false}})
+	d.Typed("seal:seal", "a").Param("label", "P")
+	d.Typed("seal:seal").Param("label", "★").Param("color", "royalblue").Param("ribbonColor", "gold").Param("r", 30).Param("angle", 30)
+	d.Typed("seal:seal").Param("label", "OK").Param("color", "seagreen").Param("ribbonColor", "darkgreen").Param("length", 30)
+	d.Typed("seal:seal").Param("ribbon", false).Param("r", 18)
+	d.Typed("seal:seal").Param("r", 34).Param("color", "#2c3e50").Param("ribbonColor", "#4f9be0").Param("label", map[string]any{"type": "pictureicon:pictureicon", "params": map[string]any{"size": 39, "background": "none", "frame": false}})
 	return d
 }

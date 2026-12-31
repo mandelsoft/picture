@@ -18,7 +18,7 @@ func init() { descriptions.Register("examples/lib", "Countries", Countries) }
 // Countries composes countries.yaml.
 func Countries() *composer.Document {
 	d := composer.New()
-	d.IncludeAs("countries", "countries")
+	d.Include("std/countries")
 	d.Background("white")
 	t1 := composer.TypeOf[*composer.TextBox](d, "cap")
 	t1.Spec().Text(map[string]any{"size": 11, "color": "dimgray"})

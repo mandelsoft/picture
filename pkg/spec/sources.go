@@ -11,7 +11,7 @@ import (
 
 // resolveSources lets the relative images (src) of a description refer to
 // the directory or URL dir of the description (an included one, a library
-// entry like lib/flags/svg/de.svg, or the description rendered): relative
+// entry like lib/std/flags/svg/de.svg, or the description rendered): relative
 // files and URLs are relative to the description that names them. Values
 // starting with an expression (${...}) are kept (they may be given from
 // outside, like parameters), others may contain expressions

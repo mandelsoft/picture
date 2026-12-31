@@ -2,12 +2,12 @@
 # a transparent background (with a frame), in different sizes
 background: white
 gap: 40
-include: [pictureicon]
+include: [std/pictureicon]
 elements:
-  - {type: pictureicon, params: {label: dark}}
-  - {type: pictureicon, params: {background: light, label: light}}
+  - {type: pictureicon:pictureicon, params: {label: dark}}
+  - {type: pictureicon:pictureicon, params: {background: light, label: light}}
   # transparent: on a colored background
-  - {name: n, type: pictureicon, params: {background: none, label: none}}
+  - {name: n, type: pictureicon:pictureicon, params: {background: none, label: none}}
   - {type: box, size: [124, 124], corners: {size: 10, style: round}, at: n.c, stroke: none, fill: {gradient: [lightskyblue, palegreen]}, layer: -1}
-  - {type: pictureicon, params: {size: 48, label: "48"}}
-  - {type: pictureicon, params: {size: 32, background: light}}
+  - {type: pictureicon:pictureicon, params: {size: 48, label: "48"}}
+  - {type: pictureicon:pictureicon, params: {size: 32, background: light}}

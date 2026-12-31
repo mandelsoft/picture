@@ -19,7 +19,7 @@
       <li>PIC files are highlighted (comments, strings, templates, numbers, keywords,
           element types, attributes and names).</li>
     </ul>
-    The library is taken from the environment variable PICTURE_LIB (a search path) or the
+    The standard library is taken from the environment variable PICTURE_STDLIB or the
     directory lib of the project.
     ]]></description>
 

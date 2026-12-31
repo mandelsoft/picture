@@ -200,10 +200,10 @@ func (w *writer) body(m *yaml.Node, ctx context, closer string) error {
 		case "types":
 			err = w.styles(v, ctx, closer, "type")
 		case "components":
-			if ctx != ctxDocument && ctx != ctxScope {
-				return errorf(k, "components can only be declared in the document and in scopes")
+			if ctx != ctxDocument && ctx != ctxScope && ctx != ctxComponent {
+				return errorf(k, "components can only be declared in the document, in scopes and in components")
 			}
-			if ctx == ctxScope {
+			if ctx == ctxScope || ctx == ctxComponent {
 				if err = w.componentHeaders(v); err != nil {
 					return err
 				}
@@ -528,13 +528,17 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 			return w.body(m, ctxScope, "]")
 		}
 	case elems != nil && rows == nil && (typ == "" || typ == "group"):
+		if typ == "group" && strings.HasPrefix(prefix, "type ") {
+			// a type of a group must name its base type
+			head += "group "
+		}
 		head += "["
 		blockFields()
 		block = func() error { return w.body(groupBody(e), ctxGroup, "]") }
 	case elems != nil || rows != nil:
 		return errorf(e, "elements of type %q cannot be expressed in the PIC format", typ)
 	case typ != "":
-		if !wordSafe(typ) || arrows[typ] != "" || !(spec.IsElementType(typ) || w.p.params[typ] != nil || !elementKeys[typ]) {
+		if !wordSafe(typ) || arrows[typ] != "" || !(spec.IsElementType(typ) || typ == "scope" || w.p.params[typ] != nil || !elementKeys[typ]) {
 			return errorf(e, "type %q cannot be expressed in the PIC format", typ)
 		}
 		head += typ + " "
@@ -580,6 +584,12 @@ func (w *writer) element(e *yaml.Node, ctx context, closer, prefix string, cell 
 		case "anchor":
 			if v.Kind == yaml.ScalarNode && v.ShortTag() == "!!str" && wordSafe(v.Value) && !strings.HasPrefix(v.Value, ".") {
 				attrs = append(attrs, attr{"with", "with " + v.Value})
+				continue
+			}
+		case "scope":
+			if v.Kind == yaml.ScalarNode && wordSafe(v.Value) {
+				// first: an expression of a parameter before it would take it
+				attrs = append([]attr{{"scope", "as scope " + v.Value}}, attrs...)
 				continue
 			}
 		case "arrow":

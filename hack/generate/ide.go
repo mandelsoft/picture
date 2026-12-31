@@ -24,7 +24,7 @@ func writeIDEWords(file string) (bool, error) {
 	for _, v := range []any{spec.Element{}, spec.Document{}} {
 		t := reflect.TypeOf(v)
 		for i := 0; i < t.NumField(); i++ {
-			if tag := strings.Split(t.Field(i).Tag.Get("yaml"), ",")[0]; tag != "" && tag != "-" {
+			if tag := strings.Split(t.Field(i).Tag.Get("yaml"), ",")[0]; tag != "" && tag != "-" && t.Field(i).Tag.Get("internal") == "" {
 				attrs[tag] = true
 			}
 		}

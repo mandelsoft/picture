@@ -1,6 +1,6 @@
 # Library component flag: the anchors of the waving flag, blue: the parts pole and knob, the cloth (red: the
 # compass anchors on the outline and c, blue: further anchors)
-include: [flag]
+include: [std/flag]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10,7 +10,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: flag}
+  - {name: x, type: flag:flag}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}

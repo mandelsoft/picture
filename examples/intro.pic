@@ -5,26 +5,26 @@
 # database and globes)
 background: white
 gap: 50
-include: ["actor", "database", "bulb", "globe"]
+include: ["std/actor", "std/database", "std/bulb", "std/globe"]
 
 style box: corners: {size: 10, round} fill: {gradient: {angle: 90, stops: [white, \
     lightsteelblue]}} stroke: "1.5 steelblue" shadow
 
 type link: arrow stroke: "2 slategray"
 
-me: actor params: {h: 110}
-idea: bulb params: {label: "Idea", size: 40, rays, rayGap: 12, rayLength: 16, glow} at me.n + \
+me: actor:actor params: {h: 110}
+idea: bulb:bulb params: {label: "Idea", size: 40, rays, rayGap: 12, rayLength: 16, glow} at me.n + \
     (44,34) rotate: -15
 yaml: box "YAML" 90x50 at me.c + (170,0)
 pic: box "picture" 90x50 at yaml.c + (140,0)
-out: database params: {label: "SVG\nPNG\nPPTX", w: 80, h: 70} at pic.c + (150,0)
+out: database:database params: {label: "SVG\nPNG\nPPTX", w: 80, h: 70} at pic.c + (150,0)
 link from me.* to yaml.*
 link from yaml.* to pic.*
 link from pic.* to out.*
 # one start, three directions: three sides of the world
-w1: globe params: {size: 50, view: "america", look: {stroke: none}} at out.c + (150,70)
-w2: globe params: {size: 50, view: "europe", look: {stroke: none}} at out.c + (165,0)
-w3: globe params: {size: 50, view: "asia", look: {stroke: none}} at out.c + (150,-70)
+w1: globe:globe params: {size: 50, view: "america", look: {stroke: none}} at out.c + (150,70)
+w2: globe:globe params: {size: 50, view: "europe", look: {stroke: none}} at out.c + (165,0)
+w3: globe:globe params: {size: 50, view: "asia", look: {stroke: none}} at out.c + (150,-70)
 link from out.e to w1.* stroke: {width: 2.5, color: slategray, dash: "rounddot"}
 link from out.e to w2.* stroke: {width: 2.5, color: slategray, dash: "rounddot"}
 link from out.e to w3.* stroke: {width: 2.5, color: slategray, dash: "rounddot"}

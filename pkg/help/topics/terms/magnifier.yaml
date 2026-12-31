@@ -2,5 +2,5 @@
 term: magnifier
 entries:
     - text: a magnifying glass showing the picture below it enlarged, with rim and handle
-      section: Include and library
-      anchor: include-and-library
+      section: Libraries and search roots
+      anchor: libraries-and-search-roots

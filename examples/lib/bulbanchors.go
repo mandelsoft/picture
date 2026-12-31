@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Bulbanchors", Bulbanchors) }
@@ -16,7 +15,7 @@ func init() { descriptions.Register("examples/lib", "Bulbanchors", Bulbanchors) 
 // Bulbanchors composes bulbanchors.yaml.
 func Bulbanchors() *composer.Document {
 	d := composer.New()
-	d.Include("bulb")
+	d.Include("std/bulb")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
@@ -28,7 +27,7 @@ func Bulbanchors() *composer.Document {
 	t4 := composer.TypeOf[*composer.TextBox](d, "otag")
 	t4.Spec().Text(map[string]any{"size": 8, "color": "royalblue", "bold": true})
 
-	library.Bulb(d, "x").Size(120).Rays(true)
+	d.Typed("bulb:bulb", "x").Param("size", 120).Param("rays", true)
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r1).At(d.Pt("x.${k}"))
 	t2.In(r1).Text(d.Ex("k")).At(d.Pt("x.${k} + polar(11, ${90 - i * 45})"))

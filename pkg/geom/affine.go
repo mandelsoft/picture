@@ -56,3 +56,18 @@ func FitAffine(src, dst []Vec) (Affine, bool) {
 	x, y := solve(tx), solve(ty)
 	return Affine{A: x[0], C: x[1], E: x[2], B: y[0], D: y[1], F: y[2]}, true
 }
+
+// IdentityAffine returns the identity map.
+func IdentityAffine() Affine { return Affine{A: 1, D: 1} }
+
+// Compose returns the map applying o first, then m.
+func (m Affine) Compose(o Affine) Affine {
+	return Affine{
+		A: m.A*o.A + m.C*o.B,
+		B: m.B*o.A + m.D*o.B,
+		C: m.A*o.C + m.C*o.D,
+		D: m.B*o.C + m.D*o.D,
+		E: m.A*o.E + m.C*o.F + m.E,
+		F: m.B*o.E + m.D*o.F + m.F,
+	}
+}

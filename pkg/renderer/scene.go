@@ -467,7 +467,7 @@ func (l *layout) sceneItem(nd *node) (Item, error) {
 			}
 		}
 		if img := nd.image; img != nil {
-			fit := strings.ToLower(el.Fit)
+			fit := el.FitValue()
 			if fit == "" {
 				fit = "contain"
 			}

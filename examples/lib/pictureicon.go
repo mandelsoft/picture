@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Pictureicon", Pictureicon) }
@@ -18,14 +17,14 @@ func Pictureicon() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.Include("pictureicon")
+	d.Include("std/pictureicon")
 
-	library.Pictureicon(d).Label("dark")
-	library.Pictureicon(d).Background("light").Label("light")
+	d.Typed("pictureicon:pictureicon").Param("label", "dark")
+	d.Typed("pictureicon:pictureicon").Param("background", "light").Param("label", "light")
 	// transparent: on a colored background
-	library.Pictureicon(d, "n").Background("none").Label("none")
+	d.Typed("pictureicon:pictureicon", "n").Param("background", "none").Param("label", "none")
 	d.Box().Size(124, 124).Corners(map[string]any{"size": 10, "style": "round"}).At(d.Pt("n.c")).Stroke("none").Fill(composer.Fill().Gradient(composer.Gradient("lightskyblue", "palegreen"))).Layer(-1)
-	library.Pictureicon(d).Size(48).Label("48")
-	library.Pictureicon(d).Size(32).Background("light")
+	d.Typed("pictureicon:pictureicon").Param("size", 48).Param("label", "48")
+	d.Typed("pictureicon:pictureicon").Param("size", 32).Param("background", "light")
 	return d
 }

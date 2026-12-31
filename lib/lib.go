@@ -1,13 +1,13 @@
-// Package lib is the library of picture descriptions: one directory per
-// entry (a component or a set of related definitions) with the description
-// <name>/<name>.yaml and its documentation <name>/README.md; further
-// descriptions of an entry are <name>/<part>.yaml. It is not
-// embedded into the programs: descriptions include its entries by name
-// (include: [cloud]) from the directories or URLs of PICTURE_LIB (a copy of
-// this directory, or https://mandelsoft.github.io/picture/lib/), the
+// Package lib holds the standard library of picture descriptions in std:
+// one directory per library (a component or a set of related definitions)
+// with the description std/<name>/piclib.yaml (with its name std/<name>
+// and its version) and its documentation std/<name>/README.md; further
+// files of a library are helper files of it. It is not embedded into the
+// programs: descriptions include its libraries by name (include:
+// [std/cloud], used as cloud:cloud) from PICTURE_STDLIB (a copy of this
+// directory, default https://mandelsoft.github.io/picture/lib/), the
 // browser version from lib/ relative to the page (see spec.LibraryURL).
-// The package offers the lookup of entries in library directories, where
-// an entry is <name>.<ext> or <name>/<name>.<ext>.
+// The package offers the lookup of libraries in a search root.
 package lib
 
 import (
@@ -18,42 +18,65 @@ import (
 	"strings"
 )
 
-// Find returns the path of the entry name in a library directory: the
-// first existing file <name><ext> or <name>/<name><ext> for the given
-// extensions.
-func Find(fsys fs.FS, name string, exts ...string) (string, bool) {
-	for _, ext := range exts {
-		for _, p := range []string{name + ext, path.Join(name, name+ext)} {
-			if _, err := fs.Stat(fsys, p); err == nil {
-				return p, true
-			} else if !errors.Is(err, fs.ErrNotExist) {
-				return p, true // reported when it is read
-			}
+// File is the base name of the description of a library, Index the name
+// of the index of its versions.
+const (
+	File  = "piclib"
+	Index = "piclib.versions.yaml"
+)
+
+// Extensions are the extensions of the description of a library, in the
+// order they are tried.
+var Extensions = []string{".yaml", ".pic", ".json"}
+
+// Find returns the path of the description of the library name (like
+// cloud or team/shapes) in a search root: the first existing file
+// <name>/piclib<ext>.
+func Find(fsys fs.FS, name string) (string, bool) {
+	for _, ext := range Extensions {
+		p := path.Join(name, File+ext)
+		if _, err := fs.Stat(fsys, p); err == nil {
+			return p, true
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return p, true // reported when it is read
 		}
 	}
 	return "", false
 }
 
-// Names returns the names of the entries of a library directory with one
-// of the given extensions (sorted).
-func Names(fsys fs.FS, exts ...string) []string {
-	entries, _ := fs.ReadDir(fsys, ".")
+// isLibrary reports whether the directory dir is a library: with an index
+// or a description piclib.*.
+func isLibrary(fsys fs.FS, dir string) bool {
+	if _, err := fs.Stat(fsys, path.Join(dir, Index)); err == nil {
+		return true
+	}
+	_, ok := Find(fsys, dir)
+	return ok
+}
+
+// Names returns the names of the libraries of a search root (sorted),
+// those in subdirectories with / (team/shapes).
+func Names(fsys fs.FS) []string {
 	var res []string
-	for _, e := range entries {
-		n := e.Name()
-		if e.IsDir() {
-			if _, ok := Find(fsys, n, exts...); ok && !strings.HasPrefix(n, ".") {
-				res = append(res, n)
+	var walk func(dir string)
+	walk = func(dir string) {
+		entries, _ := fs.ReadDir(fsys, dir)
+		for _, e := range entries {
+			n := e.Name()
+			if !e.IsDir() || strings.HasPrefix(n, ".") {
+				continue
 			}
-			continue
-		}
-		for _, ext := range exts {
-			if strings.HasSuffix(n, ext) {
-				res = append(res, strings.TrimSuffix(n, ext))
-				break
+			p := n
+			if dir != "." {
+				p = path.Join(dir, n)
 			}
+			if isLibrary(fsys, p) {
+				res = append(res, p)
+			}
+			walk(p)
 		}
 	}
+	walk(".")
 	sort.Strings(res)
 	return res
 }

@@ -48,7 +48,7 @@ type gen struct {
 	typeKinds  map[string]int    // type name -> kind of the elements of the type
 	// libComps are the components of included library entries, written
 	// with the functions of package library
-	libComps map[string]bool
+	libComps map[string]string
 	usesLib  bool
 }
 
@@ -165,14 +165,24 @@ func (g *gen) document(m *yaml.Node) error {
 			}
 			for _, r := range v.Content {
 				if r.Kind == yaml.MappingNode {
-					// a named include
+					// a labeled include: label: path or {name: label, ref: path, version: range}
 					flush()
-					var name, ref string
-					if n := mapGet(r, "name"); n != nil {
-						name = n.Value
+					var name, ref, rng string
+					if len(r.Content) == 2 && r.Content[0].Value != "name" && r.Content[0].Value != "ref" && r.Content[0].Value != "version" {
+						name, ref = r.Content[0].Value, r.Content[1].Value
+					} else {
+						if n := mapGet(r, "name"); n != nil {
+							name = n.Value
+						}
+						if n := mapGet(r, "ref"); n != nil {
+							ref = n.Value
+						}
+						if n := mapGet(r, "version"); n != nil {
+							rng = n.Value
+						}
 					}
-					if n := mapGet(r, "ref"); n != nil {
-						ref = n.Value
+					if rng != "" {
+						ref += "@" + rng
 					}
 					g.line("d.IncludeAs(%q, %q)", name, ref)
 					continue
@@ -439,15 +449,24 @@ func (g *gen) element(c string, e *yaml.Node, cells bool) error {
 		v := g.v("g")
 		g.line("%s := %s.Group(%s)%s", v, c, names(name), g.setters(e, kindGroup, false, nil))
 		return g.elements(v, elems, false)
-	case elems != nil && typ == "scope":
+	case typ == "scope":
+		setters := g.setters(e, kindGroup, false, map[string]bool{"name": true, "components": true})
+		if elems == nil && mapGet(e, "components") == nil {
+			// a scope only giving definitions (from)
+			g.line("%s.Scope(%q)%s", c, name, setters)
+			return nil
+		}
 		v := g.v("sc")
-		g.line("%s := %s.Scope(%q)%s", v, c, name, g.setters(e, kindGroup, false, map[string]bool{"name": true, "components": true}))
+		g.line("%s := %s.Scope(%q)%s", v, c, name, setters)
 		if cs := mapGet(e, "components"); cs != nil && cs.Kind == yaml.MappingNode {
 			for j := 0; j+1 < len(cs.Content); j += 2 {
 				if err := g.componentIn(v, cs.Content[j].Value, cs.Content[j+1]); err != nil {
 					return err
 				}
 			}
+		}
+		if elems == nil {
+			return nil
 		}
 		return g.elements(v, elems, false)
 	case elems != nil && (typ == "union" || typ == "cut" || typ == "intersection"):
@@ -483,8 +502,8 @@ func (g *gen) element(c string, e *yaml.Node, cells bool) error {
 		g.line("%s.%s(%s)%s", c, ct.method, names(name), g.setters(e, ct.kind, false, nil))
 		return nil
 	}
-	if g.libComps[typ] {
-		g.libInstance(c, typ, name, e)
+	if comp, ok := g.libComps[typ]; ok {
+		g.libInstance(c, comp, name, e)
 		return nil
 	}
 	if g.components[typ] {
@@ -626,7 +645,7 @@ var structures = map[string]struct {
 		"align": 'a', "position": 'a', "anchor": 'a', "rotate": 'a', "gap": 'a', "side": 'a',
 		"background": 'a', "border": 'a', "padding": 'a', "style": 'a', "radius": 'a', "scale": 'a',
 		"opacity": 'a', "offset": 'p',
-		"bold": 'f', "italic": 'f', "underline": 'f', "upright": 'f', "along": 'f', "fit": 'f'}, ""},
+		"bold": 'f', "italic": 'f', "underline": 'f', "upright": 'f', "resizable": 'f', "along": 'f', "fit": 'f'}, ""},
 	"stroke": {"composer.Stroke()", map[string]byte{"color": 'a', "width": 'a', "opacity": 'a', "dash": 'a',
 		"cap": 'a', "join": 'a', "align": 'a', "pattern": 'a', "background": 'a', "scale": 'a', "rotate": 'a', "tile": 's', "wave": 'a'}, ""},
 	"fill": {"composer.Fill()", map[string]byte{"color": 'a', "opacity": 'a', "pattern": 'a',
@@ -790,8 +809,8 @@ var (
 		"sides":  {kindAny, kindPolygon, kindStar}, "startAngle": {kindPolygon, kindStar}, "inner": {kindStar},
 		"apex": {kindTriangle}, "topWidth": {kindTrapezoid}, "bottomWidth": {kindTrapezoid}, "points": {kindPolygon},
 		"from": {kindAny, kindLine}, "to": {kindAny, kindLine}, "junction": {kindAny, kindLine}, "via": {kindAny, kindLine}, "arrow": {kindAny, kindLine},
-		"params": {kindAny, kindInstance},
-		"flow":   {kindAny, kindGroup, kindTree}, "edges": {kindTree}, "edgeLength": {kindGraph}, "flowGap": {kindAny, kindGroup},
+		"params": {kindAny, kindInstance}, "scope": {kindInstance},
+		"flow": {kindAny, kindGroup, kindTree}, "edges": {kindTree}, "edgeLength": {kindGraph}, "flowGap": {kindAny, kindGroup},
 		"anchors": {kindGroup, kindAlign, kindTable, kindTree, kindGraph},
 		"cell":    {kindAny, kindAlign, kindTable}, "cellAnchor": {kindAny, kindAlign, kindTable},
 	}
@@ -932,15 +951,25 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			} else {
 				call("Flash", val(v))
 			}
-		case "class":
+		case "class", "omitFlip":
 			if v.Kind == yaml.SequenceNode {
 				var args []string
 				for _, x := range v.Content {
 					args = append(args, fmt.Sprintf("%q", x.Value))
 				}
-				call("Class", strings.Join(args, ", "))
+				call(title(k), strings.Join(args, ", "))
 			} else {
-				call("Class", fmt.Sprintf("%q", v.Value))
+				call(title(k), fmt.Sprintf("%q", v.Value))
+			}
+		case "flip":
+			if v.Kind == yaml.ScalarNode {
+				if _, err := strconv.ParseFloat(v.Value, 64); err == nil {
+					call("Flip", v.Value)
+				} else {
+					call("Flip", fmt.Sprintf("%q", v.Value))
+				}
+			} else {
+				set(k, v)
 			}
 		case "styles":
 			if s := g.localStyles(v); s != "" {
@@ -975,6 +1004,8 @@ func (g *gen) setters(e *yaml.Node, kind int, style bool, skip map[string]bool) 
 			} else {
 				set(k, v)
 			}
+		case "scope":
+			call("AsScope", lit(v))
 		case "params":
 			for j := 0; j+1 < len(v.Content); j += 2 {
 				// a percentage as length (the same YAML)

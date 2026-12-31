@@ -2,7 +2,7 @@
 # Trees: nodes with children, the nodes of a depth on one level
 background: white
 gap: 50
-include: ["actor", "database"]
+include: ["std/actor", "std/database"]
 
 type n: box 70x30 fill: aliceblue stroke: "1 steelblue" corners: {size: 5, round}
 
@@ -23,7 +23,7 @@ org: tree [
     c: n "C" children [
       n "C1" children [
         n "C11"
-        actor params: {label: "owner", h: 36}
+        actor:actor params: {label: "owner", h: 36}
       ]
     ]
   ]
@@ -33,7 +33,7 @@ tree [
     n "x"
     n "y" children [
       n "y1"
-      database params: {label: "y2", w: 40, h: 40}
+      database:database params: {label: "y2", w: 40, h: 40}
     ]
   ]
 ] right gap: [40, 10] edges: {type: arrow, curved, stroke: dimgray}

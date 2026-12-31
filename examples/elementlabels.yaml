@@ -1,7 +1,7 @@
 # Elements as labels: placed like texts at shapes, rotated elements and lines
 background: white
 gap: 60
-include: [cloud]
+include: [std/cloud]
 
 types:
   note: {type: text, fill: lightyellow, stroke: "1 goldenrod", corners: {size: 4, style: round}, text: {size: 10, bold: true}}
@@ -23,7 +23,7 @@ elements:
     labels:
       - {element: {type: star, size: 18, fill: gold}, position: ne}
       - {element: {type: note, text: upright}, position: s, anchor: n, upright: true}
-  - {name: c, type: cloud, params: {label: {type: star, size: 26, fill: gold}, w: 110, h: 65}}
+  - {name: c, type: cloud:cloud, params: {label: {type: star, size: 26, fill: gold}, w: 110, h: 65}}
   - type: arrow
     from: a.s - (0;40)
     to: c.s - (0;60)

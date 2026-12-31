@@ -2,7 +2,7 @@
 # Library component actor: the anchors of the figure, left with, right
 # without a label (red: the compass anchors and c, blue: the parts head
 # and body and the hands and feet)
-include: ["actor"]
+include: ["std/actor"]
 background: white
 
 let compass = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
@@ -12,8 +12,8 @@ type tag: text text: {size: 8, color: crimson}
 type omark: circle radius: 2.5 fill: royalblue stroke: none
 type otag: text text: {size: 8, color: royalblue, bold}
 
-x: actor params: {label: "Alice", h: 140}
-y: actor params: {h: 140} at x.n + (260,0) with n
+x: actor:actor params: {label: "Alice", h: 140}
+y: actor:actor params: {h: 140} at x.n + (260,0) with n
 repeat a in ["x", "y"] {
   repeat k, i in compass {
     mark at ${a}.${k}

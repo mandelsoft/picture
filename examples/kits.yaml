@@ -1,0 +1,45 @@
+# Kits: a component kit with a parameter (color) and local definitions (a
+# type dot and a component chip seeing color). Used as element, it draws
+# its elements; a scope with from takes its definitions with fixed
+# parameters (green, blue): green:chip, green:dot outside, chip and dot
+# inside, nothing of kit itself is drawn. An instance with scope does
+# both: it is drawn (purple) and its definitions are usable as purple:chip.
+background: white
+gap: 36
+types:
+  cap: {type: text, text: {size: 11, color: dimgray}}
+components:
+  kit:
+    params: {color: {type: color, default: crimson}}
+    types:
+      dot: {type: circle, radius: 7, fill: "${color}", stroke: none}
+    components:
+      chip:
+        params: {r: {type: length, default: 16}, label: ""}
+        elements:
+          - {type: circle, radius: "${r}", fill: white, stroke: "3 ${color}", text: "${label}"}
+    elements:
+      - {type: chip, params: {label: kit}}
+      - {type: dot}
+elements:
+  - {name: k, type: kit}
+  - type: scope
+    name: green
+    from: kit
+    params: {color: seagreen}
+    elements:
+      - {name: c, type: chip, params: {label: c}}
+      - {type: dot}
+  - {name: g, type: "green:chip", params: {r: 24, label: g}}
+  - {type: scope, name: blue, from: kit, params: {color: steelblue}}
+  - {name: b, type: "blue:chip", params: {label: b}}
+  - {type: "blue:dot"}
+  - {type: cap, text: "kit", at: k.s + (0;-16)}
+  - {type: cap, text: "scope green", at: green:c.s + (36;-16)}
+  - {type: cap, text: "green:chip", at: g.s + (0;-10)}
+  - {type: cap, text: "scope blue", at: b.s + (36;-18)}
+  # an instance drawn and its definitions as scope
+  - {name: p, type: kit, params: {color: darkorchid}, scope: purple}
+  - {name: q, type: "purple:chip", params: {label: q}}
+  - {type: cap, text: "kit, scope: purple", at: p.s + (0;-16)}
+  - {type: cap, text: "purple:chip", at: q.s + (0;-16)}

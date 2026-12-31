@@ -3,7 +3,8 @@
 # classes, components, include, restyle, elements and further scopes);
 # its definitions have the qualified names name:def outside of it
 # (ui:button, ui:forms:field), inside the local names, which hide those of
-# the enclosing scopes. Its elements are drawn like a group (ui.b).
+# the enclosing scopes. A scope is a namespace, not an object: its elements
+# are elements of the enclosing level (in its flow), named ui:b outside.
 background: white
 gap: 30
 
@@ -22,8 +23,8 @@ ui: scope [
     type field: button fill: palegreen  # based on ui:button
     field "field"
   ]
-] gap: 20 classes: {warn: {stroke: "3 crimson"}}
+] classes: {warn: {stroke: "3 crimson"}}
 c: ui:button "ui:button" class: "ui:warn" at a + (0,-80)
 ui:forms:field "ui:forms:field"
 ui:card
-arrow from a.* to ui.b.*
+arrow from a.* to ui:b.*

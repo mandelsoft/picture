@@ -3,16 +3,114 @@ package spec
 import (
 	"fmt"
 	"strings"
+	"sync"
 
 	"go.yaml.in/yaml/v3"
 )
 
-// IncludeLoader loads an included description: ref is the entry of
-// include, dir the directory of the including description ("" for the
-// working directory). It returns the YAML representation (the mapping of
-// the document) and the directory of the included description, used for
-// its own includes. The default is LoadInclude.
-var IncludeLoader func(ref, dir string) (*yaml.Node, string, error)
+// IncludeLoader loads an included description: ref is the path of the
+// include, rng the accepted range of versions ("" for all), dir the
+// directory (or URL) of the including description ("" for the working
+// directory) and root the search root of the including library ("" for
+// none). The default is LoadInclude.
+var IncludeLoader func(ref, rng, dir, root string) (*Loaded, error)
+
+// libraryRoots are the search roots of the directories of loaded
+// libraries: the includes of libraries in them are also searched there.
+var libraryRoots sync.Map
+
+// OwnNamespace is the label of an include into the own namespace (like
+// import . in Go): include: [.: std/cloud].
+const OwnNamespace = "."
+
+// includeEntry is an entry of include.
+type includeEntry struct {
+	node  *yaml.Node // the entry
+	label string     // the namespace ("" for the default: the name of the library)
+	ref   string     // the path
+	rng   string     // the accepted range of versions
+}
+
+// includeEntries returns the entries of include: a path (cloud,
+// cloud@^v1.2, ./shapes.yaml), the short form label: path, or the long
+// form {name: label, ref: path, version: range}.
+func includeEntries(inc *yaml.Node) ([]includeEntry, error) {
+	var refs []*yaml.Node
+	switch inc.Kind {
+	case yaml.ScalarNode, yaml.MappingNode:
+		refs = []*yaml.Node{inc}
+	case yaml.SequenceNode:
+		refs = inc.Content
+	default:
+		return nil, errorf(inc, "include: a description or a list of descriptions expected")
+	}
+	var res []includeEntry
+	for _, r := range refs {
+		e := includeEntry{node: r}
+		switch r.Kind {
+		case yaml.ScalarNode:
+			e.ref = r.Value
+		case yaml.MappingNode:
+			long := len(r.Content) > 0
+			for i := 0; i < len(r.Content); i += 2 {
+				if k := r.Content[i].Value; k != "name" && k != "ref" && k != "version" {
+					long = false
+				}
+			}
+			switch {
+			case long:
+				var l struct {
+					Name    string `yaml:"name"`
+					Ref     string `yaml:"ref"`
+					Version string `yaml:"version"`
+				}
+				if err := decodeStrict(r, &l); err != nil {
+					return nil, err
+				}
+				if l.Ref == "" {
+					return nil, errorf(r, "include: ref (the description) expected")
+				}
+				e.label, e.ref, e.rng = l.Name, l.Ref, l.Version
+			case len(r.Content) == 2 && r.Content[1].Kind == yaml.ScalarNode:
+				// the short form label: path
+				e.label, e.ref = r.Content[0].Value, r.Content[1].Value
+				if e.label == "" {
+					return nil, errorf(r, "include: a label expected")
+				}
+			default:
+				return nil, errorf(r, "include: an entry is a path (cloud, ./shapes.yaml), label: path or {name: label, ref: path, version: range}")
+			}
+		default:
+			return nil, errorf(r, "include: an entry is a path (cloud, ./shapes.yaml), label: path or {name: label, ref: path, version: range}")
+		}
+		if e.rng == "" {
+			// path@range: the range after the last @ (not of a URL)
+			if i := strings.LastIndex(e.ref, "@"); i >= 0 && !strings.Contains(e.ref[i+1:], "/") {
+				e.ref, e.rng = e.ref[:i], e.ref[i+1:]
+				if e.rng == "" {
+					return nil, errorf(r, "include %s: a range of versions expected after @", e.ref)
+				}
+			}
+		}
+		if e.ref == "" {
+			return nil, errorf(r, "include: name of a description expected")
+		}
+		if e.label != "" && e.label != OwnNamespace && !isName(e.label) {
+			return nil, errorf(r, "include: invalid label %q (a name: the namespace of the definitions of the description, or . for the own namespace)", e.label)
+		}
+		res = append(res, e)
+	}
+	return res, nil
+}
+
+// defaultLabel returns the default namespace of an included description:
+// the last element of the name of the library (as a name).
+func defaultLabel(name string) string {
+	if i := strings.LastIndex(name, "/"); i >= 0 {
+		name = name[i+1:]
+	}
+	return name
+}
 
 // includedKeys are the definitions taken from included descriptions.
 var includedKeys = []string{"vars", "functions", "styles", "types", "classes", "components", "fonts"}
@@ -43,66 +141,67 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, map
 		return m, nil, nil
 	}
 	sources := map[string]string{}
-	var refs []*yaml.Node
-	switch inc.Kind {
-	case yaml.ScalarNode:
-		refs = []*yaml.Node{inc}
-	case yaml.SequenceNode:
-		refs = inc.Content
-	default:
-		return nil, nil, errorf(inc, "include: a description or a list of descriptions expected")
-	}
 	if IncludeLoader == nil {
 		return nil, nil, errorf(inc, "include: no loader for included descriptions (import package frontends)")
 	}
+	entries, err := includeEntries(inc)
+	if err != nil {
+		return nil, nil, err
+	}
+	root := ""
+	if v, ok := libraryRoots.Load(dir); ok {
+		root = v.(string)
+	}
 	merged := map[string]*yaml.Node{}
-	for _, r := range refs {
-		// a named include: {name: q, ref: description}
-		qual := ""
-		if r.Kind == yaml.MappingNode {
-			var e struct {
-				Name string `yaml:"name"`
-				Ref  string `yaml:"ref"`
-			}
-			if err := decodeStrict(r, &e); err != nil {
-				return nil, nil, err
-			}
-			if !isName(e.Name) {
-				return nil, nil, errorf(r, "include: invalid name %q (a name qualifies the definitions of the description)", e.Name)
-			}
-			ref := mapGet(r, "ref")
-			if ref == nil || e.Ref == "" {
-				return nil, nil, errorf(r, "include: ref (the description) expected")
-			}
-			qual, r = e.Name, ref
-		}
-		if r.Kind != yaml.ScalarNode || r.Value == "" {
-			return nil, nil, errorf(r, "include: name of a description expected")
-		}
-		key := dir + "|" + r.Value
+	labels := map[string]string{}
+	for _, e := range entries {
+		r := e.node
+		key := dir + "|" + e.ref + "@" + e.rng
 		for _, a := range active {
 			if a == key {
-				return nil, nil, errorf(r, "include: %s includes itself", r.Value)
+				return nil, nil, errorf(r, "include: %s includes itself", e.ref)
 			}
 		}
-		n, idir, err := IncludeLoader(r.Value, dir)
+		l, err := IncludeLoader(e.ref, e.rng, dir, root)
 		if err != nil {
-			return nil, nil, errorf(r, "include %s: %s", r.Value, err)
+			return nil, nil, errorf(r, "include %s: %s", e.ref, err)
+		}
+		n, idir := l.Node, l.Dir
+		if l.Root != "" {
+			libraryRoots.Store(idir, l.Root)
 		}
 		if n == nil || n.Kind != yaml.MappingNode {
 			continue
 		}
 		if err := checkVersion(n); err != nil {
-			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
+			return nil, nil, fmt.Errorf("include %s: %w", e.ref, err)
+		}
+		if err := checkLibraryHeader(n); err != nil {
+			return nil, nil, fmt.Errorf("include %s: %w", e.ref, err)
+		}
+		qual := e.label
+		if qual == "" {
+			qual = defaultLabel(l.Name)
+			if !isName(qual) {
+				return nil, nil, errorf(r, "include %s: the name %q is no label, give one (label: %s)", e.ref, qual, e.ref)
+			}
+		}
+		if qual == OwnNamespace {
+			qual = ""
+		} else {
+			if other, ok := labels[qual]; ok {
+				return nil, nil, errorf(r, "include %s: the label %q is already used for %s (give another one: label: %s)", e.ref, qual, other, e.ref)
+			}
+			labels[qual] = e.ref
 		}
 		// the images relative to the included description
 		resolveSources(n, idir)
 		n, inner, err := resolveIncludes(n, idir, append(active, key))
 		if err != nil {
-			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
+			return nil, nil, fmt.Errorf("include %s: %w", e.ref, err)
 		}
 		if n, err = resolveScopes(n, idir, append(active, key)); err != nil {
-			return nil, nil, fmt.Errorf("include %s: %w", r.Value, err)
+			return nil, nil, fmt.Errorf("include %s: %w", e.ref, err)
 		}
 		if qual != "" {
 			n = qualify(n, qual)
@@ -115,7 +214,7 @@ func resolveIncludes(m *yaml.Node, dir string, active []string) (*yaml.Node, map
 					src, ok = inner[name]
 				}
 				if !ok {
-					src = r.Value
+					src = e.ref
 				}
 				sources[name] = src
 			}

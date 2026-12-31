@@ -120,6 +120,20 @@ func main() {
 			fmt.Printf("table of the examples of %s updated\n", t.file)
 		}
 	}
+	if dirs, err := filepath.Glob("lib/std/*"); err != nil {
+		fail(err)
+	} else {
+		for _, d := range dirs {
+			if st, err := os.Stat(filepath.Join(d, "piclib.yaml")); err != nil || st.IsDir() {
+				continue
+			}
+			if changed, err := libraryComponents(d); err != nil {
+				fail(err)
+			} else if changed {
+				fmt.Printf("components of %s written\n", d)
+			}
+		}
+	}
 	if changed, err := writeIDEWords("ide/goland/src/main/resources/picture-pic/words.txt"); err != nil {
 		fail(err)
 	} else if changed {

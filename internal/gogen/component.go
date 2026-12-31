@@ -110,7 +110,7 @@ func Component(src []byte, o ComponentOptions) (code []byte, err error) {
 	}
 	// instances of library components: generic (composer.Instance), the
 	// library of the user may differ from package library
-	g.libComps = map[string]bool{}
+	g.libComps = map[string]string{}
 
 	gn := goName(o.Name)
 	inst := gn + "Instance"
@@ -226,7 +226,7 @@ func components(root yaml.Node, doc *yaml.Node, o ComponentOptions) ([]byte, err
 	for i := 0; i+1 < len(comps.Content); i += 2 {
 		g.components[comps.Content[i].Value] = true
 	}
-	g.libComps = map[string]bool{}
+	g.libComps = map[string]string{}
 	gn := goName(o.Name)
 	src := o.Source
 	if src == "" {

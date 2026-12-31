@@ -47,6 +47,7 @@ type node struct {
 	outward     string
 	field       string                // field currently evaluated (for errors)
 	def         string                // component name of instances
+	defComp     *spec.Component       // the component of instances
 	outlineName string                // instances: the element giving the outline
 	anchorsOf   string                // instances: the element offering further named anchors
 	private     map[string]bool       // instances: the private elements of the component
@@ -143,6 +144,10 @@ type node struct {
 	// wholeText is the mapping of the text of a warped or distorted
 	// element mapped as a whole (warpTexts: outline)
 	wholeText *wholeText
+	// textGrad is the gradient of the text in its own coordinates when
+	// the element is mirrored (textGradSet), see textGradient
+	textGrad    *spec.Gradient
+	textGradSet bool
 	// keptAt is the mapped point the text of a warped or distorted
 	// element is placed at that keeps its texts (warpTexts: keep)
 	keptAt *geom.Vec
@@ -224,18 +229,21 @@ func dims(el *spec.Element, dw, dh float64) (float64, float64) {
 	return w, h
 }
 
-// fitLabel returns the default size of a shape (dw x dh) grown so that its
-// label fits inside with a margin (autosize, like PIC): only the sides not
-// given (width, height, size, radius) grow, a box with a wrapped label only
-// in its height; not with fit: false, for a label outside, along the
-// outline or rotated, or an element as label. form is the outline: rect, square, circle, ellipse or diamond.
+// fitLabel returns the default size of a shape (dw x dh) adapted to its
+// label (autosize, like PIC) by the field fit (see spec.FitPlanOf): the
+// sides the shape adapts in follow the label (by default the sides not
+// given grow), in the sides the label adapts in it is scaled to the
+// shape (fit: label). Not for a label outside, along the outline, or an
+// element as label. form is the outline: rect, square, circle, ellipse or
+// diamond; a box with a wrapped label grows only in its height, its label
+// is only scaled in the height given.
 //
 // form poly: a convex polygon, the vertices for a size w x h by verts.
 func (n *node) fitLabel(dw, dh float64, form string, verts ...func(w, h float64) []geom.Vec) (float64, float64, error) {
 	el := n.el
 	t := el.Text
 	if t == nil || t.Value == "" || t.Element != nil ||
-		(t.Along != nil && *t.Along) || (t.Follow != nil && *t.Follow) || strings.EqualFold(el.Fit, "false") ||
+		(t.Along != nil && *t.Along) || (t.Follow != nil && *t.Follow) ||
 		n.scope == nil || n.scope.l == nil {
 		return dw, dh, nil
 	}
@@ -246,97 +254,258 @@ func (n *node) fitLabel(dw, dh float64, form string, verts ...func(w, h float64)
 	}
 	fixedW := el.Width != nil || el.Size != nil || el.Radius != nil
 	fixedH := el.Height != nil || el.Size != nil || el.Radius != nil
-	if t.Wrap != nil && (form != "rect" || fixedH) {
-		// a wrapped text: only a box grows, in its height
+	p := spec.FitPlanOf(el.Fit, fixedW, fixedH)
+	// a given side cannot follow the label
+	if fixedW && p.Width == "shape" {
+		p.Width = "none"
+	}
+	if fixedH && p.Height == "shape" {
+		p.Height = "none"
+	}
+	if p.Off() {
 		return dw, dh, nil
 	}
-	var avail []float64
+	aw, ah := dims(el, dw, dh)
 	if t.Wrap != nil {
-		aw, _ := dims(el, dw, dh)
-		avail = []float64{aw}
+		// a wrapped text: only a box adapts, in its height (the width
+		// wraps the text)
+		if form != "rect" {
+			return dw, dh, nil
+		}
+		p.Width = "none"
+		if p.Height == "label" && !fixedH {
+			p.Height = "none"
+		}
 	}
-	b, err := n.scope.l.layoutText(t, false, n.styles, avail...)
+	layout := func(k float64) (*textBlock, float64, float64, error) {
+		var avail []float64
+		if t.Wrap != nil {
+			avail = []float64{aw / k}
+		}
+		b, err := n.scope.l.layoutText(t, false, n.styles, avail...)
+		if err != nil {
+			return nil, 0, 0, fmt.Errorf("%s: %w", n, err)
+		}
+		// the text with a margin to the outline: the padding of the text (in
+		// the text box already), else half the font size
+		m := 0.5 * b.fs.size
+		if t.Padding != nil {
+			m = 0
+		}
+		cw := (b.bw + 2*m) * b.fs.sx
+		ch := (b.bh + 2*m) * b.fs.sy
+		if t.Scale != nil {
+			cw *= t.Scale.W
+			ch *= t.Scale.H
+		}
+		r := 0.0
+		if t.Rotate != nil {
+			r = t.Rotate.Degrees()
+		}
+		if el.Flip != nil && textsOf(el, textsOutline) == textsKept {
+			// a label not mirrored with the flipped shape: seen from the
+			// shape before the mirroring it is mirrored at the axis (the
+			// box rotated by twice the axis)
+			r = 2*el.Flip.Axis - r
+		}
+		if r != 0 {
+			// a rotated label: the box around the rotated text
+			cw, ch = rotatedBox(cw, ch, r)
+		}
+		return b, cw, ch, nil
+	}
+	b, cw, ch, err := layout(1)
 	if err != nil {
-		return 0, 0, fmt.Errorf("%s: %w", n, err)
+		return 0, 0, err
 	}
-	// the text with a margin to the outline: the padding of the text (in
-	// the text box already), else half the font size
-	m := 0.5 * b.fs.size
-	if t.Padding != nil {
-		m = 0
+
+	// the forms with one size (square, circle): one side
+	single := form == "square" || form == "circle"
+	if single {
+		switch {
+		case p.Width == "label" || p.Height == "label":
+			p.Width, p.Height = "label", "label"
+		case p.Width == "shape" || p.Height == "shape":
+			p.Width, p.Height = "shape", "shape"
+		}
 	}
-	cw := (b.bw + 2*m) * b.fs.sx
-	ch := (b.bh + 2*m) * b.fs.sy
-	if t.Scale != nil {
-		cw *= t.Scale.W
-		ch *= t.Scale.H
+	k0 := 1.0 // the room of the label in a side of an ellipse or diamond
+	switch form {
+	case "ellipse":
+		k0 = math.Sqrt2
+	case "diamond":
+		k0 = 2
 	}
-	if t.Rotate != nil {
-		// a rotated label: the box around the rotated text
-		a := t.Rotate.Degrees() * math.Pi / 180
-		c, s := math.Abs(math.Cos(a)), math.Abs(math.Sin(a))
-		cw, ch = c*cw+s*ch, s*cw+c*ch
+	var fits func(w, h, k float64) bool // for poly
+	if form == "poly" {
+		fits = func(w, h, k float64) bool {
+			vs := verts[0](w, h)
+			// the label is placed at the centroid (the visual center)
+			return boxInConvex(vs, geom.Centroid(vs), k*cw/2, k*ch/2)
+		}
 	}
+
+	// the scale of the label: by the sides it adapts in
+	k := 1.0
+	if p.Scales() {
+		kfit := math.Inf(1)
+		lim := func(v float64) {
+			if v < kfit {
+				kfit = v
+			}
+		}
+		switch form {
+		case "rect":
+			if t.Wrap != nil {
+				// the wrapped text in the height: the scale found by bisection
+				ok := func(k float64) bool {
+					_, _, h, err := layout(k)
+					return err == nil && k*h <= ah
+				}
+				lo, hi := 0.01, 64.0
+				if ok(hi) {
+					lo = hi
+				}
+				for i := 0; i < 40 && hi-lo > 1e-4; i++ {
+					if m := (lo + hi) / 2; ok(m) {
+						lo = m
+					} else {
+						hi = m
+					}
+				}
+				lim(lo)
+				break
+			}
+			if p.Width == "label" {
+				lim(aw / cw)
+			}
+			if p.Height == "label" {
+				lim(ah / ch)
+			}
+		case "square":
+			lim(aw / math.Max(cw, ch))
+		case "circle":
+			lim(aw / math.Hypot(cw, ch))
+		case "ellipse", "diamond":
+			switch {
+			case p.Width == "label" && p.Height == "label":
+				if form == "ellipse" {
+					lim(1 / math.Hypot(cw/aw, ch/ah))
+				} else {
+					lim(1 / (cw/aw + ch/ah))
+				}
+			case p.Width == "label":
+				lim(aw / (k0 * cw))
+			default:
+				lim(ah / (k0 * ch))
+			}
+		case "poly":
+			lo, hi := 0.0, 64.0
+			for i := 0; i < 50; i++ {
+				if m := (lo + hi) / 2; fits(aw, ah, m) {
+					lo = m
+				} else {
+					hi = m
+				}
+			}
+			lim(lo)
+		}
+		switch p.Label {
+		case "grow":
+			k = math.Max(1, kfit)
+		case "shrink":
+			k = math.Min(1, kfit)
+		default:
+			k = kfit
+		}
+		if fs := b.fs.size; fs > 0 {
+			if p.Min > 0 && k*fs < p.Min {
+				k = p.Min / fs
+			}
+			if p.Max > 0 && k*fs > p.Max {
+				k = p.Max / fs
+			}
+		}
+		if k > 0 && !math.IsInf(k, 0) && math.Abs(k-1) > 1e-9 {
+			// the label scaled (a copy of the text)
+			nt := *t
+			s := spec.Size{W: k, H: k}
+			if t.Scale != nil {
+				s = spec.Size{W: t.Scale.W * k, H: t.Scale.H * k}
+			}
+			nt.Scale = &s
+			el.Text = &nt
+		} else {
+			k = 1
+		}
+	}
+
+	// the sides the shape adapts in: the size needed by the scaled label,
+	// in the direction of fit (grow: at least the default size)
+	adapt := func(def, need float64) float64 {
+		switch p.Shape {
+		case "shrink":
+			return math.Min(def, need)
+		case "both":
+			return need
+		}
+		return math.Max(def, need)
+	}
+	sw, sh := p.Width == "shape", p.Height == "shape"
+	if !sw && !sh {
+		return dw, dh, nil
+	}
+	lw, lh := k*cw, k*ch
 	w, h := dw, dh
 	switch form {
 	case "rect":
-		h = math.Max(dh, ch)
-		if t.Wrap == nil {
-			w = math.Max(dw, cw)
+		if sw {
+			w = adapt(dw, lw)
+		}
+		if sh {
+			h = adapt(dh, lh)
 		}
 	case "square":
-		d := math.Max(dw, math.Max(cw, ch))
+		d := adapt(dw, math.Max(lw, lh))
 		return d, d, nil
 	case "circle":
-		d := math.Max(dw, math.Hypot(cw, ch))
+		d := adapt(dw, math.Hypot(lw, lh))
 		return d, d, nil
 	case "poly":
-		// the corners of the text box in the polygon: the free sides
-		// scaled until they fit
-		aw, ah := dims(el, dw, dh)
-		size := func(k float64) (float64, float64) {
+		// the free sides scaled until the label fits
+		size := func(s float64) (float64, float64) {
 			w, h := aw, ah
-			if !fixedW {
-				w = dw * k
+			if sw {
+				w = dw * s
 			}
-			if !fixedH {
-				h = dh * k
+			if sh {
+				h = dh * s
 			}
 			return w, h
 		}
-		fits := func(k float64) bool {
-			w, h := size(k)
-			// the label is placed at the centroid (the visual center)
-			vs := verts[0](w, h)
-			return boxInConvex(vs, geom.Centroid(vs), cw/2, ch/2)
-		}
-		if (fixedW && fixedH) || fits(1) {
-			return dw, dh, nil
-		}
-		hi := 2.0
-		for !fits(hi) {
+		ok := func(s float64) bool { w, h := size(s); return fits(w, h, k) }
+		hi := 1.0
+		for !ok(hi) {
 			if hi > 64 {
 				return dw, dh, nil // no size fits (a fixed side too small)
 			}
 			hi *= 2
 		}
-		lo := hi / 2
+		lo := 0.0
 		for i := 0; i < 40; i++ {
-			k := (lo + hi) / 2
-			if fits(k) {
-				hi = k
+			if s := (lo + hi) / 2; ok(s) {
+				hi = s
 			} else {
-				lo = k
+				lo = s
 			}
 		}
-		w, h := size(hi)
-		if fixedW {
-			w = dw
+		nw, nh := size(hi)
+		if sw {
+			w = adapt(dw, nw)
 		}
-		if fixedH {
-			h = dh
+		if sh {
+			h = adapt(dh, nh)
 		}
-		return w, h, nil
 	case "ellipse", "diamond":
 		// the corners of the text box on the outline: x/a + y/b <= 1
 		// (diamond) or (x/a)² + (y/b)² <= 1 (ellipse)
@@ -349,18 +518,14 @@ func (n *node) fitLabel(dw, dh float64, form string, verts ...func(w, h float64)
 			}
 			return oc / math.Sqrt(1-(c/fixed)*(c/fixed))
 		}
-		k := math.Sqrt2
-		if form == "diamond" {
-			k = 2
-		}
 		switch {
-		case fixedW && !fixedH && el.Width != nil:
-			h = math.Max(dh, other(cw, el.Width.Value, ch))
-		case fixedH && !fixedW && el.Height != nil:
-			w = math.Max(dw, other(ch, el.Height.Value, cw))
+		case sw && sh:
+			// both free: in the ratio of the text box
+			w, h = adapt(dw, k0*lw), adapt(dh, k0*lh)
+		case sh:
+			h = adapt(dh, other(lw, aw, lh))
 		default:
-			// both free: grown in the ratio of the text box
-			w, h = math.Max(dw, k*cw), math.Max(dh, k*ch)
+			w = adapt(dw, other(lh, ah, lw))
 		}
 	}
 	return w, h, nil
@@ -413,6 +578,10 @@ func (n *node) build() error {
 		if err := n.applyWarp(); err != nil {
 			return err
 		}
+	}
+	if n.el.Scope != "" {
+		// not resolved: in the elements of a component
+		return fmt.Errorf("%s: scope %s: scopes of instances are only possible in the document, its groups and scopes, not in components", n, n.el.Scope)
 	}
 	if n.kind == lineKind && n.el.Resizable != nil && !*n.el.Resizable {
 		return fmt.Errorf("%s: resizable: false is not possible for lines (they follow their points)", n)
@@ -698,7 +867,7 @@ func (n *node) buildShape() error {
 	case "graph":
 		return n.buildGraph()
 	default:
-		def := n.scope.l.component(el.Type)
+		def := n.component(el.Type)
 		if def == nil {
 			return fmt.Errorf("%s: unknown element type %q", n, el.Type)
 		}
@@ -1170,7 +1339,7 @@ func (n *node) checkFields() error {
 		return fmt.Errorf("%s: magnify is only possible for shapes (a lens has one outline)", n)
 	}
 	if el.Padding != nil && n.kind != instKind {
-		return fmt.Errorf("%s: padding is only possible for groups and scopes with fill or stroke (the distance of the frame)", n)
+		return fmt.Errorf("%s: padding is only possible for groups with fill or stroke (the distance of the frame)", n)
 	}
 	switch {
 	case n.kind == lineKind:

@@ -5,7 +5,6 @@ package logo
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("logo", "Icon", Icon) }
@@ -17,8 +16,8 @@ func init() { descriptions.Register("logo", "Icon", Icon) }
 func Icon() *composer.Document {
 	d := composer.New()
 	d.Margin(4)
-	d.Include("pictureicon")
+	d.Include("std/pictureicon")
 
-	library.Pictureicon(d, "icon")
+	d.Typed("pictureicon:pictureicon", "icon")
 	return d
 }

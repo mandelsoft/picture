@@ -9,7 +9,7 @@ import (
 )
 
 var _ = Describe("named includes", func() {
-	var saved func(ref, dir string) (*yaml.Node, string, error)
+	var saved func(ref, rng, dir, root string) (*spec.Loaded, error)
 	BeforeEach(func() {
 		saved = spec.IncludeLoader
 		files := map[string]string{
@@ -40,12 +40,12 @@ components:
       - {type: local}
 `,
 		}
-		spec.IncludeLoader = func(ref, dir string) (*yaml.Node, string, error) {
+		spec.IncludeLoader = func(ref, rng, dir, root string) (*spec.Loaded, error) {
 			var n yaml.Node
 			if err := yaml.Unmarshal([]byte(files[ref]), &n); err != nil {
-				return nil, "", err
+				return nil, err
 			}
-			return n.Content[0], dir, nil
+			return &spec.Loaded{Node: n.Content[0], Dir: dir, Name: ref}, nil
 		}
 	})
 	AfterEach(func() { spec.IncludeLoader = saved })
@@ -80,20 +80,22 @@ elements: []
 	})
 	It("reports invalid named includes", func() {
 		_, err := spec.Parse([]byte(`include: [{name: "a b", ref: inner}]`))
-		Expect(err).To(MatchError(ContainSubstring("invalid name")))
+		Expect(err).To(MatchError(ContainSubstring("invalid label")))
 		_, err = spec.Parse([]byte(`include: [{name: a}]`))
 		Expect(err).To(MatchError(ContainSubstring("ref (the description) expected")))
 	})
 })
 
 var _ = Describe("format version", func() {
-	It("accepts the current version and rejects newer ones", func() {
-		Expect(spec.Parse([]byte("version: 1\nelements: [{type: box}]\n"))).NotTo(BeNil())
-		_, err := spec.Parse([]byte("version: 2\nelements: [{type: box}]\n"))
-		Expect(err).To(MatchError(ContainSubstring("written for format version 2")))
-		_, err = spec.Parse([]byte("version: 0\n"))
-		Expect(err).To(MatchError(ContainSubstring("whole number from 1")))
-		_, err = spec.Parse([]byte("version: x\n"))
-		Expect(err).To(MatchError(ContainSubstring("whole number from 1")))
+	It("accepts the current version and rejects newer major versions", func() {
+		for _, v := range []string{"v1", "v1.0", "v1.7", "1"} {
+			Expect(spec.Parse([]byte("formatVersion: "+v+"\nelements: [{type: box}]\n"))).NotTo(BeNil(), v)
+		}
+		_, err := spec.Parse([]byte("formatVersion: v2.0\nelements: [{type: box}]\n"))
+		Expect(err).To(MatchError(ContainSubstring("written for format version v2.0")))
+		_, err = spec.Parse([]byte("formatVersion: v0.3\n"))
+		Expect(err).To(MatchError(ContainSubstring("vMAJOR.MINOR expected")))
+		_, err = spec.Parse([]byte("formatVersion: x\n"))
+		Expect(err).To(MatchError(ContainSubstring("vMAJOR.MINOR expected")))
 	})
 })

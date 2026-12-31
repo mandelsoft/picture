@@ -87,6 +87,6 @@ the text, the split and the preview.
   texts of open editors included, and changes of them render the picture
   again.
 
-The library is the first directory of the environment variable
-`PICTURE_LIB` (a search path, as for the command `picture`), else the
-directory `lib` of the project.
+The standard library is the first directory of the environment variable
+`PICTURE_STDLIB` (as for the command `picture`), else the directory `lib`
+of the project.

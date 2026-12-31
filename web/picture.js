@@ -89,6 +89,7 @@
       this.api = api;
       // the loaded included descriptions by URL
       this.includes = {};
+      this.absent = []; // URLs not found (404): the next possible file is tried
       // the URLs of the includes used by the last description rendered
       this.loaded = [];
     }
@@ -99,7 +100,7 @@
     // or the bytes (Uint8Array) and throws an Error for invalid
     // descriptions.
     render(description, options) {
-      const o = Object.assign({ base: baseURL() }, options, { includes: this.includes });
+      const o = Object.assign({ base: baseURL() }, options, { includes: this.includes, absent: this.absent });
       const res = this.api.render(text(description), o);
       this.loaded = res.loaded ? Array.from(res.loaded) : [];
       if (res.error) {
@@ -111,7 +112,7 @@
     }
 
     // renderAsync renders a description like render, but loads the
-    // included descriptions and images given by URLs (include: [lib/cloud.yaml] is
+    // included descriptions and images given by URLs (include: [lib/std/cloud.yaml] is
     // relative to the page or options.base). It returns a Promise.
     async renderAsync(description, options) {
       for (let i = 0; ; i++) {
@@ -121,6 +122,11 @@
           if (!e.missing || i > 20) throw e;
           await Promise.all(e.missing.map(async (url) => {
             const resp = await fetch(url);
+            if (resp.status === 404) {
+              // the index of a library, a format of its description: the next one is tried
+              if (!this.absent.includes(url)) this.absent.push(url);
+              return;
+            }
             if (!resp.ok) throw new Error("include " + url + ": " + resp.status + " " + resp.statusText);
             const type = ((resp.headers && resp.headers.get("content-type")) || "").split(";")[0];
             const ext = (/\.(png|jpe?g|gif)$/i.exec(url.split("?")[0]) || [])[1];

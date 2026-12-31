@@ -374,10 +374,10 @@ public final class PicturePreview extends UserDataHolderBase implements FileEdit
         }
     }
 
-    /** libraryURL is the library: the first directory of PICTURE_LIB, else lib of the project. */
+    /** libraryURL is the standard library: the first directory of PICTURE_STDLIB, else lib of the project. */
     private @Nullable String libraryURL() {
         List<Path> dirs = new ArrayList<>();
-        String env = System.getenv("PICTURE_LIB");
+        String env = System.getenv("PICTURE_STDLIB");
         if (env != null) {
             for (String d : env.split(File.pathSeparator)) {
                 if (!d.isBlank()) {

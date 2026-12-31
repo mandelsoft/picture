@@ -160,6 +160,10 @@ func main() {
 		fmt.Fprintf(os.Stderr, "\n%s\n", help.Topics)
 	}
 	spec.URLLoader = urlload.Load
+	// the standard library of the project, if no copy is given
+	if os.Getenv(spec.StandardLibraryEnv) == "" && len(spec.LibraryDirs) == 0 {
+		spec.LibraryURL = spec.StandardLibraryURL
+	}
 	if topic, ok := helpTopic(os.Args[1:]); ok {
 		text, err := help.Text(topic)
 		if err != nil {

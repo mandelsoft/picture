@@ -2,13 +2,13 @@
 # and a glow given by look (the creases keep no shadow and glow of their
 # own), and shadow and glow of the whole instance; below projected onto a
 # cylinder
-include: [cloud]
+include: [std/cloud]
 background: white
 gap: 30
 elements:
-  - {name: a, type: cloud, params: {shape: classic, label: fill, look: {fill: gold, stroke: "1.5 darkgoldenrod"}}}
-  - {type: cloud, params: {shape: classic, label: "look: shadow", look: {shadow: true}}}
-  - {type: cloud, params: {shape: classic, label: "look: glow", look: {glow: {color: deepskyblue, radius: 8}}}}
-  - {name: d, type: cloud, params: {shape: classic, label: "instance: shadow, glow"}, shadow: true, glow: gold}
+  - {name: a, type: cloud:cloud, params: {shape: classic, label: fill, look: {fill: gold, stroke: "1.5 darkgoldenrod"}}}
+  - {type: cloud:cloud, params: {shape: classic, label: "look: shadow", look: {shadow: true}}}
+  - {type: cloud:cloud, params: {shape: classic, label: "look: glow", look: {glow: {color: deepskyblue, radius: 8}}}}
+  - {name: d, type: cloud:cloud, params: {shape: classic, label: "instance: shadow, glow"}, shadow: true, glow: gold}
   # projected onto a cylinder
-  - {type: cloud, params: {shape: classic, label: cylinder, look: {glow: {color: deepskyblue, radius: 8}}}, project: {shape: cylinder, tilt: 25}, at: "a + (d - a) * 0.5 + (0;-130)"}
+  - {type: cloud:cloud, params: {shape: classic, label: cylinder, look: {glow: {color: deepskyblue, radius: 8}}}, project: {shape: cylinder, tilt: 25}, at: "a + (d - a) * 0.5 + (0;-130)"}

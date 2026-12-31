@@ -50,6 +50,7 @@ the library.
   - [Further anchors]({{further-anchors}})
 - [Shape elements]({{shape-elements}})
   - [Size from the label]({{autosize}})
+    - [Who adapts]({{fit}})
   - [Rectangle]({{rectangle}})
   - [Square]({{square}})
   - [Circle]({{circle}})
@@ -72,6 +73,7 @@ the library.
     - [Warped shapes]({{warped-shapes}})
       - [Texts of warped and distorted shapes]({{texts-of-warped-shapes}})
     - [Distorted shapes]({{distorted-shapes}})
+    - [Mirroring]({{flip}})
     - [Projections]({{projections}})
       - [Anchors of warped and distorted elements]({{anchor-base}})
   - [Modifying nested elements]({{modifying-nested-elements}})
@@ -114,8 +116,11 @@ the library.
     - [Exports]({{exports}})
     - [Measuring elements]({{measuring-elements}})
     - [Recursion]({{recursion}})
+    - [Local components]({{local-components}})
   - [Scopes]({{scopes}})
+    - [Scopes from components]({{scopes-from-components}})
   - [Include and library]({{include-and-library}})
+    - [Libraries and search roots]({{libraries-and-search-roots}})
   - [Styles]({{styles}})
     - [Style scopes]({{style-scopes}})
     - [Restyle]({{restyle}})
@@ -150,6 +155,9 @@ the library.
 - [PIC like format]({{pic-like-format}})
 - [Go API]({{go-api}})
   - [Descriptions as Go components]({{go-components}})
+- [Versions]({{versions}})
+  - [Format version]({{format-version}})
+  - [Versions of libraries]({{versions-of-libraries}})
 - [Error messages]({{error-messages}})
 - [Development]({{development}})
 - [License]({{license}})
@@ -174,6 +182,7 @@ the library.
   - [Library: flag]({{library-flag}})
   - [Library: flags]({{library-flags}})
   - [Library: k8s]({{library-k8s}})
+  - [Library: puzzle]({{library-puzzle}})
   - [Library: pictureicon]({{library-pictureicon}})
 <!-- /toc -->
 
@@ -215,7 +224,16 @@ picture -o diagrams/pipeline.go drawing.yaml # the drawing as Go component, see 
 picture --help elements                    # help: element types, fields, functions, values
 picture --help rect                        # an element type with an example
 picture --help element/corners             # a field of a type
+
+PICTURE_STDLIB=lib picture examples/lib/cloud.yaml
+                                           # in a clone: the standard library of the clone
+PICTURE_LIB=~/pics picture drawing.yaml    # own libraries (team/shapes) in ~/pics
 ```
+
+The standard library (`include: [std/cloud]`) is loaded from GitHub Pages
+(the version of `main`) unless `PICTURE_STDLIB` names a copy: in a clone
+of the repository `PICTURE_STDLIB=lib` renders with its own `lib`, also
+changed entries (see [Libraries and search roots]({{libraries-and-search-roots}})).
 
 The output format is a backend (`-format svg|png|jpeg`, or the extension
 of the output file), or a description format (`-format yaml|pic|json|pptx`) to convert
@@ -334,8 +352,8 @@ shows its description and its nesting, hovering a word shows its help,
 (`minimal.html`), published by a [workflow](.github/workflows/pages.yaml) as
 [playground](https://mandelsoft.github.io/picture/editor.html) on GitHub Pages. The pages work as files (`file://`), but load
 the library and included descriptions only when served: the library is
-copied to `gen/web/lib` and loaded by URL (`include: [cloud]` from
-`lib/cloud/cloud.yaml` relative to the page), see [web/README.md](web/README.md).
+copied to `gen/web/lib` and loaded by URL (`include: [std/cloud]` from
+`lib/std/cloud/piclib.yaml` relative to the page), see [web/README.md](web/README.md).
 Local files are edited in the browser with `make edit FILE=diagram.yaml`:
 the editor saves into the file and opens the other files of its directory,
 see [Local editor](web/README.md#web-local-editor).
@@ -458,7 +476,8 @@ notation of a fraction (`opacity: 50%` is `0.5`, see
 
 | field        | meaning                                                                   |
 |--------------|---------------------------------------------------------------------------|
-| `version`    | the format version the description is written for (currently 1); optional, a newer version than the program reads is an error, also in included descriptions |
+| `formatVersion` | the format version the description is written for (`vMAJOR.MINOR`, currently `v1.0`); optional, a newer major version than the program reads is an error, also in included descriptions (see [Versions]({{versions}})) |
+| `name`, `version` | the name (`team/shapes`) and version (`vMAJOR.MINOR.PATCH`) of a library (see [Libraries and search roots]({{libraries-and-search-roots}})) |
 | `width`, `height` | fixed canvas (origin bottom left); default: bounding box of all elements |
 | `margin`     | margin around the bounding box (default 10), a [length]({{lengths}})       |
 | `background` | canvas color                                                              |
@@ -540,6 +559,8 @@ Common fields of all elements:
 | `crop` | cut an element to a region (insets, a shape, its own outline, points), with a soft edge, a border, transparency or inverted, see [Crop]({{crop}}) |
 | `warp` | lay a shape, group or component instance over a path, see [Warped shapes]({{warped-shapes}}) |
 | `warpTexts` | how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see [Texts of warped and distorted shapes]({{texts-of-warped-shapes}}) |
+| `flip` | mirror an element at an axis: `horizontal`, `vertical`, `diagonal`, `antidiagonal` or an angle, see [Mirroring]({{flip}}) |
+| `omitFlip` | the gradients not mirrored with `flip`: `fill`, `stroke`, `text`, `fade`, `blur` (a list or separated by commas), see [Mirroring]({{flip}}) |
 | `skew`, `pull`, `anchorBase` | shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see [Distorted shapes]({{distorted-shapes}}) |
 | `project` | wrap a shape, group or component instance around a sphere, cylinder or cone, see [Projections]({{projections}}) |
 | `shadow`, `glow`, `opacity` | a drop shadow, a soft colored light around the element, its opacity, see [Shadow, glow and opacity]({{shadow-and-opacity}}) |
@@ -856,7 +877,9 @@ size), default half the font size.
   inner corners.
 - A wrapped label (`wrap: true`) wraps at the width and makes a box
   higher.
-- `fit: false` keeps the default size (for rows of equal shapes).
+- `fit: none` (or `false`) keeps the default size (for rows of equal shapes),
+  `fit: label` scales the label to the shape instead, see
+  [Who adapts]({{fit}}).
 - Instances of components grow too, by their parameters: with `w`, `h` and
   `label` (a plain text) those not given are set so that the label fits,
   the component field `fit` gives other parameters and the room of the
@@ -879,6 +902,64 @@ size), default half the font size.
 
 ```yaml
 {{include}{../examples/autosize.yaml}}
+```
+
+{{fit}}
+#### Who adapts
+
+The field `fit` says who adapts to whom when the label does not fit:
+the shape to the label (`shape`, the default, also `true`), the label to
+the shape (`label`: scaled, keeping its proportions) or nothing (`none`,
+also `false`). The long form gives it per side and the directions:
+
+```yaml
+fit:
+  width: label     # who adapts in this side: shape, label or none
+  height: shape
+  shape: grow      # the direction of the shape: grow (default), shrink, both
+  label: both      # the direction of the label: grow, shrink, both (default)
+  min: 6           # the limits of the font size of a scaled label
+  max: 24
+```
+
+| side | meaning |
+|------|---------|
+| `shape` | the shape follows the label in this side (default for a side not given) |
+| `label` | the label is scaled to the shape in this side |
+| `none` | neither: the side stays, the label may stand out (default for a side given) |
+
+The label is always scaled in both directions alike: the sides with
+`label` give the factor (both: the smaller one), then the sides with
+`shape` follow the scaled label.
+
+| direction | `shape` | `label` |
+|-----------|---------|---------|
+| `grow` | only larger: the default (or given) size is the minimum (default) | only larger, until it fills the room |
+| `shrink` | only smaller: the default size is the maximum | only smaller, if it does not fit |
+| `both` | just the size of the label | just the room (default) |
+
+| short form | long form |
+|------------|-----------|
+| `shape`, `true` (default) | the sides not given `shape`, the given ones `none`, `shape: grow` |
+| `label` | the sides given `label`, the others `shape` (no side given: both `label`, in the default size), `label: both` |
+| `none`, `false` | both sides `none` |
+
+So with a given width `{width: label, height: shape}` scales the label
+to the width and lets the height follow it, `{width: label, height:
+none}` keeps the default height, `{shape: both}` makes shapes just as
+large as their labels, also smaller than their default size. The room of
+the label is that of the autosize: the inner area of the shape with the
+margin (`padding`). Shapes with one size (squares, circles) take
+`width`; a wrapped label (`wrap: true`) is scaled only in a given height.
+Instances of components adapt only by their parameters (`shape` or
+`none` per side, and the direction of the shape): their labels are not
+scaled. `min` and `max` are font sizes: beyond them the label stays and
+may stand out.
+
+<p align="center"><img src="examples/fit.png" alt="who adapts"></p>
+
+```yaml
+{{include}{../examples/fit.yaml}}
 ```
 
 {{rectangle}}
@@ -1127,8 +1208,8 @@ path:
 
 Type `image`, also `picture`: a bitmap or SVG image given by `src`, a file
 or URL relative to the description that names it (also an included one or
-a library entry: `svg/de.svg` in `lib/flags/flags.yaml` is
-`lib/flags/svg/de.svg`, loaded by URL when the library is; a value
+a library: `svg/de.svg` in `lib/std/flags/piclib.yaml` is
+`lib/std/flags/svg/de.svg`, loaded by URL when the library is; a value
 starting with an expression, `${img}`, is kept as given), a URL
 (`https://...`, loaded when rendered; the web editor loads it by
 JavaScript, `-resolve` keeps it) or a data URI (`data:image/png;base64,...`).
@@ -1138,7 +1219,7 @@ has its natural size; with only one of them it keeps its aspect ratio.
 `cover` (filling the box, clipped) or `fill` (stretched). With `vector:
 true` an SVG image is drawn as paths instead of an image: they can be
 warped, pulled and skewed like shapes (the cloth of a waving
-[flag](lib/flag/README.md)). Converted are paths, the basic shapes, groups
+[flag](lib/std/flag/README.md)). Converted are paths, the basic shapes, groups
 with transforms, `use` and `symbol`, markers, clip paths (convex: else
 their convex hull) and the crop to the visible part; gradients get the
 average color of their stops, texts, embedded images, masks, patterns and
@@ -1362,7 +1443,7 @@ sheared, SVG cannot bend raster images), also as parts of deformed groups.
 | `route` | `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points) | `straight` |
 | `side` | `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it) | `center` |
 | `gap` | distance of the element from the path (`above` and `below`), negative values move the path into the element; a [length]({{lengths}}), `%` of the height | 0 |
-| `mirror` | `true`: the element is laid over the path from its end, mirrored like its back side (the flags of the library [flag](lib/flag/README.md) flying to the left) | `false` |
+| `mirror` | `true`: the element is laid over the path from its end, mirrored like its back side (the flags of the library [flag](lib/std/flag/README.md) flying to the left) | `false` |
 | `stroke` | draws the path (for example dashed as guide), see [Stroke]({{stroke}}) | none |
 
 The outline is mapped point by point, corners, sectors and open edges
@@ -1462,6 +1543,49 @@ parts (`d.c`).
 
 ```yaml
 {{include}{../examples/pull.yaml}}
+```
+
+{{flip}}
+#### Mirroring
+
+`flip` mirrors an element at an axis through its center: a shape, a
+group or a component instance, with its parts, lines and texts.
+
+| value | axis | effect |
+|-------|------|--------|
+| `horizontal` | vertical axis | left and right swapped |
+| `vertical` | horizontal axis | top and bottom swapped |
+| `diagonal` | the rising diagonal (45°) | the right side goes to the top |
+| `antidiagonal` | the falling diagonal (-45°) | the right side goes to the bottom |
+| an angle | the axis in this direction (`30`, `0.5rad`) | |
+
+The mirroring is applied first, before `skew`, `pull`, `project` and `rotate`
+(the element is mirrored in its own coordinates, then rotated). Texts are
+mirrored as a whole (`warpTexts: outline`, the default for `flip`): in the
+SVG they stay texts with the mirroring as transformation, in the font of
+the viewer like the other texts (with `project` or `pull` as well, and in
+PowerPoint, they are drawn as outlines).
+`warpTexts: keep` keeps them readable at their mirrored position. Parts
+with `warpable: false` (for example an element passed as label of a
+component) are not mirrored, only moved with their center, see [Not
+warpable elements]({{warpable-elements}}). A label that is not mirrored is placed
+at the mirrored place of its point (the center of the label area, also of
+an asymmetric one), and [autosize and fit]({{autosize}}) use the room of
+the mirrored shape: with `diagonal` or `antidiagonal` its sides are
+swapped, a box grows in its height for a long label, so that it is wide
+after the mirroring. The gradients of the element and its parts are
+mirrored with it: of the fill, the stroke, the text, the fade and the
+blur (their angles, centers and focuses; conic ones run the other way
+round). `omitFlip` lists the ones that are kept, as a list or separated by
+commas: `omitFlip: [fill, fade]`, `omitFlip: "fill, fade"`. Named
+anchors (vertices, anchors of parts) follow the mirroring, the compass
+anchors refer to the mirrored outline (`anchorBase: original`: to the
+original one), see [Distorted shapes]({{distorted-shapes}}).
+
+<p align="center"><img src="examples/flip.png" alt="flip"></p>
+
+```yaml
+{{include}{../examples/flip.yaml}}
 ```
 
 {{projections}}
@@ -1579,7 +1703,10 @@ text element scale. An own `scale` of the element still applies. Like all settin
 `resizable` can be given from outside with [`restyle`]({{restyle}}). Like
 `upright`, `resizable` only affects drawing, the layout refers to the size
 of the component. Lines follow their points, `resizable: false` is not
-possible for them; labels and captions scale with their element.
+possible for them; labels and captions scale with their element, unless
+the text is not resizable: `text: {resizable: false}` keeps the size of a
+label (or caption) relative to the canvas, while its shape scales; its
+position is that of the scaled shape.
 
 `scaleTexts: true` at a group or instance makes all its text elements
 (also those of nested instances) resizable, so the same component can be
@@ -1664,7 +1791,8 @@ like an instance of a component without parameters.
   instances. With `fill` or `stroke` the group gets a frame: the box of its
   content enlarged by `padding`, with `corners`, `shadow` and the label of
   the group; the frame is its outline then (lines end at it, the anchors
-  are on it). Scopes get frames the same way. `origin` is the origin of the group's coordinate system.
+  are on it). A scope is no object and has no frame: it gets one by a
+  named group in it (see [Scopes]({{scopes}})). `origin` is the origin of the group's coordinate system.
 - Groups are open ordering contexts, with `fill`, `stroke`, `opacity`, `shadow`, `glow`, `fade`,
   `crop` or `sector` they are closed (see [Drawing order]({{drawing-order}})). The flow gap is `flowGap`,
   default the gap of the enclosing context (`gap` is the gap for `around`).
@@ -1677,7 +1805,7 @@ like an instance of a component without parameters.
 {{include}{../examples/elements/group.yaml}}
 ```
 
-Frames of groups and scopes:
+Frames of groups, also of a group in a scope:
 
 <p align="center"><img src="examples/groupframes.png" alt="group frames"></p>
 
@@ -2694,6 +2822,7 @@ The fields of a component definition:
 | `restyle` | changes styles, types and elements for the elements, see [Restyle]({{restyle}}) |
 | `types` | types for the elements, see [Types]({{types}}) |
 | `classes` | styles of classes for the elements, see [Classes]({{classes}}) |
+| `components` | local components for the elements: they see the parameters of the instance, see [Local components]({{local-components}}) |
 
 An instance is an element with the name of the component as `type`, its
 parameter values in `params`.
@@ -2909,30 +3038,87 @@ components:
       - {if: "${n > 0}", type: nest, params: {n: "${n - 1}"}, at: (0;0)}
 ```
 
+{{local-components}}
+#### Local components
+
+A component may define components in its `components`, like the
+document. They are used by the elements of the component (and of its
+local components) with their local names, hide components of the same
+name outside, and are not directly visible outside of it (only through a
+scope, see below). A local component sees
+the parameters of the instance of the enclosing component besides its
+own: here `chip` uses `color` of `kit` and its own `r`.
+
+```yaml
+components:
+  kit:
+    params: {color: {type: color, default: red}}
+    components:
+      chip:
+        params: {r: {type: length, default: 10}}
+        elements: [{type: circle, radius: "${r}", fill: "${color}"}]
+    elements:
+      - {type: chip}
+      - {type: chip, params: {r: 15}}
+elements:
+  - {type: kit, params: {color: green}}     # two green chips
+```
+
+The definitions of a component (its local types, styles, classes and
+components) are usable outside of it with fixed parameters through a
+scope, see [Scopes from components]({{scopes-from-components}}) (with
+an example; a larger application is the [puzzle library]({{library-puzzle}}):
+the component `puzzle` and its pieces `logo:piece`): a scope with `from` only makes them usable, an instance with
+`scope` draws the component and makes them usable:
+
+```yaml
+- {type: scope, name: green, from: kit, params: {color: green}}   # green:chip, nothing drawn
+- {type: "green:chip", params: {r: 20}}
+- {name: p, type: kit, params: {color: purple}, scope: purple}     # p is drawn, purple:chip
+- {type: "purple:chip"}
+```
+
 {{scopes}}
 ### Scopes
 
 An element of type `scope` is a namespace: it is written like a document
-(`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle`,
-`gap`, `flow` and `elements`, among them further scopes) and needs a
-`name`. Its definitions are used
+(`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle`
+and `elements`, among them further scopes) and needs a `name`. Its
+definitions are used
 
 - inside the scope by their local names; they hide those of the enclosing
   scopes and the document, the other names of these stay visible,
 - outside of it with the qualified names `name:def`, for nested scopes
   `outer:inner:def` (`type: ui:button`, `class: ui:warn`, `style: ui:node`),
-  like the definitions of a [named include]({{include-and-library}}).
+  like the definitions of an [include]({{include-and-library}}).
 
 The same holds for the includes of a scope: the definitions of an
-`include: [note]` in the scope `s` are `note` inside and `s:note` outside,
-those of a named include `{name: i, ref: note}` are `i:note` inside and
-`s:i:note` outside.
+`include: [std/note]` in the scope `s` are `note:note` inside and
+`s:note:note` outside, those of `include: [i: std/note]` are `i:note` inside
+and `s:i:note` outside.
 
-Its elements are drawn like the elements of a group, they are addressed
-by the name of the scope (`ui.b`); with `fill` or `stroke` it has a frame
-like a [group]({{group}}). `vars`, `functions` and `defaults` are
-those of the document; in a scope they are reported. In the PIC syntax a
-scope is written `ui: scope [ ... ]`, in Go `d.Scope("ui")`.
+A scope is a namespace, **not an object**: it has no position, size,
+anchors, frame or layout of its own (`at`, `fill`, `stroke`, `padding`,
+`gap`, `flow` and the like are errors). Its elements are elements of the
+enclosing level: they take part in its flow and layout as if they were
+written there, only their names are in the namespace. In paths, `:` steps
+into a namespace and `.` into an object:
+
+| path | element |
+|------|---------|
+| `ui:b` | the element `b` of the scope `ui` |
+| `ui:forms:c.n` | the anchor `n` of the element `c` of the scope `forms` in the scope `ui` |
+| `ui:panel.b` | the element `b` of the group `panel` of the scope `ui` |
+| `g.s:d` | the element `d` of the scope `s` in the group `g` |
+
+Inside a scope its elements are referred to by their local names (`b`),
+they hide elements of the same name outside. For a frame, a position or a
+layout of its own a scope gets a named group (`ui:panel` above, see
+[group frames]({{group}})). `restyle` of a scope changes its elements
+(paths `.a` are not possible: a scope is no object). `vars`, `functions`
+and `defaults` are those of the document; in a scope they are reported.
+In the PIC syntax a scope is written `ui: scope [ ... ]`, in Go
+`d.Scope("ui")`.
 
 <p align="center"><img src="examples/scopes.png" alt="scopes"></p>
 
@@ -2940,105 +3126,183 @@ scope is written `ui: scope [ ... ]`, in Go `d.Scope("ui")`.
 {{include}{../examples/scopes.yaml}}
 ```
 
+{{scopes-from-components}}
+#### Scopes from components
+
+A scope with `from` takes the definitions of a component (its local
+types, styles, classes and [components]({{local-components}})) with the parameters given by
+`params` (the others with their defaults): `{type: scope, name: green,
+from: kit, params: {color: green}}` makes `green:chip` and `green:dot`
+usable, with `color` fixed to `green`; inside the scope they are `chip`
+and `dot`. The component is evaluated once for the scope; the elements of
+the component are not drawn, a scope without elements draws nothing: it
+works like an include of the component with parameters. Several scopes
+take the same component with different parameters (`green`, `blue`), each
+gets its own definitions. Local components still have their own
+parameters (`green:chip` with `params: {r: 15}`). Element parameters are
+not possible for a scope (it is no instance). In the PIC syntax:
+`green: scope [ ... ] from kit params: {color: green}`.
+
+The [puzzle library]({{library-puzzle}}) shows what this allows: the
+component `puzzle` cuts any element into pieces, a scope with `from`
+makes its local component `piece` usable with the parameters of the
+puzzle (`logo:piece`), so single pieces are placed, turned and joined.
+
+An instance with `scope` is both: it is drawn as usual (placed with `at`,
+`anchor`, `rotate`, `scale`, …, a name for anchors) and its definitions
+are usable as scope with the given name, with the parameters of the
+instance: `{name: p, type: kit, params: {color: purple}, scope: purple}`
+draws `p` and makes `purple:chip` and `purple:dot` usable (the
+instance is the object `p`, `p.n`; the scope only the namespace
+`purple:`). The scope has no elements of its own. A component without
+elements is an instance of the size 0×0 (a point with anchors), so a
+placed instance can carry only definitions. `scope` is possible for
+instances in the document, its groups and scopes, not in the elements of
+components. In the PIC syntax: `p: kit color: purple as scope purple`, in
+Go `.AsScope("purple")`.
+
+<p align="center"><img src="examples/kits.png" alt="scopes from components"></p>
+
+```yaml
+{{include}{../examples/kits.yaml}}
+```
+
 {{include-and-library}}
 ### Include and library
 
 `include` lists descriptions whose definitions (`vars`, `functions`,
-`styles`, `types`, `components` and `fonts`) are used by the document. Definitions of
-the document override included ones, later includes override earlier ones;
-included descriptions may include further ones (cycles are reported). Their
-elements are not drawn.
+`styles`, `types`, `classes`, `components` and `fonts`) are used by the
+document. Definitions of the document override included ones, later
+includes override earlier ones; included descriptions may include further
+ones (cycles are reported). Their elements are not drawn.
+
+Every include has a **namespace** (its label), like an import in Go: the
+names of the styles, types, classes, components and fonts of the
+description get the prefix `label:`. The default label is the last element
+of the name of the library: `include: [std/cloud]` makes its component
+`cloud` the type `cloud:cloud`, `include: [team/shapes]` the components of
+`team/shapes` the types `shapes:...`. An entry is
+
+| entry | meaning |
+|-------|---------|
+| `std/cloud` | the library `std/cloud` of the standard library, label `cloud` |
+| `team/shapes`, `shapes` | an own library (see [Libraries and search roots]({{libraries-and-search-roots}})), label `shapes` |
+| `net: std/cloud` | the library `std/cloud` with the label `net` (`type: net:cloud`) |
+| `.: std/cloud` | into the own namespace (`type: cloud`, like `import .` in Go): for a library extending another one (`std/flags` includes `std/flag` this way, so `flags:flag` is its flag) |
+| `std/cloud@^v1.2` | a version in a range (see [Versions of libraries]({{versions-of-libraries}})) |
+| `{name: net, ref: std/cloud, version: "^v1.2"}` | the long form |
+| `./shapes.yaml`, `../common/styles.pic` | a file relative to the including description (label: its name, else its base name: `shapes`) |
+| `./mylib` | a library given by its directory relative to the including description |
+| `/opt/pics/x.yaml`, `C:/pics/lib/team/shapes`, `https://...` | an absolute file or library directory, a URL |
 
 ```yaml
-include: [cloud, ./shapes.yaml, ../common/styles.pic]
+include: [std/cloud, net: team/network, ./shapes.yaml]
+elements:
+  - {type: cloud:cloud}
+  - {type: network:router}       # the library team/network has the label net here: net:router
+  - {type: shapes:box3d}
 ```
 
-An entry can be **named**: `{name: net, ref: cloud}` qualifies the
-names of the styles, types, components and fonts of the description with the
-prefix `net:`, so its component `cloud` is used as `type: net:cloud`.
-Inside the description the definitions keep using their local names (the
-references by `type`, `style` and `font` are renamed with them, local
-styles and types of components hide them). A description included with a name by a
-named include gets both prefixes (`outer:inner:name`). Styles named like
-built-in element types stay the defaults of these types, variables and
-functions keep their names. The same description can be included under
-several names. In the PIC syntax a qualified name is written without
+A label is used once in a description (the same library can be included
+under several labels, also in different versions). Inside the description
+the definitions keep using their local names (the references by `type`,
+`style` and `font` are renamed with them, local styles and types of
+components hide them). A description included by an included description
+gets both prefixes (`outer:inner:name`). Styles named like built-in
+element types stay the defaults of these types, variables and functions
+keep their names. In the PIC syntax a qualified name is written without
 spaces (`net:cloud`); a named element needs a space after its colon
-(`c: net:cloud`). In Go: `d.IncludeAs("net", "cloud")`.
+(`c: net:cloud`). In Go: `d.Include("std/cloud")`, `d.IncludeAs("net", "std/cloud")`.
 
-<p align="center"><img src="examples/qualified.png" alt="named includes"></p>
+<p align="center"><img src="examples/qualified.png" alt="labels of includes"></p>
 
 ```yaml
 {{include}{../examples/qualified.yaml}}
 ```
 
-The library is the directory [lib](lib) of the repository. It is not built
-into the command line tool, it is found by the search path `PICTURE_LIB`:
-a list (separated like `PATH`) of directories (a copy of [lib](lib) or
-others) and base URLs, like the library of the playground
-(`PICTURE_LIB=https://mandelsoft.github.io/picture/lib/`, always the
-version of `main`). The web pages load it from `lib/` relative to the page
-(option `library`).
+{{libraries-and-search-roots}}
+#### Libraries and search roots
 
-An include is searched like this:
+A **library** is a directory with the description `piclib.yaml` (or
+`piclib.pic`, `piclib.json`), which declares its `name` and `version`:
 
-- a URL or an absolute file is loaded as given,
-- a relative file is searched relative to the including description, then
-  in the entries of the search path, the first one that has it is taken
-  (`include: [shapes/box.yaml]` with `PICTURE_LIB=~/pics:/opt/pics`:
-  `./shapes/box.yaml`, `~/pics/shapes/box.yaml`, `/opt/pics/shapes/box.yaml`),
-- a library entry (a name without extension and directory, or
-  `entry/part`: `cloud`, `shapes/more`) is searched the other way round:
-  in the search path first, then relative to the including description
-  (a description `actor.yaml` can include the library entry `actor`),
-- at last a library entry beside the including description in a library: `lib/flags/flags.yaml`
-  includes `flag`, that is `lib/flag/flag.yaml`. So a library file can also
-  be included directly by its path or URL (`include:
-  [https://mandelsoft.github.io/picture/lib/flags/flags.yaml]`).
+```yaml
+name: team/shapes
+version: v1.2.0
+components:
+  box3d: ...
+```
 
-The extension can be omitted: then `.yaml`, `.yml` and the extensions of
-the other input formats (`.pic`, ...) are tried, each as `name<ext>` and
-as `name/<last element of name><ext>` in its own directory: `cloud` is
-`cloud.yaml` or `cloud/cloud.yaml` (or `cloud.pic`, ...), like the entries
-of [lib](lib) (each with its documentation `cloud/README.md`), `shapes/more`
-is `shapes/more.yaml` (a further description of an entry `shapes`). With
-an extension only the file with that extension is taken. Nothing can be
-tried by URL (a base URL of the search path or a description loaded by
-URL): there the first URL is taken, without extension `name.yaml`, for a
-name without directory `name/name.yaml`. A description loaded by URL
-includes files relative to its URL and library entries from the search
-path.
+Library names are names separated by `/` (`shapes`, `team/shapes`). Names
+starting with `std/` (`std/cloud`, also deeper ones like `std/shapes/arrow`)
+are reserved for the **standard library** of the project (the directory
+[lib/std](lib/std) of the repository): they are only searched in the
+locations of the standard library, `PICTURE_STDLIB` (directories or URLs
+holding `std/<name>`, a copy of [lib](lib)), default
+<https://mandelsoft.github.io/picture/lib/> (always the version of `main`)
+for the command line tool and `lib/` relative to the page for the web
+pages (option `library`); in a clone of the repository
+`PICTURE_STDLIB=lib` takes its own copy. All other names are own libraries:
+they are searched in the **search roots** of `PICTURE_LIB` (a list
+separated like `PATH` of directories and base URLs), the library
+`team/shapes` is the directory `team/shapes` in a root (a directory `std`
+in a root is not used). The library `std/cloud` is the directory
+`std/cloud` in a location of the standard library.
 
-The library (each entry has its own description in [lib](lib), and a
-section with pictures in [Libraries]({{libraries}})):
+- All roots are searched: the newest version of the library in the range
+  of the include over all roots is taken, of equal versions the one of the
+  first root.
+- A directory has one version (its `piclib.*`), several versions side by
+  side are listed by an index `piclib.versions.yaml` in it (version: file,
+  relative to the directory), which is taken first:
+
+  ```yaml
+  v1.0.0: v1.0.0/piclib.yaml
+  v1.2.0: piclib.yaml
+  ```
+
+  A directory is never listed, so a root can be copied to a web server as
+  it is: by URL the index is asked first, a missing one (404) is fine.
+- The name declared by a library must be the searched one; a version
+  needs the name (`vMAJOR.MINOR.PATCH`).
+- Without `./` nothing is searched relative to the including description:
+  `std/cloud/extra.yaml` is a further file of the library `std/cloud` (a
+  helper file in its directory), a file relative to the description is
+  written `./extra.yaml`.
+- A library includes the libraries beside it in its root (a copy of the
+  standard library given by its path includes `std/flag` from it).
+
+The libraries of the standard library (each has its own description in
+[lib/std](lib/std), and a section with pictures in [Libraries]({{libraries}})):
 
 | name | content |
 |------|---------|
-| [`cloud`](lib/cloud/README.md) | a cloud: asymmetric puffs, the pictograms `round` and `flat`, or the `classic` cloud with creases |
-| [`database`](lib/database/README.md) | a database cylinder |
-| [`document`](lib/document/README.md) | a document with a wavy bottom edge, also stacked |
-| [`note`](lib/note/README.md) | a note with a folded corner |
-| [`callout`](lib/callout/README.md) | a speech bubble with a tail in any direction, placed by its tip |
-| [`scroll`](lib/scroll/README.md) | a rolled sheet of parchment |
-| [`seal`](lib/seal/README.md) | a wax seal with a ribbon, for example on a scroll |
-| [`paperclip`](lib/paperclip/README.md) | a paper clip clamped to an element, which sits in the clip |
-| [`actor`](lib/actor/README.md) | a stick figure for persons and roles |
-| [`chevron`](lib/chevron/README.md) | an arrow shaped process step |
-| [`heart`](lib/heart/README.md) | a heart |
-| [`prohibition`](lib/prohibition/README.md) | a prohibition sign with any symbol, growing with it |
-| [`globe`](lib/globe/README.md) | a globe with the continents seen from a side or a pole, with anchors for the countries |
-| [`countries`](lib/countries/README.md) | the outlines of the countries (Natural Earth) |
-| [`bulb`](lib/bulb/README.md) | a light bulb, lit or unlit, optionally with glowing rays |
-| [`magnifier`](lib/magnifier/README.md) | a magnifying glass showing the picture below it enlarged, with rim and handle |
-| [`flag`](lib/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
-| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
-| [`hierarchy`](lib/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
-| [`k8s`](lib/k8s/README.md) | the Kubernetes helm wheel |
+| [`std/cloud`](lib/std/cloud/README.md) | a cloud: asymmetric puffs, the pictograms `round` and `flat`, or the `classic` cloud with creases |
+| [`std/database`](lib/std/database/README.md) | a database cylinder |
+| [`std/document`](lib/std/document/README.md) | a document with a wavy bottom edge, also stacked |
+| [`std/note`](lib/std/note/README.md) | a note with a folded corner |
+| [`std/callout`](lib/std/callout/README.md) | a speech bubble with a tail in any direction, placed by its tip |
+| [`std/scroll`](lib/std/scroll/README.md) | a rolled sheet of parchment |
+| [`std/seal`](lib/std/seal/README.md) | a wax seal with a ribbon, for example on a scroll |
+| [`std/paperclip`](lib/std/paperclip/README.md) | a paper clip clamped to an element, which sits in the clip |
+| [`std/actor`](lib/std/actor/README.md) | a stick figure for persons and roles |
+| [`std/chevron`](lib/std/chevron/README.md) | an arrow shaped process step |
+| [`std/heart`](lib/std/heart/README.md) | a heart |
+| [`std/prohibition`](lib/std/prohibition/README.md) | a prohibition sign with any symbol, growing with it |
+| [`std/globe`](lib/std/globe/README.md) | a globe with the continents seen from a side or a pole, with anchors for the countries |
+| [`std/countries`](lib/std/countries/README.md) | the outlines of the countries (Natural Earth) |
+| [`std/bulb`](lib/std/bulb/README.md) | a light bulb, lit or unlit, optionally with glowing rays |
+| [`std/magnifier`](lib/std/magnifier/README.md) | a magnifying glass showing the picture below it enlarged, with rim and handle |
+| [`std/flag`](lib/std/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
+| [`std/flags`](lib/std/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
+| [`std/hierarchy`](lib/std/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
+| [`std/k8s`](lib/std/k8s/README.md) | the Kubernetes helm wheel |
+| [`std/puzzle`](lib/std/puzzle/README.md) | a jigsaw puzzle of any element, with its single pieces (tabs or wavy sides) |
 
 All of them take a `label` (a text or an [element]({{elements-as-labels}})) and
 a `look` (a [style]({{styles}}) overriding the default look), except
 `flag` (its flag takes any element as cloth), `flags` (the national
-flags), `seal` (initials, colors), `paperclip` (no text), `magnifier` (no text) and `k8s` (a caption, colors). In Go they are
+flags), `seal` (initials, colors), `paperclip` (no text), `magnifier` (no text), `puzzle` (the content cut into pieces) and `k8s` (a caption, colors). In Go they are
 offered as functions of package [`pkg/library`](pkg/library).
 
 The components drawn with gradients (`pictureicon`, `heart`, `seal`,
@@ -3053,15 +3317,15 @@ The components drawn with gradients (`pictureicon`, `heart`, `seal`,
 
 The command `hack/lib2go` generates such a Go package also for other
 descriptions (`go run ./hack/lib2go -src dir -out pkg/shapes -package
-example.com/x/pkg/shapes [-ref dir/]`). Only the library [lib](lib) is
-included without prefix: the functions of other packages include their
-descriptions as named includes (`Document.IncludePackage`), the prefix
+example.com/x/pkg/shapes [-ref dir/]`). The standard library is included
+with its default labels (`cloud:cloud`): the functions of other packages
+include their descriptions with labels (`Document.IncludePackage`), the prefix
 belongs to the full import path of the package (its last element,
 numbered if another package uses it: `shapes`, `shapes2`, or set with
 `d.Qualifier("example.com/x/pkg/shapes", "xs")`). So Go packages are
 distinguished by their import paths (aliases of imports do not matter),
 and the written description names the prefixes
-(`include: [{name: shapes, ref: ...}]`, `type: shapes:tag`).
+(`include: [shapes: ...]`, `type: shapes:tag`).
 
 {{styles}}
 ### Styles
@@ -3428,6 +3692,19 @@ elements:
   (number, text, boolean, list or structure). Otherwise the results are
   inserted as text: `"b${i}.e"`, `"${n} disks"`.
 - `$${` gives a literal `${`.
+- In [point expressions]({{points}}) a `${...}` is part of their syntax,
+  with one of two roles:
+  - next to a name (a name character, `.`, `@`, `:` or `%`) it is a
+    **part of the name**: names and anchors are composed of variables,
+    `"b${i}.e"`, `"x.joint${side}"`, `"a.@${angle}"`. Its value must be a name,
+    a number or a path of them (`rot.n`), else it is an error;
+  - otherwise it is an **operand**: its value is inserted as a whole, like
+    in parentheses: `"(2 * ${d}; 0)"` with `d` = `1 + 1` is `(4;0)`.
+
+  A `${...}` cannot contain parts of other constructs (an opening
+  parenthesis without the closing one). Variables give values by their
+  names in expressions (`${2 * d}`, in PIC `2 * d`), a `${...}` next to a
+  name composes the name.
 - Expressions are evaluated before the layout: they know variables,
   parameters and functions, but no element positions. Positions are computed
   by [point expressions]({{points}}), which can contain `${...}` parts:
@@ -4394,6 +4671,7 @@ text:
   offset: [0, 5]
   rotate: 10                      # additional rotation
   upright: true                   # do not rotate with the element
+  resizable: false                # do not scale with enclosing groups and instances
   side: below                     # lines: above (default), below, center
   along: true                     # lines: rotate in line direction
   gap: 4                          # lines: distance from the line (default 2), shapes: from the position; 50%: of the font size
@@ -4447,7 +4725,7 @@ labels:
   - {element: {style: note, text: draft}, position: n, anchor: s}
 ```
 
-The `label` of the [cloud](lib/cloud/README.md) of the library is a text
+The `label` of the [cloud](lib/std/cloud/README.md) of the library is a text
 or an element; the built-in function `type` lets components distinguish
 such values (`${type(label) == 'mapping' ? label : null}`). An element given
 as value of a parameter of the type `element` or `any` without a `name`
@@ -4594,7 +4872,10 @@ The size of texts is computed from the metrics of the font given by `font`
    `serif`, `monospace` and the metric compatible fonts Arial,
    Times New Roman, Courier New, Liberation Sans/Serif/Mono, Nimbus,
    Arimo/Tinos/Cousine. Other monospaced fonts use Courier metrics, unknown
-   fonts Helvetica metrics.
+   fonts Helvetica metrics. Beyond ASCII the widths are those of the metric
+   compatible Liberation fonts (SIL Open Font License): accented letters,
+   Greek, Cyrillic, arrows, mathematical and currency symbols, box drawing
+   characters (characters without a width there count like an `o`).
 2. **Font files** (TrueType/OpenType, also collections): exact advance widths
    including kerning.
 
@@ -4706,8 +4987,8 @@ svg, err := d.Render()
 
 Package [pkg/library](pkg/library/library.go) offers the components of the
 library as Go functions: per component a function adding an
-instance (and including the library entry by name: rendering needs the
-library, see `PICTURE_LIB` or `spec.LibraryDirs`), a constructor for instances in
+instance (and including the library by name: rendering needs the
+standard library, see `PICTURE_STDLIB` or `spec.LibraryDirs`), a constructor for instances in
 groups and components, and a setter per parameter. They are generated from
 [lib](lib) by [hack/lib2go](hack/lib2go/main.go) (`go generate`).
 
@@ -4759,7 +5040,7 @@ and every component gets its instance type, its functions and a setter
 per parameter (documented by the description of the parameter):
 
 ```
-picture -o shapes/heart.go lib/heart/heart.yaml   # shapes.Heart(d).Label("Go")
+picture -o shapes/heart.go lib/std/heart/heart.yaml   # shapes.Heart(d).Label("Go")
 ```
 
 Instances of library components are written as generic instances (with
@@ -4781,6 +5062,99 @@ description). The test
 ([internal/descriptions](internal/descriptions/descriptions_test.go)) takes the
 descriptions from the directories; the Go programs register themselves under
 the name of their file (`table.yaml`: `Table`).
+
+{{versions}}
+## Versions
+
+There are two kinds of versions: the *format version* of a description
+says how picture understands the language, the *version of a library*
+says what its components do. Both are written with a leading `v`
+(`v1.2`, `v1.2.3`), so YAML always reads them as texts (`v1.10` stays
+different from `v1.1`).
+
+{{format-version}}
+### Format version
+
+The field `formatVersion` of a description (YAML, JSON and PIC alike,
+see [Document]({{document}})) gives the format version in two levels:
+`vMAJOR.MINOR` (currently `v1.0`). A newer major version than the
+program reads is an error, also in included descriptions.
+
+> **Planned.** The following rules apply from the first official release
+> of picture: until then there is only `v1`.
+
+| change | version | meaning |
+|--------|---------|---------|
+| additional features (new fields, element types, values, functions, anchors, units) | minor: `v1.2` → `v1.3` | a description of `v1.2` is read by programs reading `v1.3`; one of `v1.3` is not necessarily read by those reading `v1.2` |
+| incompatible changes: something removed, renamed, or **a changed meaning** of something existing, even without new syntax (for example the computation with `%`) | major: `v1.3` → `v2.0` | a description of `v1` cannot be read as `v2` directly: picture converts it |
+
+- **Older majors:** picture keeps converters between consecutive major
+  versions (`v1` → `v2` → `v3`), applied one after the other, so
+  descriptions of all older formats stay readable. Older programs cannot
+  read newer majors.
+- **Newer minors:** a description of a newer minor version than the
+  program knows is read as far as possible; the first feature the
+  program does not know is an error naming the version it needs
+  (`bend: needs format v1.3, this program reads up to v1.2`).
+- **No version:** a description without `version` is read as `v1.0`.
+- **Includes:** every included description has its own format version
+  and is converted on its own; a picture may mix them.
+- **Writing:** conversions (`-format yaml`, `-format pic`, the Go
+  backend) and the editors write the current format version.
+- **Documentation:** the documentation and the help give the version a
+  feature exists since (`since v1.3`).
+
+{{versions-of-libraries}}
+### Versions of libraries
+
+A library has its own version (`version` beside its `name`, see
+[Libraries and search roots]({{libraries-and-search-roots}})), independent
+of the format version:
+a component may get a parameter or change a default (and so change the
+pictures) without any change of the language. It follows the rules of
+semantic versioning in three levels, `vMAJOR.MINOR.PATCH`: major for
+incompatible changes (a parameter removed or changed in meaning, other
+pictures with the same parameters), minor for additions (new
+parameters, anchors, classes), patch for fixes.
+
+picture does not interpret these versions (it neither converts nor
+checks libraries), it only uses them to choose one: an include may give
+the accepted versions as a range, picture takes the newest available
+version in it over all search roots. As every include has its own label,
+several versions of a library can be used side by side.
+
+```yaml
+include:
+  - {name: clip, ref: std/paperclip, version: "^v1.2"}   # v1.2.0 up to below v2.0.0
+  - std/cloud@~v1.4.1                                     # v1.4.1 up to below v1.5.0
+  - old: std/note@v1.0.3                                  # exactly this version, as old:note
+  - std/note                                              # the newest version, as note:note
+  - std/database                                          # the newest version
+```
+
+The ranges are those of [Masterminds/semver](https://github.com/Masterminds/semver#checking-version-constraints)
+(the library used for them):
+
+| range | accepted versions |
+|-------|-------------------|
+| `^v1.2` | `v1.2.0` up to below `v2.0.0` |
+| `~v1.4.1` | `v1.4.1` up to below `v1.5.0` |
+| `v1.2.x`, `v1.x` | any patch, any minor |
+| `>= v1.2, < v1.5` | both conditions (`,` is *and*) |
+| `^v1.2 \|\| ^v2.1` | one of them (*or*) |
+| `v1.2 - v1.4.5` | from `v1.2.0` to `v1.4.5` |
+| `v1.0.3` | exactly this version |
+
+Without a range the newest available version is used, so a picture may
+change when a new version of a library appears; a picture that must stay
+the same gives an exact version. All libraries of the standard library
+have the version `v1.0.0` for now.
+
+> **Planned.** The standard library is versioned in the repository of
+> picture: older versions of its libraries are available from its
+> history. Includes will also accept repositories (`git://`, like Go
+> modules) as search roots: the versions are the tags (`v1.2.0`, or tags
+> of a library `lib/std/cloud/v1.2.0`).
 
 {{error-messages}}
 ## Error messages
@@ -4876,22 +5250,22 @@ picture is licensed under the [Apache License 2.0](LICENSE).
 
 Third party content: the flags of
 [flag-icons](https://github.com/lipis/flag-icons) (version 7.10.0, by
-Panayiotis Lipiridis, MIT license, see [lib/flags/svg/LICENSE](lib/flags/svg/LICENSE)):
-the SVG files in [lib/flags/svg](lib/flags/svg), drawn by the component
-`icon` of [flags](lib/flags/README.md).
+Panayiotis Lipiridis, MIT license, see [lib/std/flags/svg/LICENSE](lib/std/flags/svg/LICENSE)):
+the SVG files in [lib/std/flags/svg](lib/std/flags/svg), drawn by the component
+`icon` of [flags](lib/std/flags/README.md).
 
 {{libraries}}
 ## Libraries
 
 The components of the standard library (see [Include and library]({{include-and-library}})
 for including them and the overview table there). Each is included by
-its name, for example `include: [cloud]`; the pictures show the variants
+its name, for example `include: [std/cloud]`; the pictures show the variants
 of their parameters and their anchors.
 
 {{library-cloud}}
 ### Library: `cloud`
 
-{{include}{lib/cloud/README.md}{doc}}
+{{include}{lib/std/cloud/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/cloud.png" alt="cloud"></p>
 
@@ -4922,7 +5296,7 @@ with the top one (blue: 5 for `puffs`, 7 for `round`, 3 for `flat`, 11 for `clas
 {{library-database}}
 ### Library: `database`
 
-{{include}{lib/database/README.md}{doc}}
+{{include}{lib/std/database/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/database.png" alt="database"></p>
 
@@ -4942,7 +5316,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-document}}
 ### Library: `document`
 
-{{include}{lib/document/README.md}{doc}}
+{{include}{lib/std/document/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/document.png" alt="document"></p>
 
@@ -4962,7 +5336,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-note}}
 ### Library: `note`
 
-{{include}{lib/note/README.md}{doc}}
+{{include}{lib/std/note/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/note.png" alt="note"></p>
 
@@ -4982,7 +5356,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-callout}}
 ### Library: `callout`
 
-{{include}{lib/callout/README.md}{doc}}
+{{include}{lib/std/callout/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/callout.png" alt="callout"></p>
 
@@ -5015,7 +5389,7 @@ star and the text are drawn above it.
 {{library-scroll}}
 ### Library: `scroll`
 
-{{include}{lib/scroll/README.md}{doc}}
+{{include}{lib/std/scroll/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/scroll.png" alt="scroll"></p>
 
@@ -5037,7 +5411,7 @@ between the rolls (green):
 {{library-seal}}
 ### Library: `seal`
 
-{{include}{lib/seal/README.md}{doc}}
+{{include}{lib/std/seal/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/seal.png" alt="seal"></p>
 
@@ -5058,7 +5432,7 @@ and `c` (red), the ends of the tails of the ribbon `tail1` (left) and
 {{library-paperclip}}
 ### Library: `paperclip`
 
-{{include}{lib/paperclip/README.md}{doc}}
+{{include}{lib/std/paperclip/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/paperclip.png" alt="paperclip"></p>
 
@@ -5080,7 +5454,7 @@ the outer end (the bend) `tip` the tip of the outer loop and `innerTip` the tip 
 {{library-actor}}
 ### Library: `actor`
 
-{{include}{lib/actor/README.md}{doc}}
+{{include}{lib/std/actor/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/actor.png" alt="actor"></p>
 
@@ -5100,7 +5474,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-chevron}}
 ### Library: `chevron`
 
-{{include}{lib/chevron/README.md}{doc}}
+{{include}{lib/std/chevron/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/chevron.png" alt="chevron"></p>
 
@@ -5120,7 +5494,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-heart}}
 ### Library: `heart`
 
-{{include}{lib/heart/README.md}{doc}}
+{{include}{lib/std/heart/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/heart.png" alt="heart"></p>
 
@@ -5140,7 +5514,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-prohibition}}
 ### Library: `prohibition`
 
-{{include}{lib/prohibition/README.md}{doc}}
+{{include}{lib/std/prohibition/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/prohibition.png" alt="prohibition"></p>
 
@@ -5151,7 +5525,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-bulb}}
 ### Library: `bulb`
 
-{{include}{lib/bulb/README.md}{doc}}
+{{include}{lib/std/bulb/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/bulb.png" alt="bulb"></p>
 
@@ -5171,7 +5545,7 @@ and `c` (red), `light` and `base` (blue):
 {{library-magnifier}}
 ### Library: `magnifier`
 
-{{include}{lib/magnifier/README.md}{doc}}
+{{include}{lib/std/magnifier/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/magnifier.png" alt="magnifier"></p>
 
@@ -5191,7 +5565,7 @@ and `c` (red), `lens` and `grip` (blue):
 {{library-globe}}
 ### Library: `globe`
 
-{{include}{lib/globe/README.md}{doc}}
+{{include}{lib/std/globe/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/globe.png" alt="globe"></p>
 
@@ -5221,7 +5595,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-countries}}
 ### Library: `countries`
 
-{{include}{lib/countries/README.md}{doc}}
+{{include}{lib/std/countries/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/countries.png" alt="countries"></p>
 
@@ -5245,7 +5619,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-hierarchy}}
 ### Library: `hierarchy`
 
-{{include}{lib/hierarchy/README.md}{doc}}
+{{include}{lib/std/hierarchy/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/hierarchy.png" alt="hierarchy"></p>
 
@@ -5265,7 +5639,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-flag}}
 ### Library: `flag`
 
-{{include}{lib/flag/README.md}{doc}}
+{{include}{lib/std/flag/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/flag.png" alt="flag"></p>
 
@@ -5285,7 +5659,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{library-flags}}
 ### Library: `flags`
 
-{{include}{lib/flags/README.md}{doc}}
+{{include}{lib/std/flags/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/flags.png" alt="flags"></p>
 
@@ -5302,18 +5676,18 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{include}{../examples/lib/flagsanchors.yaml}}
 ```
 
-The national flags of the library ([all names](lib/flags/README.md#national-flags)):
+The national flags of the library ([all names](lib/std/flags/README.md#national-flags)):
 
 <p align="center"><img src="examples/lib/nationalflags.png" alt="nationalflags"></p>
 
-The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
+The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/std/flags/README.md#license)):
 
 <p align="center"><img src="examples/lib/flagicons.png" alt="flagicons"></p>
 
 {{library-k8s}}
 ### Library: `k8s`
 
-{{include}{lib/k8s/README.md}{doc}}
+{{include}{lib/std/k8s/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/k8s.png" alt="k8s"></p>
 
@@ -5330,10 +5704,30 @@ The anchors of an instance: the compass anchors on the outline and `c`
 {{include}{../examples/lib/k8sanchors.yaml}}
 ```
 
+{{library-puzzle}}
+### Library: `puzzle`
+
+{{include}{lib/std/puzzle/README.md}{doc}}
+
+<p align="center"><img src="examples/lib/puzzle.png" alt="puzzle"></p>
+
+```yaml
+{{include}{../examples/lib/puzzle.yaml}}
+```
+
+The anchors of a piece: on the rectangle of the grid (red), of the
+connectors (green, blue), neighbours joined by them:
+
+<p align="center"><img src="examples/lib/puzzleanchors.png" alt="puzzle anchors"></p>
+
+```yaml
+{{include}{../examples/lib/puzzleanchors.yaml}}
+```
+
 {{library-pictureicon}}
 ### Library: `pictureicon`
 
-{{include}{lib/pictureicon/README.md}{doc}}
+{{include}{lib/std/pictureicon/README.md}{doc}}
 
 <p align="center"><img src="examples/lib/pictureicon.png" alt="pictureicon"></p>
 

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="523.914" height="206.806" viewBox="-61.5 -93.306 523.914 206.806">
+<svg xmlns="http://www.w3.org/2000/svg" width="523.914" height="214.223" viewBox="-61.5 -100.723 523.914 214.223">
 <defs>
-<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-83.5" y="-115.306" width="567.914" height="250.806" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="pic-shadow-1" filterUnits="userSpaceOnUse" x="-83.5" y="-122.723" width="567.914" height="258.223" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx="3" dy="3" result="off"/><feFlood flood-color="#000000" flood-opacity="0.5"/><feComposite in2="off" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <linearGradient id="pic-grad-2" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#90ee90"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
 <linearGradient id="pic-grad-3" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#f0e68c"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
 <linearGradient id="pic-grad-4" gradientUnits="userSpaceOnUse" x1="0" y1="25" x2="0" y2="-25"><stop offset="0" stop-color="#fa8072"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
 </defs>
-<rect x="-61.5" y="-93.306" width="523.914" height="206.806" fill="#ffffff"/>
+<rect x="-61.5" y="-100.723" width="523.914" height="214.223" fill="#ffffff"/>
 <g id="r1" filter="url(#pic-shadow-1)">
 <g id="r1.top.box">
 <path d="M -34 -25 L 34 -25 A 6 6 0 0 1 40 -19 L 40 19 A 6 6 0 0 1 34 25 L -34 25 A 6 6 0 0 1 -40 19 L -40 -19 A 6 6 0 0 1 -34 -25 Z" transform="translate(0 -50.5)" fill="url(#pic-grad-2)" stroke="#000000" stroke-width="1"/>
@@ -55,9 +55,9 @@
 </g>
 </g>
 <g>
-<g><path d="M 270.625 -20.667 L 393.541 0.769" fill="none" stroke="#000000" stroke-width="1"/>
-<path d="M 262.251 -22.127 L 270.576 -17.478 L 271.658 -23.684 Z" fill="#000000"/>
-<path d="M 401.914 2.229 L 393.589 -2.42 L 392.507 3.786 Z" fill="#000000"/>
+<g><path d="M 256.191 -76.476 L 256.625 -76.726 L 257.881 -77.381 L 259.664 -78.272 L 261.461 -79.132 L 263.272 -79.962 L 265.098 -80.761 L 266.936 -81.529 L 268.788 -82.266 L 270.652 -82.971 L 272.527 -83.644 L 274.413 -84.286 L 276.31 -84.895 L 278.218 -85.473 L 280.134 -86.017 L 282.06 -86.529 L 283.994 -87.009 L 285.936 -87.455 L 287.885 -87.869 L 289.841 -88.249 L 291.803 -88.596 L 293.771 -88.91 L 295.744 -89.191 L 297.721 -89.438 L 299.702 -89.651 L 301.687 -89.831 L 303.674 -89.976 L 305.663 -90.089 L 307.654 -90.167 L 309.647 -90.212 L 311.639 -90.223 L 313.632 -90.2 L 315.623 -90.143 L 317.614 -90.053 L 319.603 -89.928 L 321.589 -89.771 L 323.572 -89.579 L 325.552 -89.354 L 327.528 -89.095 L 329.499 -88.803 L 331.465 -88.477 L 333.425 -88.118 L 335.378 -87.726 L 337.325 -87.301 L 339.264 -86.842 L 341.195 -86.351 L 343.118 -85.828 L 345.031 -85.271 L 346.935 -84.683 L 348.828 -84.062 L 350.711 -83.409 L 352.582 -82.724 L 354.442 -82.008 L 356.289 -81.26 L 358.123 -80.481 L 359.943 -79.671 L 361.75 -78.83 L 363.542 -77.959 L 365.319 -77.057 L 367.08 -76.125 L 368.825 -75.164 L 370.554 -74.173 L 372.266 -73.153 L 373.96 -72.104 L 375.636 -71.027 L 377.294 -69.921 L 378.932 -68.787 L 380.552 -67.626 L 382.151 -66.437 L 383.73 -65.222 L 385.288 -63.979 L 386.824 -62.711 L 388.339 -61.417 L 389.832 -60.097 L 391.302 -58.752 L 392.749 -57.382 L 394.173 -55.988 L 395.573 -54.57 L 396.948 -53.128 L 398.299 -51.663 L 399.625 -50.176 L 400.926 -48.666 L 402.2 -47.135 L 403.449 -45.582 L 404.671 -44.008 L 405.866 -42.413 L 406.934 -40.936 L 407.209 -40.518" fill="none" stroke="#000000" stroke-width="1"/>
+<path d="M 248.825 -72.236 L 258.196 -73.996 L 255.053 -79.456 Z" fill="#000000"/>
+<path d="M 411.871 -33.411 L 409.568 -42.664 L 404.301 -39.208 Z" fill="#000000"/>
 </g>
 </g>
 <g>

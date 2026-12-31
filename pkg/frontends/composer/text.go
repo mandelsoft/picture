@@ -68,6 +68,10 @@ func (t *TextSpec) Gap(g any) *TextSpec { return t.set(FieldGap, g) }
 // Side sets the side of a line text: left or right.
 func (t *TextSpec) Side(s any) *TextSpec { return t.set(FieldSide, s) }
 
+// Resizable selects whether the label is scaled with enclosing groups and
+// instances (false: it keeps its size).
+func (t *TextSpec) Resizable(v ...any) *TextSpec { return t.set(FieldResizable, flag(v)) }
+
 // Along puts the text along the line.
 func (t *TextSpec) Along(v ...any) *TextSpec { return t.set(FieldAlong, flag(v)) }
 

@@ -31,24 +31,24 @@ the library.
 # database and globes)
 background: white
 gap: 50
-include: [actor, database, bulb, globe]
+include: [std/actor, std/database, std/bulb, std/globe]
 styles:
   box: {corners: {size: 10, style: round}, fill: {gradient: {angle: 90, stops: [white, lightsteelblue]}}, stroke: "1.5 steelblue", shadow: true}
 types:
   link: {type: arrow, stroke: "2 slategray"}
 elements:
-  - {name: me, type: actor, params: {h: 110}}
-  - {name: idea, type: bulb, params: {label: Idea, size: 40, rays: true, rayGap: 12, rayLength: 16, glow: true}, at: me.n + (44;34), rotate: -15}
+  - {name: me, type: actor:actor, params: {h: 110}}
+  - {name: idea, type: bulb:bulb, params: {label: Idea, size: 40, rays: true, rayGap: 12, rayLength: 16, glow: true}, at: me.n + (44;34), rotate: -15}
   - {name: yaml, type: box, size: [90, 50], text: YAML, at: me.c + (170;0)}
   - {name: pic, type: box, size: [90, 50], text: picture, at: yaml.c + (140;0)}
-  - {name: out, type: database, params: {label: "SVG\nPNG\nPPTX", w: 80, h: 70}, at: pic.c + (150;0)}
+  - {name: out, type: database:database, params: {label: "SVG\nPNG\nPPTX", w: 80, h: 70}, at: pic.c + (150;0)}
   - {type: link, from: me.*, to: yaml.*}
   - {type: link, from: yaml.*, to: pic.*}
   - {type: link, from: pic.*, to: out.*}
   # one start, three directions: three sides of the world
-  - {name: w1, type: globe, params: {size: 50, view: america, look: {stroke: none}}, at: out.c + (150;70)}
-  - {name: w2, type: globe, params: {size: 50, view: europe, look: {stroke: none}}, at: out.c + (165;0)}
-  - {name: w3, type: globe, params: {size: 50, view: asia, look: {stroke: none}}, at: out.c + (150;-70)}
+  - {name: w1, type: globe:globe, params: {size: 50, view: america, look: {stroke: none}}, at: out.c + (150;70)}
+  - {name: w2, type: globe:globe, params: {size: 50, view: europe, look: {stroke: none}}, at: out.c + (165;0)}
+  - {name: w3, type: globe:globe, params: {size: 50, view: asia, look: {stroke: none}}, at: out.c + (150;-70)}
   - {type: link, from: out.e, to: w1.*, stroke: {width: 2.5, color: slategray, dash: rounddot}}
   - {type: link, from: out.e, to: w2.*, stroke: {width: 2.5, color: slategray, dash: rounddot}}
   - {type: link, from: out.e, to: w3.*, stroke: {width: 2.5, color: slategray, dash: rounddot}}
@@ -81,6 +81,7 @@ elements:
   - [Further anchors](#further-anchors)
 - [Shape elements](#shape-elements)
   - [Size from the label](#autosize)
+    - [Who adapts](#fit)
   - [Rectangle](#rectangle)
   - [Square](#square)
   - [Circle](#circle)
@@ -103,6 +104,7 @@ elements:
     - [Warped shapes](#warped-shapes)
       - [Texts of warped and distorted shapes](#texts-of-warped-shapes)
     - [Distorted shapes](#distorted-shapes)
+    - [Mirroring](#flip)
     - [Projections](#projections)
       - [Anchors of warped and distorted elements](#anchor-base)
   - [Modifying nested elements](#modifying-nested-elements)
@@ -145,8 +147,11 @@ elements:
     - [Exports](#exports)
     - [Measuring elements](#measuring-elements)
     - [Recursion](#recursion)
+    - [Local components](#local-components)
   - [Scopes](#scopes)
+    - [Scopes from components](#scopes-from-components)
   - [Include and library](#include-and-library)
+    - [Libraries and search roots](#libraries-and-search-roots)
   - [Styles](#styles)
     - [Style scopes](#style-scopes)
     - [Restyle](#restyle)
@@ -181,6 +186,9 @@ elements:
 - [PIC like format](#pic-like-format)
 - [Go API](#go-api)
   - [Descriptions as Go components](#go-components)
+- [Versions](#versions)
+  - [Format version](#format-version)
+  - [Versions of libraries](#versions-of-libraries)
 - [Error messages](#error-messages)
 - [Development](#development)
 - [License](#license)
@@ -205,6 +213,7 @@ elements:
   - [Library: flag](#library-flag)
   - [Library: flags](#library-flags)
   - [Library: k8s](#library-k8s)
+  - [Library: puzzle](#library-puzzle)
   - [Library: pictureicon](#library-pictureicon)
 <!-- /toc -->
 
@@ -246,7 +255,16 @@ picture -o diagrams/pipeline.go drawing.yaml # the drawing as Go component, see 
 picture --help elements                    # help: element types, fields, functions, values
 picture --help rect                        # an element type with an example
 picture --help element/corners             # a field of a type
+
+PICTURE_STDLIB=lib picture examples/lib/cloud.yaml
+                                           # in a clone: the standard library of the clone
+PICTURE_LIB=~/pics picture drawing.yaml    # own libraries (team/shapes) in ~/pics
 ```
+
+The standard library (`include: [std/cloud]`) is loaded from GitHub Pages
+(the version of `main`) unless `PICTURE_STDLIB` names a copy: in a clone
+of the repository `PICTURE_STDLIB=lib` renders with its own `lib`, also
+changed entries (see [Libraries and search roots](#libraries-and-search-roots)).
 
 The output format is a backend (`-format svg|png|jpeg`, or the extension
 of the output file), or a description format (`-format yaml|pic|json|pptx`) to convert
@@ -365,8 +383,8 @@ shows its description and its nesting, hovering a word shows its help,
 (`minimal.html`), published by a [workflow](.github/workflows/pages.yaml) as
 [playground](https://mandelsoft.github.io/picture/editor.html) on GitHub Pages. The pages work as files (`file://`), but load
 the library and included descriptions only when served: the library is
-copied to `gen/web/lib` and loaded by URL (`include: [cloud]` from
-`lib/cloud/cloud.yaml` relative to the page), see [web/README.md](web/README.md).
+copied to `gen/web/lib` and loaded by URL (`include: [std/cloud]` from
+`lib/std/cloud/piclib.yaml` relative to the page), see [web/README.md](web/README.md).
 Local files are edited in the browser with `make edit FILE=diagram.yaml`:
 the editor saves into the file and opens the other files of its directory,
 see [Local editor](web/README.md#web-local-editor).
@@ -553,7 +571,8 @@ notation of a fraction (`opacity: 50%` is `0.5`, see
 
 | field        | meaning                                                                   |
 |--------------|---------------------------------------------------------------------------|
-| `version`    | the format version the description is written for (currently 1); optional, a newer version than the program reads is an error, also in included descriptions |
+| `formatVersion` | the format version the description is written for (`vMAJOR.MINOR`, currently `v1.0`); optional, a newer major version than the program reads is an error, also in included descriptions (see [Versions](#versions)) |
+| `name`, `version` | the name (`team/shapes`) and version (`vMAJOR.MINOR.PATCH`) of a library (see [Libraries and search roots](#libraries-and-search-roots)) |
 | `width`, `height` | fixed canvas (origin bottom left); default: bounding box of all elements |
 | `margin`     | margin around the bounding box (default 10), a [length](#lengths)       |
 | `background` | canvas color                                                              |
@@ -635,6 +654,8 @@ Common fields of all elements:
 | `crop` | cut an element to a region (insets, a shape, its own outline, points), with a soft edge, a border, transparency or inverted, see [Crop](#crop) |
 | `warp` | lay a shape, group or component instance over a path, see [Warped shapes](#warped-shapes) |
 | `warpTexts` | how the texts of a warped or distorted element are mapped: `chars` (default), `outline` or `keep`, see [Texts of warped and distorted shapes](#texts-of-warped-shapes) |
+| `flip` | mirror an element at an axis: `horizontal`, `vertical`, `diagonal`, `antidiagonal` or an angle, see [Mirroring](#flip) |
+| `omitFlip` | the gradients not mirrored with `flip`: `fill`, `stroke`, `text`, `fade`, `blur` (a list or separated by commas), see [Mirroring](#flip) |
 | `skew`, `pull`, `anchorBase` | shear a shape, group or component instance, pull anchors of it, the anchors of the result or the original, see [Distorted shapes](#distorted-shapes) |
 | `project` | wrap a shape, group or component instance around a sphere, cylinder or cone, see [Projections](#projections) |
 | `shadow`, `glow`, `opacity` | a drop shadow, a soft colored light around the element, its opacity, see [Shadow, glow and opacity](#shadow-and-opacity) |
@@ -1142,7 +1163,9 @@ size), default half the font size.
   inner corners.
 - A wrapped label (`wrap: true`) wraps at the width and makes a box
   higher.
-- `fit: false` keeps the default size (for rows of equal shapes).
+- `fit: none` (or `false`) keeps the default size (for rows of equal shapes),
+  `fit: label` scales the label to the shape instead, see
+  [Who adapts](#fit).
 - Instances of components grow too, by their parameters: with `w`, `h` and
   `label` (a plain text) those not given are set so that the label fits,
   the component field `fit` gives other parameters and the room of the
@@ -1168,7 +1191,7 @@ size), default half the font size.
 # to the outline (the padding of the text, default half the font size),
 # only the sides not given; fit: false keeps the default size; instances of
 # components grow by their parameters
-include: [note, cloud, bulb]
+include: [std/note, std/cloud, std/bulb]
 gap: 30
 types:
   cap: {type: text, text: {size: 10, color: dimgray}}
@@ -1203,10 +1226,10 @@ elements:
   - {type: cap, text: "trapezoid", at: m.s + (0;-12)}
   - {type: cap, text: "a larger margin", at: o.s + (0;-12)}
   # instances of components grow by their parameters (w, h, size)
-  - {name: p, type: note, params: {label: "a note with a rather long label"}, at: i.c + (40;-150)}
-  - {name: q, type: cloud, params: {label: "the internet of things"}, at: p.e + (130;0)}
-  - {name: r, type: bulb, params: {label: "a bright idea"}, at: q.e + (90;0)}
-  - {name: s, type: note, params: {label: "short"}, at: r.e + (90;0)}
+  - {name: p, type: note:note, params: {label: "a note with a rather long label"}, at: i.c + (40;-150)}
+  - {name: q, type: cloud:cloud, params: {label: "the internet of things"}, at: p.e + (130;0)}
+  - {name: r, type: bulb:bulb, params: {label: "a bright idea"}, at: q.e + (90;0)}
+  - {name: s, type: note:note, params: {label: "short"}, at: r.e + (90;0)}
   - {type: cap, text: "note", at: p.s + (0;-12)}
   - {type: cap, text: "cloud", at: q.s + (0;-12)}
   - {type: cap, text: "note, short label", at: s.s + (0;-12)}
@@ -1215,6 +1238,157 @@ elements:
   - {name: u, type: ellipse, text: {value: "turned by 30°", rotate: 30}, fill: honeydew, at: t.e + (80;0)}
   - {type: cap, text: "rotate: 90", at: t.s + (0;-12)}
   - {type: cap, text: "rotate: 30", at: u.s + (0;-12)}
+```
+
+<a id="fit"></a>
+#### Who adapts
+
+The field `fit` says who adapts to whom when the label does not fit:
+the shape to the label (`shape`, the default, also `true`), the label to
+the shape (`label`: scaled, keeping its proportions) or nothing (`none`,
+also `false`). The long form gives it per side and the directions:
+
+```yaml
+fit:
+  width: label     # who adapts in this side: shape, label or none
+  height: shape
+  shape: grow      # the direction of the shape: grow (default), shrink, both
+  label: both      # the direction of the label: grow, shrink, both (default)
+  min: 6           # the limits of the font size of a scaled label
+  max: 24
+```
+
+| side | meaning |
+|------|---------|
+| `shape` | the shape follows the label in this side (default for a side not given) |
+| `label` | the label is scaled to the shape in this side |
+| `none` | neither: the side stays, the label may stand out (default for a side given) |
+
+The label is always scaled in both directions alike: the sides with
+`label` give the factor (both: the smaller one), then the sides with
+`shape` follow the scaled label.
+
+| direction | `shape` | `label` |
+|-----------|---------|---------|
+| `grow` | only larger: the default (or given) size is the minimum (default) | only larger, until it fills the room |
+| `shrink` | only smaller: the default size is the maximum | only smaller, if it does not fit |
+| `both` | just the size of the label | just the room (default) |
+
+| short form | long form |
+|------------|-----------|
+| `shape`, `true` (default) | the sides not given `shape`, the given ones `none`, `shape: grow` |
+| `label` | the sides given `label`, the others `shape` (no side given: both `label`, in the default size), `label: both` |
+| `none`, `false` | both sides `none` |
+
+So with a given width `{width: label, height: shape}` scales the label
+to the width and lets the height follow it, `{width: label, height:
+none}` keeps the default height, `{shape: both}` makes shapes just as
+large as their labels, also smaller than their default size. The room of
+the label is that of the autosize: the inner area of the shape with the
+margin (`padding`). Shapes with one size (squares, circles) take
+`width`; a wrapped label (`wrap: true`) is scaled only in a given height.
+Instances of components adapt only by their parameters (`shape` or
+`none` per side, and the direction of the shape): their labels are not
+scaled. `min` and `max` are font sizes: beyond them the label stays and
+may stand out.
+
+<p align="center"><img src="examples/fit.png" alt="who adapts"></p>
+
+```yaml
+# Fit: who adapts to whom. Every row has the same shapes without a size
+# (the default sizes) and the same labels, only fit differs: the first row
+# adapts nothing (the labels stand out of the outlines), the shapes follow
+# their labels (shape, the default), the labels are scaled to the shapes
+# (label), or per side (width, height: shape, label or none) and in a
+# direction (shape and label: grow, shrink or both).
+background: white
+styles:
+  cell: {fill: "#dbe9f6b0", stroke: "1 steelblue"}
+types:
+  title: {type: text, text: {size: 11, bold: true, align: right}, anchor: e}
+  note: {type: text, text: {size: 9, color: dimgray, align: right}, anchor: e}
+elements:
+  # fit: none
+  - {type: title, text: "fit: none", at: (-20;8)}
+  - {type: note, text: "the default sizes: the labels stand out", at: (-20;-8)}
+  - {type: box, style: cell, text: "Hi", fit: none, at: (80;0)}
+  - {type: box, style: cell, text: "a much longer label", fit: none, at: (230;0)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: none, at: (380;0)}
+  - {type: circle, style: cell, text: "long label", fit: none, at: (530;0)}
+  - {type: diamond, style: cell, text: "label", fit: none, at: (680;0)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: none, at: (830;0)}
+  # fit: shape (default)
+  - {type: title, text: "fit: shape (default)", at: (-20;-102)}
+  - {type: note, text: "the shapes grow with the label", at: (-20;-118)}
+  - {type: box, style: cell, text: "Hi", fit: shape, at: (80;-110)}
+  - {type: box, style: cell, text: "a much longer label", fit: shape, at: (230;-110)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: shape, at: (380;-110)}
+  - {type: circle, style: cell, text: "long label", fit: shape, at: (530;-110)}
+  - {type: diamond, style: cell, text: "label", fit: shape, at: (680;-110)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: shape, at: (830;-110)}
+  # fit: label
+  - {type: title, text: "fit: label", at: (-20;-212)}
+  - {type: note, text: "the labels are scaled to the default sizes", at: (-20;-228)}
+  - {type: box, style: cell, text: "Hi", fit: label, at: (80;-220)}
+  - {type: box, style: cell, text: "a much longer label", fit: label, at: (230;-220)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: label, at: (380;-220)}
+  - {type: circle, style: cell, text: "long label", fit: label, at: (530;-220)}
+  - {type: diamond, style: cell, text: "label", fit: label, at: (680;-220)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: label, at: (830;-220)}
+  # {label: shrink}
+  - {type: title, text: "{label: shrink}", at: (-20;-322)}
+  - {type: note, text: "only labels too large get smaller", at: (-20;-338)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: label, label: shrink}, at: (80;-330)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: label, label: shrink}, at: (230;-330)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: label, label: shrink}, at: (380;-330)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: label, label: shrink}, at: (530;-330)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: label, label: shrink}, at: (680;-330)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: label, label: shrink}, at: (830;-330)}
+  # {label: shrink, min: 10}
+  - {type: title, text: "{label: shrink, min: 10}", at: (-20;-432)}
+  - {type: note, text: "not below 10: they may stand out", at: (-20;-448)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: label, label: shrink, min: 10}, at: (80;-440)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: label, label: shrink, min: 10}, at: (230;-440)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: label, label: shrink, min: 10}, at: (380;-440)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: label, label: shrink, min: 10}, at: (530;-440)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: label, label: shrink, min: 10}, at: (680;-440)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: label, label: shrink, min: 10}, at: (830;-440)}
+  # {label: grow}
+  - {type: title, text: "{label: grow}", at: (-20;-542)}
+  - {type: note, text: "only labels too small get larger", at: (-20;-558)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: label, label: grow}, at: (80;-550)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: label, label: grow}, at: (230;-550)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: label, label: grow}, at: (380;-550)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: label, label: grow}, at: (530;-550)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: label, label: grow}, at: (680;-550)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: label, label: grow}, at: (830;-550)}
+  # {shape: both}
+  - {type: title, text: "{shape: both}", at: (-20;-652)}
+  - {type: note, text: "the shapes just fit: also smaller", at: (-20;-668)}
+  - {type: box, style: cell, text: "Hi", fit: {shape: both}, at: (80;-660)}
+  - {type: box, style: cell, text: "a much longer label", fit: {shape: both}, at: (230;-660)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {shape: both}, at: (380;-660)}
+  - {type: circle, style: cell, text: "long label", fit: {shape: both}, at: (530;-660)}
+  - {type: diamond, style: cell, text: "label", fit: {shape: both}, at: (680;-660)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {shape: both}, at: (830;-660)}
+  # {width: label, height: shape}
+  - {type: title, text: "{width: label, height: shape}", at: (-20;-762)}
+  - {type: note, text: "the label fills the width, the height follows", at: (-20;-778)}
+  - {type: box, style: cell, text: "Hi", fit: {width: label, height: shape}, at: (80;-770)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: label, height: shape}, at: (230;-770)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: label, height: shape}, at: (380;-770)}
+  - {type: circle, style: cell, text: "long label", fit: {width: label, height: shape}, at: (530;-770)}
+  - {type: diamond, style: cell, text: "label", fit: {width: label, height: shape}, at: (680;-770)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: label, height: shape}, at: (830;-770)}
+  # {width: shape, height: none}
+  - {type: title, text: "{width: shape, height: none}", at: (-20;-872)}
+  - {type: note, text: "only the width grows", at: (-20;-888)}
+  - {type: box, style: cell, text: "Hi", fit: {width: shape, height: none}, at: (80;-880)}
+  - {type: box, style: cell, text: "a much longer label", fit: {width: shape, height: none}, at: (230;-880)}
+  - {type: ellipse, style: cell, text: "a longer label", fit: {width: shape, height: none}, at: (380;-880)}
+  - {type: circle, style: cell, text: "long label", fit: {width: shape, height: none}, at: (530;-880)}
+  - {type: diamond, style: cell, text: "label", fit: {width: shape, height: none}, at: (680;-880)}
+  - {type: hexagon, style: cell, text: "a hexagon label", fit: {width: shape, height: none}, at: (830;-880)}
 ```
 
 <a id="rectangle"></a>
@@ -1669,8 +1843,8 @@ elements:
 
 Type `image`, also `picture`: a bitmap or SVG image given by `src`, a file
 or URL relative to the description that names it (also an included one or
-a library entry: `svg/de.svg` in `lib/flags/flags.yaml` is
-`lib/flags/svg/de.svg`, loaded by URL when the library is; a value
+a library: `svg/de.svg` in `lib/std/flags/piclib.yaml` is
+`lib/std/flags/svg/de.svg`, loaded by URL when the library is; a value
 starting with an expression, `${img}`, is kept as given), a URL
 (`https://...`, loaded when rendered; the web editor loads it by
 JavaScript, `-resolve` keeps it) or a data URI (`data:image/png;base64,...`).
@@ -1680,7 +1854,7 @@ has its natural size; with only one of them it keeps its aspect ratio.
 `cover` (filling the box, clipped) or `fill` (stretched). With `vector:
 true` an SVG image is drawn as paths instead of an image: they can be
 warped, pulled and skewed like shapes (the cloth of a waving
-[flag](lib/flag/README.md)). Converted are paths, the basic shapes, groups
+[flag](lib/std/flag/README.md)). Converted are paths, the basic shapes, groups
 with transforms, `use` and `symbol`, markers, clip paths (convex: else
 their convex hull) and the crop to the visible part; gradients get the
 average color of their stops, texts, embedded images, masks, patterns and
@@ -2106,7 +2280,7 @@ sheared, SVG cannot bend raster images), also as parts of deformed groups.
 | `route` | `straight`, `curved` (a spline through the points) or `arc` (the circular arc through three points) | `straight` |
 | `side` | `center` (the path is the horizontal center line), `above` (the element stands on the path) or `below` (it hangs below it) | `center` |
 | `gap` | distance of the element from the path (`above` and `below`), negative values move the path into the element; a [length](#lengths), `%` of the height | 0 |
-| `mirror` | `true`: the element is laid over the path from its end, mirrored like its back side (the flags of the library [flag](lib/flag/README.md) flying to the left) | `false` |
+| `mirror` | `true`: the element is laid over the path from its end, mirrored like its back side (the flags of the library [flag](lib/std/flag/README.md) flying to the left) | `false` |
 | `stroke` | draws the path (for example dashed as guide), see [Stroke](#stroke) | none |
 
 The outline is mapped point by point, corners, sectors and open edges
@@ -2453,6 +2627,98 @@ elements:
   - {name: pulleddot, type: card, params: {label: pull d.c}, pull: [{at: d.c, by: [-25, 0], radius: 45}], at: dotcard.c + (190;0)}
 ```
 
+<a id="flip"></a>
+#### Mirroring
+
+`flip` mirrors an element at an axis through its center: a shape, a
+group or a component instance, with its parts, lines and texts.
+
+| value | axis | effect |
+|-------|------|--------|
+| `horizontal` | vertical axis | left and right swapped |
+| `vertical` | horizontal axis | top and bottom swapped |
+| `diagonal` | the rising diagonal (45°) | the right side goes to the top |
+| `antidiagonal` | the falling diagonal (-45°) | the right side goes to the bottom |
+| an angle | the axis in this direction (`30`, `0.5rad`) | |
+
+The mirroring is applied first, before `skew`, `pull`, `project` and `rotate`
+(the element is mirrored in its own coordinates, then rotated). Texts are
+mirrored as a whole (`warpTexts: outline`, the default for `flip`): in the
+SVG they stay texts with the mirroring as transformation, in the font of
+the viewer like the other texts (with `project` or `pull` as well, and in
+PowerPoint, they are drawn as outlines).
+`warpTexts: keep` keeps them readable at their mirrored position. Parts
+with `warpable: false` (for example an element passed as label of a
+component) are not mirrored, only moved with their center, see [Not
+warpable elements](#warpable-elements). A label that is not mirrored is placed
+at the mirrored place of its point (the center of the label area, also of
+an asymmetric one), and [autosize and fit](#autosize) use the room of
+the mirrored shape: with `diagonal` or `antidiagonal` its sides are
+swapped, a box grows in its height for a long label, so that it is wide
+after the mirroring. The gradients of the element and its parts are
+mirrored with it: of the fill, the stroke, the text, the fade and the
+blur (their angles, centers and focuses; conic ones run the other way
+round). `omitFlip` lists the ones that are kept, as a list or separated by
+commas: `omitFlip: [fill, fade]`, `omitFlip: "fill, fade"`. Named
+anchors (vertices, anchors of parts) follow the mirroring, the compass
+anchors refer to the mirrored outline (`anchorBase: original`: to the
+original one), see [Distorted shapes](#distorted-shapes).
+
+<p align="center"><img src="examples/flip.png" alt="flip"></p>
+
+```yaml
+# Flip: elements mirrored at an axis through their center: horizontal (left
+# and right swapped), vertical (top and bottom swapped), diagonal,
+# antidiagonal or an angle; texts are mirrored, too (warpTexts: keep keeps
+# them readable), named anchors follow the mirroring; content that is not
+# mirrored (warpTexts: keep, an element label with warpable: false) is placed
+# in the mirrored label area and sized for it (autosize, fit)
+include: [std/scroll, std/note]
+background: white
+flow: right
+gap: 26
+types:
+  paint:
+    type: group
+    elements:
+      - {name: b, type: box, size: [90, 64], fill: {gradient: {angle: 0, stops: [crimson, gold]}}, fade: {angle: 0, stops: [100%, 30%]}}
+      - {type: text, text: {value: "F", size: 24, bold: true, color: navy}, at: b.c + (0;10)}
+      - {type: line, from: b.c + (-26;-16), to: b.c + (26;-16), arrow: end, stroke: "2.5 navy"}
+  sign:
+    type: group
+    elements:
+      - {name: b, type: polygon, points: [[-40, -25], [30, -25], [40, 5], [10, 25], [-40, 25]], fill: "#bfe0ff", stroke: "1.5 steelblue", text: {value: "F", size: 30, bold: true, color: navy}}
+      - {type: circle, radius: 6, fill: crimson, stroke: none, at: b.v3}
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {name: o, type: sign}
+  - {name: h, type: sign, flip: horizontal}
+  - {name: v, type: sign, flip: vertical}
+  - {name: d, type: sign, flip: diagonal}
+  - {name: a, type: sign, flip: antidiagonal}
+  - {name: k, type: sign, flip: horizontal, warpTexts: keep}
+  - {name: p, type: sign, flip: horizontal, rotate: 20}
+  - {name: r, type: scroll:scroll, params: {label: "a long label", w: 130, h: 80}, at: o.s + (0;-90), anchor: nw}
+  - {name: q, type: scroll:scroll, params: {label: "a long label", w: 130, h: 80}, flip: diagonal, warpTexts: keep, at: r.e + (60;0), anchor: w}
+  - {name: n, type: note:note, params: {label: {type: star, radius: 16, fill: gold, text: R, warpable: false}}, flip: horizontal, at: q.e + (60;0), anchor: w}
+  - {name: g, type: paint, at: n.e + (60;0), anchor: w}
+  - {name: g2, type: paint, flip: horizontal, at: g.e + (30;0), anchor: w}
+  - {name: g3, type: paint, flip: horizontal, omitFlip: [fill, fade], at: g2.e + (30;0), anchor: w}
+  - {type: cap, text: original, at: o.s + (0;-16)}
+  - {type: cap, text: "flip: horizontal", at: h.s + (0;-16)}
+  - {type: cap, text: "flip: vertical", at: v.s + (0;-16)}
+  - {type: cap, text: "flip: diagonal", at: d.s + (0;-16)}
+  - {type: cap, text: "flip: antidiagonal", at: a.s + (0;-16)}
+  - {type: cap, text: "warpTexts: keep", at: k.s + (0;-16)}
+  - {type: cap, text: "with rotate: 20", at: p.s + (0;-16)}
+  - {type: cap, text: scroll, at: r.s + (0;-16)}
+  - {type: cap, text: "diagonal, keep", at: q.s + (0;-24)}
+  - {type: cap, text: "label warpable: false", at: n.s + (0;-16)}
+  - {type: cap, text: gradients, at: g.s + (0;-16)}
+  - {type: cap, text: "mirrored", at: g2.s + (0;-16)}
+  - {type: cap, text: "omitFlip: [fill, fade]", at: g3.s + (0;-16)}
+```
+
 <a id="projections"></a>
 #### Projections
 
@@ -2702,7 +2968,10 @@ text element scale. An own `scale` of the element still applies. Like all settin
 `resizable` can be given from outside with [`restyle`](#restyle). Like
 `upright`, `resizable` only affects drawing, the layout refers to the size
 of the component. Lines follow their points, `resizable: false` is not
-possible for them; labels and captions scale with their element.
+possible for them; labels and captions scale with their element, unless
+the text is not resizable: `text: {resizable: false}` keeps the size of a
+label (or caption) relative to the canvas, while its shape scales; its
+position is that of the scaled shape.
 
 `scaleTexts: true` at a group or instance makes all its text elements
 (also those of nested instances) resizable, so the same component can be
@@ -2715,6 +2984,8 @@ still wins.
 # Scaling of component instances: text elements are not resizable by
 # default, they keep their size, shapes scale. With resizable: true the text
 # scales like the shapes, with resizable: false a shape keeps its size.
+# The label of a shape scales with its shape, text: {resizable: false}
+# keeps its size.
 background: white
 gap: 30
 components:
@@ -2725,6 +2996,11 @@ components:
       - {name: c, type: circle, radius: 20, fill: aliceblue, stroke: "1.2 steelblue"}
       - {type: text, text: {value: "node", size: 10}, at: c.c, resizable: "${resize}"}
       - {type: circle, radius: 3, fill: crimson, stroke: none, at: c.ne, resizable: false}
+  tag:
+    params:
+      fixed: {type: bool, default: false}
+    elements:
+      - {type: box, size: [60, 24], fill: lemonchiffon, stroke: "1 goldenrod", text: {value: "label", size: 10, resizable: "${!fixed}"}}
 elements:
   - repeat: {var: s, index: i, values: [0.6, 1, 2]}
     elements:
@@ -2737,6 +3013,15 @@ elements:
   # texts of the instance as well
   - {name: s1, type: node, scale: 1, scaleTexts: true, at: k0.s - (0;230), anchor: n, caption: "scaleTexts: true"}
   - {name: s2, type: node, scale: 2.5, scaleTexts: true, at: s1.e + (90;0), anchor: w, caption: "scale: 2.5, scaleTexts: true"}
+
+  # labels of shapes: scaled with the shape, or fixed with
+  # text: {resizable: false}
+  - repeat: {var: s, index: i, values: [0.6, 1, 2]}
+    elements:
+      - {name: "t${i}", type: tag, scale: "${s}", anchor: n, at: "k${i}.s - (0;330)", caption: "label, scale: ${s}"}
+  - repeat: {var: s, index: i, values: [0.6, 1, 2]}
+    elements:
+      - {type: tag, params: {fixed: true}, scale: "${s}", anchor: n, at: "t${i}.s - (0;70)", caption: "resizable: false"}
 ```
 
 <a id="warpable-elements"></a>
@@ -2850,7 +3135,8 @@ like an instance of a component without parameters.
   instances. With `fill` or `stroke` the group gets a frame: the box of its
   content enlarged by `padding`, with `corners`, `shadow` and the label of
   the group; the frame is its outline then (lines end at it, the anchors
-  are on it). Scopes get frames the same way. `origin` is the origin of the group's coordinate system.
+  are on it). A scope is no object and has no frame: it gets one by a
+  named group in it (see [Scopes](#scopes)). `origin` is the origin of the group's coordinate system.
 - Groups are open ordering contexts, with `fill`, `stroke`, `opacity`, `shadow`, `glow`, `fade`,
   `crop` or `sector` they are closed (see [Drawing order](#drawing-order)). The flow gap is `flowGap`,
   default the gap of the enclosing context (`gap` is the gap for `around`).
@@ -2919,14 +3205,15 @@ elements:
   - {type: ellipse, around: [t], gap: 5, fill: none, stroke: "1 dashed gray"}
 ```
 
-Frames of groups and scopes:
+Frames of groups, also of a group in a scope:
 
 <p align="center"><img src="examples/groupframes.png" alt="group frames"></p>
 
 ```yaml
-# Frames of groups and scopes: with fill or stroke a group (or scope) has
-# a frame around its elements, padding away from them (default 10), with
-# corners, shadow and label; the frame is its outline: lines end at it.
+# Frames of groups: with fill or stroke a group has a frame around its
+# elements, padding away from them (default 10), with corners, shadow and
+# label; the frame is its outline: lines end at it. A scope is a namespace,
+# not an object: it gets a frame by a named group in it (s:frame).
 background: white
 gap: 40
 elements:
@@ -2942,18 +3229,21 @@ elements:
       - {name: b, type: circle, text: b}
   - type: scope
     name: s
-    fill: lightyellow
-    stroke: {width: 1, dash: [4, 3], color: darkgoldenrod}
-    padding: [24, 8]
-    text: {value: "scope s", position: n, anchor: s, gap: 4, bold: true, color: darkgoldenrod}
     styles:
       node: {fill: gold}
     elements:
-      - {type: box, style: node, text: inside}
+      - type: group
+        name: frame
+        fill: lightyellow
+        stroke: {width: 1, dash: [4, 3], color: darkgoldenrod}
+        padding: [24, 8]
+        text: {value: "scope s", position: n, anchor: s, gap: 4, bold: true, color: darkgoldenrod}
+        elements:
+          - {type: box, style: node, text: inside}
   - {name: x, type: circle, radius: 16, text: x, at: g + (0;-110)}
   - {type: arrow, from: x.*, to: g.*}
-  - {type: arrow, from: x.*, to: s.*}
-  - {type: group, at: s + (0;-110), elements: [{type: box, text: "no frame"}]}
+  - {type: arrow, from: x.*, to: s:frame.*}
+  - {type: group, at: s:frame + (0;-110), elements: [{type: box, text: "no frame"}]}
 ```
 
 <a id="union"></a>
@@ -2984,7 +3274,7 @@ tail this way.
 # Union: the outlines of the elements are joined to one shape, filled and
 # stroked once (no inner edges); of instances the elements besides their
 # outline are drawn above it (the creases of the cloud).
-include: [cloud]
+include: [std/cloud]
 background: white
 elements:
   - name: u
@@ -3003,7 +3293,7 @@ elements:
     stroke: "1.5 slateblue"
     caption: cloud + triangle
     elements:
-      - {type: cloud, params: {shape: classic, w: 140, h: 85}}
+      - {type: cloud:cloud, params: {shape: classic, w: 140, h: 85}}
       - {type: line, from: (-20;-35), via: [(-50;-90)], to: (30;-35), closed: true}
   - name: w
     type: union
@@ -3367,7 +3657,7 @@ whole subtree counts for the width and the extent of the level.
 # Trees: nodes with children, the nodes of a depth on one level
 background: white
 gap: 50
-include: [actor, database]
+include: [std/actor, std/database]
 types:
   n: {type: box, size: [70, 30], fill: aliceblue, stroke: "1 steelblue", corners: {size: 5, style: round}}
 elements:
@@ -3389,7 +3679,7 @@ elements:
             type: n
             text: C
             children:
-              - {type: n, text: C1, children: [{type: n, text: C11}, {type: actor, params: {label: owner, h: 36}}]}
+              - {type: n, text: C1, children: [{type: n, text: C11}, {type: actor:actor, params: {label: owner, h: 36}}]}
   - type: tree
     flow: right
     gap: [40, 10]
@@ -3399,7 +3689,7 @@ elements:
         text: main
         children:
           - {type: n, text: x}
-          - {type: n, text: y, children: [{type: n, text: y1}, {type: database, params: {label: y2, w: 40, h: 40}}]}
+          - {type: n, text: y, children: [{type: n, text: y1}, {type: database:database, params: {label: y2, w: 40, h: 40}}]}
   - {type: text, text: {value: "org.c", italic: true, color: gray}, at: org.c.ne + (6;6), anchor: sw}
 ```
 
@@ -5147,6 +5437,7 @@ The fields of a component definition:
 | `restyle` | changes styles, types and elements for the elements, see [Restyle](#restyle) |
 | `types` | types for the elements, see [Types](#types) |
 | `classes` | styles of classes for the elements, see [Classes](#classes) |
+| `components` | local components for the elements: they see the parameters of the instance, see [Local components](#local-components) |
 
 An instance is an element with the name of the component as `type`, its
 parameter values in `params`.
@@ -5506,30 +5797,87 @@ components:
       - {if: "${n > 0}", type: nest, params: {n: "${n - 1}"}, at: (0;0)}
 ```
 
+<a id="local-components"></a>
+#### Local components
+
+A component may define components in its `components`, like the
+document. They are used by the elements of the component (and of its
+local components) with their local names, hide components of the same
+name outside, and are not directly visible outside of it (only through a
+scope, see below). A local component sees
+the parameters of the instance of the enclosing component besides its
+own: here `chip` uses `color` of `kit` and its own `r`.
+
+```yaml
+components:
+  kit:
+    params: {color: {type: color, default: red}}
+    components:
+      chip:
+        params: {r: {type: length, default: 10}}
+        elements: [{type: circle, radius: "${r}", fill: "${color}"}]
+    elements:
+      - {type: chip}
+      - {type: chip, params: {r: 15}}
+elements:
+  - {type: kit, params: {color: green}}     # two green chips
+```
+
+The definitions of a component (its local types, styles, classes and
+components) are usable outside of it with fixed parameters through a
+scope, see [Scopes from components](#scopes-from-components) (with
+an example; a larger application is the [puzzle library](#library-puzzle):
+the component `puzzle` and its pieces `logo:piece`): a scope with `from` only makes them usable, an instance with
+`scope` draws the component and makes them usable:
+
+```yaml
+- {type: scope, name: green, from: kit, params: {color: green}}   # green:chip, nothing drawn
+- {type: "green:chip", params: {r: 20}}
+- {name: p, type: kit, params: {color: purple}, scope: purple}     # p is drawn, purple:chip
+- {type: "purple:chip"}
+```
+
 <a id="scopes"></a>
 ### Scopes
 
 An element of type `scope` is a namespace: it is written like a document
-(`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle`,
-`gap`, `flow` and `elements`, among them further scopes) and needs a
-`name`. Its definitions are used
+(`styles`, `types`, `classes`, `components`, `fonts`, `include`, `restyle`
+and `elements`, among them further scopes) and needs a `name`. Its
+definitions are used
 
 - inside the scope by their local names; they hide those of the enclosing
   scopes and the document, the other names of these stay visible,
 - outside of it with the qualified names `name:def`, for nested scopes
   `outer:inner:def` (`type: ui:button`, `class: ui:warn`, `style: ui:node`),
-  like the definitions of a [named include](#include-and-library).
+  like the definitions of an [include](#include-and-library).
 
 The same holds for the includes of a scope: the definitions of an
-`include: [note]` in the scope `s` are `note` inside and `s:note` outside,
-those of a named include `{name: i, ref: note}` are `i:note` inside and
-`s:i:note` outside.
+`include: [std/note]` in the scope `s` are `note:note` inside and
+`s:note:note` outside, those of `include: [i: std/note]` are `i:note` inside
+and `s:i:note` outside.
 
-Its elements are drawn like the elements of a group, they are addressed
-by the name of the scope (`ui.b`); with `fill` or `stroke` it has a frame
-like a [group](#group). `vars`, `functions` and `defaults` are
-those of the document; in a scope they are reported. In the PIC syntax a
-scope is written `ui: scope [ ... ]`, in Go `d.Scope("ui")`.
+A scope is a namespace, **not an object**: it has no position, size,
+anchors, frame or layout of its own (`at`, `fill`, `stroke`, `padding`,
+`gap`, `flow` and the like are errors). Its elements are elements of the
+enclosing level: they take part in its flow and layout as if they were
+written there, only their names are in the namespace. In paths, `:` steps
+into a namespace and `.` into an object:
+
+| path | element |
+|------|---------|
+| `ui:b` | the element `b` of the scope `ui` |
+| `ui:forms:c.n` | the anchor `n` of the element `c` of the scope `forms` in the scope `ui` |
+| `ui:panel.b` | the element `b` of the group `panel` of the scope `ui` |
+| `g.s:d` | the element `d` of the scope `s` in the group `g` |
+
+Inside a scope its elements are referred to by their local names (`b`),
+they hide elements of the same name outside. For a frame, a position or a
+layout of its own a scope gets a named group (`ui:panel` above, see
+[group frames](#group)). `restyle` of a scope changes its elements
+(paths `.a` are not possible: a scope is no object). `vars`, `functions`
+and `defaults` are those of the document; in a scope they are reported.
+In the PIC syntax a scope is written `ui: scope [ ... ]`, in Go
+`d.Scope("ui")`.
 
 <p align="center"><img src="examples/scopes.png" alt="scopes"></p>
 
@@ -5538,7 +5886,8 @@ scope is written `ui: scope [ ... ]`, in Go `d.Scope("ui")`.
 # classes, components, include, restyle, elements and further scopes);
 # its definitions have the qualified names name:def outside of it
 # (ui:button, ui:forms:field), inside the local names, which hide those of
-# the enclosing scopes. Its elements are drawn like a group (ui.b).
+# the enclosing scopes. A scope is a namespace, not an object: its elements
+# are elements of the enclosing level (in its flow), named ui:b outside.
 background: white
 gap: 30
 styles:
@@ -5547,7 +5896,6 @@ elements:
   - {name: a, type: box, style: node, size: [80, 40], text: outer}
   - type: scope
     name: ui
-    gap: 20
     styles:
       node: {fill: gold, stroke: "1 darkgoldenrod"}   # hides node of the document
     classes:
@@ -5570,45 +5918,151 @@ elements:
   - {name: c, type: ui:button, text: "ui:button", class: "ui:warn", at: a + (0;-80)}
   - {type: ui:forms:field, text: "ui:forms:field"}
   - {type: ui:card}
-  - {type: arrow, from: a.*, to: ui.b.*}
+  - {type: arrow, from: a.*, to: ui:b.*}
+```
+
+<a id="scopes-from-components"></a>
+#### Scopes from components
+
+A scope with `from` takes the definitions of a component (its local
+types, styles, classes and [components](#local-components)) with the parameters given by
+`params` (the others with their defaults): `{type: scope, name: green,
+from: kit, params: {color: green}}` makes `green:chip` and `green:dot`
+usable, with `color` fixed to `green`; inside the scope they are `chip`
+and `dot`. The component is evaluated once for the scope; the elements of
+the component are not drawn, a scope without elements draws nothing: it
+works like an include of the component with parameters. Several scopes
+take the same component with different parameters (`green`, `blue`), each
+gets its own definitions. Local components still have their own
+parameters (`green:chip` with `params: {r: 15}`). Element parameters are
+not possible for a scope (it is no instance). In the PIC syntax:
+`green: scope [ ... ] from kit params: {color: green}`.
+
+The [puzzle library](#library-puzzle) shows what this allows: the
+component `puzzle` cuts any element into pieces, a scope with `from`
+makes its local component `piece` usable with the parameters of the
+puzzle (`logo:piece`), so single pieces are placed, turned and joined.
+
+An instance with `scope` is both: it is drawn as usual (placed with `at`,
+`anchor`, `rotate`, `scale`, …, a name for anchors) and its definitions
+are usable as scope with the given name, with the parameters of the
+instance: `{name: p, type: kit, params: {color: purple}, scope: purple}`
+draws `p` and makes `purple:chip` and `purple:dot` usable (the
+instance is the object `p`, `p.n`; the scope only the namespace
+`purple:`). The scope has no elements of its own. A component without
+elements is an instance of the size 0×0 (a point with anchors), so a
+placed instance can carry only definitions. `scope` is possible for
+instances in the document, its groups and scopes, not in the elements of
+components. In the PIC syntax: `p: kit color: purple as scope purple`, in
+Go `.AsScope("purple")`.
+
+<p align="center"><img src="examples/kits.png" alt="scopes from components"></p>
+
+```yaml
+# Kits: a component kit with a parameter (color) and local definitions (a
+# type dot and a component chip seeing color). Used as element, it draws
+# its elements; a scope with from takes its definitions with fixed
+# parameters (green, blue): green:chip, green:dot outside, chip and dot
+# inside, nothing of kit itself is drawn. An instance with scope does
+# both: it is drawn (purple) and its definitions are usable as purple:chip.
+background: white
+gap: 36
+types:
+  cap: {type: text, text: {size: 11, color: dimgray}}
+components:
+  kit:
+    params: {color: {type: color, default: crimson}}
+    types:
+      dot: {type: circle, radius: 7, fill: "${color}", stroke: none}
+    components:
+      chip:
+        params: {r: {type: length, default: 16}, label: ""}
+        elements:
+          - {type: circle, radius: "${r}", fill: white, stroke: "3 ${color}", text: "${label}"}
+    elements:
+      - {type: chip, params: {label: kit}}
+      - {type: dot}
+elements:
+  - {name: k, type: kit}
+  - type: scope
+    name: green
+    from: kit
+    params: {color: seagreen}
+    elements:
+      - {name: c, type: chip, params: {label: c}}
+      - {type: dot}
+  - {name: g, type: "green:chip", params: {r: 24, label: g}}
+  - {type: scope, name: blue, from: kit, params: {color: steelblue}}
+  - {name: b, type: "blue:chip", params: {label: b}}
+  - {type: "blue:dot"}
+  - {type: cap, text: "kit", at: k.s + (0;-16)}
+  - {type: cap, text: "scope green", at: green:c.s + (36;-16)}
+  - {type: cap, text: "green:chip", at: g.s + (0;-10)}
+  - {type: cap, text: "scope blue", at: b.s + (36;-18)}
+  # an instance drawn and its definitions as scope
+  - {name: p, type: kit, params: {color: darkorchid}, scope: purple}
+  - {name: q, type: "purple:chip", params: {label: q}}
+  - {type: cap, text: "kit, scope: purple", at: p.s + (0;-16)}
+  - {type: cap, text: "purple:chip", at: q.s + (0;-16)}
 ```
 
 <a id="include-and-library"></a>
 ### Include and library
 
 `include` lists descriptions whose definitions (`vars`, `functions`,
-`styles`, `types`, `components` and `fonts`) are used by the document. Definitions of
-the document override included ones, later includes override earlier ones;
-included descriptions may include further ones (cycles are reported). Their
-elements are not drawn.
+`styles`, `types`, `classes`, `components` and `fonts`) are used by the
+document. Definitions of the document override included ones, later
+includes override earlier ones; included descriptions may include further
+ones (cycles are reported). Their elements are not drawn.
+
+Every include has a **namespace** (its label), like an import in Go: the
+names of the styles, types, classes, components and fonts of the
+description get the prefix `label:`. The default label is the last element
+of the name of the library: `include: [std/cloud]` makes its component
+`cloud` the type `cloud:cloud`, `include: [team/shapes]` the components of
+`team/shapes` the types `shapes:...`. An entry is
+
+| entry | meaning |
+|-------|---------|
+| `std/cloud` | the library `std/cloud` of the standard library, label `cloud` |
+| `team/shapes`, `shapes` | an own library (see [Libraries and search roots](#libraries-and-search-roots)), label `shapes` |
+| `net: std/cloud` | the library `std/cloud` with the label `net` (`type: net:cloud`) |
+| `.: std/cloud` | into the own namespace (`type: cloud`, like `import .` in Go): for a library extending another one (`std/flags` includes `std/flag` this way, so `flags:flag` is its flag) |
+| `std/cloud@^v1.2` | a version in a range (see [Versions of libraries](#versions-of-libraries)) |
+| `{name: net, ref: std/cloud, version: "^v1.2"}` | the long form |
+| `./shapes.yaml`, `../common/styles.pic` | a file relative to the including description (label: its name, else its base name: `shapes`) |
+| `./mylib` | a library given by its directory relative to the including description |
+| `/opt/pics/x.yaml`, `C:/pics/lib/team/shapes`, `https://...` | an absolute file or library directory, a URL |
 
 ```yaml
-include: [cloud, ./shapes.yaml, ../common/styles.pic]
+include: [std/cloud, net: team/network, ./shapes.yaml]
+elements:
+  - {type: cloud:cloud}
+  - {type: network:router}       # the library team/network has the label net here: net:router
+  - {type: shapes:box3d}
 ```
 
-An entry can be **named**: `{name: net, ref: cloud}` qualifies the
-names of the styles, types, components and fonts of the description with the
-prefix `net:`, so its component `cloud` is used as `type: net:cloud`.
-Inside the description the definitions keep using their local names (the
-references by `type`, `style` and `font` are renamed with them, local
-styles and types of components hide them). A description included with a name by a
-named include gets both prefixes (`outer:inner:name`). Styles named like
-built-in element types stay the defaults of these types, variables and
-functions keep their names. The same description can be included under
-several names. In the PIC syntax a qualified name is written without
+A label is used once in a description (the same library can be included
+under several labels, also in different versions). Inside the description
+the definitions keep using their local names (the references by `type`,
+`style` and `font` are renamed with them, local styles and types of
+components hide them). A description included by an included description
+gets both prefixes (`outer:inner:name`). Styles named like built-in
+element types stay the defaults of these types, variables and functions
+keep their names. In the PIC syntax a qualified name is written without
 spaces (`net:cloud`); a named element needs a space after its colon
-(`c: net:cloud`). In Go: `d.IncludeAs("net", "cloud")`.
+(`c: net:cloud`). In Go: `d.Include("std/cloud")`, `d.IncludeAs("net", "std/cloud")`.
 
-<p align="center"><img src="examples/qualified.png" alt="named includes"></p>
+<p align="center"><img src="examples/qualified.png" alt="labels of includes"></p>
 
 ```yaml
-# Named includes: include: [{name: net, ref: cloud}] qualifies the
-# definitions of the description, its component cloud is the type
-# net:cloud (in PIC: net:cloud without spaces). Inside the description the
-# definitions keep using their local names; descriptions it includes with
-# names get nested prefixes (outer:inner:name). Unnamed includes keep the
-# names as they are.
-include: [{name: net, ref: cloud}, {name: store, ref: database}]
+# Labels of includes: every include has a namespace, by default the last
+# element of the name of the library (include: [std/cloud]: cloud:cloud), or
+# the label given (include: [net: std/cloud]: net:cloud; in PIC net:cloud
+# without spaces). Inside the description the definitions keep using their
+# local names; descriptions it includes get nested prefixes
+# (outer:inner:name).
+include: [net: std/cloud, store: std/database]
 background: white
 gap: 30
 elements:
@@ -5617,73 +6071,89 @@ elements:
   - {type: arrow, from: c.*, to: d.*, arrow: both}
 ```
 
-The library is the directory [lib](lib) of the repository. It is not built
-into the command line tool, it is found by the search path `PICTURE_LIB`:
-a list (separated like `PATH`) of directories (a copy of [lib](lib) or
-others) and base URLs, like the library of the playground
-(`PICTURE_LIB=https://mandelsoft.github.io/picture/lib/`, always the
-version of `main`). The web pages load it from `lib/` relative to the page
-(option `library`).
+<a id="libraries-and-search-roots"></a>
+#### Libraries and search roots
 
-An include is searched like this:
+A **library** is a directory with the description `piclib.yaml` (or
+`piclib.pic`, `piclib.json`), which declares its `name` and `version`:
 
-- a URL or an absolute file is loaded as given,
-- a relative file is searched relative to the including description, then
-  in the entries of the search path, the first one that has it is taken
-  (`include: [shapes/box.yaml]` with `PICTURE_LIB=~/pics:/opt/pics`:
-  `./shapes/box.yaml`, `~/pics/shapes/box.yaml`, `/opt/pics/shapes/box.yaml`),
-- a library entry (a name without extension and directory, or
-  `entry/part`: `cloud`, `shapes/more`) is searched the other way round:
-  in the search path first, then relative to the including description
-  (a description `actor.yaml` can include the library entry `actor`),
-- at last a library entry beside the including description in a library: `lib/flags/flags.yaml`
-  includes `flag`, that is `lib/flag/flag.yaml`. So a library file can also
-  be included directly by its path or URL (`include:
-  [https://mandelsoft.github.io/picture/lib/flags/flags.yaml]`).
+```yaml
+name: team/shapes
+version: v1.2.0
+components:
+  box3d: ...
+```
 
-The extension can be omitted: then `.yaml`, `.yml` and the extensions of
-the other input formats (`.pic`, ...) are tried, each as `name<ext>` and
-as `name/<last element of name><ext>` in its own directory: `cloud` is
-`cloud.yaml` or `cloud/cloud.yaml` (or `cloud.pic`, ...), like the entries
-of [lib](lib) (each with its documentation `cloud/README.md`), `shapes/more`
-is `shapes/more.yaml` (a further description of an entry `shapes`). With
-an extension only the file with that extension is taken. Nothing can be
-tried by URL (a base URL of the search path or a description loaded by
-URL): there the first URL is taken, without extension `name.yaml`, for a
-name without directory `name/name.yaml`. A description loaded by URL
-includes files relative to its URL and library entries from the search
-path.
+Library names are names separated by `/` (`shapes`, `team/shapes`). Names
+starting with `std/` (`std/cloud`, also deeper ones like `std/shapes/arrow`)
+are reserved for the **standard library** of the project (the directory
+[lib/std](lib/std) of the repository): they are only searched in the
+locations of the standard library, `PICTURE_STDLIB` (directories or URLs
+holding `std/<name>`, a copy of [lib](lib)), default
+<https://mandelsoft.github.io/picture/lib/> (always the version of `main`)
+for the command line tool and `lib/` relative to the page for the web
+pages (option `library`); in a clone of the repository
+`PICTURE_STDLIB=lib` takes its own copy. All other names are own libraries:
+they are searched in the **search roots** of `PICTURE_LIB` (a list
+separated like `PATH` of directories and base URLs), the library
+`team/shapes` is the directory `team/shapes` in a root (a directory `std`
+in a root is not used). The library `std/cloud` is the directory
+`std/cloud` in a location of the standard library.
 
-The library (each entry has its own description in [lib](lib), and a
-section with pictures in [Libraries](#libraries)):
+- All roots are searched: the newest version of the library in the range
+  of the include over all roots is taken, of equal versions the one of the
+  first root.
+- A directory has one version (its `piclib.*`), several versions side by
+  side are listed by an index `piclib.versions.yaml` in it (version: file,
+  relative to the directory), which is taken first:
+
+  ```yaml
+  v1.0.0: v1.0.0/piclib.yaml
+  v1.2.0: piclib.yaml
+  ```
+
+  A directory is never listed, so a root can be copied to a web server as
+  it is: by URL the index is asked first, a missing one (404) is fine.
+- The name declared by a library must be the searched one; a version
+  needs the name (`vMAJOR.MINOR.PATCH`).
+- Without `./` nothing is searched relative to the including description:
+  `std/cloud/extra.yaml` is a further file of the library `std/cloud` (a
+  helper file in its directory), a file relative to the description is
+  written `./extra.yaml`.
+- A library includes the libraries beside it in its root (a copy of the
+  standard library given by its path includes `std/flag` from it).
+
+The libraries of the standard library (each has its own description in
+[lib/std](lib/std), and a section with pictures in [Libraries](#libraries)):
 
 | name | content |
 |------|---------|
-| [`cloud`](lib/cloud/README.md) | a cloud: asymmetric puffs, the pictograms `round` and `flat`, or the `classic` cloud with creases |
-| [`database`](lib/database/README.md) | a database cylinder |
-| [`document`](lib/document/README.md) | a document with a wavy bottom edge, also stacked |
-| [`note`](lib/note/README.md) | a note with a folded corner |
-| [`callout`](lib/callout/README.md) | a speech bubble with a tail in any direction, placed by its tip |
-| [`scroll`](lib/scroll/README.md) | a rolled sheet of parchment |
-| [`seal`](lib/seal/README.md) | a wax seal with a ribbon, for example on a scroll |
-| [`paperclip`](lib/paperclip/README.md) | a paper clip clamped to an element, which sits in the clip |
-| [`actor`](lib/actor/README.md) | a stick figure for persons and roles |
-| [`chevron`](lib/chevron/README.md) | an arrow shaped process step |
-| [`heart`](lib/heart/README.md) | a heart |
-| [`prohibition`](lib/prohibition/README.md) | a prohibition sign with any symbol, growing with it |
-| [`globe`](lib/globe/README.md) | a globe with the continents seen from a side or a pole, with anchors for the countries |
-| [`countries`](lib/countries/README.md) | the outlines of the countries (Natural Earth) |
-| [`bulb`](lib/bulb/README.md) | a light bulb, lit or unlit, optionally with glowing rays |
-| [`magnifier`](lib/magnifier/README.md) | a magnifying glass showing the picture below it enlarged, with rim and handle |
-| [`flag`](lib/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
-| [`flags`](lib/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
-| [`hierarchy`](lib/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
-| [`k8s`](lib/k8s/README.md) | the Kubernetes helm wheel |
+| [`std/cloud`](lib/std/cloud/README.md) | a cloud: asymmetric puffs, the pictograms `round` and `flat`, or the `classic` cloud with creases |
+| [`std/database`](lib/std/database/README.md) | a database cylinder |
+| [`std/document`](lib/std/document/README.md) | a document with a wavy bottom edge, also stacked |
+| [`std/note`](lib/std/note/README.md) | a note with a folded corner |
+| [`std/callout`](lib/std/callout/README.md) | a speech bubble with a tail in any direction, placed by its tip |
+| [`std/scroll`](lib/std/scroll/README.md) | a rolled sheet of parchment |
+| [`std/seal`](lib/std/seal/README.md) | a wax seal with a ribbon, for example on a scroll |
+| [`std/paperclip`](lib/std/paperclip/README.md) | a paper clip clamped to an element, which sits in the clip |
+| [`std/actor`](lib/std/actor/README.md) | a stick figure for persons and roles |
+| [`std/chevron`](lib/std/chevron/README.md) | an arrow shaped process step |
+| [`std/heart`](lib/std/heart/README.md) | a heart |
+| [`std/prohibition`](lib/std/prohibition/README.md) | a prohibition sign with any symbol, growing with it |
+| [`std/globe`](lib/std/globe/README.md) | a globe with the continents seen from a side or a pole, with anchors for the countries |
+| [`std/countries`](lib/std/countries/README.md) | the outlines of the countries (Natural Earth) |
+| [`std/bulb`](lib/std/bulb/README.md) | a light bulb, lit or unlit, optionally with glowing rays |
+| [`std/magnifier`](lib/std/magnifier/README.md) | a magnifying glass showing the picture below it enlarged, with rim and handle |
+| [`std/flag`](lib/std/flag/README.md) | a waving flag on a pole with any element as cloth, and stripes |
+| [`std/flags`](lib/std/flags/README.md) | the national flags (with `flag`); detailed ones by `icon` ([flag-icons](https://github.com/lipis/flag-icons), MIT license) |
+| [`std/hierarchy`](lib/std/hierarchy/README.md) | a tree given by parameters, subtrees as arguments, levels aligned over the whole tree |
+| [`std/k8s`](lib/std/k8s/README.md) | the Kubernetes helm wheel |
+| [`std/puzzle`](lib/std/puzzle/README.md) | a jigsaw puzzle of any element, with its single pieces (tabs or wavy sides) |
 
 All of them take a `label` (a text or an [element](#elements-as-labels)) and
 a `look` (a [style](#styles) overriding the default look), except
 `flag` (its flag takes any element as cloth), `flags` (the national
-flags), `seal` (initials, colors), `paperclip` (no text), `magnifier` (no text) and `k8s` (a caption, colors). In Go they are
+flags), `seal` (initials, colors), `paperclip` (no text), `magnifier` (no text), `puzzle` (the content cut into pieces) and `k8s` (a caption, colors). In Go they are
 offered as functions of package [`pkg/library`](pkg/library).
 
 The components drawn with gradients (`pictureicon`, `heart`, `seal`,
@@ -5695,30 +6165,30 @@ The components drawn with gradients (`pictureicon`, `heart`, `seal`,
 ```yaml
 # Library components with flat: true: plain colors instead of gradients
 # (top: the default look, bottom: flat)
-include: [pictureicon, heart, seal, database, chevron, cloud, bulb, globe, scroll]
+include: [std/pictureicon, std/heart, std/seal, std/database, std/chevron, std/cloud, std/bulb, std/globe, std/scroll]
 background: white
 vars:
   names: [pictureicon, heart, seal, database, chevron, cloud, bulb, globe, scroll]
   plain:
-    - {type: pictureicon, params: {size: 60}}
-    - {type: heart}
-    - {type: seal}
-    - {type: database}
-    - {type: chevron}
-    - {type: cloud, params: {w: 120, h: 70}}
-    - {type: bulb, params: {size: 50}}
-    - {type: globe, params: {size: 70}}
-    - {type: scroll, params: {w: 90, h: 110}}
+    - {type: pictureicon:pictureicon, params: {size: 60}}
+    - {type: heart:heart}
+    - {type: seal:seal}
+    - {type: database:database}
+    - {type: chevron:chevron}
+    - {type: cloud:cloud, params: {w: 120, h: 70}}
+    - {type: bulb:bulb, params: {size: 50}}
+    - {type: globe:globe, params: {size: 70}}
+    - {type: scroll:scroll, params: {w: 90, h: 110}}
   flat:
-    - {type: pictureicon, params: {size: 60, flat: true}}
-    - {type: heart, params: {flat: true}}
-    - {type: seal, params: {flat: true}}
-    - {type: database, params: {flat: true}}
-    - {type: chevron, params: {flat: true}}
-    - {type: cloud, params: {w: 120, h: 70, flat: true}}
-    - {type: bulb, params: {size: 50, flat: true}}
-    - {type: globe, params: {size: 70, flat: true}}
-    - {type: scroll, params: {w: 90, h: 110, flat: true}}
+    - {type: pictureicon:pictureicon, params: {size: 60, flat: true}}
+    - {type: heart:heart, params: {flat: true}}
+    - {type: seal:seal, params: {flat: true}}
+    - {type: database:database, params: {flat: true}}
+    - {type: chevron:chevron, params: {flat: true}}
+    - {type: cloud:cloud, params: {w: 120, h: 70, flat: true}}
+    - {type: bulb:bulb, params: {size: 50, flat: true}}
+    - {type: globe:globe, params: {size: 70, flat: true}}
+    - {type: scroll:scroll, params: {w: 90, h: 110, flat: true}}
 types:
   tag: {type: text, text: {size: 11, color: dimgray}}
 elements:
@@ -5733,15 +6203,15 @@ elements:
 
 The command `hack/lib2go` generates such a Go package also for other
 descriptions (`go run ./hack/lib2go -src dir -out pkg/shapes -package
-example.com/x/pkg/shapes [-ref dir/]`). Only the library [lib](lib) is
-included without prefix: the functions of other packages include their
-descriptions as named includes (`Document.IncludePackage`), the prefix
+example.com/x/pkg/shapes [-ref dir/]`). The standard library is included
+with its default labels (`cloud:cloud`): the functions of other packages
+include their descriptions with labels (`Document.IncludePackage`), the prefix
 belongs to the full import path of the package (its last element,
 numbered if another package uses it: `shapes`, `shapes2`, or set with
 `d.Qualifier("example.com/x/pkg/shapes", "xs")`). So Go packages are
 distinguished by their import paths (aliases of imports do not matter),
 and the written description names the prefixes
-(`include: [{name: shapes, ref: ...}]`, `type: shapes:tag`).
+(`include: [shapes: ...]`, `type: shapes:tag`).
 
 <a id="styles"></a>
 ### Styles
@@ -6028,7 +6498,7 @@ class, also those of instances.
 # parts with classes (the ribbon of a seal: ~ribbon).
 background: white
 gap: 30
-include: [seal]
+include: [std/seal]
 classes:
   warn: {stroke: {width: 3, color: crimson}}
   done: {fill: honeydew, stroke: {color: seagreen}}
@@ -6058,8 +6528,8 @@ elements:
       - {name: w, type: box, size: [100, 34], text: "warn here", class: warn}
       - {type: steps, at: w + (130;-46)}
   # the parts of library components have classes
-  - {type: seal, at: scoped + (260;0), params: {r: 24}, caption: {value: seal, gap: 50}}
-  - {type: seal, at: scoped + (340;0), params: {r: 24}, restyle: {"~ribbon": {fill: navy}, "~ring": {stroke: {color: gold}}},
+  - {type: seal:seal, at: scoped + (260;0), params: {r: 24}, caption: {value: seal, gap: 50}}
+  - {type: seal:seal, at: scoped + (340;0), params: {r: 24}, restyle: {"~ribbon": {fill: navy}, "~ring": {stroke: {color: gold}}},
      caption: {value: "~ribbon, ~ring", gap: 50}}
 ```
 
@@ -6241,6 +6711,19 @@ elements:
   (number, text, boolean, list or structure). Otherwise the results are
   inserted as text: `"b${i}.e"`, `"${n} disks"`.
 - `$${` gives a literal `${`.
+- In [point expressions](#points) a `${...}` is part of their syntax,
+  with one of two roles:
+  - next to a name (a name character, `.`, `@`, `:` or `%`) it is a
+    **part of the name**: names and anchors are composed of variables,
+    `"b${i}.e"`, `"x.joint${side}"`, `"a.@${angle}"`. Its value must be a name,
+    a number or a path of them (`rot.n`), else it is an error;
+  - otherwise it is an **operand**: its value is inserted as a whole, like
+    in parentheses: `"(2 * ${d}; 0)"` with `d` = `1 + 1` is `(4;0)`.
+
+  A `${...}` cannot contain parts of other constructs (an opening
+  parenthesis without the closing one). Variables give values by their
+  names in expressions (`${2 * d}`, in PIC `2 * d`), a `${...}` next to a
+  name composes the name.
 - Expressions are evaluated before the layout: they know variables,
   parameters and functions, but no element positions. Positions are computed
   by [point expressions](#points), which can contain `${...}` parts:
@@ -7850,6 +8333,7 @@ text:
   offset: [0, 5]
   rotate: 10                      # additional rotation
   upright: true                   # do not rotate with the element
+  resizable: false                # do not scale with enclosing groups and instances
   side: below                     # lines: above (default), below, center
   along: true                     # lines: rotate in line direction
   gap: 4                          # lines: distance from the line (default 2), shapes: from the position; 50%: of the font size
@@ -7910,7 +8394,7 @@ labels:
   - {element: {style: note, text: draft}, position: n, anchor: s}
 ```
 
-The `label` of the [cloud](lib/cloud/README.md) of the library is a text
+The `label` of the [cloud](lib/std/cloud/README.md) of the library is a text
 or an element; the built-in function `type` lets components distinguish
 such values (`${type(label) == 'mapping' ? label : null}`). An element given
 as value of a parameter of the type `element` or `any` without a `name`
@@ -7925,7 +8409,7 @@ instance `c`, also if the component draws it inside its elements (with a
 # Elements as labels: placed like texts at shapes, rotated elements and lines
 background: white
 gap: 60
-include: [cloud]
+include: [std/cloud]
 
 types:
   note: {type: text, fill: lightyellow, stroke: "1 goldenrod", corners: {size: 4, style: round}, text: {size: 10, bold: true}}
@@ -7947,7 +8431,7 @@ elements:
     labels:
       - {element: {type: star, size: 18, fill: gold}, position: ne}
       - {element: {type: note, text: upright}, position: s, anchor: n, upright: true}
-  - {name: c, type: cloud, params: {label: {type: star, size: 26, fill: gold}, w: 110, h: 65}}
+  - {name: c, type: cloud:cloud, params: {label: {type: star, size: 26, fill: gold}, w: 110, h: 65}}
   - type: arrow
     from: a.s - (0;40)
     to: c.s - (0;60)
@@ -8212,7 +8696,10 @@ The size of texts is computed from the metrics of the font given by `font`
    `serif`, `monospace` and the metric compatible fonts Arial,
    Times New Roman, Courier New, Liberation Sans/Serif/Mono, Nimbus,
    Arimo/Tinos/Cousine. Other monospaced fonts use Courier metrics, unknown
-   fonts Helvetica metrics.
+   fonts Helvetica metrics. Beyond ASCII the widths are those of the metric
+   compatible Liberation fonts (SIL Open Font License): accented letters,
+   Greek, Cyrillic, arrows, mathematical and currency symbols, box drawing
+   characters (characters without a width there count like an `o`).
 2. **Font files** (TrueType/OpenType, also collections): exact advance widths
    including kerning.
 
@@ -8377,8 +8864,8 @@ svg, err := d.Render()
 
 Package [pkg/library](pkg/library/library.go) offers the components of the
 library as Go functions: per component a function adding an
-instance (and including the library entry by name: rendering needs the
-library, see `PICTURE_LIB` or `spec.LibraryDirs`), a constructor for instances in
+instance (and including the library by name: rendering needs the
+standard library, see `PICTURE_STDLIB` or `spec.LibraryDirs`), a constructor for instances in
 groups and components, and a setter per parameter. They are generated from
 [lib](lib) by [hack/lib2go](hack/lib2go/main.go) (`go generate`).
 
@@ -8430,7 +8917,7 @@ and every component gets its instance type, its functions and a setter
 per parameter (documented by the description of the parameter):
 
 ```
-picture -o shapes/heart.go lib/heart/heart.yaml   # shapes.Heart(d).Label("Go")
+picture -o shapes/heart.go lib/std/heart/heart.yaml   # shapes.Heart(d).Label("Go")
 ```
 
 Instances of library components are written as generic instances (with
@@ -8452,6 +8939,99 @@ description). The test
 ([internal/descriptions](internal/descriptions/descriptions_test.go)) takes the
 descriptions from the directories; the Go programs register themselves under
 the name of their file (`table.yaml`: `Table`).
+
+<a id="versions"></a>
+## Versions
+
+There are two kinds of versions: the *format version* of a description
+says how picture understands the language, the *version of a library*
+says what its components do. Both are written with a leading `v`
+(`v1.2`, `v1.2.3`), so YAML always reads them as texts (`v1.10` stays
+different from `v1.1`).
+
+<a id="format-version"></a>
+### Format version
+
+The field `formatVersion` of a description (YAML, JSON and PIC alike,
+see [Document](#document)) gives the format version in two levels:
+`vMAJOR.MINOR` (currently `v1.0`). A newer major version than the
+program reads is an error, also in included descriptions.
+
+> **Planned.** The following rules apply from the first official release
+> of picture: until then there is only `v1`.
+
+| change | version | meaning |
+|--------|---------|---------|
+| additional features (new fields, element types, values, functions, anchors, units) | minor: `v1.2` → `v1.3` | a description of `v1.2` is read by programs reading `v1.3`; one of `v1.3` is not necessarily read by those reading `v1.2` |
+| incompatible changes: something removed, renamed, or **a changed meaning** of something existing, even without new syntax (for example the computation with `%`) | major: `v1.3` → `v2.0` | a description of `v1` cannot be read as `v2` directly: picture converts it |
+
+- **Older majors:** picture keeps converters between consecutive major
+  versions (`v1` → `v2` → `v3`), applied one after the other, so
+  descriptions of all older formats stay readable. Older programs cannot
+  read newer majors.
+- **Newer minors:** a description of a newer minor version than the
+  program knows is read as far as possible; the first feature the
+  program does not know is an error naming the version it needs
+  (`bend: needs format v1.3, this program reads up to v1.2`).
+- **No version:** a description without `version` is read as `v1.0`.
+- **Includes:** every included description has its own format version
+  and is converted on its own; a picture may mix them.
+- **Writing:** conversions (`-format yaml`, `-format pic`, the Go
+  backend) and the editors write the current format version.
+- **Documentation:** the documentation and the help give the version a
+  feature exists since (`since v1.3`).
+
+<a id="versions-of-libraries"></a>
+### Versions of libraries
+
+A library has its own version (`version` beside its `name`, see
+[Libraries and search roots](#libraries-and-search-roots)), independent
+of the format version:
+a component may get a parameter or change a default (and so change the
+pictures) without any change of the language. It follows the rules of
+semantic versioning in three levels, `vMAJOR.MINOR.PATCH`: major for
+incompatible changes (a parameter removed or changed in meaning, other
+pictures with the same parameters), minor for additions (new
+parameters, anchors, classes), patch for fixes.
+
+picture does not interpret these versions (it neither converts nor
+checks libraries), it only uses them to choose one: an include may give
+the accepted versions as a range, picture takes the newest available
+version in it over all search roots. As every include has its own label,
+several versions of a library can be used side by side.
+
+```yaml
+include:
+  - {name: clip, ref: std/paperclip, version: "^v1.2"}   # v1.2.0 up to below v2.0.0
+  - std/cloud@~v1.4.1                                     # v1.4.1 up to below v1.5.0
+  - old: std/note@v1.0.3                                  # exactly this version, as old:note
+  - std/note                                              # the newest version, as note:note
+  - std/database                                          # the newest version
+```
+
+The ranges are those of [Masterminds/semver](https://github.com/Masterminds/semver#checking-version-constraints)
+(the library used for them):
+
+| range | accepted versions |
+|-------|-------------------|
+| `^v1.2` | `v1.2.0` up to below `v2.0.0` |
+| `~v1.4.1` | `v1.4.1` up to below `v1.5.0` |
+| `v1.2.x`, `v1.x` | any patch, any minor |
+| `>= v1.2, < v1.5` | both conditions (`,` is *and*) |
+| `^v1.2 \|\| ^v2.1` | one of them (*or*) |
+| `v1.2 - v1.4.5` | from `v1.2.0` to `v1.4.5` |
+| `v1.0.3` | exactly this version |
+
+Without a range the newest available version is used, so a picture may
+change when a new version of a library appears; a picture that must stay
+the same gives an exact version. All libraries of the standard library
+have the version `v1.0.0` for now.
+
+> **Planned.** The standard library is versioned in the repository of
+> picture: older versions of its libraries are available from its
+> history. Includes will also accept repositories (`git://`, like Go
+> modules) as search roots: the versions are the tags (`v1.2.0`, or tags
+> of a library `lib/std/cloud/v1.2.0`).
 
 <a id="error-messages"></a>
 ## Error messages
@@ -8547,16 +9127,16 @@ picture is licensed under the [Apache License 2.0](LICENSE).
 
 Third party content: the flags of
 [flag-icons](https://github.com/lipis/flag-icons) (version 7.10.0, by
-Panayiotis Lipiridis, MIT license, see [lib/flags/svg/LICENSE](lib/flags/svg/LICENSE)):
-the SVG files in [lib/flags/svg](lib/flags/svg), drawn by the component
-`icon` of [flags](lib/flags/README.md).
+Panayiotis Lipiridis, MIT license, see [lib/std/flags/svg/LICENSE](lib/std/flags/svg/LICENSE)):
+the SVG files in [lib/std/flags/svg](lib/std/flags/svg), drawn by the component
+`icon` of [flags](lib/std/flags/README.md).
 
 <a id="libraries"></a>
 ## Libraries
 
 The components of the standard library (see [Include and library](#include-and-library)
 for including them and the overview table there). Each is included by
-its name, for example `include: [cloud]`; the pictures show the variants
+its name, for example `include: [std/cloud]`; the pictures show the variants
 of their parameters and their anchors.
 
 <a id="library-cloud"></a>
@@ -8574,24 +9154,11 @@ large in the middle and medium right, with a straight bottom edge) or
 with small creases between them; `creases: false` omits the creases).
 
 ```yaml
-include: [cloud]
+include: [std/cloud]
 elements:
-  - {name: c, type: cloud, params: {label: Internet}}
+  - {name: c, type: cloud:cloud, params: {label: Internet}}
   - {type: arrow, from: (0;0), to: c.*}     # ends at the outline of the cloud
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `140`, `80` | width and height |
-| `left` | number | `0.6` | height of the left side (relative; `flat`: size of the left lobe) |
-| `top` | number | `1` | height of the middle (relative) |
-| `right` | number | `0.85` | height of the right side (relative; `flat`: size of the right lobe) |
-| `peak` | number | `0.4` | position of the middle as fraction of the width from the left (`0.4` or `40%`; not for `round`) |
-| `shape` | string | `puffs` | the variant: `puffs`, `round`, `flat` or `classic` |
-| `creases` | bool | `true` | `classic`: draw the creases between the lobes |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
 
 The outline of the instances is the outline of the cloud: clip mode and the
 compass anchors (`c.n`, `c.@30`, …) refer to it. The anchors `lobe1`,
@@ -8601,13 +9168,37 @@ for example to attach lines or labels to a puff.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~cloud": {...}}`): `cloud` (the outline), `crease` (the creases of the classic cloud).
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `cloud:cloud` | a cloud with a text |
+
+**`cloud:cloud`**: a cloud with a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label of the cloud: a text or an element |
+| `w` | length | `140` | width |
+| `h` | length | `80` | height |
+| `left` | number | `0.6` | height of the left side (relative; `flat`: size of the left lobe) |
+| `top` | number | `1` | height of the middle (relative) |
+| `right` | number | `0.85` | height of the right side (relative; `flat`: size of the right lobe) |
+| `peak` | number | `0.4` | position of the middle as fraction of the width from the left (`0.4` or `40%`; not for `round`) |
+| `shape` | string | `puffs` | the variant: puffs (puffs of different size, flat bottom), round (pictogram of three lobes with a rounded bottom), flat (pictogram with a straight bottom edge) or classic (lobes all around with creases) |
+| `creases` | bool | `true` | classic: draw the small creases between the lobes |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/cloud.png" alt="cloud"></p>
 
 ```yaml
 # The cloud of the library: include and clipped arrows; a white cloud with
 # a soft edge (crop: {shape: outline, fade: ...}) in front of a blue sky
 background: white
-include: [cloud]
+include: [std/cloud]
 
 styles:
   # the look of the backup cloud: gradient, stroke and the format of the label
@@ -8617,22 +9208,22 @@ styles:
     text: {color: saddlebrown, bold: true}
 
 elements:
-  - {name: net, type: cloud, params: {label: Internet, look: {text: {italic: true}}}}
+  - {name: net, type: cloud:cloud, params: {label: Internet, look: {text: {italic: true}}}}
   - {name: pc, type: rect, at: net + (-220;-70), size: [80, 40], text: Client, fill: lightyellow}
   - {name: srv, type: rect, at: net + (220;-70), size: [80, 40], text: Server, fill: honeydew}
-  - {name: sat, type: cloud, at: net + (0;140), params: {label: Backup, w: 110, h: 60, left: 1, top: 0.8, right: 0.5, peak: 25%, look: backup}}
+  - {name: sat, type: cloud:cloud, at: net + (0;140), params: {label: Backup, w: 110, h: 60, left: 1, top: 0.8, right: 0.5, peak: 25%, look: backup}}
   - {type: arrow, from: pc.*, to: net.*, stroke: "1.5 dimgray"}
   - {type: arrow, from: net.*, to: srv.*, stroke: "1.5 dimgray"}
   - {type: arrow, from: net.*, to: sat.*, arrow: both, stroke: "1.5 darkorange"}
   # the shape variants
-  - {name: v1, type: cloud, at: sat + (-220;-20), params: {label: round, shape: round, w: 120, h: 70,
+  - {name: v1, type: cloud:cloud, at: sat + (-220;-20), params: {label: round, shape: round, w: 120, h: 70,
      look: {fill: "#111111", stroke: none, text: {color: white, bold: true}}}}
-  - {type: cloud, at: net + (-280;-190), params: {label: classic, shape: classic, w: 150, h: 90}}
-  - {type: cloud, at: sat + (220;-20), params: {label: flat, shape: flat, w: 120, h: 70, left: 0.8, right: 0.7, peak: 55%,
+  - {type: cloud:cloud, at: net + (-280;-190), params: {label: classic, shape: classic, w: 150, h: 90}}
+  - {type: cloud:cloud, at: sat + (220;-20), params: {label: flat, shape: flat, w: 120, h: 70, left: 0.8, right: 0.7, peak: 55%,
      look: {fill: lightsteelblue, stroke: none}}}
   # a white cloud fading out at its outer part, in front of a blue sky
   - {name: sky, type: box, at: net + (0;-190), size: [300, 160], stroke: none, fill: {gradient: {angle: 90, stops: [steelblue, lightskyblue]}}}
-  - {type: cloud, at: sky.c, params: {label: "", w: 220, h: 110, look: {fill: white, stroke: none}}, crop: {shape: outline, fade: 18}}
+  - {type: cloud:cloud, at: sky.c, params: {label: "", w: 220, h: 110, look: {fill: white, stroke: none}}, crop: {shape: outline, fade: 18}}
 ```
 
 The classic cloud with a fill, with shadow and glow of the look (the
@@ -8646,16 +9237,16 @@ below projected onto a cylinder:
 # and a glow given by look (the creases keep no shadow and glow of their
 # own), and shadow and glow of the whole instance; below projected onto a
 # cylinder
-include: [cloud]
+include: [std/cloud]
 background: white
 gap: 30
 elements:
-  - {name: a, type: cloud, params: {shape: classic, label: fill, look: {fill: gold, stroke: "1.5 darkgoldenrod"}}}
-  - {type: cloud, params: {shape: classic, label: "look: shadow", look: {shadow: true}}}
-  - {type: cloud, params: {shape: classic, label: "look: glow", look: {glow: {color: deepskyblue, radius: 8}}}}
-  - {name: d, type: cloud, params: {shape: classic, label: "instance: shadow, glow"}, shadow: true, glow: gold}
+  - {name: a, type: cloud:cloud, params: {shape: classic, label: fill, look: {fill: gold, stroke: "1.5 darkgoldenrod"}}}
+  - {type: cloud:cloud, params: {shape: classic, label: "look: shadow", look: {shadow: true}}}
+  - {type: cloud:cloud, params: {shape: classic, label: "look: glow", look: {glow: {color: deepskyblue, radius: 8}}}}
+  - {name: d, type: cloud:cloud, params: {shape: classic, label: "instance: shadow, glow"}, shadow: true, glow: gold}
   # projected onto a cylinder
-  - {type: cloud, params: {shape: classic, label: cylinder, look: {glow: {color: deepskyblue, radius: 8}}}, project: {shape: cylinder, tilt: 25}, at: "a + (d - a) * 0.5 + (0;-130)"}
+  - {type: cloud:cloud, params: {shape: classic, label: cylinder, look: {glow: {color: deepskyblue, radius: 8}}}, project: {shape: cylinder, tilt: 25}, at: "a + (d - a) * 0.5 + (0;-130)"}
 ```
 
 The anchors of the shapes: the compass anchors on the outline (red) and
@@ -8668,7 +9259,7 @@ with the top one (blue: 5 for `puffs`, 7 for `round`, 3 for `flat`, 11 for `clas
 # Library component cloud: the anchors of the cloud shapes (red: the compass
 # anchors on the outline, labeled inside, and c, blue: lobe1, lobe2, ... the outermost points
 # of the lobes, clockwise starting with the top one)
-include: [cloud]
+include: [std/cloud]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -8678,7 +9269,7 @@ types:
   lmark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   ltag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: a, type: cloud, params: {shape: puffs, w: 190, h: 110}, caption: {value: puffs, gap: 22}}
+  - {name: a, type: cloud:cloud, params: {shape: puffs, w: 190, h: 110}, caption: {value: puffs, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "a.${k}"}
@@ -8689,7 +9280,7 @@ elements:
     elements:
       - {type: lmark, at: "a.lobe${i}"}
       - {type: ltag, text: "lobe${i}", at: "a.lobe${i} + (a.lobe${i} - a.c) * 0.25"}
-  - {name: b, type: cloud, at: a + (300;0), params: {shape: round, w: 190, h: 110}, caption: {value: round, gap: 22}}
+  - {name: b, type: cloud:cloud, at: a + (300;0), params: {shape: round, w: 190, h: 110}, caption: {value: round, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "b.${k}"}
@@ -8700,7 +9291,7 @@ elements:
     elements:
       - {type: lmark, at: "b.lobe${i}"}
       - {type: ltag, text: "lobe${i}", at: "b.lobe${i} + (b.lobe${i} - b.c) * 0.25"}
-  - {name: c, type: cloud, at: a + (0;-200), params: {shape: flat, w: 190, h: 110}, caption: {value: flat, gap: 22}}
+  - {name: c, type: cloud:cloud, at: a + (0;-200), params: {shape: flat, w: 190, h: 110}, caption: {value: flat, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "c.${k}"}
@@ -8711,7 +9302,7 @@ elements:
     elements:
       - {type: lmark, at: "c.lobe${i}"}
       - {type: ltag, text: "lobe${i}", at: "c.lobe${i} + (c.lobe${i} - c.c) * 0.25"}
-  - {name: d, type: cloud, at: b + (0;-200), params: {shape: classic, w: 190, h: 110}, caption: {value: classic, gap: 22}}
+  - {name: d, type: cloud:cloud, at: b + (0;-200), params: {shape: classic, w: 190, h: 110}, caption: {value: classic, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "d.${k}"}
@@ -8730,22 +9321,33 @@ elements:
 Component `database`: a cylinder with a text, the usual symbol of a database.
 
 ```yaml
-include: [database]
+include: [std/database]
 elements:
-  - {name: db, type: database, params: {label: Orders}}
+  - {name: db, type: database:database, params: {label: Orders}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `80`, `90` | width and height |
-| `rim` | number | `0.12` | height of the elliptic rim as fraction of the height |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
 
 The outline of the instances is the outline of the cylinder.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~body": {...}}`): `body` (the cylinder), `top` (its top).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `database:database` | a database cylinder with a text |
+
+**`database:database`**: a database cylinder with a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `80` | width |
+| `h` | length | `90` | height |
+| `rim` | number | `0.12` | height of the elliptic rim as fraction of the height |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/database.png" alt="database"></p>
 
@@ -8753,14 +9355,14 @@ restyle (`restyle: {"~body": {...}}`): `body` (the cylinder), `top` (its top).
 # Library component database: cylinders with labels, sizes and looks
 background: white
 gap: 30
-include: [database]
+include: [std/database]
 styles:
   warm: {fill: {gradient: {angle: 0, stops: [burlywood, oldlace, burlywood]}}, stroke: "1.5 sienna"}
 elements:
-  - {type: database, params: {label: Orders}}
-  - {type: database, params: {label: Cache, w: 60, h: 70, rim: 0.25}}
-  - {type: database, params: {label: Archive, w: 110, h: 60, look: warm}}
-  - {type: database, params: {label: {type: star, size: 22, fill: gold}}}
+  - {type: database:database, params: {label: Orders}}
+  - {type: database:database, params: {label: Cache, w: 60, h: 70, rim: 0.25}}
+  - {type: database:database, params: {label: Archive, w: 110, h: 60, look: warm}}
+  - {type: database:database, params: {label: {type: star, size: 22, fill: gold}}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -8771,7 +9373,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component database: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [database]
+include: [std/database]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -8781,7 +9383,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: database}
+  - {name: x, type: database:database}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -8797,22 +9399,33 @@ Component `document`: a sheet with a wavy bottom edge (the document
 symbol of flow charts) and a text, optionally with further sheets behind it.
 
 ```yaml
-include: [document]
+include: [std/document]
 elements:
-  - {type: document, params: {label: Copies, stack: 2}}
+  - {type: document:document, params: {label: Copies, stack: 2}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `100`, `70` | width and height |
-| `wave` | number | `0.12` | height of the wave as fraction of the height |
-| `stack` | number | `0` | number of sheets drawn behind the document |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
 
 The outline of the instances is the outline of the front sheet.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheets), `back` (the sheets behind the front one).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `document:document` | a document with a wavy bottom edge and a text |
+
+**`document:document`**: a document with a wavy bottom edge and a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `100` | width |
+| `h` | length | `70` | height |
+| `wave` | number | `0.12` | height of the wave as fraction of the height |
+| `stack` | number | `0` | number of sheets drawn behind the document |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/document.png" alt="document"></p>
 
@@ -8820,11 +9433,11 @@ restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheets), `back` (the sheets
 # Library component document: sheets with a wavy bottom, also stacked
 background: white
 gap: 30
-include: [document]
+include: [std/document]
 elements:
-  - {type: document, params: {label: Report}}
-  - {type: document, params: {label: Copies, stack: 2}}
-  - {type: document, params: {label: "Spec\nv2", w: 70, h: 90, wave: 0.2, look: {fill: honeydew, stroke: "1.5 seagreen"}}}
+  - {type: document:document, params: {label: Report}}
+  - {type: document:document, params: {label: Copies, stack: 2}}
+  - {type: document:document, params: {label: "Spec\nv2", w: 70, h: 90, wave: 0.2, look: {fill: honeydew, stroke: "1.5 seagreen"}}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -8835,7 +9448,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component document: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [document]
+include: [std/document]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -8845,7 +9458,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: document, params: {stack: 2}}
+  - {name: x, type: document:document, params: {stack: 2}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -8860,22 +9473,33 @@ elements:
 Component `note`: a note with a folded corner and a text.
 
 ```yaml
-include: [note]
+include: [std/note]
 elements:
-  - {type: note, params: {label: remember the milk}}
+  - {type: note:note, params: {label: remember the milk}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `100`, `60` | width and height |
-| `fold` | length | `14` | size of the folded corner |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
 
 The folded corner is drawn with the look of the note, darkened. The outline
 of the instances is the outline of the note.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheet), `fold` (the folded corner).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `note:note` | a note with a folded corner and a text |
+
+**`note:note`**: a note with a folded corner and a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `100` | width |
+| `h` | length | `60` | height |
+| `fold` | length | `14` | size of the folded corner |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/note.png" alt="note"></p>
 
@@ -8883,11 +9507,11 @@ restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheet), `fold` (the folded 
 # Library component note: notes with a folded corner
 background: white
 gap: 30
-include: [note]
+include: [std/note]
 elements:
-  - {name: n, type: note, params: {label: remember the milk}}
-  - {type: note, params: {label: "**todo:** tests", w: 80, h: 50, fold: 10, look: {fill: mistyrose, stroke: "1.2 indianred", text: {markup: true}}}}
-  - {type: note, params: {label: large fold, fold: 24, look: {fill: lavender, stroke: "1.2 slateblue"}}}
+  - {name: n, type: note:note, params: {label: remember the milk}}
+  - {type: note:note, params: {label: "**todo:** tests", w: 80, h: 50, fold: 10, look: {fill: mistyrose, stroke: "1.2 indianred", text: {markup: true}}}}
+  - {type: note:note, params: {label: large fold, fold: 24, look: {fill: lavender, stroke: "1.2 slateblue"}}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -8898,7 +9522,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component note: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [note]
+include: [std/note]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -8908,7 +9532,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: note}
+  - {name: x, type: note:note}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -8930,7 +9554,7 @@ out in the direction `dir`. All other anchors are those of the bubble,
 without the tail: the compass anchors on its outline, `c` its center.
 
 With `from` and `to` the bubble is placed with its center on `from` and
-the tip on `to` (`{type: callout, from: a + (-110;100), to: a.n}`), see
+the tip on `to` (`{type: callout:callout, from: a + (-110;100), to: a.n}`), see
 [components between two points]({{components-between}}).
 
 `shape` selects the bubble: `rect` (a rounded rectangle, the default),
@@ -8944,32 +9568,45 @@ anchors of such an own component (`anchorsOf`). `thought: true` gives the tail o
 bubbles: three circles getting smaller towards the tip.
 
 ```yaml
-include: [callout, actor]
+include: [std/callout, std/actor]
 elements:
-  - {name: a, type: actor, params: {label: Alice}}
-  - {type: callout, params: {label: Hello!}, at: a.ne, anchor: tip}
-  - {type: callout, params: {label: up right, dir: 35}, at: a.e, anchor: tip}
+  - {name: a, type: actor:actor, params: {label: Alice}}
+  - {type: callout:callout, params: {label: Hello!}, at: a.ne, anchor: tip}
+  - {type: callout:callout, params: {label: up right, dir: 35}, at: a.e, anchor: tip}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `110`, `50` | width and height of the bubble (without the tail) |
-| `tail` | number | `0.3` | without `dir`: position of the tail as fraction of the width from the left (0.15 … 0.85) |
-| `length` | length | `18` | length of the tail |
-| `lean` | length | `-10` | without `dir`: horizontal offset of the tip of the tail (negative: to the left) |
-| `dir` | any | `""` | direction from the tip to the bubble in degrees (`0`: right, `90`: up); empty: tail at the bottom |
-| `base` | length | `8` | half width of the tail at the bubble |
-| `radius` | length | `10` | corner radius |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
-| `shape` | string | `rect` | the bubble: `rect`, `oval` or `cloud` |
-| `body` | any | `""` | an own element as bubble (instead of `shape`): its outline joined with the tail, drawn with the look |
-| `thought` | bool | `false` | the tail of a thought bubble: three circles |
 
 The outline of the instances is the outline of the bubble (without the
 tail): lines with `x.*` end at the bubble.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~bubble": {...}}`): `bubble` (the bubble with its pointer).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `callout:callout` | a speech bubble with a text |
+
+**`callout:callout`**: a speech bubble with a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `110` | width and height of the bubble (without the tail) |
+| `h` | length | `50` | width and height of the bubble (without the tail) |
+| `tail` | number | `0.3` | without `dir`: position of the tail as fraction of the width from the left (0.15 … 0.85) |
+| `length` | length | `18` | length of the tail |
+| `lean` | length | `-10` | without `dir`: horizontal offset of the tip of the tail (negative: to the left) |
+| `dir` | any | `""` | direction from the tip to the bubble in degrees (0: right, 90: up); empty: tail at the bottom |
+| `base` | length | `8` | half width of the tail at the bubble |
+| `radius` | length | `10` | corner radius |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+| `shape` | string | `rect` | the bubble: rect (rounded rectangle), oval or cloud |
+| `body` | any | `""` | an own element as bubble (instead of shape): its outline joined with the tail, drawn with the look |
+| `thought` | bool | `false` | the tail of a thought bubble: three circles |
+
+Own anchors: `tip`.
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/callout.png" alt="callout"></p>
 
@@ -8980,26 +9617,26 @@ restyle (`restyle: {"~bubble": {...}}`): `bubble` (the bubble with its pointer).
 # bubble is centered on from, the tip lies on to
 background: white
 gap: 40
-include: [callout, actor]
+include: [std/callout, std/actor]
 elements:
-  - {name: a, type: actor, params: {label: Alice}}
-  - {type: callout, params: {label: "Hello Bob!"}, at: a.ne + (2;2), anchor: tip}
-  - {name: b, type: actor, params: {label: Bob}, at: a + (260;0)}
-  - {type: callout, params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12}, at: b.nw + (-2;2), anchor: tip}
+  - {name: a, type: actor:actor, params: {label: Alice}}
+  - {type: callout:callout, params: {label: "Hello Bob!"}, at: a.ne + (2;2), anchor: tip}
+  - {name: b, type: actor:actor, params: {label: Bob}, at: a + (260;0)}
+  - {type: callout:callout, params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12}, at: b.nw + (-2;2), anchor: tip}
   # the tip at a point, the bubble pulled out in a direction
   - {name: x, type: circle, radius: 28, fill: lightyellow, text: x, at: a + (130;-150)}
-  - {type: callout, params: {label: "up right", dir: 35}, at: x.ne, anchor: tip}
-  - {type: callout, params: {label: "left", dir: 180, length: 30, w: 80}, at: x.w, anchor: tip}
-  - {type: callout, params: {label: "below", dir: -95, w: 80, h: 36}, at: x.s, anchor: tip}
-  - {type: callout, params: {label: "right", dir: -20, length: 26, w: 80}, at: x.e, anchor: tip}
+  - {type: callout:callout, params: {label: "up right", dir: 35}, at: x.ne, anchor: tip}
+  - {type: callout:callout, params: {label: "left", dir: 180, length: 30, w: 80}, at: x.w, anchor: tip}
+  - {type: callout:callout, params: {label: "below", dir: -95, w: 80, h: 36}, at: x.s, anchor: tip}
+  - {type: callout:callout, params: {label: "right", dir: -20, length: 26, w: 80}, at: x.e, anchor: tip}
   # other bubbles
-  - {name: s1, type: callout, params: {label: oval, shape: oval}, at: x + (0;-150)}
-  - {type: callout, params: {label: cloud, shape: cloud, w: 120, h: 70}, at: s1 + (-150;0)}
-  - {type: callout, params: {label: star, body: {type: star, size: 46, fill: white}, dir: 20, length: 24}, at: s1 + (150;0)}
+  - {name: s1, type: callout:callout, params: {label: oval, shape: oval}, at: x + (0;-150)}
+  - {type: callout:callout, params: {label: cloud, shape: cloud, w: 120, h: 70}, at: s1 + (-150;0)}
+  - {type: callout:callout, params: {label: star, body: {type: star, size: 46, fill: white}, dir: 20, length: 24}, at: s1 + (150;0)}
   # placed with from (the center of the bubble) and to (the tip)
   - {name: y, type: circle, radius: 22, fill: lavender, text: y, at: s1 + (0;-130)}
-  - {type: callout, params: {label: "from, to", w: 80, h: 36}, from: y + (-130;20), to: y.*}
-  - {type: callout, params: {label: "thinking", shape: cloud, w: 100, h: 60, thought: true}, from: y + (140;10), to: y.*}
+  - {type: callout:callout, params: {label: "from, to", w: 80, h: 36}, from: y + (-130;20), to: y.*}
+  - {type: callout:callout, params: {label: "thinking", shape: cloud, w: 100, h: 60, thought: true}, from: y + (140;10), to: y.*}
 ```
 
 The anchors of a bubble and of an actor: the anchors of a callout are
@@ -9015,7 +9652,7 @@ it as body (right): it offers the same anchors, besides `tip`.
 # anchors of a callout are those of its bubble (red: compass anchors and c)
 # and tip, the point of the tail. With an own component as bubble (body)
 # the instance also offers its named anchors (green).
-include: [callout, actor]
+include: [std/callout, std/actor]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9031,14 +9668,14 @@ types:
   mark: {type: circle, radius: 3, fill: crimson, stroke: none}
   tag: {type: text, text: {size: 8, color: crimson}}
 elements:
-  - {name: a, type: actor, params: {label: Alice}, caption: {value: actor, gap: 18}}
+  - {name: a, type: actor:actor, params: {label: Alice}, caption: {value: actor, gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "a.${k}"}
       - {type: tag, text: "${k}", at: "a.${k} + polar(11, ${90 - i * 45})"}
   - {type: mark, at: a.c}
   - {type: tag, text: c, at: a.c + (9;0)}
-  - {name: b, type: callout, params: {label: "Hello Bob!"}, at: a + (200;0), caption: {value: callout, gap: 18}}
+  - {name: b, type: callout:callout, params: {label: "Hello Bob!"}, at: a + (200;0), caption: {value: callout, gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "b.${k}"}
@@ -9047,7 +9684,7 @@ elements:
   - {type: tag, text: c, at: b.c + (0;-9)}
   - {type: mark, at: b.tip}
   - {type: tag, text: tip, at: b.tip + (12;0)}
-  - {name: d, type: callout, params: {label: "dir: 35", dir: 35}, at: b + (200;0), caption: {value: "callout, dir: 35", gap: 18}}
+  - {name: d, type: callout:callout, params: {label: "dir: 35", dir: 35}, at: b + (200;0), caption: {value: "callout, dir: 35", gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "d.${k}"}
@@ -9068,7 +9705,7 @@ elements:
   - {type: tag, text: {value: hook, size: 8, color: seagreen}, at: o.hook + (0;-10)}
   - {type: mark, at: o.foot, fill: seagreen}
   - {type: tag, text: {value: foot, size: 8, color: seagreen}, at: o.foot + (16;0)}
-  - {name: e, type: callout, params: {label: "", body: {type: sign}, look: {fill: honeydew, stroke: "1.5 seagreen"}, dir: 35}, at: o + (240;10), caption: {value: "callout, body: sign", gap: 18}}
+  - {name: e, type: callout:callout, params: {label: "", body: {type: sign}, look: {fill: honeydew, stroke: "1.5 seagreen"}, dir: 35}, at: o + (240;10), caption: {value: "callout, body: sign", gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "e.${k}"}
@@ -9094,7 +9731,7 @@ star and the text are drawn above it.
 # component itself, right as speech bubble: its outline (the plate) is
 # joined with the tail to one shape drawn with the look; the other
 # elements of the component (star, text) are drawn above it.
-include: [callout, actor]
+include: [std/callout, std/actor]
 background: white
 components:
   # a badge: a shield with a star and a text
@@ -9113,15 +9750,15 @@ components:
       - {type: text, text: {value: "${text}", size: 15, bold: true, color: white}, at: plate.c + (0;-14)}
 elements:
   - {name: b, type: badge, caption: the component}
-  - {name: a, type: actor, params: {label: Alice}, at: b + (230;-40)}
-  - type: callout
+  - {name: a, type: actor:actor, params: {label: Alice}, at: b + (230;-40)}
+  - type: callout:callout
     from: a + (-50;130)
     to: a.n + (-8;6)
     params:
       body: {type: badge, params: {text: TOP}}
       look: {fill: navy, stroke: "3 gold"}
     caption: as bubble
-  - type: callout
+  - type: callout:callout
     from: a + (140;120)
     to: a.ne
     params:
@@ -9141,23 +9778,11 @@ and the bottom) or `horizontal` (left and right). The text is wrapped to the
 free part of the sheet.
 
 ```yaml
-include: [scroll, seal]
+include: [std/scroll, std/seal]
 elements:
-  - {name: s, type: scroll, params: {label: Charter}}
-  - {type: seal, params: {label: P}, at: s.roll2}
+  - {name: s, type: scroll:scroll, params: {label: Charter}}
+  - {type: seal:seal, params: {label: P}, at: s.roll2}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `140`, `170` | width and height |
-| `roll` | length | `24` | diameter of the rolls |
-| `orient` | string | `vertical` | where the rolls are: `vertical` (top and bottom) or `horizontal` (left and right) |
-| `roll1`, `roll2` | string | `above`, `below` | the upper (left) and the lower (right) roll: `above` the sheet (in front of it, starting at the side of the sheet, reaching beyond the other side by its diameter; at its end the sheet runs over its outer side and curls into it) or `below` it (behind the sheet, which runs around its outer side; its end shows beyond the side) |
-| `side` | string | `start` | the end of the rolls that shows: `start` (left of a vertical, bottom of a horizontal scroll) or `end` (right or top) |
-| `look` | style | `[]` | a style for fill, stroke and text of the sheet, overriding the default look |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
-| `rollLook` | style | `[]` | a style for the rolls, overriding their default look |
 
 The outline of the instances is the outline of sheet and rolls, the compass
 anchors lie on it. The anchors `roll1` (the upper or left roll) and `roll2`
@@ -9170,13 +9795,39 @@ area, for example its corners `s.area.nw`, `s.area.ne`, `s.area.se` and
 of the rolls into the spirals of the rolled sheet, both rolls show the same
 end (`side`, as seen a bit from that side).
 
-<p align="center"><img src="../../examples/lib/scrollanchors.png" alt="scroll anchors"></p>
+<p align="center"><img src="../../../examples/lib/scrollanchors.png" alt="scroll anchors"></p>
 
 ```yaml
-{{include}{../../../examples/lib/scrollanchors.yaml}}
+{{include}{../../../../examples/lib/scrollanchors.yaml}}
 ```
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheet), `roll` (the rolls), `edge` (their edges).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `scroll:scroll` | a rolled sheet of parchment with a text |
+
+**`scroll:scroll`**: a rolled sheet of parchment with a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `140` | width |
+| `h` | length | `170` | height |
+| `roll` | length | `24` | diameter of the rolls |
+| `side` | string | `start` | the end of the rolls that shows: start (left of a vertical, bottom of a horizontal scroll) or end (right or top) |
+| `roll1` | string | `above` | the upper (left) and the lower (right) roll: `above` the sheet (in front of it, starting at the side of the sheet, reaching beyond the other side by its diameter; at its end the sheet runs over its outer side and curls into it) or `below` it (behind the sheet, which runs around its outer side; its end shows beyond the side) |
+| `roll2` | string | `below` | the upper (left) and the lower (right) roll: `above` the sheet (in front of it, starting at the side of the sheet, reaching beyond the other side by its diameter; at its end the sheet runs over its outer side and curls into it) or `below` it (behind the sheet, which runs around its outer side; its end shows beyond the side) |
+| `orient` | string | `vertical` | where the rolls are: vertical (top and bottom) or horizontal (left and right) |
+| `look` | style | `[]` | style of the sheet (fill, stroke, text, ...), overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+| `rollLook` | style | `[]` | style of the rolls, overriding the default look of the rolls |
+
+Own anchors: `roll1`, `roll2`.
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/scroll.png" alt="scroll"></p>
 
@@ -9186,13 +9837,13 @@ restyle (`restyle: {"~sheet": {...}}`): `sheet` (the sheet), `roll` (the rolls),
 # it, roll1: below, and shows the other end of the rolls, side: end), a wax
 # seal with a ribbon on the sheet, with the shapes of the picture icon
 background: white
-include: [scroll, seal, pictureicon]
+include: [std/scroll, std/seal, std/pictureicon]
 elements:
-  - {name: s, type: scroll, params: {label: "The Charter of the Picture Library", w: 180}}
-  - {type: seal, params: {r: 28, label: {type: pictureicon, params: {size: 32, background: none, frame: false}}}, at: s.area.s + (15;8)}
-  - {name: h, type: scroll, at: s + (270;20), params: {label: "Wide and horizontal", w: 230, h: 100, orient: horizontal, roll2: above,
+  - {name: s, type: scroll:scroll, params: {label: "The Charter of the Picture Library", w: 180}}
+  - {type: seal:seal, params: {r: 28, label: {type: pictureicon:pictureicon, params: {size: 32, background: none, frame: false}}}, at: s.area.s + (15;8)}
+  - {name: h, type: scroll:scroll, at: s + (270;20), params: {label: "Wide and horizontal", w: 230, h: 100, orient: horizontal, roll2: above,
      look: {text: {italic: true}}}}
-  - {type: scroll, at: h + (0;-150), params: {label: "Grey", w: 200, h: 80, orient: horizontal, roll: 18, side: end, roll1: below,
+  - {type: scroll:scroll, at: h + (0;-150), params: {label: "Grey", w: 200, h: 80, orient: horizontal, roll: 18, side: end, roll1: below,
      look: {fill: whitesmoke, stroke: "1.5 dimgray", text: {color: black}},
      rollLook: {fill: {gradient: {stops: [silver, white, gray]}}, stroke: "1.5 dimgray"}}}
 ```
@@ -9209,7 +9860,7 @@ between the rolls (green):
 # (red: the compass anchors on the outline and c, blue: the middles of the
 # rolls roll1 and roll2, green: the corners of the visible part of the sheet
 # between the rolls, area.n, area.ne, ...)
-include: [scroll]
+include: [std/scroll]
 background: white
 gap: 120
 vars:
@@ -9222,7 +9873,7 @@ types:
   amark: {type: circle, radius: 2.5, fill: seagreen, stroke: none}
   atag: {type: text, text: {size: 8, color: seagreen}}
 elements:
-  - {name: v, type: scroll, params: {w: 140, h: 170}}
+  - {name: v, type: scroll:scroll, params: {w: 140, h: 170}}
   - repeat: {var: a, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "v.${a}"}
@@ -9249,7 +9900,7 @@ elements:
   - {type: atag, text: area.w, at: "v.area.w + (18;0)"}
   - {type: amark, at: v.area.nw}
   - {type: atag, text: area.nw, at: "v.area.nw + (20;-8)"}
-  - {name: h, type: scroll, at: v + (300;0), params: {w: 220, h: 100, orient: horizontal}}
+  - {name: h, type: scroll:scroll, at: v + (300;0), params: {w: 220, h: 100, orient: horizontal}}
   - repeat: {var: a, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "h.${a}"}
@@ -9286,23 +9937,11 @@ Component `seal`: a wax seal with a ribbon, for example to attach to a
 the seal, the two tails of the ribbon hang down from it.
 
 ```yaml
-include: [scroll, seal]
+include: [std/scroll, std/seal]
 elements:
-  - {name: s, type: scroll, params: {label: Charter}}
-  - {type: seal, params: {label: P}, at: s.roll2}
+  - {name: s, type: scroll:scroll, params: {label: Charter}}
+  - {type: seal:seal, params: {label: P}, at: s.roll2}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text (initials) or an element, for example the shapes of the picture icon: `{type: pictureicon, params: {size: 39, background: none, frame: false}}` (include `pictureicon`; with a size of about 1.15 times `r` the shapes fit into the inner ring) |
-| `r` | length | `24` | radius of the seal |
-| `color` | color | `#B22222` | color of the wax |
-| `ribbon` | bool | `true` | draw the ribbon |
-| `ribbonColor` | color | `#8B1A1A` | color of the ribbon |
-| `length` | length | `45` | length of the tails of the ribbon |
-| `angle` | number | `20` | angle between a tail and the vertical |
-| `look` | style | `[]` | a style for fill, stroke and text of the seal, overriding the default look |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
 
 The outline of the instances is the outline of the seal (the wax, the
 ribbon hangs below it). The anchors `tail1` and `tail2` are the ends of the
@@ -9311,6 +9950,30 @@ are those of the wax.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~wax": {...}}`): `wax` (the wax), `ring` (the inner ring), `ribbon` (the tails of the ribbon).
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `seal:seal` | a wax seal with a ribbon |
+
+**`seal:seal`**: a wax seal with a ribbon
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text (initials) or an element, for example the shapes of the picture icon: `{type: pictureicon:pictureicon, params: {size: 39, background: none, frame: false}}` (include `pictureicon`; with a size of about 1.15 times `r` the shapes fit into the inner ring) |
+| `r` | length | `24` | radius of the seal |
+| `color` | color | `#B22222` | color of the wax |
+| `ribbon` | bool | `true` | draw the ribbon |
+| `ribbonColor` | color | `#8B1A1A` | color of the ribbon |
+| `length` | length | `45` | length of the tails of the ribbon |
+| `angle` | number | `20` | angle between a tail and the vertical |
+| `look` | style | `[]` | style of the seal (fill, stroke, text, ...), overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+
+Own anchors: `tail1`, `tail2`.
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/seal.png" alt="seal"></p>
 
 ```yaml
@@ -9318,13 +9981,13 @@ restyle (`restyle: {"~wax": {...}}`): `wax` (the wax), `ring` (the inner ring), 
 # with the shapes of the picture icon (pictureicon without frame) as label
 background: white
 gap: 40
-include: [seal, pictureicon]
+include: [std/seal, std/pictureicon]
 elements:
-  - {name: a, type: seal, params: {label: P}}
-  - {type: seal, params: {label: "★", color: royalblue, ribbonColor: gold, r: 30, angle: 30}}
-  - {type: seal, params: {label: OK, color: seagreen, ribbonColor: darkgreen, length: 30}}
-  - {type: seal, params: {ribbon: false, r: 18}}
-  - {type: seal, params: {r: 34, color: "#2c3e50", ribbonColor: "#4f9be0", label: {type: pictureicon, params: {size: 39, background: none, frame: false}}}}
+  - {name: a, type: seal:seal, params: {label: P}}
+  - {type: seal:seal, params: {label: "★", color: royalblue, ribbonColor: gold, r: 30, angle: 30}}
+  - {type: seal:seal, params: {label: OK, color: seagreen, ribbonColor: darkgreen, length: 30}}
+  - {type: seal:seal, params: {ribbon: false, r: 18}}
+  - {type: seal:seal, params: {r: 34, color: "#2c3e50", ribbonColor: "#4f9be0", label: {type: pictureicon:pictureicon, params: {size: 39, background: none, frame: false}}}}
 ```
 
 The anchors of an instance: the compass anchors on the outline (the wax)
@@ -9337,7 +10000,7 @@ and `c` (red), the ends of the tails of the ribbon `tail1` (left) and
 # Library component seal: the anchors of the seal (red: the compass anchors
 # on the outline, which is the wax, and c; blue: the ends of the tails of the
 # ribbon, tail1 and tail2)
-include: [seal]
+include: [std/seal]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9347,7 +10010,7 @@ types:
   omark: {type: circle, radius: 3, fill: royalblue, stroke: {width: 1, color: white}}
   otag: {type: text, text: {size: 11, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: seal, params: {r: 60, length: 80}}
+  - {name: x, type: seal:seal, params: {r: 60, length: 80}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -9372,21 +10035,12 @@ is drawn below the element and the outer loop above it (see
 [Drawing order]({{drawing-order}})).
 
 ```yaml
-include: [paperclip]
+include: [std/paperclip]
 elements:
   - {name: p, type: rect, size: [120, 160], fill: white}
-  - {type: paperclip, params: {target: p}, at: p.n + (30;0)}
-  - {type: paperclip, params: {target: p, flip: true}, at: p.e + (0;-40), rotate: -90}
+  - {type: paperclip:paperclip, params: {target: p}, at: p.n + (30;0)}
+  - {type: paperclip:paperclip, params: {target: p, flip: true}, at: p.e + (0;-40), rotate: -90}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `target` | elementref | (required) | the element the clip is clamped to |
-| `size` | length | `64` | length of the clip |
-| `shape` | string | `pointed` | the ends of the loops: `pointed` or `round` |
-| `flip` | bool | `false` | the inner loop in front and the outer loop behind the element |
-| `color` | color | `#8C9399` | color of the wire |
-| `width` | length | `size * 0.0375` | thickness of the wire, grows with `size` (2.4 at 64); `scale` of the element scales it, too |
 
 The instances are placed with the point where the clip passes the edge of
 the element (anchor `clamp`, the default anchor of the component):
@@ -9398,9 +10052,30 @@ same ordering context (for example both in the picture).
 One clip holds several elements when the target is a group of them, for
 example notes slightly offset and rotated: the wire is drawn below the
 group and the outer loop above it
-(`{type: paperclip, params: {target: stack}, at: stack.top.n + (25;0)}`).
+(`{type: paperclip:paperclip, params: {target: stack}, at: stack.top.n + (25;0)}`).
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~wire": {...}}`): `wire` (the wire), `highlight` (its highlight).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `paperclip:paperclip` | a paper clip clamped to an element |
+
+**`paperclip:paperclip`**: a paper clip clamped to an element
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `target` | elementref | `~` | the element the clip is clamped to |
+| `size` | length | `64` | length of the clip |
+| `shape` | string | `pointed` | the ends of the loops: pointed or round |
+| `flip` | bool | `false` | the inner loop in front and the outer loop behind the element |
+| `color` | color | `#8C9399` | color of the wire |
+| `width` | length | `${size * 0.0375}` | thickness of the wire, grows with `size` (2.4 at 64); `scale` of the element scales it, too |
+
+Own anchors: `clamp`, `end`, `tip`, `innerTip`.
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/paperclip.png" alt="paperclip"></p>
 
@@ -9410,14 +10085,14 @@ restyle (`restyle: {"~wire": {...}}`): `wire` (the wire), `highlight` (its highl
 # outside of the element), the bend and the ends of the wire outside; on the
 # right one clip holding several notes
 background: "#EEF2F7"
-include: [paperclip]
+include: [std/paperclip]
 elements:
   - {name: p, type: rect, size: [120, 150], fill: white, stroke: "1 #BBBBBB", text: Notes}
-  - {type: paperclip, params: {target: p}, at: p.n + (30;0)}
-  - {type: paperclip, params: {target: p, shape: round, size: 50}, at: p.w + (0;30), rotate: 90, caption: {value: "shape: round", gap: 24, position: w}}
+  - {type: paperclip:paperclip, params: {target: p}, at: p.n + (30;0)}
+  - {type: paperclip:paperclip, params: {target: p, shape: round, size: 50}, at: p.w + (0;30), rotate: 90, caption: {value: "shape: round", gap: 24, position: w}}
   - {name: q, type: rect, size: [120, 150], fill: lightyellow, stroke: "1 #BBBBBB", at: p + (200;0), text: Memo}
-  - {type: paperclip, params: {target: q, flip: true}, at: q.n + (-30;0), caption: {value: "flip: true", position: n, gap: 6}}
-  - {type: paperclip, params: {target: q, size: 48, color: "#C0392B"}, at: q.e + (0;30), rotate: -90, caption: {value: "rotate: -90", position: e}}
+  - {type: paperclip:paperclip, params: {target: q, flip: true}, at: q.n + (-30;0), caption: {value: "flip: true", position: n, gap: 6}}
+  - {type: paperclip:paperclip, params: {target: q, size: 48, color: "#C0392B"}, at: q.e + (0;30), rotate: -90, caption: {value: "rotate: -90", position: e}}
   # several notes, slightly offset and rotated, in one clip: the group of
   # the notes is the target (the wire below, the outer loop above all)
   - name: stack
@@ -9427,7 +10102,7 @@ elements:
       - {type: rect, size: [120, 150], fill: "#FFE4E1", stroke: "1 #BBBBBB", at: (8;-6), rotate: -6}
       - {type: rect, size: [120, 150], fill: lightyellow, stroke: "1 #BBBBBB", at: (-6;-3), rotate: 4}
       - {name: top, type: rect, size: [120, 150], fill: white, stroke: "1 #BBBBBB", text: Stack, at: (0;0), rotate: -2}
-  - {type: paperclip, params: {target: stack}, at: stack.top.n + (25;0), rotate: -2}
+  - {type: paperclip:paperclip, params: {target: stack}, at: stack.top.n + (25;0), rotate: -2}
 ```
 
 The anchors of an instance: the compass anchors on the outline (the frame
@@ -9443,7 +10118,7 @@ the outer end (the bend) `tip` the tip of the outer loop and `innerTip` the tip 
 # where the clip passes the edge, end the outer end, tip the tip of the outer
 # loop, innerTip the one of the inner loop, hidden behind the sheet; the
 # second clip is flipped: its inner loop is in front)
-include: [paperclip]
+include: [std/paperclip]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9454,7 +10129,7 @@ types:
   otag: {type: text, text: {size: 10, color: royalblue, bold: true}}
 elements:
   - {name: p, type: rect, size: [260, 200], fill: white, stroke: "1 #BBBBBB"}
-  - {name: x, type: paperclip, params: {target: p, size: 140}, at: p.n + (-50;0)}
+  - {name: x, type: paperclip:paperclip, params: {target: p, size: 140}, at: p.n + (-50;0)}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -9465,7 +10140,7 @@ elements:
     elements:
       - {type: omark, at: "x.${k}"}
       - {type: otag, text: "${k}", at: "x.${k} + (-50;0)"}
-  - {name: y, type: paperclip, params: {target: p, size: 100, flip: true}, at: p.e + (0;-30), rotate: -90}
+  - {name: y, type: paperclip:paperclip, params: {target: p, size: 100, flip: true}, at: p.e + (0;-30), rotate: -90}
   # the compass anchors rotate with the clip: y.n is at its end; y.fix.n is
   # the top
   - {type: mark, at: y.n}
@@ -9485,18 +10160,31 @@ Component `actor`: a stick figure with a name below it, for persons and
 roles: a filled head and thick strokes with round ends.
 
 ```yaml
-include: [actor]
+include: [std/actor]
 elements:
-  - {type: actor, params: {label: Operator}}
+  - {type: actor:actor, params: {label: Operator}}
 ```
 
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label below the figure: a text or an element |
-| `h` | length | `60` | height of the figure (the width and the stroke width follow) |
-| `look` | style | `[]` | a style for the color of the figure (`fill` of the head, `stroke` color) and the text |
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~head": {...}}`): `head` (the head), `body` (the body).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `actor:actor` | a stick figure with a label |
+
+**`actor:actor`**: a stick figure with a label
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label below the figure: a text or an element |
+| `h` | length | `60` | height of the figure (the width and the stroke width follow) |
+| `look` | style | `[]` | style of the figure (stroke and fill of the head, text), overriding the default look |
+
+Own anchors: `handL`, `handR`, `footL`, `footR`.
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/actor.png" alt="actor"></p>
 
@@ -9504,12 +10192,12 @@ restyle (`restyle: {"~head": {...}}`): `head` (the head), `body` (the body).
 # Library component actor: stick figures for persons and roles
 background: white
 gap: 40
-include: [actor]
+include: [std/actor]
 elements:
-  - {type: actor, params: {label: Operator}}
-  - {type: actor, params: {label: Admin, h: 40, look: {fill: steelblue, stroke: {color: steelblue}, text: {color: steelblue}}}}
-  - {type: actor, params: {label: Developer, h: 80}}
-  - {type: actor, params: {label: {type: rect, size: [44, 16], fill: gold, stroke: none, text: {value: Guest, size: 9}}}}
+  - {type: actor:actor, params: {label: Operator}}
+  - {type: actor:actor, params: {label: Admin, h: 40, look: {fill: steelblue, stroke: {color: steelblue}, text: {color: steelblue}}}}
+  - {type: actor:actor, params: {label: Developer, h: 80}}
+  - {type: actor:actor, params: {label: {type: rect, size: [44, 16], fill: gold, stroke: none, text: {value: Guest, size: 9}}}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -9521,7 +10209,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 # Library component actor: the anchors of the figure, left with, right
 # without a label (red: the compass anchors and c, blue: the parts head
 # and body and the hands and feet)
-include: [actor]
+include: [std/actor]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9531,8 +10219,8 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: actor, params: {label: Alice, h: 140}}
-  - {name: y, type: actor, params: {h: 140}, at: x.n + (260;0), anchor: n}
+  - {name: x, type: actor:actor, params: {label: Alice, h: 140}}
+  - {name: y, type: actor:actor, params: {h: 140}, at: x.n + (260;0), anchor: n}
   - repeat: {var: a, values: [x, y]}
     elements:
       - repeat: {var: k, index: i, values: "${compass}"}
@@ -9559,25 +10247,36 @@ process. In a flow with the gap `-depth * h` the chevrons fit into each
 other; the first one of a row gets a flat left side with `first: true`.
 
 ```yaml
-include: [chevron]
+include: [std/chevron]
 gap: -8
 elements:
-  - {type: chevron, params: {label: Plan, first: true}}
-  - {type: chevron, params: {label: Build}}
+  - {type: chevron:chevron, params: {label: Plan, first: true}}
+  - {type: chevron:chevron, params: {label: Build}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `110`, `44` | width and height |
-| `depth` | number | `0.4` | depth of the point (and the notch) as fraction of the height |
-| `first` | bool | `false` | flat left side, for the first step of a row |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
 
 The outline of the instances is the outline of the chevron.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~chevron": {...}}`): `chevron` (the shape).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `chevron:chevron` | an arrow shaped process step with a text |
+
+**`chevron:chevron`**: an arrow shaped process step with a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `110` | width |
+| `h` | length | `44` | height |
+| `depth` | number | `0.4` | depth of the point (and the notch) as fraction of the height |
+| `first` | bool | `false` | flat left side (the first step of a row) |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/chevron.png" alt="chevron"></p>
 
@@ -9586,7 +10285,7 @@ restyle (`restyle: {"~chevron": {...}}`): `chevron` (the shape).
 # them fit into each other). The chevrons of a row have the same depth:
 # the point of one fits into the notch of the next.
 background: white
-include: [chevron]
+include: [std/chevron]
 styles:
   done: {fill: {gradient: {angle: 90, stops: [seagreen, mediumseagreen]}}, stroke: "1.2 seagreen"}
 elements:
@@ -9596,10 +10295,10 @@ elements:
     cell: pack
     gap: {x: -8}
     elements:
-      - {type: chevron, params: {label: Plan, first: true, look: done}}
-      - {type: chevron, params: {label: Build, look: done}}
-      - {type: chevron, params: {label: Test}}
-      - {type: chevron, params: {label: Run}}
+      - {type: chevron:chevron, params: {label: Plan, first: true, look: done}}
+      - {type: chevron:chevron, params: {label: Build, look: done}}
+      - {type: chevron:chevron, params: {label: Test}}
+      - {type: chevron:chevron, params: {label: Run}}
   # flatter chevrons: depth 0.25 for all of the row
   - name: row2
     type: align
@@ -9608,10 +10307,10 @@ elements:
     at: row1.s + (0;-16)
     anchor: n
     elements:
-      - {type: chevron, params: {label: Plan, first: true, depth: 0.25, look: done}}
-      - {type: chevron, params: {label: Build, depth: 0.25}}
-      - {type: chevron, params: {label: Test, depth: 0.25}}
-      - {type: chevron, params: {label: Run, depth: 0.25}}
+      - {type: chevron:chevron, params: {label: Plan, first: true, depth: 0.25, look: done}}
+      - {type: chevron:chevron, params: {label: Build, depth: 0.25}}
+      - {type: chevron:chevron, params: {label: Test, depth: 0.25}}
+      - {type: chevron:chevron, params: {label: Run, depth: 0.25}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -9622,7 +10321,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component chevron: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [chevron]
+include: [std/chevron]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9632,7 +10331,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: chevron}
+  - {name: x, type: chevron:chevron}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -9647,21 +10346,32 @@ elements:
 Component `heart`: a heart with a text.
 
 ```yaml
-include: [heart]
+include: [std/heart]
 elements:
-  - {type: heart, params: {label: love}}
+  - {type: heart:heart, params: {label: love}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `w`, `h` | length | `80`, `72` | width and height |
-| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
 
 The outline of the instances is the outline of the heart.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~heart": {...}}`): `heart` (the shape).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `heart:heart` | a heart with a text |
+
+**`heart:heart`**: a heart with a text
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `w` | length | `80` | width |
+| `h` | length | `72` | height |
+| `look` | style | `[]` | a style (or a style specification) for fill, stroke and text, overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/heart.png" alt="heart"></p>
 
@@ -9669,12 +10379,12 @@ restyle (`restyle: {"~heart": {...}}`): `heart` (the shape).
 # Library component heart: hearts with labels, sizes and looks
 background: white
 gap: 30
-include: [heart]
+include: [std/heart]
 elements:
-  - {type: heart, params: {label: love}}
-  - {type: heart, params: {w: 40, h: 36}}
-  - {type: heart, params: {label: gold, look: {fill: gold, stroke: "1.5 darkgoldenrod", text: {color: saddlebrown}}}}
-  - {type: heart, params: {label: {type: star, size: 20, fill: white, stroke: none}, w: 100, h: 90}}
+  - {type: heart:heart, params: {label: love}}
+  - {type: heart:heart, params: {w: 40, h: 36}}
+  - {type: heart:heart, params: {label: gold, look: {fill: gold, stroke: "1.5 darkgoldenrod", text: {color: saddlebrown}}}}
+  - {type: heart:heart, params: {label: {type: star, size: 20, fill: white, stroke: none}, w: 100, h: 90}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -9685,7 +10395,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component heart: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [heart]
+include: [std/heart]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9695,7 +10405,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: heart}
+  - {name: x, type: heart:heart}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -9711,18 +10421,10 @@ Component `prohibition`: a prohibition sign, a red ring with a bar across
 a symbol.
 
 ```yaml
-include: [prohibition]
+include: [std/prohibition]
 elements:
-  - {type: prohibition, params: {label: {type: text, text: {value: P, size: 40, bold: true}}}}
+  - {type: prohibition:prohibition, params: {label: {type: text, text: {value: P, size: 40, bold: true}}}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the symbol: a text or an element |
-| `size` | length | `80` | the diameter of the sign |
-| `color` | color | `#d0021b` | the color of the ring and the bar |
-| `bar` | bool | `true` | the bar across the symbol (without it a ring, like a mandatory sign) |
-| `look` | style | `[]` | a style (or a style specification) for the inner circle and the text, overriding the default look |
 
 The symbol is drawn in the inner circle, under the bar. Without `size` the
 sign grows so that the symbol fits into the inner circle (the component
@@ -9732,20 +10434,38 @@ the default size. The outline of the instances is the outer circle. The
 parts have [classes]({{classes}}) to change them from outside with
 restyle: `ring`, `room` (the inner circle) and `bar`.
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `prohibition:prohibition` | a prohibition sign with a symbol |
+
+**`prohibition:prohibition`**: a prohibition sign with a symbol
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the symbol: a text or an element |
+| `size` | length | `80` | the diameter of the sign |
+| `color` | color | `#d0021b` | the color of the ring and the bar |
+| `bar` | bool | `true` | the bar across the symbol (without it a ring, like a mandatory sign) |
+| `look` | style | `[]` | a style (or a style specification) for the inner circle and the text, overriding the default look |
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/prohibition.png" alt="prohibition"></p>
 
 ```yaml
 # Library component prohibition: signs with different symbols; the signs
 # grow so that the symbol fits into the inner circle
-include: [prohibition, actor, bulb, k8s]
+include: [std/prohibition, std/actor, std/bulb, std/k8s]
 gap: 30
 elements:
-  - {type: prohibition, params: {label: {type: text, text: {value: P, size: 40, bold: true, color: "#1565c0"}}}}
-  - {type: prohibition, params: {label: {type: actor, params: {h: 50}}}}
-  - {type: prohibition, params: {label: {type: bulb, params: {size: 40, flat: true}}}}
-  - {type: prohibition, params: {label: {type: k8s, params: {size: 70}}}}
-  - {type: prohibition, params: {label: {type: text, text: {value: BUGS, size: 22, bold: true}}}}
-  - {type: prohibition, params: {label: {type: star, radius: 20, fill: gold, stroke: darkgoldenrod}, bar: false, color: "#1565c0"}}
+  - {type: prohibition:prohibition, params: {label: {type: text, text: {value: P, size: 40, bold: true, color: "#1565c0"}}}}
+  - {type: prohibition:prohibition, params: {label: {type: actor:actor, params: {h: 50}}}}
+  - {type: prohibition:prohibition, params: {label: {type: bulb:bulb, params: {size: 40, flat: true}}}}
+  - {type: prohibition:prohibition, params: {label: {type: k8s:k8s, params: {size: 70}}}}
+  - {type: prohibition:prohibition, params: {label: {type: text, text: {value: BUGS, size: 22, bold: true}}}}
+  - {type: prohibition:prohibition, params: {label: {type: star, radius: 20, fill: gold, stroke: darkgoldenrod}, bar: false, color: "#1565c0"}}
 ```
 
 <a id="library-bulb"></a>
@@ -9755,25 +10475,10 @@ Component `bulb`: a light bulb with a text, optionally with rays around
 it, for example for an idea.
 
 ```yaml
-include: [bulb]
+include: [std/bulb]
 elements:
-  - {type: bulb, params: {label: Idea, rays: true, glow: true}}
+  - {type: bulb:bulb, params: {label: Idea, rays: true, glow: true}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `size` | length | `80` | the width of the glass (the bulb is 1.5 times as high) |
-| `lit` | bool | `true` | a lit (yellow) or an unlit (grey) bulb |
-| `rays` | bool | `false` | rays around the glass |
-| `count` | int | `9` | the number of rays, spread over the upper three quarters |
-| `glow` | bool | `false` | the glass and the rays [glow]({{shadow-and-opacity}}) |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
-| `ray` | any | `""` | an element as ray instead of a line: centered on the ray, rotated with it (its top pointing outward), for example a star |
-| `rayGap` | length | `7` | the distance of the rays from the glass (for `size` 64, scaled with `size`) |
-| `rayLength` | length | `13` | the length of the rays (for `size` 64, scaled with `size`) |
-| `look` | style | `[]` | a style for fill, stroke and text of the glass, overriding the default look |
-| `rayLook` | style | `[]` | a style for the rays |
 
 The outline of the instances is the outline of the glass, so lines attach
 to it; `light` is the middle of the glass, `base` the bottom of the screw
@@ -9782,21 +10487,48 @@ The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~glass": {...}}`): `glass` (the glass), `base` (the
 screw base), `ray` (the rays).
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `bulb:bulb` | a light bulb with a text, optionally with rays |
+
+**`bulb:bulb`**: a light bulb with a text, optionally with rays
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `size` | length | `80` | the width of the glass (the height is 1.5 times it) |
+| `lit` | bool | `true` | a lit (yellow) or an unlit (grey) bulb |
+| `rays` | bool | `false` | rays around the glass |
+| `count` | int | `9` | the number of rays (over the upper three quarters) |
+| `glow` | bool | `false` | the glass and the rays glow |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+| `ray` | any | `""` | an element as ray instead of a line: centered on the ray, rotated with it (its top pointing outward), for example a star |
+| `rayGap` | length | `7` | the distance of the rays from the glass (for size 64, scaled with size) |
+| `rayLength` | length | `13` | the length of the rays (for size 64, scaled with size) |
+| `look` | style | `[]` | style of the glass (fill, stroke, text, ...), overriding the default look |
+| `rayLook` | style | `[]` | style of the rays |
+
+Own anchors: `light`, `base`.
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/bulb.png" alt="bulb"></p>
 
 ```yaml
 # Library component bulb: light bulbs, lit or unlit, with rays and a glow,
 # flat (plain colors), with longer rays and with stars as rays
-include: [bulb]
+include: [std/bulb]
 background: white
 gap: 55
 elements:
-  - {type: bulb, params: {label: Idea}, caption: {value: default, gap: 36}}
-  - {type: bulb, params: {label: Idea, rays: true, glow: true}, caption: {value: "rays, glow", gap: 36}}
-  - {type: bulb, params: {label: off, lit: false}, caption: {value: "lit: false", gap: 36}}
-  - {type: bulb, params: {label: flat, flat: true, rays: true, rayLength: 20, rayLook: {stroke: {color: darkgoldenrod}}}, caption: {value: "flat, rayLength: 20", gap: 36}}
-  - {type: bulb, params: {size: 30, rays: true, count: 5, rayLook: {stroke: {color: crimson}}}, caption: {value: "count: 5", gap: 16}}
-  - {type: bulb, params: {label: stars, rays: true, count: 7, rayGap: 10, rayLength: 12,
+  - {type: bulb:bulb, params: {label: Idea}, caption: {value: default, gap: 36}}
+  - {type: bulb:bulb, params: {label: Idea, rays: true, glow: true}, caption: {value: "rays, glow", gap: 36}}
+  - {type: bulb:bulb, params: {label: off, lit: false}, caption: {value: "lit: false", gap: 36}}
+  - {type: bulb:bulb, params: {label: flat, flat: true, rays: true, rayLength: 20, rayLook: {stroke: {color: darkgoldenrod}}}, caption: {value: "flat, rayLength: 20", gap: 36}}
+  - {type: bulb:bulb, params: {size: 30, rays: true, count: 5, rayLook: {stroke: {color: crimson}}}, caption: {value: "count: 5", gap: 16}}
+  - {type: bulb:bulb, params: {label: stars, rays: true, count: 7, rayGap: 10, rayLength: 12,
       ray: {type: star, sides: 5, radius: 7, fill: gold, stroke: "1 darkorange"}}, caption: {value: "ray: a star", gap: 36}}
 ```
 
@@ -9808,7 +10540,7 @@ and `c` (red), `light` and `base` (blue):
 ```yaml
 # Library component bulb: the anchors of an instance (red: the compass
 # anchors on the outline of the glass and c; blue: light and base)
-include: [bulb]
+include: [std/bulb]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9818,7 +10550,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: "1 white"}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: bulb, params: {size: 120, rays: true}}
+  - {name: x, type: bulb:bulb, params: {size: 120, rays: true}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -9839,28 +10571,11 @@ below it enlarged (a shape with [magnify]({{lens}})), with a rim and a
 handle.
 
 ```yaml
-include: [magnifier]
+include: [std/magnifier]
 elements:
   - {name: t, type: text, text: "the small print"}
-  - {type: magnifier, at: t.c, anchor: lens, params: {factor: 250%}}
+  - {type: magnifier:magnifier, at: t.c, anchor: lens, params: {factor: 250%}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `factor` | any | `200%` | the enlargement in the middle of the lens, `200%` or `2` |
-| `distortion` | any | `0` | the enlargement decreases towards the edge by this share, like a real lens; 0: none |
-| `offset` | point | `(0;0)` | the point shown in the middle of the lens, relative to the middle of the lens: `(-90;40)` shows a point 90 left and 40 up |
-| `shape` | any | `circle` | the lens: `circle`, `oval`, `rect` or an own shape element |
-| `w` | length | `80` | the width of the lens |
-| `h` | length | `0` | the height of the lens (0: like `w`; circles always `w`) |
-| `rim` | bool | `true` | a rim around the lens |
-| `rimWidth` | length | `5` | the width of the rim |
-| `handle` | any | `straight` | the handle: `none`, `straight`, `curved`, `turned` (wood) or an own element, lying along the x axis with its left end `w` at the lens |
-| `length` | length | `0` | the length of the handle (0: 1.3 times `w`) |
-| `angle` | number | `-45` | the direction of the handle in degrees (counterclockwise from the x axis, -45: down to the right) |
-| `tint` | any | `"#bfe0ff22"` | the tint of the glass, `none`: clear |
-| `look` | style | `[]` | a style for the lens and its rim |
-| `handleLook` | style | `[]` | a style for the handle |
 
 The outline of the instances is the outline of the lens: the compass
 anchors and `c` are on the lens, lines attach to it. `lens` is the middle
@@ -9873,6 +10588,35 @@ restyle (`restyle: {"~handle": {...}}`): `lens` (the lens with its rim),
 The lens shows the picture drawn before it on the top level; PowerPoint
 shapes cannot show it (`-O shapes=true` is an error, PPTX as image works).
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `magnifier:magnifier` | a magnifying glass showing the picture below it enlarged |
+
+**`magnifier:magnifier`**: a magnifying glass showing the picture below it enlarged
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `factor` | any | `200%` | the enlargement (in the middle of the lens): 200% or 2 |
+| `distortion` | any | `0` | the enlargement decreases towards the edge by this share (like a real lens), 0: none |
+| `offset` | point | `(0;0)` | the point shown in the middle of the lens, relative to the middle of the lens: (-90;40) shows a point 90 left and 40 up |
+| `shape` | any | `circle` | the lens: circle, oval, rect or an own shape element |
+| `w` | length | `80` | the width of the lens |
+| `h` | length | `0` | the height of the lens (0: like w, for circles always w) |
+| `rim` | bool | `true` | a rim around the lens |
+| `rimWidth` | length | `5` | the width of the rim |
+| `handle` | any | `straight` | the handle: `none`, `straight`, `curved`, `turned` (wood) or an own element, lying along the x axis with its left end `w` at the lens |
+| `length` | length | `0` | the length of the handle (0: 1.3 times w) |
+| `angle` | number | `-45` | the direction of the handle in degrees (counterclockwise from the x axis, -45: down to the right) |
+| `tint` | any | `#bfe0ff22` | the tint of the glass, none: clear |
+| `look` | style | `[]` | style of the rim (stroke) |
+| `handleLook` | style | `[]` | style of the handle (fill, stroke) |
+
+Own anchors: `lens`, `grip`.
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/magnifier.png" alt="magnifier"></p>
 
 ```yaml
@@ -9881,7 +10625,7 @@ shapes cannot show it (`-O shapes=true` is an error, PPTX as image works).
 # a rectangular one showing another point; a lens over two independent
 # elements shows both; an own shape as lens (a star drawn wide), the
 # component sets magnify on it
-include: [magnifier]
+include: [std/magnifier]
 background: white
 types:
   page: {type: box, size: [170, 110], stroke: "1 lightgray", fill: {pattern: checker, color: "#dde7f3", scale: 1.2}}
@@ -9894,19 +10638,19 @@ elements:
     elements:
       - {name: "p${i}", type: page, at: "(${i * 220};0)"}
       - {name: "t${i}", type: print, text: "the small print", at: "p${i}.c + (0;10)"}
-      - {type: magnifier, anchor: lens, at: "t${i}.c + (-10;0)", params: {handle: "${k}", w: 64}}
+      - {type: magnifier:magnifier, anchor: lens, at: "t${i}.c + (-10;0)", params: {handle: "${k}", w: 64}}
       - {type: cap, text: "handle: ${k}", at: "p${i}.s + (0;-14)"}
   - {name: q0, type: page, at: p0.c + (0;-170)}
   - {name: u0, type: print, text: "no rim, no handle", at: q0.c}
-  - {type: magnifier, anchor: lens, at: u0.c, params: {rim: false, handle: none, w: 70, factor: 250%}}
+  - {type: magnifier:magnifier, anchor: lens, at: u0.c, params: {rim: false, handle: none, w: 70, factor: 250%}}
   - {type: cap, text: "rim: false, handle: none", at: q0.s + (0;-14)}
   - {name: q1, type: page, at: p1.c + (0;-170)}
   - {name: u1, type: print, text: "bulging print", at: q1.c}
-  - {type: magnifier, anchor: lens, at: u1.c, params: {w: 76, distortion: 60%, factor: 300%, angle: -20, length: 60}}
+  - {type: magnifier:magnifier, anchor: lens, at: u1.c, params: {w: 76, distortion: 60%, factor: 300%, angle: -20, length: 60}}
   - {type: cap, text: "distortion: 60%", at: q1.s + (0;-14)}
   - {name: q2, type: page, at: p2.c + (0;-170)}
   - {name: u2, type: print, text: "own handle", at: q2.c + (0;25)}
-  - type: magnifier
+  - type: magnifier:magnifier
     at: u2.c + (-20;0)
     anchor: lens
     params:
@@ -9916,19 +10660,19 @@ elements:
   - {type: cap, text: "handle: an own element", at: q2.s + (0;-14)}
   - {name: q3, type: page, at: q1.c + (0;-170)}
   - {name: u3, type: print, text: "detail far away", at: q3.c + (-50;35)}
-  - {type: magnifier, anchor: lens, at: q3.c + (25;-20), params: {shape: rect, w: 100, h: 44, handle: none, factor: 250%, offset: (-75;55)}}
+  - {type: magnifier:magnifier, anchor: lens, at: q3.c + (25;-20), params: {shape: rect, w: 100, h: 44, handle: none, factor: 250%, offset: (-75;55)}}
   - {type: cap, text: "shape: rect, offset: (-75;55)", at: q3.s + (0;-14)}
   # over two independent elements: the lens shows both
   - {name: q4, type: page, at: q3.c + (220;0), fill: white}
   - {name: e1, type: box, size: [56, 30], text: {value: alpha, size: 9}, fill: aliceblue, stroke: "1 steelblue", at: q4.c + (-34;6)}
   - {name: e2, type: circle, radius: 16, text: {value: beta, size: 9}, fill: mistyrose, stroke: "1 crimson", at: q4.c + (30;-10)}
   - {type: arrow, from: e1.*, to: e2.*, stroke: "1 dimgray"}
-  - {type: magnifier, anchor: lens, at: q4.c + (-2;-2), params: {w: 60, factor: 160%, angle: -135, length: 40}}
+  - {type: magnifier:magnifier, anchor: lens, at: q4.c + (-2;-2), params: {w: 60, factor: 160%, angle: -135, length: 40}}
   - {type: cap, text: "over two elements", at: q4.s + (0;-14)}
   # an own shape as lens: a star drawn wide, magnify is set by the component
   - {name: q5, type: page, at: q3.c + (-220;0)}
   - {name: u5, type: print, text: "a star as lens", at: q5.c + (0;8)}
-  - type: magnifier
+  - type: magnifier:magnifier
     anchor: lens
     at: u5.c
     params:
@@ -9946,7 +10690,7 @@ and `c` (red), `lens` and `grip` (blue):
 ```yaml
 # Library component magnifier: the anchors of an instance (red: the compass
 # anchors on the outline of the lens and c; blue: lens and grip)
-include: [magnifier]
+include: [std/magnifier]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -9956,7 +10700,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: "1 white"}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: magnifier, params: {w: 110, handle: turned}}
+  - {name: x, type: magnifier:magnifier, params: {w: 110, handle: turned}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -9976,28 +10720,10 @@ Component `globe`: a globe with the continents, seen from a side or from
 a pole, and a grid of meridians and parallels.
 
 ```yaml
-include: [globe]
+include: [std/globe]
 elements:
-  - {type: globe, params: {view: asia, label: World}}
+  - {type: globe:globe, params: {view: asia, label: World}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `label` | any | `""` | the label: a text or an element |
-| `size` | length | `80` | the diameter |
-| `view` | string | `europe` | the side seen: `europe` (Europe and Africa), `asia`, `america`, `australia` (the southern hemisphere), `north` or `south` (from the pole), or `none` (only a grid) |
-| `southUp` | bool | `false` | south at the top: the upside down map (for New Zealanders) |
-| `meridians` | int | `3` | for `view: none`: the number of meridians on each side of the middle one |
-| `parallels` | int | `2` | for `view: none`: the number of parallels on each side of the equator |
-| `flat` | bool | `false` | a flat shape: plain colors, without the shading of the sphere |
-| `look` | style | `[]` | a style for fill (the sea), stroke and text of the globe, overriding the default look |
-| `landLook` | style | `[]` | a style for the continents |
-| `gridLook` | style | `[]` | a style for the grid lines |
-| `places` | list | `[]` | points at geographic coordinates: `{lat: 49.0069, lon: 8.4037, label: Karlsruhe, name: ka}` (degrees, north and east positive; `label` and `name` optional, the name default `place1`, …): a point (class `place`) with the label to its right, reachable as part (`g.ka`); places on the far side are left out |
-| `focus` | any | `""` | a country (`germany`, …) or geographic coordinates `{lat: -33.9, lon: 151.2, label: Sydney}`: the view showing it best is chosen instead of `view`, the anchor `focus` is the country (its label point) or the coordinates, coordinates get a point (class `focus`, the part `focusPoint`) |
-| `showCountry` | bool | `false` | with a country as `focus`: the country drawn on the globe (class `focus`, style `focusLook`) |
-| `focusLook` | style | `[]` | a style for the country and the point of the focus (default style `focusLook`: crimson) |
-| `placeLook` | style | `[]` | a style for the points of the places and their labels (default style `placeLook`: gold points, bold labels) |
 
 The land is drawn from the countries of
 [Natural Earth](https://www.naturalearthdata.com) (public domain, 1:50m),
@@ -10012,11 +10738,41 @@ middle of the globe). Every country of the library
 [countries](../countries/README.md) is an anchor too (`germany`,
 `unitedStates`, `newZealand`, ..., Australia: the continent `australia`):
 its label point, on the horizon if it is on the far side. The generator
-`lib/globe/gen.js` reads the GeoJSON file of Natural Earth and writes
+`lib/std/globe/gen.js` reads the GeoJSON file of Natural Earth and writes
 `globe.yaml`.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~land": {...}}`): `place` (the points of the places), `globe` (the globe), `land` (the
 continents), `grid` (the meridians and parallels), `shade` (the shading).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `globe:globe` | a globe with continents and a grid |
+
+**`globe:globe`**: a globe with continents and a grid
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `label` | any | `""` | the label: a text or an element |
+| `size` | length | `80` | the diameter |
+| `view` | string | `europe` | the side seen: `europe` (Europe and Africa), `asia`, `america`, `australia` (the southern hemisphere), `north` or `south` (from the pole), or `none` (only a grid) |
+| `southUp` | bool | `false` | south at the top: the upside down map (for New Zealanders) |
+| `meridians` | int | `3` | for view none: the number of meridians on each side of the middle one |
+| `parallels` | int | `2` | for view none: the number of parallels on each side of the equator |
+| `flat` | bool | `false` | a flat shape: plain colors, without the shading of the sphere |
+| `look` | style | `[]` | style of the globe, the sea (fill, stroke, text, ...), overriding the default look |
+| `landLook` | style | `[]` | style of the continents |
+| `places` | list | `[]` | points at geographic coordinates: `{lat: 49.0069, lon: 8.4037, label: Karlsruhe, name: ka}` (degrees, north and east positive; `label` and `name` optional, the name default `place1`, …): a point (class `place`) with the label to its right, reachable as part (`g.ka`); places on the far side are left out |
+| `focus` | any | `""` | a country (`germany`, …) or geographic coordinates `{lat: -33.9, lon: 151.2, label: Sydney}`: the view showing it best is chosen instead of `view`, the anchor `focus` is the country (its label point) or the coordinates, coordinates get a point (class `focus`, the part `focusPoint`) |
+| `showCountry` | bool | `false` | with a country as `focus`: the country drawn on the globe (class `focus`, style `focusLook`) |
+| `focusLook` | style | `[]` | a style for the country and the point of the focus (default style `focusLook`: crimson) |
+| `placeLook` | style | `[]` | a style for the points of the places and their labels (default style `placeLook`: gold points, bold labels) |
+| `gridLook` | style | `[]` | style of the grid lines |
+
+Own anchors: `focus`, `europe`, `africa`, `asia`, `namerica`, `samerica`, `australia`, `antarctica`, `afghanistan`, `albania`, `algeria`, `andorra`, `angola`, `antiguaAndBarbuda`, `argentina`, `armenia`, `austria`, `azerbaijan`, `bahamas`, `bahrain`, `bangladesh`, `barbados`, `belarus`, `belgium`, `belize`, `benin`, `bhutan`, `bolivia`, `bosniaAndHerzegovina`, `botswana`, `brazil`, `brunei`, `bulgaria`, `burkinaFaso`, `burundi`, `caboVerde`, `cambodia`, `cameroon`, `canada`, `centralAfricanRepublic`, `chad`, `chile`, `china`, `colombia`, `comoros`, `congo`, `costaRica`, `croatia`, `cuba`, `cyprus`, `czechia`, `denmark`, `djibouti`, `dominica`, `dominicanRepublic`, `drCongo`, `ecuador`, `egypt`, `elSalvador`, `equatorialGuinea`, `eritrea`, `estonia`, `eswatini`, `ethiopia`, `fiji`, `finland`, `france`, `gabon`, `gambia`, `georgia`, `germany`, `ghana`, `greece`, `grenada`, `guatemala`, `guinea`, `guineaBissau`, `guyana`, `haiti`, `honduras`, `hungary`, `iceland`, `india`, `indonesia`, `iran`, `iraq`, `ireland`, `israel`, `italy`, `ivoryCoast`, `jamaica`, `japan`, `jordan`, `kazakhstan`, `kenya`, `kiribati`, `kosovo`, `kuwait`, `kyrgyzstan`, `laos`, `latvia`, `lebanon`, `lesotho`, `liberia`, `libya`, `liechtenstein`, `lithuania`, `luxembourg`, `madagascar`, `malawi`, `malaysia`, `maldives`, `mali`, `malta`, `marshallIslands`, `mauritania`, `mauritius`, `mexico`, `micronesia`, `moldova`, `monaco`, `mongolia`, `montenegro`, `morocco`, `mozambique`, `myanmar`, `namibia`, `nauru`, `nepal`, `netherlands`, `newZealand`, `nicaragua`, `niger`, `nigeria`, `northKorea`, `northMacedonia`, `norway`, `oman`, `pakistan`, `palau`, `palestine`, `panama`, `papuaNewGuinea`, `paraguay`, `peru`, `philippines`, `poland`, `portugal`, `qatar`, `romania`, `russia`, `rwanda`, `saintKittsAndNevis`, `saintLucia`, `saintVincentAndTheGrenadines`, `samoa`, `sanMarino`, `saoTomeAndPrincipe`, `saudiArabia`, `senegal`, `serbia`, `seychelles`, `sierraLeone`, `singapore`, `slovakia`, `slovenia`, `solomonIslands`, `somalia`, `southAfrica`, `southKorea`, `southSudan`, `spain`, `sriLanka`, `sudan`, `suriname`, `sweden`, `switzerland`, `syria`, `taiwan`, `tajikistan`, `tanzania`, `thailand`, `timorLeste`, `togo`, `tonga`, `trinidadAndTobago`, `tunisia`, `turkey`, `turkmenistan`, `tuvalu`, `uganda`, `ukraine`, `unitedArabEmirates`, `unitedKingdom`, `unitedStates`, `uruguay`, `uzbekistan`, `vanuatu`, `vaticanCity`, `venezuela`, `vietnam`, `yemen`, `zambia`, `zimbabwe`.
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/globe.png" alt="globe"></p>
 
@@ -10025,7 +10781,7 @@ continents), `grid` (the meridians and parallels), `shade` (the shading).
 # from the poles, the plain grid, flat, with own looks, upside down, and
 # places at geographic coordinates (Malta: a dot, too small for visible
 # land; Sydney on the far side is left out)
-include: [globe]
+include: [std/globe]
 background: white
 gap: 30
 vars:
@@ -10033,13 +10789,13 @@ vars:
 elements:
   - repeat: {var: v, index: i, values: "${views}"}
     elements:
-      - {type: globe, params: {view: "${v}"}, at: "(${i * 110};0)", caption: "view: ${v}"}
-  - {type: globe, params: {label: World}, at: (0;-120), caption: "label"}
-  - {type: globe, params: {flat: true}, at: (110;-120), caption: "flat: true"}
-  - {type: globe, params: {size: 100, view: asia, landLook: {fill: goldenrod}, look: {fill: midnightblue}}, at: (230;-130), caption: "look, landLook"}
-  - {type: globe, params: {view: none, meridians: 5, parallels: 3, gridLook: {stroke: {color: gold}}}, at: (350;-120), caption: "meridians, parallels"}
-  - {type: globe, params: {view: australia, southUp: true}, at: (460;-120), caption: "southUp: true"}
-  - {type: globe, params: {size: 100, places: [{lat: 49.0069, lon: 8.4037, label: Karlsruhe}, {lat: 35.9, lon: 14.5, label: Malta}, {lat: -33.9, lon: 151.2, label: Sydney}]}, at: (580;-130), caption: "places"}
+      - {type: globe:globe, params: {view: "${v}"}, at: "(${i * 110};0)", caption: "view: ${v}"}
+  - {type: globe:globe, params: {label: World}, at: (0;-120), caption: "label"}
+  - {type: globe:globe, params: {flat: true}, at: (110;-120), caption: "flat: true"}
+  - {type: globe:globe, params: {size: 100, view: asia, landLook: {fill: goldenrod}, look: {fill: midnightblue}}, at: (230;-130), caption: "look, landLook"}
+  - {type: globe:globe, params: {view: none, meridians: 5, parallels: 3, gridLook: {stroke: {color: gold}}}, at: (350;-120), caption: "meridians, parallels"}
+  - {type: globe:globe, params: {view: australia, southUp: true}, at: (460;-120), caption: "southUp: true"}
+  - {type: globe:globe, params: {size: 100, places: [{lat: 49.0069, lon: 8.4037, label: Karlsruhe}, {lat: 35.9, lon: 14.5, label: Malta}, {lat: -33.9, lon: 151.2, label: Sydney}]}, at: (580;-130), caption: "places"}
 ```
 
 A `focus` chooses the view that shows a country best (with
@@ -10052,14 +10808,14 @@ geographic coordinates (a point with a label); the anchor `focus`:
 # Library component globe: a focus chooses the view showing it best: a
 # country (with showCountry: its outline) or geographic coordinates (a
 # point); the anchor focus
-include: [globe]
+include: [std/globe]
 background: white
 gap: 30
 elements:
-  - {name: a, type: globe, params: {size: 260, focus: germany, showCountry: true}, caption: "focus: germany, showCountry"}
-  - {name: b, type: globe, at: a.c + (320;0), params: {size: 260, focus: japan, showCountry: true}, caption: "focus: japan"}
-  - {name: c, type: globe, at: a.c + (0;-340), params: {size: 260, focus: {lat: -33.9, lon: 151.2, label: Sydney}}, caption: "focus: Sydney"}
-  - {name: d, type: globe, at: c.c + (320;0), params: {size: 260, focus: {lat: 64.1, lon: -21.9, label: Reykjavík}}, caption: "focus: Reykjavík"}
+  - {name: a, type: globe:globe, params: {size: 260, focus: germany, showCountry: true}, caption: "focus: germany, showCountry"}
+  - {name: b, type: globe:globe, at: a.c + (320;0), params: {size: 260, focus: japan, showCountry: true}, caption: "focus: japan"}
+  - {name: c, type: globe:globe, at: a.c + (0;-340), params: {size: 260, focus: {lat: -33.9, lon: 151.2, label: Sydney}}, caption: "focus: Sydney"}
+  - {name: d, type: globe:globe, at: c.c + (320;0), params: {size: 260, focus: {lat: 64.1, lon: -21.9, label: Reykjavík}}, caption: "focus: Reykjavík"}
   - {type: arrow, from: a.focus + (-90;90), to: a.focus, stroke: "1.5 black"}
   - {type: arrow, from: c.focus + (90;90), to: c.focus, stroke: "1.5 black"}
 ```
@@ -10073,7 +10829,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 # Library component globe: the anchors of an instance (red: the compass
 # anchors on the outline and c; blue: the middles of the continents, on the
 # horizon if they are on the far side; orange: some of the countries)
-include: [globe]
+include: [std/globe]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10085,7 +10841,7 @@ types:
   omark: {type: circle, radius: 3, fill: royalblue, stroke: "1 white"}
   otag: {type: text, text: {size: 10, color: white, bold: true}, fill: "#1b4f8acc", stroke: none, corners: {size: 3, style: round}}
 elements:
-  - {name: x, type: globe, params: {size: 280}}
+  - {name: x, type: globe:globe, params: {size: 280}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -10117,21 +10873,11 @@ have only a few points even at 1:10m. Included with a name, `countries:germany` 
 available, also next to the flags of the same names.
 
 ```yaml
-include: [{name: countries, ref: countries}]
+include: [std/countries]
 elements:
   - {type: countries:germany, params: {size: 120, label: DE}}
   - {type: "countries:${countryCodes['FR']}"}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `size` | length | `100` | the larger extent (width or height) |
-| `label` | any | `""` | a text or an element in the country, at the anchor `label` |
-| `capital` | bool | `false` | a point at the capital (the anchor `capital`, class `capital`, style `capitalLook`) |
-| `places` | list | `[]` | points at geographic coordinates: `{lat: 49.0069, lon: 8.4037, label: Karlsruhe, name: karlsruhe}` (degrees, north and east positive; `label` and `name` optional, the name default `place1`, …): a point (class `place`) with the label to its right, reachable as part (`de.karlsruhe`); places outside of the box of the country are left out |
-| `placeLook` | style | `[]` | a style for the points of the places and their labels (default style `placeLook`: navy points, bold labels) |
-| `look` | style | `[]` | a style for fill, stroke and text of the country, overriding the default look |
-| `flat` | bool | `false` | unused: the countries are flat (the common parameter of the libraries) |
 
 The variable `countryCodes` maps the ISO 3166-1 alpha-2 codes of the
 countries (Kosovo: `XK`) to their names: `type: "countries:${countryCodes['FR']}"`,
@@ -10143,10 +10889,32 @@ Africa: Pretoria, Ivory Coast: Yamoussoukro). The outlines have the
 [class]({{classes}}) `country` (`restyle: {"~country": {...}}`). The
 [globe](../globe/README.md) offers anchors for all the countries.
 
-The generator `lib/countries/gen.js` reads the GeoJSON files of Natural
+The generator `lib/std/countries/gen.js` reads the GeoJSON files of Natural
 Earth (`ne_50m_admin_0_countries.geojson`,
 `ne_50m_populated_places_simple.geojson` and
 `ne_10m_admin_0_countries.geojson`) and writes `countries.yaml`.
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `countries:afghanistan`, `countries:albania`, `countries:algeria`, … (197 components) | components with the same parameters, for example the outline of Afghanistan |
+
+**`countries:afghanistan`, `countries:albania`, `countries:algeria`, … (197 components)**: components with the same parameters, for example the outline of Afghanistan
+
+All 197 components have these parameters (the descriptions are those of `afghanistan`).
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `size` | length | `100` | the larger extent (the outline is 100 x 75.8 at size 100) |
+| `look` | style | `[]` | style of the country (fill, stroke, text, ...), overriding the default look |
+| `flat` | bool | `false` | unused: the countries are flat (for the common parameters of the libraries) |
+| `label` | any | `""` | text or element in the country (at the anchor label) |
+| `capital` | bool | `false` | a point at the capital (Kabul, the anchor capital) |
+| `places` | list | `[]` | points at geographic coordinates: {lat: 49.0069, lon: 8.4037, label: Karlsruhe, name: karlsruhe} (degrees, north and east positive; label and name optional, the name default place1, ...): a point (class place) with the label to its right, reachable as part (de.karlsruhe); places outside of the box of the country are left out |
+| `placeLook` | style | `[]` | a style for the points of the places and their labels (default style placeLook: navy points, bold labels) |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/countries.png" alt="countries"></p>
 
@@ -10160,7 +10928,7 @@ it) is drawn by the library [`globe`](#library-globe) with `focus` and
 # anchor label, places at geographic coordinates (Karlsruhe; Madrid is
 # outside of Germany and left out), a style by look, and a restyle of the
 # class country
-include: [{name: countries, ref: countries}]
+include: [std/countries]
 background: white
 types:
   cap: {type: text, text: {size: 11, color: dimgray}}
@@ -10212,7 +10980,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library countries: the anchors of a country (red: the compass anchors of
 # the outline and c, blue: label, a point inside the country, and capital)
-include: [{name: countries, ref: countries}]
+include: [std/countries]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10241,14 +11009,14 @@ children. Each child is an element or again a tree (an instance of
 `hierarchy`), so subtrees are passed as element arguments:
 
 ```yaml
-include: [hierarchy]
+include: [std/hierarchy]
 elements:
-  - type: hierarchy
+  - type: hierarchy:hierarchy
     params:
       node: {type: box, text: Root}
       children:
         - {type: box, text: A}
-        - {type: hierarchy, params: {node: {type: box, text: B}, children: [{type: box, text: B1}]}}
+        - {type: hierarchy:hierarchy, params: {node: {type: box, text: B}, children: [{type: box, text: B1}]}}
 ```
 
 All nodes of a depth lie on one level over all subtrees. The subtrees are
@@ -10261,16 +11029,6 @@ growing down) is built in crosswise: it is one block on the level of its
 root, the root lies on the level line, the length of the subtree counts as
 its width. Subtrees inherit `edges`, `gap` and `level` if they do not set
 them.
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `node` | element | (required) | the element of the node |
-| `children` | elements | `[]` | the children: elements or trees (type `hierarchy`) |
-| `flow` | string | `down` | the direction of growth: `down` or `right` |
-| `gap` | length | `20` | the distance of siblings |
-| `level` | length | `40` | the distance of the levels |
-| `edges` | style | `[]` | a style for the edges (stroke, arrow, route, ...), default: manhattan routes |
-| `ups`, `downs` | list | `[]` | the extent of the levels before and after their center lines, set by the parent tree |
 
 Exports (`t.lines.1`, see exports):
 
@@ -10286,32 +11044,53 @@ The children are named `c0`, `c1`, ..., the node `n`: `t.c1.n` is the root of
 the second subtree. The built-in element type `tree` offers the same
 layout with a shorter notation (`children` at the nodes).
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `hierarchy:hierarchy` | a tree of elements, each child an element or again a tree |
+
+**`hierarchy:hierarchy`**: a tree of elements, each child an element or again a tree
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `node` | element | `~` | the element of the node |
+| `children` | elements | `[]` | the children: elements or trees (type hierarchy) |
+| `flow` | string | `down` | the direction of growth: down or right |
+| `gap` | length | `20` | distance of siblings |
+| `level` | length | `40` | distance of the levels |
+| `edges` | style | `[]` | a style for the edges (stroke, arrow, route, ...), default: manhattan routes |
+| `ups` | list | `[]` | the extent of the levels above their center lines (set by the parent tree) |
+| `downs` | list | `[]` | the extent of the levels below their center lines (set by the parent tree) |
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/hierarchy.png" alt="hierarchy"></p>
 
 ```yaml
 # Library component hierarchy: trees given by parameters, subtrees as
 # arguments, a crosswise subtree, level labels from the exported lines
 background: white
-include: [hierarchy]
+include: [std/hierarchy]
 types:
   n: {type: box, size: [70, 30], fill: aliceblue, stroke: "1 steelblue"}
   lv: {type: text, text: {italic: true, color: gray}}
 elements:
   - name: t
-    type: hierarchy
+    type: hierarchy:hierarchy
     params:
       node: {type: n, text: Root}
       edges: {stroke: steelblue}
       children:
-        - {type: hierarchy, params: {node: {type: n, text: A}, children: [{type: n, text: A1}, {type: n, text: A2, height: 50}]}}
-        - type: hierarchy
+        - {type: hierarchy:hierarchy, params: {node: {type: n, text: A}, children: [{type: n, text: A1}, {type: n, text: A2, height: 50}]}}
+        - type: hierarchy:hierarchy
           params:
             flow: right
             gap: 10
             node: {type: n, text: "R (right)", fill: honeydew}
             children: [{type: n, text: R1}, {type: n, text: R2}, {type: n, text: R3}]
         - {type: n, text: B, height: 60}
-        - {type: hierarchy, params: {node: {type: n, text: C}, children: [{type: n, text: C1}]}}
+        - {type: hierarchy:hierarchy, params: {node: {type: n, text: C}, children: [{type: n, text: C1}]}}
   # the exported lines of the levels: t.lines.0, t.lines.1, ...
   - {type: lv, text: "level 0", at: "t.origin - (20;t.lines.0)", anchor: e}
   - {type: lv, text: "level 1", at: "t.origin - (20;t.lines.1)", anchor: e}
@@ -10326,7 +11105,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component hierarchy: the anchors of a tree, blue: the node n and the children c0, c1 (subtrees: c0.n is the node of the subtree c0) (red: the
 # compass anchors on the outline and c, blue: further anchors)
-include: [hierarchy]
+include: [std/hierarchy]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10336,7 +11115,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: hierarchy, params: {node: {type: box, size: [60, 24], text: ''}, children: [{type: box, size: [50, 24], text: ''}, {type: box, size: [50, 24], text: ''}]}}
+  - {name: x, type: hierarchy:hierarchy, params: {node: {type: box, size: [60, 24], text: ''}, children: [{type: box, size: [50, 24], text: ''}, {type: box, size: [50, 24], text: ''}]}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -10367,34 +11146,48 @@ keeps it readable, its hoist at the end). `stripes` draws a rectangle of
 stripes of equal width.
 
 ```yaml
-include: [flag]
+include: [std/flag]
 elements:
-  - {type: flag, params: {cloth: {type: box, size: [90, 60], fill: gold, text: Hello}}}
-  - {type: flag, params: {cloth: {type: stripes, params: {colors: [black, red, gold]}}, side: left}}
+  - {type: flag:flag, params: {cloth: {type: box, size: [90, 60], fill: gold, text: Hello}}}
+  - {type: flag:flag, params: {cloth: {type: flag:stripes, params: {colors: [black, red, gold]}}, side: left}}
 ```
 
-| parameter of `flag` | type | default | meaning |
-|-----------|------|---------|---------|
-| `cloth` | element | a white box 90 x 60 | the cloth: a component, a box with a text, `stripes`, a national flag of [flags](../flags/README.md) or any other element |
+The parts have [classes]({{classes}}) to change them from outside with
+restyle (`restyle: {"~pole": {...}}`): `pole`, `knob`, `cloth` (of the flag), `stripe` (the stripes of a cloth of stripes).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `flag:flag` | a waving flag on a pole, any element as cloth |
+| `flag:stripes` | a rectangle of stripes of equal width |
+
+**`flag:flag`**: a waving flag on a pole, any element as cloth
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `cloth` | element | `{type: box, size: [90, 60], fill: white}` | the cloth: a component, a box with a text, `stripes`, a national flag of flags or any other element |
 | `w` | length | `90` | width of the cloth along the wave |
 | `waves` | number | `1.5` | number of waves along the cloth |
 | `wave` | length | `7` | height of the waves at the end of the cloth (0: a flat cloth), less at the pole; a high cloth needs low waves, else it folds |
 | `droop` | length | `8` | how far the end of the cloth falls |
-| `side` | string | `right` | the side the flag flies to: `right` or `left` |
-| `back` | bool | `true` | flying to the left, show the back side: the cloth mirrored, its hoist at the pole (`false`: readable, its hoist at the end) |
-| `pole` | length | `160` | height of the pole (0: without pole) |
-| `poleColor` | color | `gray` | color of the pole (shaded) |
-| `look` | style | `[]` | a style for fill and stroke of the pole, overriding the default look |
-| `flat` | bool | `false` | a flat pole: plain colors, no gradients |
+| `side` | string | `right` | the side the flag flies to: right or left |
+| `back` | bool | `true` | flying to the left, show the back side: the cloth mirrored, its hoist at the pole like at a real flag (false: readable, its hoist at the end) |
+| `pole` | length | `160` | height of the pole (0 without pole) |
+| `poleColor` | color | `gray` | color of the pole |
+| `look` | style | `[]` | style of the pole (fill, stroke), overriding the default look |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
 
+**`flag:stripes`**: a rectangle of stripes of equal width
 
-| parameter of `stripes` | type | default | meaning |
-|-----------|------|---------|---------|
-| `colors` | list | | the colors of the stripes (from top to bottom or left to right) |
-| `vertical` | bool | `false` | vertical stripes |
-| `w`, `h` | length | `90`, `60` | width and height |
-The parts have [classes]({{classes}}) to change them from outside with
-restyle (`restyle: {"~pole": {...}}`): `pole`, `knob`, `cloth` (of the flag), `stripe` (the stripes of a cloth of stripes).
+| parameter | type | default | description |
+|---|---|---|---|
+| `colors` | list |  | the colors of the stripes |
+| `vertical` | bool | `false` | vertical stripes (from left to right), else horizontal ones (from top to bottom) |
+| `w` | length | `90` | width of the cloth along the wave |
+| `h` | length | `60` | height |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/flag.png" alt="flag"></p>
 
@@ -10406,7 +11199,7 @@ restyle (`restyle: {"~pole": {...}}`): `pole`, `knob`, `cloth` (of the flag), `s
 # left lets the flag fly to the left, poleColor colors the pole.
 background: white
 gap: 40
-include: [flag]
+include: [std/flag]
 styles:
   shape: {stroke: none}
 types:
@@ -10426,10 +11219,10 @@ components:
       - {type: link, from: ci.*, to: sq.*}
       - {type: box, size: [140, 26], at: cloth.s + (0;20), fill: none, stroke: none, text: {value: "Hello Picture", size: 18, bold: true, color: "#1b2533"}}
 elements:
-  - {name: hello, type: flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
-  - {name: st, type: flag, params: {cloth: {type: stripes, params: {colors: [gold, seagreen, gold], vertical: true}}, side: left, poleColor: saddlebrown, pole: 140}}
+  - {name: hello, type: flag:flag, params: {cloth: hello, w: 150, pole: 200, waves: 2}}
+  - {name: st, type: flag:flag, params: {cloth: {type: flag:stripes, params: {colors: [gold, seagreen, gold], vertical: true}}, side: left, poleColor: saddlebrown, pole: 140}}
   - name: word
-    type: flag
+    type: flag:flag
     params: {cloth: {type: box, size: [130, 36], fill: none, stroke: none, text: {value: WELCOME, size: 22, bold: true, color: crimson}}, w: 130, waves: 2.5, wave: 9, droop: 4, pole: 110, poleColor: steelblue}
 ```
 
@@ -10441,7 +11234,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component flag: the anchors of the waving flag, blue: the parts pole and knob, the cloth (red: the
 # compass anchors on the outline and c, blue: further anchors)
-include: [flag]
+include: [std/flag]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10451,7 +11244,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: flag}
+  - {name: x, type: flag:flag}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -10480,15 +11273,11 @@ cloth of a waving flag they use `flag` of the library
 flags after `type: flags:`.
 
 ```yaml
-include: [{name: flags, ref: flags}]
+include: [std/flags]
 elements:
   - {type: flags:flag, params: {cloth: flags:germany}}
   - {type: flags:france, params: {h: 40}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `h` | length | `60` | the height, the width follows the official ratio |
 
 The variable `flagCodes` maps the ISO 3166-1 alpha-2 codes of the countries
 (Kosovo: `XK`) to the names of their flags: `type: "flags:${flagCodes['FR']}"`,
@@ -10497,25 +11286,44 @@ The variable `flagCodes` maps the ISO 3166-1 alpha-2 codes of the countries
 The detailed flags, with coats of arms and emblems, are drawn by the
 component `icon`: the flags of [flag-icons](https://github.com/lipis/flag-icons)
 (MIT license, see [License](#license)), the SVG files `svg/<code>.svg` of
-the library entry, an [image]({{image}}) relative to `flags.yaml` (also
+the library entry, an [image]({{image}}) relative to `piclib.yaml` (also
 when the library is loaded by URL), drawn as paths (`vector`): like the
 flags of `flags` they can wave, `flag` takes them as cloth. Only the
 image of a used flag is loaded. Their ratio is 4:3 (the width is 4/3 ×
 `h`; square: the middle), not the official ratios.
 
 ```yaml
-include: [{name: flags, ref: flags}]
+include: [std/flags]
 elements:
   - {type: flags:icon, params: {code: MX, h: 40}}
   - {type: flags:flag, params: {cloth: {type: flags:icon, params: {code: ES}}, w: 120}}
 ```
 
-| parameter of `icon` | type | default | meaning |
-|-----------|------|---------|---------|
-| `code` | string | `DE` | the country: ISO 3166-1 alpha-2 code (`DE`, `FR`, ..., Kosovo: `XK`) or the name of its flag (`germany`) |
-| `h` | length | `60` | the height, the width is 4/3 × `h` (`h` if square) |
-| `square` | bool | `false` | square (`h` × `h`): the middle of the 4:3 image |
-| `vector` | bool | `true` | drawn as paths (it can wave), else as image (a smaller SVG output) |
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `flags:icon` | a detailed national flag (with coat of arms and emblem): the image svg/<code>.svg of flag-icons (MIT) of the library entry, drawn as paths (vector): it can wave (the cloth of flag) |
+| `flags:afghanistan`, `flags:albania`, `flags:algeria`, … (197 components) | components with the same parameters, for example the flag of Afghanistan |
+
+**`flags:icon`**: a detailed national flag (with coat of arms and emblem): the image svg/<code>.svg of flag-icons (MIT) of the library entry, drawn as paths (vector): it can wave (the cloth of flag)
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `code` | string | `DE` | the country: ISO 3166-1 alpha-2 code (DE, FR, ..., Kosovo: XK) or the name of its flag (germany) |
+| `h` | length | `60` | height (the width is 4/3 x h, or h if square) |
+| `square` | bool | `false` | square (h x h): the middle of the 4x3 image |
+| `vector` | bool | `true` | drawn as paths (it can wave), else as image (smaller SVG output) |
+
+**`flags:afghanistan`, `flags:albania`, `flags:algeria`, … (197 components)**: components with the same parameters, for example the flag of Afghanistan
+
+All 197 components have these parameters (the descriptions are those of `afghanistan`).
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `h` | length | `60` | height (the width follows the official ratio, 1.5 x h) |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/flags.png" alt="flags"></p>
 
@@ -10525,7 +11333,7 @@ elements:
 # its hoist at the pole (back: false keeps it readable).
 background: white
 gap: 40
-include: [{name: flags, ref: flags}]
+include: [std/flags]
 elements:
   - {name: de, type: flags:flag, params: {cloth: flags:germany}}
   - {name: se, type: flags:flag, params: {cloth: {type: flags:sweden, params: {h: 50}}, w: 80, side: left, poleColor: saddlebrown, pole: 140}}
@@ -10541,7 +11349,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component flags: the anchors of a national flag (red: the
 # compass anchors on the outline and c)
-include: [{name: flags, ref: flags}]
+include: [std/flags]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10560,11 +11368,11 @@ elements:
   - {type: tag, text: c, at: x.c + (8;0)}
 ```
 
-The national flags of the library ([all names](lib/flags/README.md#national-flags)):
+The national flags of the library ([all names](lib/std/flags/README.md#national-flags)):
 
 <p align="center"><img src="examples/lib/nationalflags.png" alt="nationalflags"></p>
 
-The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/flags/README.md#license)):
+The detailed flags of [flag-icons](https://github.com/lipis/flag-icons) (component `icon`, the SVG files drawn as paths, they can wave; MIT license, see [License](lib/std/flags/README.md#license)):
 
 <p align="center"><img src="examples/lib/flagicons.png" alt="flagicons"></p>
 
@@ -10575,17 +11383,10 @@ Component `k8s`: the Kubernetes logo (the helm wheel on a blue heptagon),
 with an optional label below it.
 
 ```yaml
-include: [k8s]
+include: [std/k8s]
 elements:
-  - {name: k, type: k8s, params: {label: cluster}}
+  - {name: k, type: k8s:k8s, params: {label: cluster}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `size` | length | `60` | width of the heptagon |
-| `color` | color | `#326CE5` | color of the heptagon |
-| `wheel` | color | `white` | color of the wheel and the border |
-| `label` | string | `""` | a label below the logo |
 
 The outline of the instances is the heptagon; the label is a caption below
 it. The outlines are those of the logo of the Kubernetes project
@@ -10595,17 +11396,34 @@ Foundation.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~plate": {...}}`): `plate` (the heptagon), `wheel` (the wheel).
 
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `k8s:k8s` | the Kubernetes logo |
+
+**`k8s:k8s`**: the Kubernetes logo
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `size` | length | `60` | width of the heptagon |
+| `color` | color | `#326CE5` | color of the heptagon |
+| `wheel` | color | `white` | color of the wheel and the border |
+| `label` | string | `""` | a label below the logo |
+<!-- /components -->
+
 <p align="center"><img src="examples/lib/k8s.png" alt="k8s"></p>
 
 ```yaml
 # Library component k8s: the Kubernetes helm wheel, with labels and colors
 background: white
 gap: 40
-include: [k8s]
+include: [std/k8s]
 elements:
-  - {name: k, type: k8s, params: {size: 90}}
-  - {type: k8s, params: {size: 50, label: cluster}}
-  - {type: k8s, params: {size: 50, label: dark, color: "#1A3B7A", wheel: "#9CC3FF"}}
+  - {name: k, type: k8s:k8s, params: {size: 90}}
+  - {type: k8s:k8s, params: {size: 50, label: cluster}}
+  - {type: k8s:k8s, params: {size: 50, label: dark, color: "#1A3B7A", wheel: "#9CC3FF"}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -10616,7 +11434,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component k8s: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [k8s]
+include: [std/k8s]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10626,7 +11444,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: k8s, params: {size: 90}}
+  - {name: x, type: k8s:k8s, params: {size: 90}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -10635,32 +11453,220 @@ elements:
   - {type: tag, text: c, at: x.c + (8;0)}
 ```
 
+<a id="library-puzzle"></a>
+### Library: `puzzle`
+
+Component `puzzle`: a jigsaw puzzle of an element, cut into `cols` x
+`rows` pieces, with the local component `piece` for a single piece. As
+element it draws the complete puzzle; a [scope from the
+component]({{scopes-from-components}}) (or an instance with
+[`scope`]({{scopes-from-components}})) makes its pieces usable:
+
+```yaml
+include: [std/puzzle]
+elements:
+  - {type: scope, name: logo, from: puzzle:puzzle, params: {content: {type: pictureicon:pictureicon, params: {size: 200}}}}
+  - {type: "logo:piece", params: {x: 1, y: 2}, rotate: 30}
+```
+
+The parameters of `piece` are `x` and `y`, the column and the row (from the
+left and the top, `0` is the first). A connector is a number: `1` to `10`
+selects one of ten forms, the sign its direction (positive: to the right
+or down, the tab belongs to the left or upper piece), `0` a straight side.
+The ten tabs differ in the place on the side, the width of the neck, the
+size and the roundness of the head and its shift (bent tabs), the ten waves
+in the length and the height of the waves. The place of the tabs stays
+close to the middle of the side, so the blanks of two sides never meet at
+a corner. Only the corners of the pieces lie on the grid: the sides with
+tabs are bent beside the neck (`bow`), the sides at the border of the
+puzzle stay straight.
+Without `vertical` and `horizontal` a fixed random choice is taken. The
+connectors are defined in units of the smaller side of a piece, so they
+keep their form for any size and proportion of the pieces.
+
+The pieces are the content clipped ([crop]({{crop}})) by their outline:
+the outline of an instance is that of the piece (for shadows, lines
+ending at it). The compass anchors and `c` (also `core`) are those of the
+rectangle of the grid, not of the outline with the connectors: neighbours
+join with `at: a.e, anchor: w`, also turned. The connectors have the
+anchors `jointN`, `jointE`, `jointS`, `jointW` (the middle of the
+connector on the side of the rectangle) and `tipN`, `tipE`, `tipS`,
+`tipW` (the outer edge of a tab, the inner edge of a blank; the crest of a
+wave next to the middle); a straight side has both in its middle. Like every instance a piece
+(and the complete puzzle) can be scaled with `scale`. The piece has the
+[class]({{classes}}) `piece`.
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `puzzle:puzzle` | a jigsaw puzzle of an element, with the local component piece |
+| `puzzle:puzzle` › `piece` | the piece x, y of the puzzle (from the left and the top) |
+
+**`puzzle:puzzle`**: a jigsaw puzzle of an element, with the local component piece
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `content` | any | `""` | the element cut into pieces (default a gradient of 160 x 160) |
+| `w` | length | `0` | the width of the content (default: measured, without content 160) |
+| `h` | length | `0` | the height of the content (default: measured, without content 160) |
+| `cols` | number | `4` | the number of pieces in a row |
+| `rows` | number | `4` | the number of pieces in a column |
+| `form` | any | `tabs` | the connectors: `tabs` (the usual tabs and blanks) or `waves` (wavy sides) |
+| `vertical` | any | `[]` | the connectors between the columns: rows lists of cols-1 numbers, 1..10 the form, the sign the direction (positive: to the right), 0 a straight side; default a fixed random choice |
+| `horizontal` | any | `[]` | the connectors between the rows: rows-1 lists of cols numbers (positive: down) |
+| `border` | any | `0.8 #00000080` | the stroke of the outlines of the pieces (also dashed or dotted), `none`: no outlines |
+| `gap` | length | `0` | the distance of the pieces in the complete puzzle |
+| `bow` | number | `0.03` | the bend of the shoulders of the tabs (beside the neck, away from the tab; in units of the shorter side of a piece, different for the forms), `0`: straight |
+
+Local components: `piece`.
+
+**`puzzle:puzzle` › `piece`**: the piece x, y of the puzzle (from the left and the top)
+
+A local component of `puzzle:puzzle`: usable through a scope of it (`{type: scope, name: s, from: …}` or an instance with `scope: s`) as `s:piece`, seeing the parameters of the enclosing component.
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `x` | number | `0` | the column of the piece (0: the first) |
+| `y` | number | `0` | the row of the piece (0: the first) |
+
+Own anchors: `core`, `c`, `n`, `s`, `e`, `w`, `ne`, `nw`, `se`, `sw`, `jointN`, `jointE`, `jointS`, `jointW`, `tipN`, `tipE`, `tipS`, `tipW`.
+<!-- /components -->
+
+<p align="center"><img src="examples/lib/puzzle.png" alt="puzzle"></p>
+
+```yaml
+# Library component puzzle: the logo cut into 4 x 4 pieces, half done: the
+# pieces in place on the board, the rest lying beside it (turned). The size
+# of the pieces follows from the size of the content (measured).
+include: [std/puzzle, std/pictureicon]
+background: "#f4efe6"
+types:
+  cap: {type: text, text: {size: 11, color: dimgray}}
+elements:
+  # the definitions of the puzzle of the logo: the component logo:piece
+  - type: scope
+    name: logo
+    from: puzzle:puzzle
+    params:
+      # the logo on a square card
+      content:
+        type: group
+        elements:
+          - {type: box, size: [200, 200], fill: "#2b3a52", stroke: none, at: (0;0)}
+          - {type: pictureicon:pictureicon, params: {size: 200}, at: (0;0)}
+  # the board: the frame of the finished puzzle
+  - {name: board, type: box, size: [200, 200], fill: "#e6dccb", stroke: "1 #b9a98f", corners: 2, at: (0;0)}
+  # the pieces in place (x, y from the upper left corner)
+  - repeat: {var: p, values: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [0, 2], [0, 3], [1, 3], [3, 1]]}
+    elements:
+      - type: "logo:piece"
+        params: {x: "${p[0]}", y: "${p[1]}"}
+        at: "(${(p[0] - 1.5) * 50};${(1.5 - p[1]) * 50})"
+        anchor: core
+        shadow: {blur: 2, dx: 1.5, dy: -1.5, color: "#00000055"}
+  # the rest beside the board
+  - repeat: {var: p, values: [[2, 1, 175, 70, 12], [1, 2, 250, 85, -20], [2, 2, 180, -10, 95], [3, 2, 258, 5, 170], [2, 3, 175, -88, -35], [3, 3, 255, -80, 60]]}
+    elements:
+      - type: "logo:piece"
+        params: {x: "${p[0]}", y: "${p[1]}"}
+        at: "(${p[2]};${p[3]})"
+        anchor: core
+        rotate: "${p[4]}"
+        shadow: {blur: 4, dx: 4, dy: -4, color: "#00000077"}
+  - {type: cap, text: "logo:piece (x, y from the upper left corner)", at: board.s + (0;-16)}
+```
+
+The anchors of a piece: on the rectangle of the grid (red), of the
+connectors (green, blue), neighbours joined by them:
+
+<p align="center"><img src="examples/lib/puzzleanchors.png" alt="puzzle anchors"></p>
+
+```yaml
+# Library component puzzle: the anchors of a piece: the compass anchors and
+# c on the rectangle of the grid (red), not on the outline with the
+# connectors, so neighbours join with at: a.e, anchor: w (also turned); the
+# connectors: joint (the middle on the side, green) and tip (the outer edge
+# of a tab, the inner edge of a blank, blue), for tabs and waves
+include: [std/puzzle]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+  sides: [N, E, S, W]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: none}
+  tag: {type: text, text: {size: 8, color: crimson}}
+  jmark: {type: circle, radius: 2.5, fill: seagreen, stroke: none}
+  jtag: {type: text, text: {size: 8, color: seagreen}}
+  tmark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
+  ttag: {type: text, text: {size: 8, color: royalblue}}
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {type: scope, name: pz, from: puzzle:puzzle, params: {w: 240, h: 240, cols: 3, rows: 3}}
+  - {type: scope, name: pv, from: puzzle:puzzle, params: {w: 240, h: 240, cols: 3, rows: 3, form: waves}}
+  - {name: x, type: "pz:piece", params: {x: 1, y: 1}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: tag, text: "c, core", at: x.c + (0;-10)}
+  # the connectors
+  - {name: v, type: "pv:piece", params: {x: 1, y: 1}, at: x.e + (90;0), anchor: w}
+  - repeat: {var: p, values: [x, v]}
+    elements:
+      - repeat: {var: k, values: "${sides}"}
+        elements:
+          - {type: jmark, at: "${p}.joint${k}"}
+          - {type: tmark, at: "${p}.tip${k}"}
+  - {type: jtag, text: "jointN, jointE, jointS, jointW: the middle on the side", at: x.s + (95;-50)}
+  - {type: ttag, text: "tipN, tipE, tipS, tipW: the outer edge of a tab, the inner edge of a blank", at: x.s + (95;-64)}
+  - {type: cap, text: "tabs", at: x.s + (0;-30)}
+  - {type: cap, text: "waves", at: v.s + (0;-30)}
+  # neighbours joined by the anchors of the grid
+  - {name: a, type: "pz:piece", params: {x: 0, y: 0}, at: v.e + (70;40), anchor: nw}
+  - {name: b, type: "pz:piece", params: {x: 1, y: 0}, at: a.e, anchor: w}
+  - {name: d, type: "pz:piece", params: {x: 0, y: 1}, at: a.s, anchor: n}
+  - {type: cap, text: "at: a.e, anchor: w", at: b.n + (0;24)}
+```
+
 <a id="library-pictureicon"></a>
 ### Library: `pictureicon`
 
 Component `pictureicon`: the icon of picture, three shapes connected like
 a diagram on a rounded tile. The tile is dark (the default, as in the
-[logo](../../../logo/logo.svg)), light or transparent; the light and the
+[logo](../../../../logo/logo.svg)), light or transparent; the light and the
 transparent tile get a frame. An optional label is shown below the icon.
 
 ```yaml
-include: [pictureicon]
+include: [std/pictureicon]
 elements:
-  - {type: pictureicon}
-  - {type: pictureicon, params: {size: 48, background: light, label: docs}}
+  - {type: pictureicon:pictureicon}
+  - {type: pictureicon:pictureicon, params: {size: 48, background: light, label: docs}}
 ```
-
-| parameter | type | default | meaning |
-|-----------|------|---------|---------|
-| `size` | length | `100` | size of the tile |
-| `background` | string | `dark` | the background of the tile: `dark`, `light` or `none` (transparent, with a frame) |
-| `flat` | bool | `false` | a flat shape: plain colors, no gradients |
-| `frame` | bool | `true` | draw the frame of a light or transparent tile; `false` omits it, for example to place the shapes alone on an own background (as label of a [seal]({{library-seal}})) |
-| `label` | string | `""` | a label below the icon |
 
 The outline of the instances is the tile; all parts scale with `size`.
 The parts have [classes]({{classes}}) to change them from outside with
 restyle (`restyle: {"~tile": {...}}`): `tile` (the tile), `shape` (the three shapes), `link` (their connections).
+
+<!-- components -->
+**Components**
+
+| component | description |
+|---|---|
+| `pictureicon:pictureicon` | the icon of picture |
+
+**`pictureicon:pictureicon`**: the icon of picture
+
+| parameter | type | default | description |
+|---|---|---|---|
+| `size` | length | `100` | size of the tile |
+| `background` | string | `dark` | the background of the tile: dark, light or none (transparent, with a frame) |
+| `flat` | bool | `false` | a flat shape: plain colors without gradients |
+| `frame` | bool | `true` | draw the frame of a light or transparent tile; `false` omits it, for example to place the shapes alone on an own background (as label of a seal) |
+| `label` | string | `""` | a label below the icon |
+<!-- /components -->
 
 <p align="center"><img src="examples/lib/pictureicon.png" alt="pictureicon"></p>
 
@@ -10669,15 +11675,15 @@ restyle (`restyle: {"~tile": {...}}`): `tile` (the tile), `shape` (the three sha
 # a transparent background (with a frame), in different sizes
 background: white
 gap: 40
-include: [pictureicon]
+include: [std/pictureicon]
 elements:
-  - {type: pictureicon, params: {label: dark}}
-  - {type: pictureicon, params: {background: light, label: light}}
+  - {type: pictureicon:pictureicon, params: {label: dark}}
+  - {type: pictureicon:pictureicon, params: {background: light, label: light}}
   # transparent: on a colored background
-  - {name: n, type: pictureicon, params: {background: none, label: none}}
+  - {name: n, type: pictureicon:pictureicon, params: {background: none, label: none}}
   - {type: box, size: [124, 124], corners: {size: 10, style: round}, at: n.c, stroke: none, fill: {gradient: [lightskyblue, palegreen]}, layer: -1}
-  - {type: pictureicon, params: {size: 48, label: "48"}}
-  - {type: pictureicon, params: {size: 32, background: light}}
+  - {type: pictureicon:pictureicon, params: {size: 48, label: "48"}}
+  - {type: pictureicon:pictureicon, params: {size: 32, background: light}}
 ```
 
 The anchors of an instance: the compass anchors on the outline and `c`
@@ -10688,7 +11694,7 @@ The anchors of an instance: the compass anchors on the outline and `c`
 ```yaml
 # Library component pictureicon: the anchors of the icon, blue: the shapes tr, ci and sq (red: the
 # compass anchors on the outline and c, blue: further anchors)
-include: [pictureicon]
+include: [std/pictureicon]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10698,7 +11704,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: pictureicon}
+  - {name: x, type: pictureicon:pictureicon}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}

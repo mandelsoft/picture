@@ -1,6 +1,6 @@
 # Library component heart: the anchors of an instance (red: the
 # compass anchors on the outline and c)
-include: [heart]
+include: [std/heart]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10,7 +10,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: heart}
+  - {name: x, type: heart:heart}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}

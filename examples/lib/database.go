@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Database", Database) }
@@ -17,13 +16,13 @@ func Database() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(30)
-	d.Include("database")
+	d.Include("std/database")
 	s1 := d.Style("warm")
 	s1.Fill(composer.Fill().Gradient(composer.Gradient("burlywood", "oldlace", "burlywood").Angle(0))).Stroke("1.5 sienna")
 
-	library.Database(d).Label("Orders")
-	library.Database(d).Label("Cache").W(60).H(70).Rim(0.25)
-	library.Database(d).Label("Archive").W(110).H(60).Look("warm")
-	library.Database(d).Label(map[string]any{"type": "star", "size": 22, "fill": "gold"})
+	d.Typed("database:database").Param("label", "Orders")
+	d.Typed("database:database").Param("label", "Cache").Param("w", 60).Param("h", 70).Param("rim", 0.25)
+	d.Typed("database:database").Param("label", "Archive").Param("w", 110).Param("h", 60).Param("look", "warm")
+	d.Typed("database:database").Param("label", map[string]any{"type": "star", "size": 22, "fill": "gold"})
 	return d
 }

@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Heart", Heart) }
@@ -17,11 +16,11 @@ func Heart() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(30)
-	d.Include("heart")
+	d.Include("std/heart")
 
-	library.Heart(d).Label("love")
-	library.Heart(d).W(40).H(36)
-	library.Heart(d).Label("gold").Look(map[string]any{"fill": "gold", "stroke": "1.5 darkgoldenrod", "text": map[string]any{"color": "saddlebrown"}})
-	library.Heart(d).Label(map[string]any{"type": "star", "size": 20, "fill": "white", "stroke": "none"}).W(100).H(90)
+	d.Typed("heart:heart").Param("label", "love")
+	d.Typed("heart:heart").Param("w", 40).Param("h", 36)
+	d.Typed("heart:heart").Param("label", "gold").Param("look", map[string]any{"fill": "gold", "stroke": "1.5 darkgoldenrod", "text": map[string]any{"color": "saddlebrown"}})
+	d.Typed("heart:heart").Param("label", map[string]any{"type": "star", "size": 20, "fill": "white", "stroke": "none"}).Param("w", 100).Param("h", 90)
 	return d
 }

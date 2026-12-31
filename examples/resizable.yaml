@@ -1,6 +1,8 @@
 # Scaling of component instances: text elements are not resizable by
 # default, they keep their size, shapes scale. With resizable: true the text
 # scales like the shapes, with resizable: false a shape keeps its size.
+# The label of a shape scales with its shape, text: {resizable: false}
+# keeps its size.
 background: white
 gap: 30
 components:
@@ -11,6 +13,11 @@ components:
       - {name: c, type: circle, radius: 20, fill: aliceblue, stroke: "1.2 steelblue"}
       - {type: text, text: {value: "node", size: 10}, at: c.c, resizable: "${resize}"}
       - {type: circle, radius: 3, fill: crimson, stroke: none, at: c.ne, resizable: false}
+  tag:
+    params:
+      fixed: {type: bool, default: false}
+    elements:
+      - {type: box, size: [60, 24], fill: lemonchiffon, stroke: "1 goldenrod", text: {value: "label", size: 10, resizable: "${!fixed}"}}
 elements:
   - repeat: {var: s, index: i, values: [0.6, 1, 2]}
     elements:
@@ -23,3 +30,12 @@ elements:
   # texts of the instance as well
   - {name: s1, type: node, scale: 1, scaleTexts: true, at: k0.s - (0;230), anchor: n, caption: "scaleTexts: true"}
   - {name: s2, type: node, scale: 2.5, scaleTexts: true, at: s1.e + (90;0), anchor: w, caption: "scale: 2.5, scaleTexts: true"}
+
+  # labels of shapes: scaled with the shape, or fixed with
+  # text: {resizable: false}
+  - repeat: {var: s, index: i, values: [0.6, 1, 2]}
+    elements:
+      - {name: "t${i}", type: tag, scale: "${s}", anchor: n, at: "k${i}.s - (0;330)", caption: "label, scale: ${s}"}
+  - repeat: {var: s, index: i, values: [0.6, 1, 2]}
+    elements:
+      - {type: tag, params: {fixed: true}, scale: "${s}", anchor: n, at: "t${i}.s - (0;70)", caption: "resizable: false"}

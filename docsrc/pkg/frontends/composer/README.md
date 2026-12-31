@@ -479,7 +479,9 @@ The Go versions of the examples, with the sections of the
 | ends | [ends.go](../../../examples/ends.go) | [ends.yaml](../../../examples/ends.yaml) | [ends.png](../../../examples/ends.png) | [Components between two points]({{components-between}}) |
 | expressions | [expressions.go](../../../examples/expressions.go) | [expressions.yaml](../../../examples/expressions.yaml) | [expressions.png](../../../examples/expressions.png) | [Repeat and conditions]({{repeat-and-conditions}}) |
 | fades | [fades.go](../../../examples/fades.go) | [fades.yaml](../../../examples/fades.yaml) | [fades.png](../../../examples/fades.png) | [Gradients along lines and fades]({{gradients-along-lines}}) |
+| fit | [fit.go](../../../examples/fit.go) | [fit.yaml](../../../examples/fit.yaml) | [fit.png](../../../examples/fit.png) | [Who adapts]({{fit}}) |
 | flash | [flash.go](../../../examples/flash.go) | [flash.yaml](../../../examples/flash.yaml) | [flash.png](../../../examples/flash.png) | [Flash lines]({{flash-lines}}) |
+| flip | [flip.go](../../../examples/flip.go) | [flip.yaml](../../../examples/flip.yaml) | [flip.png](../../../examples/flip.png) | [Mirroring]({{flip}}) |
 | follow | [follow.go](../../../examples/follow.go) | [follow.yaml](../../../examples/follow.yaml) | [follow.png](../../../examples/follow.png) | [Texts following lines]({{texts-following-lines}}) |
 | followlabels | [followlabels.go](../../../examples/followlabels.go) | [followlabels.yaml](../../../examples/followlabels.yaml) | [followlabels.png](../../../examples/followlabels.png) | [Texts following lines]({{texts-following-lines}}) |
 | fonts | [fonts.go](../../../examples/fonts.go) | [fonts.yaml](../../../examples/fonts.yaml) | [fonts.png](../../../examples/fonts.png) |  |
@@ -497,6 +499,7 @@ The Go versions of the examples, with the sections of the
 | groupframes | [groupframes.go](../../../examples/groupframes.go) | [groupframes.yaml](../../../examples/groupframes.yaml) | [groupframes.png](../../../examples/groupframes.png) | [Group]({{group}}) |
 | halfarrows | [halfarrows.go](../../../examples/halfarrows.go) | [halfarrows.yaml](../../../examples/halfarrows.yaml) | [halfarrows.png](../../../examples/halfarrows.png) | [Connectors]({{connectors}}) |
 | intro | [intro.go](../../../examples/intro.go) | [intro.yaml](../../../examples/intro.yaml) | [intro.png](../../../examples/intro.png) |  |
+| kits | [kits.go](../../../examples/kits.go) | [kits.yaml](../../../examples/kits.yaml) | [kits.png](../../../examples/kits.png) | [Scopes from components]({{scopes-from-components}}) |
 | lanes | [lanes.go](../../../examples/lanes.go) | [lanes.yaml](../../../examples/lanes.yaml) | [lanes.png](../../../examples/lanes.png) | [Lanes]({{lanes}}) |
 | layout | [layout.go](../../../examples/layout.go) | [layout.yaml](../../../examples/layout.yaml) | [layout.png](../../../examples/layout.png) |  |
 | lengths | [lengths.go](../../../examples/lengths.go) | [lengths.yaml](../../../examples/lengths.yaml) | [lengths.png](../../../examples/lengths.png) | [Lengths]({{lengths}}) |
@@ -524,7 +527,7 @@ The Go versions of the examples, with the sections of the
 | lib/flagicons | [flagicons.go](../../../examples/lib/flagicons.go) | [flagicons.yaml](../../../examples/lib/flagicons.yaml) | [flagicons.png](../../../examples/lib/flagicons.png) |  |
 | lib/flags | [flags.go](../../../examples/lib/flags.go) | [flags.yaml](../../../examples/lib/flags.yaml) | [flags.png](../../../examples/lib/flags.png) | [Library: `flags`]({{library-flags}}) |
 | lib/flagsanchors | [flagsanchors.go](../../../examples/lib/flagsanchors.go) | [flagsanchors.yaml](../../../examples/lib/flagsanchors.yaml) | [flagsanchors.png](../../../examples/lib/flagsanchors.png) | [Library: `flags`]({{library-flags}}) |
-| lib/flat | [flat.go](../../../examples/lib/flat.go) | [flat.yaml](../../../examples/lib/flat.yaml) | [flat.png](../../../examples/lib/flat.png) | [Include and library]({{include-and-library}}) |
+| lib/flat | [flat.go](../../../examples/lib/flat.go) | [flat.yaml](../../../examples/lib/flat.yaml) | [flat.png](../../../examples/lib/flat.png) | [Libraries and search roots]({{libraries-and-search-roots}}) |
 | lib/globe | [globe.go](../../../examples/lib/globe.go) | [globe.yaml](../../../examples/lib/globe.yaml) | [globe.png](../../../examples/lib/globe.png) | [Library: `globe`]({{library-globe}}) |
 | lib/globeanchors | [globeanchors.go](../../../examples/lib/globeanchors.go) | [globeanchors.yaml](../../../examples/lib/globeanchors.yaml) | [globeanchors.png](../../../examples/lib/globeanchors.png) | [Library: `globe`]({{library-globe}}) |
 | lib/globefocus | [globefocus.go](../../../examples/lib/globefocus.go) | [globefocus.yaml](../../../examples/lib/globefocus.yaml) | [globefocus.png](../../../examples/lib/globefocus.png) | [Library: `globe`]({{library-globe}}) |
@@ -544,6 +547,8 @@ The Go versions of the examples, with the sections of the
 | lib/pictureicon | [pictureicon.go](../../../examples/lib/pictureicon.go) | [pictureicon.yaml](../../../examples/lib/pictureicon.yaml) | [pictureicon.png](../../../examples/lib/pictureicon.png) | [Library: `pictureicon`]({{library-pictureicon}}) |
 | lib/pictureiconanchors | [pictureiconanchors.go](../../../examples/lib/pictureiconanchors.go) | [pictureiconanchors.yaml](../../../examples/lib/pictureiconanchors.yaml) | [pictureiconanchors.png](../../../examples/lib/pictureiconanchors.png) | [Library: `pictureicon`]({{library-pictureicon}}) |
 | lib/prohibition | [prohibition.go](../../../examples/lib/prohibition.go) | [prohibition.yaml](../../../examples/lib/prohibition.yaml) | [prohibition.png](../../../examples/lib/prohibition.png) | [Library: `prohibition`]({{library-prohibition}}) |
+| lib/puzzle | [puzzle.go](../../../examples/lib/puzzle.go) | [puzzle.yaml](../../../examples/lib/puzzle.yaml) | [puzzle.png](../../../examples/lib/puzzle.png) | [Library: `puzzle`]({{library-puzzle}}) |
+| lib/puzzleanchors | [puzzleanchors.go](../../../examples/lib/puzzleanchors.go) | [puzzleanchors.yaml](../../../examples/lib/puzzleanchors.yaml) | [puzzleanchors.png](../../../examples/lib/puzzleanchors.png) | [Library: `puzzle`]({{library-puzzle}}) |
 | lib/scroll | [scroll.go](../../../examples/lib/scroll.go) | [scroll.yaml](../../../examples/lib/scroll.yaml) | [scroll.png](../../../examples/lib/scroll.png) | [Library: `scroll`]({{library-scroll}}) |
 | lib/scrollanchors | [scrollanchors.go](../../../examples/lib/scrollanchors.go) | [scrollanchors.yaml](../../../examples/lib/scrollanchors.yaml) | [scrollanchors.png](../../../examples/lib/scrollanchors.png) | [Library: `scroll`]({{library-scroll}}) |
 | lib/seal | [seal.go](../../../examples/lib/seal.go) | [seal.yaml](../../../examples/lib/seal.yaml) | [seal.png](../../../examples/lib/seal.png) | [Library: `seal`]({{library-seal}}) |

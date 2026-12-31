@@ -11,6 +11,9 @@ entries:
     - text: 'types: the types with fields (`element`, `stroke`, `fill`, ...)'
       section: Help and browser
       anchor: help-and-browser
+    - text: 'omitFlip: the gradients not mirrored with `flip`: `fill`, `stroke`, `text`, `fade`, `blur` (a list or separated by commas), see Mirroring'
+      section: Mirroring
+      anchor: flip
     - text: 'group: ordering context: `open` or `closed` · open, closed with `fill`/`stroke`/`opacity`/`shadow`/`glow`'
       section: Group
       anchor: group

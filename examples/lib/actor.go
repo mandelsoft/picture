@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Actor", Actor) }
@@ -17,11 +16,11 @@ func Actor() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.Include("actor")
+	d.Include("std/actor")
 
-	library.Actor(d).Label("Operator")
-	library.Actor(d).Label("Admin").H(40).Look(map[string]any{"fill": "steelblue", "stroke": map[string]any{"color": "steelblue"}, "text": map[string]any{"color": "steelblue"}})
-	library.Actor(d).Label("Developer").H(80)
-	library.Actor(d).Label(map[string]any{"type": "rect", "size": []any{44, 16}, "fill": "gold", "stroke": "none", "text": map[string]any{"value": "Guest", "size": 9}})
+	d.Typed("actor:actor").Param("label", "Operator")
+	d.Typed("actor:actor").Param("label", "Admin").Param("h", 40).Param("look", map[string]any{"fill": "steelblue", "stroke": map[string]any{"color": "steelblue"}, "text": map[string]any{"color": "steelblue"}})
+	d.Typed("actor:actor").Param("label", "Developer").Param("h", 80)
+	d.Typed("actor:actor").Param("label", map[string]any{"type": "rect", "size": []any{44, 16}, "fill": "gold", "stroke": "none", "text": map[string]any{"value": "Guest", "size": 9}})
 	return d
 }

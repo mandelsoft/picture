@@ -3,7 +3,7 @@
 # its hoist at the pole (back: false keeps it readable).
 background: white
 gap: 40
-include: [{name: flags, ref: flags}]
+include: [std/flags]
 elements:
   - {name: de, type: flags:flag, params: {cloth: flags:germany}}
   - {name: se, type: flags:flag, params: {cloth: {type: flags:sweden, params: {h: 50}}, w: 80, side: left, poleColor: saddlebrown, pole: 140}}

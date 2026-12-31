@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Sealanchors", Sealanchors) }
@@ -17,7 +16,7 @@ func init() { descriptions.Register("examples/lib", "Sealanchors", Sealanchors) 
 // Sealanchors composes sealanchors.yaml.
 func Sealanchors() *composer.Document {
 	d := composer.New()
-	d.Include("seal")
+	d.Include("std/seal")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
@@ -29,7 +28,7 @@ func Sealanchors() *composer.Document {
 	t4 := composer.TypeOf[*composer.TextBox](d, "otag")
 	t4.Spec().Text(map[string]any{"size": 11, "color": "royalblue", "bold": true})
 
-	library.Seal(d, "x").R(60).Length(80)
+	d.Typed("seal:seal", "x").Param("r", 60).Param("length", 80)
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r1).At(d.Pt("x.${k}"))
 	t2.In(r1).Text(d.Ex("k")).At(d.Pt("x.${k} + polar(16, ${90 - i * 45})"))

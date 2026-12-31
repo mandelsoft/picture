@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1086.836" height="965.32" viewBox="-197.976 -40.5 1086.836 965.32">
+<rect x="-197.976" y="-40.5" width="1086.836" height="965.32" fill="#ffffff"/>
+<g>
+<g transform="translate(-20 -8)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">fit: none</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 8)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">the default sizes: the labels stand out</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 0)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(230 0)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 25 0 1 1 -40 0 A 40 25 0 1 1 40 0 Z" transform="translate(380 0)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(530 0)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 30 0 L 0 30 L -30 0 L 0 -30 Z" transform="translate(680 0)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 25.981 -15 L 25.981 15 L 0 30 L -25.981 15 L -25.981 -15 L 0 -30 Z" transform="translate(830 0)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 0)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 102)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">fit: shape (default)</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 118)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">the shapes grow with the label</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 110)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -58.356 -25 L 58.356 -25 L 58.356 25 L -58.356 25 L -58.356 -25 Z" transform="translate(230 110)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 59.422 0 A 59.422 25 0 1 1 -59.422 0 A 59.422 25 0 1 1 59.422 0 Z" transform="translate(380 110)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 34.32 0 A 34.32 34.32 0 1 1 -34.32 0 A 34.32 34.32 0 1 1 34.32 0 Z" transform="translate(530 110)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 37.344 0 L 0 30 L -37.344 0 L 0 -30 Z" transform="translate(680 110)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -55.841 L 48.36 -27.921 L 48.36 27.921 L 0 55.841 L -48.36 27.921 L -48.36 -27.921 L 0 -55.841 Z" transform="translate(830 110)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 110)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 212)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">fit: label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 228)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">the labels are scaled to the default sizes</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 220)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 220) scale(1.894 1.894)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(230 220)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 220) scale(0.685 0.685)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 25 0 1 1 -40 0 A 40 25 0 1 1 40 0 Z" transform="translate(380 220)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 220) scale(0.851 0.851)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(530 220)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 220) scale(0.728 0.728)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 30 0 L 0 30 L -30 0 L 0 -30 Z" transform="translate(680 220)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 220) scale(0.941 0.941)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 25.981 -15 L 25.981 15 L 0 30 L -25.981 15 L -25.981 -15 L 0 -30 Z" transform="translate(830 220)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 220) scale(0.537 0.537)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 322)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">{label: shrink}</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 338)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">only labels too large get smaller</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 330)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 330)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(230 330)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 330) scale(0.685 0.685)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 25 0 1 1 -40 0 A 40 25 0 1 1 40 0 Z" transform="translate(380 330)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 330) scale(0.851 0.851)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(530 330)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 330) scale(0.728 0.728)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 30 0 L 0 30 L -30 0 L 0 -30 Z" transform="translate(680 330)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 330) scale(0.941 0.941)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 25.981 -15 L 25.981 15 L 0 30 L -25.981 15 L -25.981 -15 L 0 -30 Z" transform="translate(830 330)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 330) scale(0.537 0.537)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 432)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">{label: shrink, min: 10}</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 448)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">not below 10: they may stand out</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 440)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 440)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(230 440)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 440) scale(0.833 0.833)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 25 0 1 1 -40 0 A 40 25 0 1 1 40 0 Z" transform="translate(380 440)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 440) scale(0.851 0.851)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(530 440)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 440) scale(0.833 0.833)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 30 0 L 0 30 L -30 0 L 0 -30 Z" transform="translate(680 440)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 440) scale(0.941 0.941)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 25.981 -15 L 25.981 15 L 0 30 L -25.981 15 L -25.981 -15 L 0 -30 Z" transform="translate(830 440)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 440) scale(0.833 0.833)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 542)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">{label: grow}</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 558)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">only labels too small get larger</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 550)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 550) scale(1.894 1.894)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(230 550)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 550)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 25 0 1 1 -40 0 A 40 25 0 1 1 40 0 Z" transform="translate(380 550)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 550)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(530 550)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 550)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 30 0 L 0 30 L -30 0 L 0 -30 Z" transform="translate(680 550)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 550)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 25.981 -15 L 25.981 15 L 0 30 L -25.981 15 L -25.981 -15 L 0 -30 Z" transform="translate(830 550)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 550)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 652)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">{shape: both}</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 668)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">the shapes just fit: also smaller</tspan></text></g>
+</g>
+<g>
+<path d="M -11.664 -13.2 L 11.664 -13.2 L 11.664 13.2 L -11.664 13.2 L -11.664 -13.2 Z" transform="translate(80 660)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 660)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -58.356 -13.2 L 58.356 -13.2 L 58.356 13.2 L -58.356 13.2 L -58.356 -13.2 Z" transform="translate(230 660)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 660)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 59.422 0 A 59.422 18.668 0 1 1 -59.422 0 A 59.422 18.668 0 1 1 59.422 0 Z" transform="translate(380 660)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 660)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 34.32 0 A 34.32 34.32 0 1 1 -34.32 0 A 34.32 34.32 0 1 1 34.32 0 Z" transform="translate(530 660)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 660)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -26.4 L 37.344 0 L 0 26.4 L -37.344 0 L 0 -26.4 Z" transform="translate(680 660)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 660)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -55.841 L 48.36 -27.921 L 48.36 27.921 L 0 55.841 L -48.36 27.921 L -48.36 -27.921 L 0 -55.841 Z" transform="translate(830 660)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 660)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 762)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">{width: label, height: shape}</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 778)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">the label fills the width, the height follows</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -45.267 L 40 -45.267 L 40 45.267 L -40 45.267 L -40 -45.267 Z" transform="translate(80 770)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 770) scale(3.429 3.429)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(230 770)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 770) scale(0.685 0.685)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 40 0 A 40 25 0 1 1 -40 0 A 40 25 0 1 1 40 0 Z" transform="translate(380 770)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 770) scale(0.673 0.673)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 25 0 A 25 25 0 1 1 -25 0 A 25 25 0 1 1 25 0 Z" transform="translate(530 770)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 770) scale(0.728 0.728)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 30 0 L 0 30 L -30 0 L 0 -30 Z" transform="translate(680 770)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 770) scale(0.803 0.803)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 25.981 -15 L 25.981 15 L 0 30 L -25.981 15 L -25.981 -15 L 0 -30 Z" transform="translate(830 770)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 770) scale(0.537 0.537)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 872)"><text font-family="sans-serif" font-size="11" fill="#000000" text-anchor="end" dominant-baseline="central" font-weight="bold"><tspan x="-3.3" y="0">{width: shape, height: none}</tspan></text></g>
+</g>
+<g>
+<g transform="translate(-20 888)"><text font-family="sans-serif" font-size="9" fill="#696969" text-anchor="end" dominant-baseline="central"><tspan x="-2.7" y="0">only the width grows</tspan></text></g>
+</g>
+<g>
+<path d="M -40 -25 L 40 -25 L 40 25 L -40 25 L -40 -25 Z" transform="translate(80 880)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(80 880)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">Hi</tspan></text></g>
+</g>
+<g>
+<path d="M -58.356 -25 L 58.356 -25 L 58.356 25 L -58.356 25 L -58.356 -25 Z" transform="translate(230 880)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(230 880)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a much longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 49.477 0 A 49.477 25 0 1 1 -49.477 0 A 49.477 25 0 1 1 49.477 0 Z" transform="translate(380 880)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(380 880)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a longer label</tspan></text></g>
+</g>
+<g>
+<path d="M 34.32 0 A 34.32 34.32 0 1 1 -34.32 0 A 34.32 34.32 0 1 1 34.32 0 Z" transform="translate(530 880)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(530 880)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">long label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 33.343 0 L 0 30 L -33.343 0 L 0 -30 Z" transform="translate(680 880)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(680 880)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">label</tspan></text></g>
+</g>
+<g>
+<path d="M 0 -30 L 48.36 -15 L 48.36 15 L 0 30 L -48.36 15 L -48.36 -15 L 0 -30 Z" transform="translate(830 880)" fill="#dbe9f6" fill-opacity="0.69" stroke="#4682b4" stroke-width="1"/>
+<g transform="translate(830 880)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">a hexagon label</tspan></text></g>
+</g>
+</svg>

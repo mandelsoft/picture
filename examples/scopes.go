@@ -13,7 +13,8 @@ func init() { descriptions.Register("examples", "Scopes", Scopes) }
 // classes, components, include, restyle, elements and further scopes);
 // its definitions have the qualified names name:def outside of it
 // (ui:button, ui:forms:field), inside the local names, which hide those of
-// the enclosing scopes. Its elements are drawn like a group (ui.b).
+// the enclosing scopes. A scope is a namespace, not an object: its elements
+// are elements of the enclosing level (in its flow), named ui:b outside.
 //
 // Scopes composes scopes.yaml.
 func Scopes() *composer.Document {
@@ -26,7 +27,7 @@ func Scopes() *composer.Document {
 	d.Box("a").Style("node").Size(80, 40).Text("outer")
 	t1 := composer.NewTypeOf[*composer.Rect]("button", "box")
 	t1.Spec().Style("node").Corners(map[string]any{"size": 8, "style": "round"}).Size(90, 34)
-	sc1 := d.Scope("ui").Gap(20).AddStyles(composer.NewStyle("node").Fill("gold").Stroke("1 darkgoldenrod")).Set(composer.FieldClasses, map[string]any{"warn": map[string]any{"stroke": "3 crimson"}}).AddTypes(t1)
+	sc1 := d.Scope("ui").AddStyles(composer.NewStyle("node").Fill("gold").Stroke("1 darkgoldenrod")).Set(composer.FieldClasses, map[string]any{"warn": map[string]any{"stroke": "3 crimson"}}).AddTypes(t1)
 
 	// component card
 	c1 := sc1.Component("card")
@@ -40,6 +41,6 @@ func Scopes() *composer.Document {
 	d.Typed("ui:button", "c").Text("ui:button").Class("ui:warn").At(d.Pt("a + (0;-80)"))
 	d.Typed("ui:forms:field").Text("ui:forms:field")
 	d.Typed("ui:card")
-	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("ui.b.*"))
+	d.ArrowLine().From(d.Pt("a.*")).To(d.Pt("ui:b.*"))
 	return d
 }

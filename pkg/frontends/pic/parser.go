@@ -341,8 +341,8 @@ func (p *parser) statement(ctx context, closer string, b *body) error {
 				return p.style(closer, b, &b.types)
 			}
 		case "component":
-			if ctx != ctxDocument && ctx != ctxScope {
-				return p.errorf(t.start, "components can only be declared at the top level and in scopes")
+			if ctx != ctxDocument && ctx != ctxScope && ctx != ctxComponent {
+				return p.errorf(t.start, "components can only be declared at the top level, in scopes and in components")
 			}
 			return p.component(b)
 		case "repeat":
@@ -401,12 +401,12 @@ func (p *parser) element(closer string, name *token) (*yaml.Node, error) {
 		}
 		b.mapping(m)
 	case t.kind == tWord && arrows[t.text] == "" && !p.is(p.peekAt(1), ":") &&
-		(spec.IsElementType(t.text) || p.params[t.text] != nil || !elementKeys[t.text] && implied[t.text] == ""):
+		(spec.IsElementType(t.text) || t.text == "scope" || p.params[t.text] != nil || !elementKeys[t.text] && implied[t.text] == ""):
 		p.advance()
 		typ = t.text
 		m.Content = append(m.Content, p.key("type", t), p.node(yaml.ScalarNode, "!!str", t.text, t))
 	}
-	if t := p.peek(); (typ == "scope" || typ == "union" || typ == "cut" || typ == "intersection") && p.is(t, "[") {
+	if t := p.peek(); (typ == "scope" || typ == "group" || typ == "union" || typ == "cut" || typ == "intersection") && p.is(t, "[") {
 		p.advance()
 		ctx := ctxGroup
 		if typ == "scope" {
@@ -447,6 +447,16 @@ func (p *parser) element(closer string, name *token) (*yaml.Node, error) {
 			continue
 		}
 		key := t.text
+		if key == "as" && p.peek().kind == tWord && p.peek().text == "scope" {
+			// as scope s: the definitions of the component as scope
+			p.advance()
+			a := p.advance()
+			if a.kind != tWord {
+				return nil, p.errorf(a.start, "scope name expected after as scope, found %s", a)
+			}
+			m.Content = append(m.Content, p.key("scope", t), p.node(yaml.ScalarNode, "!!str", a.text, a))
+			continue
+		}
 		if key == "with" {
 			a := p.advance()
 			if a.kind != tWord {
@@ -544,7 +554,7 @@ func (p *parser) attrStop(closer string, params map[string]bool) func(token) boo
 			return false
 		}
 		w := t.text
-		return arrows[w] != "" || w == "with" || sentence[w] || params[w] || isFlag(elementType, w) || implied[w] != "" ||
+		return arrows[w] != "" || w == "with" || w == "as" || sentence[w] || params[w] || isFlag(elementType, w) || implied[w] != "" ||
 			elementKeys[w] && p.colonAfter(t) || listFields[w] && p.bracketAfter(t)
 	}
 }

@@ -15,7 +15,7 @@ func init() { descriptions.Register("examples/lib", "Flagsanchors", Flagsanchors
 // Flagsanchors composes flagsanchors.yaml.
 func Flagsanchors() *composer.Document {
 	d := composer.New()
-	d.IncludeAs("flags", "flags")
+	d.Include("std/flags")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/mandelsoft/picture/pkg/spec"
 )
 
 // cache keeps the loaded URLs: an image used repeatedly is loaded once.
@@ -52,6 +54,10 @@ func fetch(u string) ([]byte, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+		// the next possible file is tried (the index of a library, its description)
+		return nil, fmt.Errorf("%s: %s: %w", u, resp.Status, spec.ErrNotFound)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: %s", u, resp.Status)
 	}

@@ -54,6 +54,9 @@ type Options struct {
 	// the entries not built in (the browser version embeds none, see
 	// spec.LibraryURL); default: lib/ relative to Base.
 	Library string
+	// Absent are the URLs that do not exist (HTTP 404): the next possible
+	// file is tried (the index of a library, then its description).
+	Absent []string
 	// Loaded, if set, gets the URLs of Includes used by the description
 	// (also for errors): the editor offers the documentation of the
 	// library entries used.
@@ -94,6 +97,9 @@ func Render(src []byte, o Options) ([]byte, error) {
 	}
 	var missing []string
 	spec.URLLoader = func(url string) ([]byte, error) {
+		if slices.Contains(o.Absent, url) {
+			return nil, fmt.Errorf("%s: %w", url, spec.ErrNotFound)
+		}
 		if s, ok := o.Includes[url]; ok {
 			if o.Loaded != nil && !slices.Contains(*o.Loaded, url) {
 				*o.Loaded = append(*o.Loaded, url)

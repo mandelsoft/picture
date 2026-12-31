@@ -2,28 +2,28 @@
 # The cloud of the library: include and clipped arrows; a white cloud with
 # a soft edge (crop: {shape: outline, fade: ...}) in front of a blue sky
 background: white
-include: ["cloud"]
+include: ["std/cloud"]
 
 # the look of the backup cloud: gradient, stroke and the format of the label
 style backup: fill: {gradient: {angle: 45, stops: [gold, white]}} stroke: {width: 1.5, \
     color: darkgoldenrod} text: {color: saddlebrown, bold}
 
-net: cloud params: {label: "Internet", look: {text: {italic}}}
+net: cloud:cloud params: {label: "Internet", look: {text: {italic}}}
 pc: rect "Client" 80x40 at net + (-220,-70) fill: lightyellow
 srv: rect "Server" 80x40 at net + (220,-70) fill: honeydew
-sat: cloud at net + (0,140) params: {label: "Backup", w: 110, h: 60, left: 1, top: 0.8, \
+sat: cloud:cloud at net + (0,140) params: {label: "Backup", w: 110, h: 60, left: 1, top: 0.8, \
     right: 0.5, peak: 25%, look: "backup"}
 arrow from pc.* to net.* stroke: "1.5 dimgray"
 arrow from net.* to srv.* stroke: "1.5 dimgray"
 arrow from net.* to sat.* <-> stroke: "1.5 darkorange"
 # the shape variants
-v1: cloud at sat + (-220,-20) params: {label: "round", shape: "round", w: 120, h: 70, \
+v1: cloud:cloud at sat + (-220,-20) params: {label: "round", shape: "round", w: 120, h: 70, \
     look: {fill: "#111111", stroke: none, text: {color: white, bold}}}
-cloud at net + (-280,-190) params: {label: "classic", shape: "classic", w: 150, h: 90}
-cloud at sat + (220,-20) params: {label: "flat", shape: "flat", w: 120, h: 70, left: 0.8, \
+cloud:cloud at net + (-280,-190) params: {label: "classic", shape: "classic", w: 150, h: 90}
+cloud:cloud at sat + (220,-20) params: {label: "flat", shape: "flat", w: 120, h: 70, left: 0.8, \
     right: 0.7, peak: 55%, look: {fill: lightsteelblue, stroke: none}}
 # a white cloud fading out at its outer part, in front of a blue sky
 sky: box 300x160 at net + (0,-190) stroke: none fill: {gradient: {angle: 90, stops: [steelblue, \
     lightskyblue]}}
-cloud at sky.c params: {label: "", w: 220, h: 110, look: {fill: white, stroke: none}} \
+cloud:cloud at sky.c params: {label: "", w: 220, h: 110, look: {fill: white, stroke: none}} \
     crop: {outline, fade: 18}

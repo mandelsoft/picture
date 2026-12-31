@@ -1,0 +1,159 @@
+# puzzle: a jigsaw puzzle of an element, cut into cols x rows pieces.
+#
+#   include: [std/puzzle]
+#   elements:
+#     - {type: scope, name: pz, from: puzzle:puzzle, params: {content: {type: box, size: [160, 120], fill: gold}}}
+#     - {type: "pz:piece", params: {x: 1, y: 2}}
+#
+# The component puzzle draws the complete puzzle; its local component piece
+# is the piece x, y (from the left and the top, 0 is the first). The pieces
+# are the content clipped by their outline: tabs (classic tabs and blanks)
+# or waves (wavy sides), the connectors keep their form for any size of the
+# pieces. The anchor core of a piece is the center of its rectangle (the
+# place of the piece in the puzzle).
+name: std/puzzle
+version: v1.0.0
+components:
+  puzzle:
+    description: a jigsaw puzzle of an element, with the local component piece
+    params:
+      content: {type: any, default: "", description: "the element cut into pieces (default a gradient of 160 x 160)"}
+      w: {type: length, default: 0, description: "the width of the content (default: measured, without content 160)"}
+      h: {type: length, default: 0, description: "the height of the content (default: measured, without content 160)"}
+      cols: {type: number, default: 4, description: "the number of pieces in a row"}
+      rows: {type: number, default: 4, description: "the number of pieces in a column"}
+      form: {type: any, default: tabs, description: "the connectors: `tabs` (the usual tabs and blanks) or `waves` (wavy sides)"}
+      vertical: {type: any, default: [], description: "the connectors between the columns: rows lists of cols-1 numbers, 1..10 the form, the sign the direction (positive: to the right), 0 a straight side; default a fixed random choice"}
+      horizontal: {type: any, default: [], description: "the connectors between the rows: rows-1 lists of cols numbers (positive: down)"}
+      border: {type: any, default: "0.8 #00000080", description: "the stroke of the outlines of the pieces (also dashed or dotted), `none`: no outlines"}
+      gap: {type: length, default: 0, description: "the distance of the pieces in the complete puzzle"}
+      bow: {type: number, default: 0.03, description: "the bend of the shoulders of the tabs (beside the neck, away from the tab; in units of the shorter side of a piece, different for the forms), `0`: straight"}
+    functions:
+      # the size of the content: given or measured
+      W(): "w > 0 ? w : hasContent() ? width(content) : 160"
+      H(): "h > 0 ? h : hasContent() ? height(content) : 160"
+      pw(): "W() / cols"
+      ph(): "H() / rows"
+      # the unit of the connectors: they keep their form
+      unit(): "min(pw(), ph())"
+      # the center of the piece x, y relative to the center of the content
+      cx(x): "(x + 0.5) * pw() - W() / 2"
+      cy(y): "H() / 2 - (y + 0.5) * ph()"
+      # the connectors, signed (the direction), 0 for a straight side
+      vc(x, y): "len(vertical) > 0 ? vertical[y][x] : (mod(x * 5 + y * 3 + 2, 10) + 1) * (mod(x * 3 + y * 7 + x * y, 2) == 0 ? 1 : -1)"
+      hc(x, y): "len(horizontal) > 0 ? horizontal[y][x] : (mod(x * 7 + y * 3 + 5, 10) + 1) * (mod(x + y * 5 + 1, 2) == 0 ? 1 : -1)"
+      # the forms of tabs (position along the side, half width of the neck,
+      # the radii of the head along and across the side, the height, the
+      # shift of the head along the side (a bent tab); in units) and waves (length of a half
+      # wave, amplitude)
+      tabs(): "[[0.50, 0.10, 0.14, 0.14, 0.30, 0], [0.47, 0.09, 0.11, 0.12, 0.28, 0.02], [0.53, 0.09, 0.11, 0.12, 0.28, -0.02], [0.50, 0.12, 0.15, 0.13, 0.32, 0], [0.46, 0.08, 0.11, 0.12, 0.29, -0.03], [0.54, 0.08, 0.11, 0.12, 0.29, 0.03], [0.45, 0.07, 0.10, 0.10, 0.24, 0.01], [0.55, 0.07, 0.10, 0.10, 0.24, -0.01], [0.49, 0.10, 0.12, 0.11, 0.27, 0.03], [0.51, 0.11, 0.13, 0.12, 0.26, -0.02]]"
+      waves(): "[[0.6, 0.10], [0.5, 0.08], [0.7, 0.12], [0.8, 0.10], [0.45, 0.07], [0.9, 0.13], [0.55, 0.11], [0.65, 0.09], [0.75, 0.08], [1.0, 0.14]]"
+      count(): "form == 'waves' ? 23 : 23 + 2 * sh()"
+      # the points of a shoulder of a tab (between the corner and the neck)
+      sh(): "6"
+      # the point i of the connector k on a side of the length e: the
+      # distance along the side and the distance from it (to the left of
+      # the positive direction)
+      tabS(k, i, e): "i == 0 ? tabs()[k][0] * e - tabs()[k][1] * unit() : i == 22 ? tabs()[k][0] * e + tabs()[k][1] * unit() : tabs()[k][0] * e + (tabs()[k][5] + tabs()[k][2] * cos(215 - 12.5 * (i - 1))) * unit()"
+      tabD(k, i): "i == 0 || i == 22 ? 0 : (tabs()[k][4] - tabs()[k][3] + tabs()[k][3] * sin(215 - 12.5 * (i - 1))) * unit()"
+      halves(k, e): "max(1, round(e / (waves()[k][0] * unit())))"
+      waveS(k, i, e): "e * (i + 1) / 24"
+      waveD(k, i, e): "waves()[k][1] * unit() * sin(180 * halves(k, e) * (i + 1) / 24)"
+      ps(k, i, e): "form == 'waves' ? waveS(k, i, e) : i < sh() ? neck0(k, e) * shT(i) : i >= sh() + 23 ? neck1(k, e) + (e - neck1(k, e)) * shT(i - sh() - 23) : tabS(k, i - sh(), e)"
+      pd(k, i, e): "form == 'waves' ? waveD(k, i, e) : i < sh() ? shD(k, i) : i >= sh() + 23 ? shD(k, i - sh() - 23) : tabD(k, i - sh())"
+      neck0(k, e): "tabs()[k][0] * e - tabs()[k][1] * unit()"
+      neck1(k, e): "tabs()[k][0] * e + tabs()[k][1] * unit()"
+      shT(j): "(j + 1) / (sh() + 1)"
+      # the bend of a shoulder: away from the tab, different for the forms
+      shD(k, j): "-bowOf(k) * unit() * sin(180 * shT(j))"
+      bowOf(k): "bow * (mod(k, 3) == 0 ? 1 : mod(k, 3) == 1 ? 0.6 : 1.4)"
+      # the points of a side from (ax;ay) to (bx;by) with the connector v
+      # (positive: toward (nx;ny)), without the ends, offset by (ox;oy)
+      side(ax, ay, bx, by, nx, ny, v, ox, oy): "v == 0 ? [] : sidePts(ax, ay, bx, by, nx, ny, v, ox, oy, 0)"
+      sidePts(ax, ay, bx, by, nx, ny, v, ox, oy, i): "i >= count() ? [] : [sidePt(ax, ay, bx, by, nx, ny, abs(v) - 1, v > 0 ? 1 : -1, ox, oy, i, hypot(bx - ax, by - ay))] + sidePts(ax, ay, bx, by, nx, ny, v, ox, oy, i + 1)"
+      sidePt(ax, ay, bx, by, nx, ny, k, d, ox, oy, i, e): "format('(%.3f;%.3f)', ox + ax + (bx - ax) * ps(k, i, e) / e + nx * d * pd(k, i, e), oy + ay + (by - ay) * ps(k, i, e) / e + ny * d * pd(k, i, e))"
+      rev(l, i): "i < 0 ? [] : [l[i]] + rev(l, i - 1)"
+      reversed(l): "rev(l, len(l) - 1)"
+      corner(sx, sy, ox, oy): "format('(%.3f;%.3f)', ox + sx * pw() / 2, oy + sy * ph() / 2)"
+      # the outline of the piece x, y (clockwise from the upper left corner),
+      # relative to the point (ox;oy)
+      outline(x, y, ox, oy): "[corner(-1, 1, ox, oy)] + side(-pw() / 2, ph() / 2, pw() / 2, ph() / 2, 0, -1, y > 0 ? hc(x, y - 1) : 0, ox, oy) + [corner(1, 1, ox, oy)] + side(pw() / 2, ph() / 2, pw() / 2, -ph() / 2, 1, 0, x < cols - 1 ? vc(x, y) : 0, ox, oy) + [corner(1, -1, ox, oy)] + reversed(side(-pw() / 2, -ph() / 2, pw() / 2, -ph() / 2, 0, -1, y < rows - 1 ? hc(x, y) : 0, ox, oy)) + [corner(-1, -1, ox, oy)] + reversed(side(-pw() / 2, ph() / 2, -pw() / 2, -ph() / 2, 1, 0, x > 0 ? vc(x - 1, y) : 0, ox, oy))"
+      # the extent of a side beyond the rectangle of the piece for the
+      # connector w (signed: positive outward) on a side of the length e
+      ext(w, e): "w == 0 ? 0 : form == 'waves' ? (halves(abs(w) - 1, e) > 1 || w > 0 ? waves()[abs(w) - 1][1] * unit() : 0) : (w > 0 ? tabs()[abs(w) - 1][4] * unit() : bowOf(abs(w) - 1) * unit())"
+      extR(x, y): "ext(x < cols - 1 ? vc(x, y) : 0, ph())"
+      extL(x, y): "ext(x > 0 ? -vc(x - 1, y) : 0, ph())"
+      extT(x, y): "ext(y > 0 ? -hc(x, y - 1) : 0, pw())"
+      extB(x, y): "ext(y < rows - 1 ? hc(x, y) : 0, pw())"
+      # the center of the visible piece (its bounds with the connectors)
+      # relative to the center of its rectangle
+      midX(x, y): "(extR(x, y) - extL(x, y)) / 2"
+      midY(x, y): "(extT(x, y) - extB(x, y)) / 2"
+      # the anchors of the connector of a side: joint (the middle of the
+      # connector on the side) or tip (the outer edge of a tab, the inner
+      # edge of a blank); the middle of a straight side
+      anchorAt(ax, ay, bx, by, nx, ny, v, tip): "anchorOf(ax, ay, bx, by, nx, ny, abs(v) - 1, v > 0 ? 1 : v < 0 ? -1 : 0, tip, hypot(bx - ax, by - ay))"
+      anchorOf(ax, ay, bx, by, nx, ny, k, d, tip, e): "format('(%.3f;%.3f)', ax + (bx - ax) * anchorS(k, d, tip, e) / e + nx * d * anchorD(k, tip, e), ay + (by - ay) * anchorS(k, d, tip, e) / e + ny * d * anchorD(k, tip, e))"
+      anchorS(k, d, tip, e): "d == 0 ? e / 2 : form == 'waves' ? (tip ? crest(k, e) * e : e / 2) : tabs()[k][0] * e + (tip ? tabs()[k][5] * unit() : 0)"
+      anchorD(k, tip, e): "!tip ? 0 : form == 'waves' ? waves()[k][1] * unit() * sin(180 * halves(k, e) * crest(k, e)) : tabs()[k][4] * unit()"
+      # the crest of a wave next to the middle (a fraction of the side)
+      crest(k, e): "(floor(halves(k, e) / 2) + (halves(k, e) == 1 ? 0.5 : 0.5)) / halves(k, e)"
+      sideN(x, y, tip): "anchorAt(-pw() / 2, ph() / 2, pw() / 2, ph() / 2, 0, -1, y > 0 ? hc(x, y - 1) : 0, tip)"
+      sideE(x, y, tip): "anchorAt(pw() / 2, ph() / 2, pw() / 2, -ph() / 2, 1, 0, x < cols - 1 ? vc(x, y) : 0, tip)"
+      sideS(x, y, tip): "anchorAt(-pw() / 2, -ph() / 2, pw() / 2, -ph() / 2, 0, -1, y < rows - 1 ? hc(x, y) : 0, tip)"
+      sideW(x, y, tip): "anchorAt(-pw() / 2, ph() / 2, -pw() / 2, -ph() / 2, 1, 0, x > 0 ? vc(x - 1, y) : 0, tip)"
+      hasContent(): "type(content) != 'string' ? true : content != ''"
+    components:
+      piece:
+        description: the piece x, y of the puzzle (from the left and the top)
+        params:
+          x: {type: number, default: 0, description: "the column of the piece (0: the first)"}
+          y: {type: number, default: 0, description: "the row of the piece (0: the first)"}
+        # the anchors of the grid: the rectangle of the piece (its corners and
+        # the middles of its sides), so neighbours join with at: a.e, anchor: w
+        anchors:
+          core: (0;0)
+          c: (0;0)
+          n: "(0;${ph() / 2})"
+          s: "(0;${-ph() / 2})"
+          e: "(${pw() / 2};0)"
+          w: "(${-pw() / 2};0)"
+          ne: "(${pw() / 2};${ph() / 2})"
+          nw: "(${-pw() / 2};${ph() / 2})"
+          se: "(${pw() / 2};${-ph() / 2})"
+          sw: "(${-pw() / 2};${-ph() / 2})"
+          # the connectors: the middle on the side and the outer (tab) or
+          # inner (blank) edge
+          jointN: "${sideN(x, y, false)}"
+          jointE: "${sideE(x, y, false)}"
+          jointS: "${sideS(x, y, false)}"
+          jointW: "${sideW(x, y, false)}"
+          tipN: "${sideN(x, y, true)}"
+          tipE: "${sideE(x, y, true)}"
+          tipS: "${sideS(x, y, true)}"
+          tipW: "${sideW(x, y, true)}"
+        elements:
+          - if: "${hasContent()}"
+            use: "${content}"
+            name: piece
+            class: piece
+            at: "(${midX(x, y)};${midY(x, y)})"
+            anchor: c
+            crop: {points: "${outline(x, y, cx(x), cy(y))}", border: "${border}"}
+          - if: "${!hasContent()}"
+            name: piece
+            class: piece
+            type: box
+            size: ["${W()}", "${H()}"]
+            fill: {gradient: {angle: 45, stops: [lightsteelblue, gold]}}
+            stroke: none
+            at: "(${midX(x, y)};${midY(x, y)})"
+            anchor: c
+            crop: {points: "${outline(x, y, cx(x), cy(y))}", border: "${border}"}
+    elements:
+      - repeat: {var: i, count: "${cols * rows}"}
+        elements:
+          - type: piece
+            params: {x: "${mod(i, cols)}", y: "${floor(i / cols)}"}
+            at: "(${cx(mod(i, cols)) * (1 + gap / pw())};${cy(floor(i / cols)) * (1 + gap / ph())})"
+            anchor: core

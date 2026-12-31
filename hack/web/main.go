@@ -1,7 +1,7 @@
 // Command web builds picture for the browser into gen/web (see
 // web/README.md): it is run by make web in the root of the module. It copies
-// the pages and picture.js of web, the library (lib/*/*.yaml and the images lib/*/svg/* into lib, as in
-// the repository: lib/cloud/cloud.yaml, lib/flags/svg/de.svg; picture.wasm
+// the pages and picture.js of web, the standard library (lib/std/*/*.yaml and the images lib/std/*/svg/* into lib, as in
+// the repository: lib/std/cloud/piclib.yaml, lib/std/flags/svg/de.svg; picture.wasm
 // embeds no library, it loads the entries from there by URL) and writes into dist
 // (the generated files are not checked in):
 //
@@ -61,7 +61,7 @@ type example struct {
 }
 
 // libraryOnly tells whether all includes of a description (also of its
-// scopes) are entries of the library (lib/<name>/<name>.yaml).
+// scopes) are libraries of the standard library (std/<name>: lib/std/<name>/piclib.yaml).
 func libraryOnly(n *yaml.Node) bool {
 	ok := true
 	var walk func(n *yaml.Node)
@@ -70,16 +70,21 @@ func libraryOnly(n *yaml.Node) bool {
 		if v.Kind == yaml.MappingNode {
 			name = ""
 			for i := 0; i+1 < len(v.Content); i += 2 {
-				if v.Content[i].Value == "ref" {
+				// {name: label, ref: path} or label: path
+				if k := v.Content[i].Value; k == "ref" || len(v.Content) == 2 && k != "name" {
 					name = v.Content[i+1].Value
 				}
 			}
 		}
-		if name == "" || strings.ContainsAny(name, "/\\.:") {
+		if i := strings.LastIndex(name, "@"); i >= 0 {
+			name = name[:i]
+		}
+		base, found := strings.CutPrefix(name, "std/")
+		if !found || base == "" || strings.ContainsAny(base, "/\\.:") {
 			ok = false
 			return
 		}
-		if _, err := os.Stat(filepath.Join("lib", name, name+".yaml")); err != nil {
+		if _, err := os.Stat(filepath.Join("lib", "std", base, "piclib.yaml")); err != nil {
 			ok = false
 		}
 	}
@@ -134,7 +139,7 @@ func main() {
 	}
 	// the documentation of the library entries (for the documentation view
 	// of the entries used by a description)
-	docs, err := filepath.Glob("lib/*/README.md")
+	docs, err := filepath.Glob("lib/std/*/README.md")
 	if err != nil {
 		fail(err)
 	}
@@ -145,7 +150,7 @@ func main() {
 		}
 	}
 	// the pages, picture.js and the library
-	for _, c := range []struct{ pattern, to string }{{"web/*.html", *dir}, {"web/*.js", *dir}, {"lib/*/*.yaml", *dir}, {"lib/*/*.pic", *dir}, {"lib/*/svg/*", *dir}} {
+	for _, c := range []struct{ pattern, to string }{{"web/*.html", *dir}, {"web/*.js", *dir}, {"lib/std/*/*.yaml", *dir}, {"lib/std/*/*.pic", *dir}, {"lib/std/*/svg/*", *dir}} {
 		files, err := filepath.Glob(c.pattern)
 		if err != nil {
 			fail(err)
@@ -157,8 +162,8 @@ func main() {
 			}
 			to := filepath.Join(c.to, filepath.Base(f))
 			if strings.HasPrefix(c.pattern, "lib/") {
-				// the library as in the repository: lib/<name>/<name>.yaml
-				// and the images of the entries (lib/flags/svg/de.svg)
+				// the library as in the repository: lib/std/<name>/piclib.yaml
+				// and the images of the libraries (lib/std/flags/svg/de.svg)
 				to = filepath.Join(c.to, f)
 			}
 			write(to, data)
@@ -268,7 +273,6 @@ func main() {
 type library struct {
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
-	Named       bool     `json:"named"`
 	Sample      []string `json:"sample,omitempty"`
 	Needs       []string `json:"needs,omitempty"`
 }
@@ -313,9 +317,10 @@ func sample(name, data string) ([]string, []string) {
 	return items, needs
 }
 
-// libraries returns the entries of the library (lib/<name>/<name>.yaml).
+// libraries returns the libraries of the standard library
+// (lib/std/<name>/piclib.yaml).
 func libraries() ([]library, error) {
-	files, err := filepath.Glob("lib/*/*.yaml")
+	files, err := filepath.Glob("lib/std/*/piclib.yaml")
 	if err != nil {
 		return nil, err
 	}
@@ -325,15 +330,12 @@ func libraries() ([]library, error) {
 	}
 	var list []library
 	for _, f := range files {
-		name := filepath.Base(filepath.Dir(f))
-		if strings.TrimSuffix(filepath.Base(f), ".yaml") != name {
-			continue
-		}
+		name := "std/" + filepath.Base(filepath.Dir(f))
 		data, err := os.ReadFile(f)
 		if err != nil {
 			return nil, err
 		}
-		l := library{Name: name, Named: strings.Contains(string(data), "include: [{name: "+name+",")}
+		l := library{Name: name}
 		l.Sample, l.Needs = sample(name, string(data))
 		row := "| [`" + name + "`](lib/" + name + "/README.md) | "
 		if i := strings.Index(string(doc), row); i >= 0 {

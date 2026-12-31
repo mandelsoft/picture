@@ -92,6 +92,11 @@ func render(_ js.Value, args []js.Value) (res any) {
 				o.Includes[k] = inc.Get(k).String()
 			}
 		}
+		if a := opts.Get("absent"); a.Type() == js.TypeObject {
+			for i := 0; i < a.Length(); i++ {
+				o.Absent = append(o.Absent, a.Index(i).String())
+			}
+		}
 		if s := opts.Get("settings"); s.Type() == js.TypeObject {
 			keys := js.Global().Get("Object").Call("keys", s)
 			o.Settings = map[string]string{}

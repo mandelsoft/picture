@@ -28,7 +28,7 @@ const raw = "https://github.com/mandelsoft/picture/raw/main/"
 // library entry) as HTML page for the documentation view of the editor: the
 // headings get the anchors of GitHub (the anchors of the help), relative
 // links refer to the repository, links to the documentation shown in the
-// view (README.md, lib/<name>/README.md) stay in the view; from is the
+// view (README.md, lib/std/<name>/README.md) stay in the view; from is the
 // path in the repository, page the path of the page in the web directory
 // dir.
 func writeDoc(from, dir, page string) error {
@@ -114,7 +114,7 @@ type links struct {
 // documents in the repository (path.Match patterns).
 var docPages = []struct{ doc, page string }{
 	{"README.md", "doc.html"},
-	{"lib/*/README.md", ""}, // README.html beside the library entry
+	{"lib/std/*/README.md", ""}, // README.html beside the library
 }
 
 // inView returns the URL of the page of a repository document relative to

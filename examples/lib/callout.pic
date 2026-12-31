@@ -5,24 +5,25 @@
 # bubble is centered on from, the tip lies on to
 background: white
 gap: 40
-include: ["callout", "actor"]
+include: ["std/callout", "std/actor"]
 
-a: actor params: {label: "Alice"}
-callout params: {label: "Hello Bob!"} at a.ne + (2,2) with tip
-b: actor params: {label: "Bob"} at a + (260,0)
-callout params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12} at b.nw + (-2,2) with tip
+a: actor:actor params: {label: "Alice"}
+callout:callout params: {label: "Hello Bob!"} at a.ne + (2,2) with tip
+b: actor:actor params: {label: "Bob"} at a + (260,0)
+callout:callout params: {label: "Hi!", w: 60, h: 36, tail: 0.75, lean: 12} at b.nw + (-2,2) with tip
 # the tip at a point, the bubble pulled out in a direction
 x: circle "x" radius: 28 fill: lightyellow at a + (130,-150)
-callout params: {label: "up right", dir: 35} at x.ne with tip
-callout params: {label: "left", dir: 180, length: 30, w: 80} at x.w with tip
-callout params: {label: "below", dir: -95, w: 80, h: 36} at x.s with tip
-callout params: {label: "right", dir: -20, length: 26, w: 80} at x.e with tip
+callout:callout params: {label: "up right", dir: 35} at x.ne with tip
+callout:callout params: {label: "left", dir: 180, length: 30, w: 80} at x.w with tip
+callout:callout params: {label: "below", dir: -95, w: 80, h: 36} at x.s with tip
+callout:callout params: {label: "right", dir: -20, length: 26, w: 80} at x.e with tip
 # other bubbles
-s1: callout params: {label: "oval", shape: "oval"} at x + (0,-150)
-callout params: {label: "cloud", shape: "cloud", w: 120, h: 70} at s1 + (-150,0)
-callout params: {label: "star", body: {type: "star", size: 46, fill: white}, dir: 20, length: 24} \
-    at s1 + (150,0)
+s1: callout:callout params: {label: "oval", shape: "oval"} at x + (0,-150)
+callout:callout params: {label: "cloud", shape: "cloud", w: 120, h: 70} at s1 + (-150,0)
+callout:callout params: {label: "star", body: {type: "star", size: 46, fill: white}, dir: 20, \
+    length: 24} at s1 + (150,0)
 # placed with from (the center of the bubble) and to (the tip)
 y: circle "y" radius: 22 fill: lavender at s1 + (0,-130)
-callout params: {label: "from, to", w: 80, h: 36} from y + (-130,20) to y.*
-callout params: {label: "thinking", shape: "cloud", w: 100, h: 60, thought} from y + (140,10) to y.*
+callout:callout params: {label: "from, to", w: 80, h: 36} from y + (-130,20) to y.*
+callout:callout params: {label: "thinking", shape: "cloud", w: 100, h: 60, thought} from y + \
+    (140,10) to y.*

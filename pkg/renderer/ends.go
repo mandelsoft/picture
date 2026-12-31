@@ -18,7 +18,7 @@ type endsPlacement struct {
 // so that its anchor ends.to lies in the direction of to.
 func (s *scope) placeEnds(n *node) error {
 	el := n.el
-	def := s.l.component(n.def)
+	def := n.defComp
 	switch {
 	case def == nil || def.Ends == nil:
 		return fmt.Errorf("%s: from and to are only possible for components with ends", n)

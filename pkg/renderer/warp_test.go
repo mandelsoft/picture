@@ -79,14 +79,21 @@ elements:
 		Expect(r.Width()).To(BeNumerically(">", 15))
 		svg := renderString(`
 elements:
-  - {type: box, size: [100, 20], text: abc, warpTexts: outline, skew: [20, 0]}
+  - {type: box, size: [100, 20], text: abc, warpTexts: outline, pull: [{at: ne, by: [10, 10]}]}
 `)
 		Expect(svg).NotTo(ContainSubstring("<text"))
 		Expect(svg).To(MatchRegexp(`<path d="M[^"]+Z" fill="#000000"`))
+		// an affine map (skew, flip): the text stays a text with the map
+		skewed := renderString(`
+elements:
+  - {type: box, size: [100, 20], text: abc, warpTexts: outline, skew: [20, 0]}
+`)
+		Expect(skewed).To(ContainSubstring("<text"))
+		Expect(skewed).To(MatchRegexp(`<g transform="[^"]*matrix\(`))
 		// texts with markup and formulas, too
 		rich := renderString(`
 elements:
-  - {type: box, text: {value: "*x* $sqrt{y}$", markup: true}, warpTexts: outline, skew: [20, 0]}
+  - {type: box, text: {value: "*x* $sqrt{y}$", markup: true}, warpTexts: outline, pull: [{at: ne, by: [10, 10]}]}
 `)
 		Expect(rich).NotTo(ContainSubstring("<text"))
 		Expect(rich).To(MatchRegexp(`<path d="M[^"]+Z" fill="#000000"`))

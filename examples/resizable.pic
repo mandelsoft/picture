@@ -2,6 +2,8 @@
 # Scaling of component instances: text elements are not resizable by
 # default, they keep their size, shapes scale. With resizable: true the text
 # scales like the shapes, with resizable: false a shape keeps its size.
+# The label of a shape scales with its shape, text: {resizable: false}
+# keeps its size.
 background: white
 gap: 30
 
@@ -9,6 +11,11 @@ component node(resize: bool = false) {
   c: circle radius: 20 fill: aliceblue stroke: "1.2 steelblue"
   text text: {value: "node", size: 10} at c.c resizable: resize
   circle radius: 3 fill: crimson stroke: none at c.ne resizable: false
+}
+
+component tag(fixed: bool = false) {
+  box 60x24 fill: lemonchiffon stroke: "1 goldenrod" text: {value: "label", size: 10, \
+      resizable: !fixed}
 }
 
 repeat s, i in [0.6, 1, 2] {
@@ -21,3 +28,11 @@ repeat s, i in [0.6, 1, 2] {
 # texts of the instance as well
 s1: node scale: 1 scaleTexts at k0.s - (0,230) with n caption: "scaleTexts: true"
 s2: node scale: 2.5 scaleTexts at s1.e + (90,0) with w caption: "scale: 2.5, scaleTexts: true"
+# labels of shapes: scaled with the shape, or fixed with
+# text: {resizable: false}
+repeat s, i in [0.6, 1, 2] {
+  t${i}: tag scale: s with n at k${i}.s - (0,330) caption: "label, scale: ${s}"
+}
+repeat s, i in [0.6, 1, 2] {
+  tag fixed scale: s with n at t${i}.s - (0,70) caption: "resizable: false"
+}

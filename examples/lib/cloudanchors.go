@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Cloudanchors", Cloudanchors) }
@@ -17,7 +16,7 @@ func init() { descriptions.Register("examples/lib", "Cloudanchors", Cloudanchors
 // Cloudanchors composes cloudanchors.yaml.
 func Cloudanchors() *composer.Document {
 	d := composer.New()
-	d.Include("cloud")
+	d.Include("std/cloud")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
@@ -29,7 +28,7 @@ func Cloudanchors() *composer.Document {
 	t4 := composer.TypeOf[*composer.TextBox](d, "ltag")
 	t4.Spec().Text(map[string]any{"size": 8, "color": "royalblue", "bold": true})
 
-	library.Cloud(d, "a").Shape("puffs").W(190).H(110).Caption(composer.Text("puffs").Gap(22))
+	d.Typed("cloud:cloud", "a").Param("shape", "puffs").Param("w", 190).Param("h", 110).Caption(composer.Text("puffs").Gap(22))
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r1).At(d.Pt("a.${k}"))
 	t2.In(r1).Text(d.Ex("k")).At(d.Pt("a.${k} - polar(11, ${90 - i * 45})"))
@@ -38,7 +37,7 @@ func Cloudanchors() *composer.Document {
 	r2 := d.Repeat(composer.Each([]any{1, 2, 3, 4, 5}).As("i"))
 	t3.In(r2).At(d.Pt("a.lobe${i}"))
 	t4.In(r2).Text("lobe${i}").At(d.Pt("a.lobe${i} + (a.lobe${i} - a.c) * 0.25"))
-	library.Cloud(d, "b").Shape("round").W(190).H(110).At(d.Pt("a + (300;0)")).Caption(composer.Text("round").Gap(22))
+	d.Typed("cloud:cloud", "b").At(d.Pt("a + (300;0)")).Param("shape", "round").Param("w", 190).Param("h", 110).Caption(composer.Text("round").Gap(22))
 	r3 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r3).At(d.Pt("b.${k}"))
 	t2.In(r3).Text(d.Ex("k")).At(d.Pt("b.${k} - polar(11, ${90 - i * 45})"))
@@ -47,7 +46,7 @@ func Cloudanchors() *composer.Document {
 	r4 := d.Repeat(composer.Each([]any{1, 2, 3, 4, 5, 6, 7}).As("i"))
 	t3.In(r4).At(d.Pt("b.lobe${i}"))
 	t4.In(r4).Text("lobe${i}").At(d.Pt("b.lobe${i} + (b.lobe${i} - b.c) * 0.25"))
-	library.Cloud(d, "c").Shape("flat").W(190).H(110).At(d.Pt("a + (0;-200)")).Caption(composer.Text("flat").Gap(22))
+	d.Typed("cloud:cloud", "c").At(d.Pt("a + (0;-200)")).Param("shape", "flat").Param("w", 190).Param("h", 110).Caption(composer.Text("flat").Gap(22))
 	r5 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r5).At(d.Pt("c.${k}"))
 	t2.In(r5).Text(d.Ex("k")).At(d.Pt("c.${k} - polar(11, ${90 - i * 45})"))
@@ -56,7 +55,7 @@ func Cloudanchors() *composer.Document {
 	r6 := d.Repeat(composer.Each([]any{1, 2, 3}).As("i"))
 	t3.In(r6).At(d.Pt("c.lobe${i}"))
 	t4.In(r6).Text("lobe${i}").At(d.Pt("c.lobe${i} + (c.lobe${i} - c.c) * 0.25"))
-	library.Cloud(d, "d").Shape("classic").W(190).H(110).At(d.Pt("b + (0;-200)")).Caption(composer.Text("classic").Gap(22))
+	d.Typed("cloud:cloud", "d").At(d.Pt("b + (0;-200)")).Param("shape", "classic").Param("w", 190).Param("h", 110).Caption(composer.Text("classic").Gap(22))
 	r7 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r7).At(d.Pt("d.${k}"))
 	t2.In(r7).Text(d.Ex("k")).At(d.Pt("d.${k} - polar(11, ${90 - i * 45})"))

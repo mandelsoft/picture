@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Magnifier", Magnifier) }
@@ -19,7 +18,7 @@ func init() { descriptions.Register("examples/lib", "Magnifier", Magnifier) }
 // Magnifier composes magnifier.yaml.
 func Magnifier() *composer.Document {
 	d := composer.New()
-	d.Include("magnifier")
+	d.Include("std/magnifier")
 	d.Background("white")
 	t1 := composer.TypeOf[*composer.Rect](d, "page", "box")
 	t1.Spec().Size(170, 110).Stroke("1 lightgray").Fill(composer.Fill().Pattern("checker").Color("#dde7f3").Scale(1.2))
@@ -32,35 +31,35 @@ func Magnifier() *composer.Document {
 	r1 := d.Repeat(composer.Each(d.Ex("kinds")).As("k", "i"))
 	t1.In(r1, "p${i}").At(d.Pt("(${i * 220};0)"))
 	t2.In(r1, "t${i}").Text("the small print").At(d.Pt("p${i}.c + (0;10)"))
-	r1.Append(library.NewMagnifier(d).Handle(d.Ex("k")).W(64).With("lens").At(d.Pt("t${i}.c + (-10;0)")))
+	r1.Typed("magnifier:magnifier").With("lens").At(d.Pt("t${i}.c + (-10;0)")).Param("handle", d.Ex("k")).Param("w", 64)
 	t3.In(r1).Text("handle: ${k}").At(d.Pt("p${i}.s + (0;-14)"))
 	t1.In(d, "q0").At(d.Pt("p0.c + (0;-170)"))
 	t2.In(d, "u0").Text("no rim, no handle").At(d.Pt("q0.c"))
-	library.Magnifier(d).Rim(false).Handle("none").W(70).Factor("250%").With("lens").At(d.Pt("u0.c"))
+	d.Typed("magnifier:magnifier").With("lens").At(d.Pt("u0.c")).Param("rim", false).Param("handle", "none").Param("w", 70).Param("factor", composer.Percent(250))
 	t3.In(d).Text("rim: false, handle: none").At(d.Pt("q0.s + (0;-14)"))
 	t1.In(d, "q1").At(d.Pt("p1.c + (0;-170)"))
 	t2.In(d, "u1").Text("bulging print").At(d.Pt("q1.c"))
-	library.Magnifier(d).W(76).Distortion("60%").Factor("300%").Angle(-20).Length(60).With("lens").At(d.Pt("u1.c"))
+	d.Typed("magnifier:magnifier").With("lens").At(d.Pt("u1.c")).Param("w", 76).Param("distortion", composer.Percent(60)).Param("factor", composer.Percent(300)).Param("angle", -20).Param("length", 60)
 	t3.In(d).Text("distortion: 60%").At(d.Pt("q1.s + (0;-14)"))
 	t1.In(d, "q2").At(d.Pt("p2.c + (0;-170)"))
 	t2.In(d, "u2").Text("own handle").At(d.Pt("q2.c + (0;25)"))
-	library.Magnifier(d).W(60).Angle(-60).Handle(map[string]any{"type": "box", "size": []any{56, 12}, "corners": map[string]any{"size": 6, "style": "round"}, "fill": map[string]any{"pattern": "wdvert", "color": "crimson", "background": "white"}, "stroke": "1 darkred"}).At(d.Pt("u2.c + (-20;0)")).With("lens")
+	d.Typed("magnifier:magnifier").At(d.Pt("u2.c + (-20;0)")).With("lens").Param("w", 60).Param("angle", -60).Param("handle", map[string]any{"type": "box", "size": []any{56, 12}, "corners": map[string]any{"size": 6, "style": "round"}, "fill": map[string]any{"pattern": "wdvert", "color": "crimson", "background": "white"}, "stroke": "1 darkred"})
 	t3.In(d).Text("handle: an own element").At(d.Pt("q2.s + (0;-14)"))
 	t1.In(d, "q3").At(d.Pt("q1.c + (0;-170)"))
 	t2.In(d, "u3").Text("detail far away").At(d.Pt("q3.c + (-50;35)"))
-	library.Magnifier(d).Shape("rect").W(100).H(44).Handle("none").Factor("250%").Offset("(-75;55)").With("lens").At(d.Pt("q3.c + (25;-20)"))
+	d.Typed("magnifier:magnifier").With("lens").At(d.Pt("q3.c + (25;-20)")).Param("shape", "rect").Param("w", 100).Param("h", 44).Param("handle", "none").Param("factor", composer.Percent(250)).Param("offset", "(-75;55)")
 	t3.In(d).Text("shape: rect, offset: (-75;55)").At(d.Pt("q3.s + (0;-14)"))
 	// over two independent elements: the lens shows both
 	t1.In(d, "q4").At(d.Pt("q3.c + (220;0)")).Fill("white")
 	d.Box("e1").Size(56, 30).Text(composer.Text("alpha").Size(9)).Fill("aliceblue").Stroke("1 steelblue").At(d.Pt("q4.c + (-34;6)"))
 	d.Circle("e2").Radius(16).Text(composer.Text("beta").Size(9)).Fill("mistyrose").Stroke("1 crimson").At(d.Pt("q4.c + (30;-10)"))
 	d.ArrowLine().From(d.Pt("e1.*")).To(d.Pt("e2.*")).Stroke("1 dimgray")
-	library.Magnifier(d).W(60).Factor("160%").Angle(-135).Length(40).With("lens").At(d.Pt("q4.c + (-2;-2)"))
+	d.Typed("magnifier:magnifier").With("lens").At(d.Pt("q4.c + (-2;-2)")).Param("w", 60).Param("factor", composer.Percent(160)).Param("angle", -135).Param("length", 40)
 	t3.In(d).Text("over two elements").At(d.Pt("q4.s + (0;-14)"))
 	// an own shape as lens: a star drawn wide, magnify is set by the component
 	t1.In(d, "q5").At(d.Pt("q3.c + (-220;0)"))
 	t2.In(d, "u5").Text("a star as lens").At(d.Pt("q5.c + (0;8)"))
-	library.Magnifier(d).Factor("220%").Handle("none").Shape(map[string]any{"type": "star", "sides": 5, "inner": 0.55, "size": []any{130, 66}, "stroke": "3 goldenrod", "fill": "#fff3b022"}).With("lens").At(d.Pt("u5.c"))
+	d.Typed("magnifier:magnifier").With("lens").At(d.Pt("u5.c")).Param("factor", composer.Percent(220)).Param("handle", "none").Param("shape", map[string]any{"type": "star", "sides": 5, "inner": 0.55, "size": []any{130, 66}, "stroke": "3 goldenrod", "fill": "#fff3b022"})
 	t3.In(d).Text("shape: a wide star, handle: none").At(d.Pt("q5.s + (0;-14)"))
 	return d
 }

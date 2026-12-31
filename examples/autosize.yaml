@@ -2,7 +2,7 @@
 # to the outline (the padding of the text, default half the font size),
 # only the sides not given; fit: false keeps the default size; instances of
 # components grow by their parameters
-include: [note, cloud, bulb]
+include: [std/note, std/cloud, std/bulb]
 gap: 30
 types:
   cap: {type: text, text: {size: 10, color: dimgray}}
@@ -37,10 +37,10 @@ elements:
   - {type: cap, text: "trapezoid", at: m.s + (0;-12)}
   - {type: cap, text: "a larger margin", at: o.s + (0;-12)}
   # instances of components grow by their parameters (w, h, size)
-  - {name: p, type: note, params: {label: "a note with a rather long label"}, at: i.c + (40;-150)}
-  - {name: q, type: cloud, params: {label: "the internet of things"}, at: p.e + (130;0)}
-  - {name: r, type: bulb, params: {label: "a bright idea"}, at: q.e + (90;0)}
-  - {name: s, type: note, params: {label: "short"}, at: r.e + (90;0)}
+  - {name: p, type: note:note, params: {label: "a note with a rather long label"}, at: i.c + (40;-150)}
+  - {name: q, type: cloud:cloud, params: {label: "the internet of things"}, at: p.e + (130;0)}
+  - {name: r, type: bulb:bulb, params: {label: "a bright idea"}, at: q.e + (90;0)}
+  - {name: s, type: note:note, params: {label: "short"}, at: r.e + (90;0)}
   - {type: cap, text: "note", at: p.s + (0;-12)}
   - {type: cap, text: "cloud", at: q.s + (0;-12)}
   - {type: cap, text: "note, short label", at: s.s + (0;-12)}

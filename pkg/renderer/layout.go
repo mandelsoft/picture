@@ -70,6 +70,9 @@ func newLayout(doc *spec.Document, opts ...Options) (*layout, error) {
 	if err := l.setupFonts(o); err != nil {
 		return nil, err
 	}
+	if err := doc.ScopeDefinitions(doc.Env()); err != nil {
+		return nil, err
+	}
 	l.rootStyles = doc.RootStyles()
 	styles, err := l.rootStyles.Restyled(doc.Restyle)
 	if err != nil {
@@ -157,13 +160,25 @@ func (l *layout) newScope(owner *node, elems []*spec.Element, flow string, gap *
 			return nil, fmt.Errorf("%s is empty", n)
 		}
 		n.el = e
-		el, st, err := l.doc.Expand(e, s.styles)
+		// the restyles of the scopes of an element given in a scope
+		est := s.styles
+		for _, r := range e.ScopeRestyle {
+			var err error
+			if est, err = est.Restyled(r); err != nil {
+				return nil, n.fail(fmt.Errorf("%s: %w", n, err))
+			}
+		}
+		el, st, err := l.doc.Expand(e, est)
 		if err != nil {
 			return nil, n.fail(fmt.Errorf("%s: %w", n, err))
 		}
 		n.el = el
 		n.styles = st
 		n.name = el.Name
+		if n.name != "" && e.Namespace != "" {
+			// an element of a scope: its name in the namespace
+			n.name = e.Namespace + spec.QualifierSeparator + n.name
+		}
 		if n.name != "" {
 			if strings.ContainsAny(n.name, ".+-*@(),% ") {
 				return nil, fmt.Errorf("%s: invalid name (use letters, digits and _)", n)
@@ -253,7 +268,7 @@ func (s *scope) resolve(n *node) error {
 }
 
 func (s *scope) ref(name string, self *node) (*node, error) {
-	m := s.byName[name]
+	m := s.named(name, self)
 	if m == nil {
 		if o := s.outer(name, self); o != nil {
 			return o.resolveOuter(name, self)
@@ -890,7 +905,13 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 				pts[1] = eps[1].clip(m)
 			}
 			pts = []geom.Vec{pts[0], belly(pts[0], pts[1]), pts[1]}
+			clipped := pts
 			if form != "corner" {
+				// the arc runs between the centers (the points) of the ends
+				// and is cut at the outlines of the elements, so that it
+				// leaves them in the direction of the arc
+				c0, c1 := eps[0].p, eps[1].p
+				pts = []geom.Vec{c0, belly(c0, c1), c1}
 				// a circular arc with the belly in the middle, sheared along
 				// the line for other positions (an elliptic arc, its tangent at
 				// the belly parallel to the line between the ends)
@@ -909,6 +930,8 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 							arc[i] = a.Add(u.Mul(x + shift*y/h)).Add(nv.Mul(y))
 						}
 						arc[0], arc[len(arc)-1] = a, b
+						arc = cutArc(arc, eps[0].p, eps[0].clip, false)
+						arc = cutArc(arc, eps[1].p, eps[1].clip, true)
 						if el.Gap != nil {
 							gs, ge := lineGaps(el.Gap, l)
 							arc = trimPolyline(trimPolyline(arc, gs, false), ge, true)
@@ -917,6 +940,9 @@ func (s *scope) linePoints(n *node) ([]geom.Vec, []endpoint, string, bool, geom.
 						// the gaps are cut along the arc
 						route = "arc"
 					}
+				}
+				if route != "arc" {
+					pts = clipped
 				}
 			}
 		}
@@ -1113,13 +1139,36 @@ func edge(r geom.Rect, d geom.Vec) geom.Vec {
 	return geom.Vec{X: c.X + d.X*r.Width()/2, Y: c.Y + d.Y*r.Height()/2}
 }
 
+// named returns the element name of the scope s as seen by the element
+// self: names of scopes are qualified (ui:b), self finds those of its
+// namespaces (innermost first) by their local names, then the others.
+func (s *scope) named(name string, self *node) *node {
+	x := self
+	for x != nil && x.scope != s {
+		x = x.scope.owner
+	}
+	if x != nil && x.el != nil {
+		for ns := x.el.Namespace; ns != ""; {
+			if m := s.byName[ns+spec.QualifierSeparator+name]; m != nil {
+				return m
+			}
+			i := strings.LastIndex(ns, spec.QualifierSeparator)
+			if i < 0 {
+				break
+			}
+			ns = ns[:i]
+		}
+	}
+	return s.byName[name]
+}
+
 // outer returns the enclosing scope defining name for the elements of a
 // group (nil if there is none). Components are self-contained: names are
 // not searched outside of a component instance.
 func (s *scope) outer(name string, self *node) *scope {
 	for sc := s; sc.owner != nil && sc.owner.def == ""; {
 		sc = sc.owner.scope
-		if sc.byName[name] != nil {
+		if sc.named(name, self) != nil {
 			return sc
 		}
 	}
@@ -1130,7 +1179,7 @@ func (s *scope) outer(name string, self *node) *scope {
 // a nested group. The groups in between are positioned by their content,
 // so their coordinates are the coordinates of the enclosing scope.
 func (s *scope) resolveOuter(name string, self *node) (*node, error) {
-	m := s.byName[name]
+	m := s.named(name, self)
 	for sc := self.scope; self != nil && sc != s && sc.owner != nil; sc = sc.owner.scope {
 		if sc.owner.outward == "" {
 			sc.owner.outward = fmt.Sprintf("%s refers to %s", self, m)
@@ -1180,7 +1229,7 @@ func (s *scope) placeByContent(n *node) error {
 // elements outside of the component given for element parameters.
 // References to those are only resolved after the layout of the drawing.
 func (s *scope) refOrOuter(name string, self *node) (*node, geom.Xform, error) {
-	if s.byName[name] == nil && s.outer(name, self) == nil {
+	if s.named(name, self) == nil && s.outer(name, self) == nil {
 		if r := s.refTarget(name); r != nil {
 			if !s.l.final {
 				s.l.deferHits++
@@ -1236,4 +1285,46 @@ func dirTo(a, b geom.Vec) geom.Vec {
 		return geom.Vec{}
 	}
 	return d.Mul(1 / l)
+}
+
+// cutArc cuts the part of a polyline inside the outline of an end (given by
+// its center c and the clip function, the point of the outline toward a
+// point) at the start or at the end: the polyline then begins (ends) at the
+// point where it leaves the outline.
+func cutArc(arc []geom.Vec, c geom.Vec, clip func(geom.Vec) geom.Vec, atEnd bool) []geom.Vec {
+	if clip == nil || len(arc) < 2 {
+		return arc
+	}
+	if atEnd {
+		r := make([]geom.Vec, len(arc))
+		for i, q := range arc {
+			r[len(arc)-1-i] = q
+		}
+		r = cutArc(r, c, clip, false)
+		for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {
+			r[i], r[j] = r[j], r[i]
+		}
+		return r
+	}
+	inside := func(q geom.Vec) bool {
+		d := q.Dist(c)
+		return d < 1e-9 || d < clip(q).Dist(c)
+	}
+	for i := 1; i < len(arc); i++ {
+		if inside(arc[i]) {
+			continue
+		}
+		// the crossing between arc[i-1] (inside) and arc[i] (outside)
+		lo, hi := arc[i-1], arc[i]
+		for k := 0; k < 40; k++ {
+			m := lo.Lerp(hi, 0.5)
+			if inside(m) {
+				lo = m
+			} else {
+				hi = m
+			}
+		}
+		return append([]geom.Vec{hi}, arc[i:]...)
+	}
+	return arc
 }

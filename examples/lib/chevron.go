@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Chevron", Chevron) }
@@ -18,21 +17,21 @@ func init() { descriptions.Register("examples/lib", "Chevron", Chevron) }
 func Chevron() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.Include("chevron")
+	d.Include("std/chevron")
 	s1 := d.Style("done")
 	s1.Fill(composer.Fill().Gradient(composer.Gradient("seagreen", "mediumseagreen").Angle(90))).Stroke("1.2 seagreen")
 
 	// the default depth (0.4)
 	a1 := d.Align("row1").Cell("pack").Gap(composer.Gap().X(-8))
-	a1.Append(library.NewChevron(d).Label("Plan").First(true).Look("done"))
-	a1.Append(library.NewChevron(d).Label("Build").Look("done"))
-	a1.Append(library.NewChevron(d).Label("Test"))
-	a1.Append(library.NewChevron(d).Label("Run"))
+	a1.Typed("chevron:chevron").Param("label", "Plan").Param("first", true).Param("look", "done")
+	a1.Typed("chevron:chevron").Param("label", "Build").Param("look", "done")
+	a1.Typed("chevron:chevron").Param("label", "Test")
+	a1.Typed("chevron:chevron").Param("label", "Run")
 	// flatter chevrons: depth 0.25 for all of the row
 	a2 := d.Align("row2").Cell("pack").Gap(composer.Gap().X(-5)).At(d.Pt("row1.s + (0;-16)")).With("n")
-	a2.Append(library.NewChevron(d).Label("Plan").First(true).Depth(0.25).Look("done"))
-	a2.Append(library.NewChevron(d).Label("Build").Depth(0.25))
-	a2.Append(library.NewChevron(d).Label("Test").Depth(0.25))
-	a2.Append(library.NewChevron(d).Label("Run").Depth(0.25))
+	a2.Typed("chevron:chevron").Param("label", "Plan").Param("first", true).Param("depth", 0.25).Param("look", "done")
+	a2.Typed("chevron:chevron").Param("label", "Build").Param("depth", 0.25)
+	a2.Typed("chevron:chevron").Param("label", "Test").Param("depth", 0.25)
+	a2.Typed("chevron:chevron").Param("label", "Run").Param("depth", 0.25)
 	return d
 }

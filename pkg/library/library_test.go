@@ -2,6 +2,7 @@ package library_test
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
@@ -23,12 +24,12 @@ func TestCloud(t *testing.T) {
 
 	doc, err := spec.Parse([]byte(`
 background: white
-include: [cloud]
+include: [std/cloud]
 styles:
   gold: {fill: gold}
 elements:
-  - {name: net, type: cloud, params: {label: Internet, left: 0.5, right: 1, peak: 70%}}
-  - {name: g, elements: [{name: small, type: cloud, params: {w: 60, h: 30, look: gold}, at: net.s - (0;60)}]}
+  - {name: net, type: cloud:cloud, params: {label: Internet, left: 0.5, right: 1, peak: 70%}}
+  - {name: g, elements: [{name: small, type: cloud:cloud, params: {w: 60, h: 30, look: gold}, at: net.s - (0;60)}]}
   - {type: arrow, from: g.small.*, to: net.*}
 `))
 	if err != nil {
@@ -49,11 +50,5 @@ elements:
 }
 
 func countInclude(s string) int {
-	n := 0
-	for i := 0; i+5 <= len(s); i++ {
-		if s[i:i+5] == "cloud" && i > 0 && s[i-1] == '[' {
-			n++
-		}
-	}
-	return n
+	return strings.Count(s, "std/cloud")
 }

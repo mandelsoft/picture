@@ -55,7 +55,7 @@ elements:
   # nested anchors and clip mode on nested elements
   - {type: line, from: r1.top.out, to: s.in, arrow: end}
   - {type: line, from: r1.bottom.box.*, to: s.disk.*, arrow: {end: stealth}, stroke: "dashed steelblue"}
-  - {type: line, from: s.*, to: r2.top.box.*, arrow: both}
+  - {type: line, from: s.*, to: r2.top.box.*, arrow: both, bend: 35%}
   - type: text
     at: r1.bottom.disk.s - (0;10)
     anchor: n

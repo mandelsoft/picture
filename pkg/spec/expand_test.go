@@ -57,3 +57,31 @@ var _ = Describe("Expand", func() {
 		Expect(Unescape(`\5mm`)).To(Equal("5mm"))
 	})
 })
+
+var _ = Describe("templates of point expressions", func() {
+	env := func() *expr.Env {
+		e := expr.NewEnv(nil)
+		e.Set("p", "1 + 1")
+		e.Set("k", "N")
+		e.Set("i", 2.0)
+		e.Set("a", "rot.n")
+		e.Set("bad", "a.e + (0")
+		return e
+	}
+	It("inserts an operand as a whole", func() {
+		Expect(expandPoint(env(), "(2 * ${p}; 0)")).To(Equal("(2 * (1 + 1); 0)"))
+		Expect(expandPoint(env(), "(${i} * 50; 0)")).To(Equal("(2 * 50; 0)"))
+	})
+	It("inserts parts of names", func() {
+		Expect(expandPoint(env(), "x.joint${k}")).To(Equal("x.jointN"))
+		Expect(expandPoint(env(), "b${i}.e")).To(Equal("b2.e"))
+		Expect(expandPoint(env(), "x.${a}")).To(Equal("x.rot.n"))
+	})
+	It("rejects values that are no part of a name", func() {
+		_, err := expandPoint(env(), "x.${p}")
+		Expect(err).To(MatchError(ContainSubstring("is part of a name")))
+	})
+	It("keeps the type of a whole template", func() {
+		Expect(expandPoint(env(), "${i}")).To(Equal(2.0))
+	})
+})

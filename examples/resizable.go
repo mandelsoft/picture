@@ -12,6 +12,8 @@ func init() { descriptions.Register("examples", "Resizable", Resizable) }
 // Scaling of component instances: text elements are not resizable by
 // default, they keep their size, shapes scale. With resizable: true the text
 // scales like the shapes, with resizable: false a shape keeps its size.
+// The label of a shape scales with its shape, text: {resizable: false}
+// keeps its size.
 //
 // Resizable composes resizable.yaml.
 func Resizable() *composer.Document {
@@ -26,6 +28,11 @@ func Resizable() *composer.Document {
 	c1.TextBox().Text(composer.Text("node").Size(10)).At(d.Pt("c.c")).Resizable(d.Ex("resize"))
 	c1.Circle().Radius(3).Fill("crimson").Stroke("none").At(d.Pt("c.ne")).Resizable(false)
 
+	// component tag
+	c2 := d.Component("tag")
+	c2.Param("fixed", "bool", false)
+	c2.Box().Size(60, 24).Fill("lemonchiffon").Stroke("1 goldenrod").Text(composer.Text("label").Size(10).Resizable(d.Ex("!fixed")))
+
 	r1 := d.Repeat(composer.Each([]any{0.6, 1, 2}).As("s", "i"))
 	r1.Instance("node", "k${i}").Scale(d.Ex("s")).Caption("scale: ${s}")
 	r2 := d.Repeat(composer.Each([]any{0.6, 1, 2}).As("s", "i"))
@@ -34,5 +41,11 @@ func Resizable() *composer.Document {
 	// texts of the instance as well
 	d.Instance("node", "s1").Scale(1).Set(composer.FieldScaleTexts, true).At(d.Pt("k0.s - (0;230)")).With("n").Caption("scaleTexts: true")
 	d.Instance("node", "s2").Scale(2.5).Set(composer.FieldScaleTexts, true).At(d.Pt("s1.e + (90;0)")).With("w").Caption("scale: 2.5, scaleTexts: true")
+	// labels of shapes: scaled with the shape, or fixed with
+	// text: {resizable: false}
+	r3 := d.Repeat(composer.Each([]any{0.6, 1, 2}).As("s", "i"))
+	r3.Instance("tag", "t${i}").Scale(d.Ex("s")).With("n").At(d.Pt("k${i}.s - (0;330)")).Caption("label, scale: ${s}")
+	r4 := d.Repeat(composer.Each([]any{0.6, 1, 2}).As("s", "i"))
+	r4.Instance("tag").Param("fixed", true).Scale(d.Ex("s")).With("n").At(d.Pt("t${i}.s - (0;70)")).Caption("resizable: false")
 	return d
 }

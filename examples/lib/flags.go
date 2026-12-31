@@ -18,7 +18,7 @@ func Flags() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.IncludeAs("flags", "flags")
+	d.Include("std/flags")
 
 	d.Typed("flags:flag", "de").Param("cloth", "flags:germany")
 	d.Typed("flags:flag", "se").Param("cloth", map[string]any{"type": "flags:sweden", "params": map[string]any{"h": 50}}).Param("w", 80).Param("side", "left").Param("poleColor", "saddlebrown").Param("pole", 140)

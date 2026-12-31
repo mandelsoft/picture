@@ -36,6 +36,12 @@ func (i *Instance) Glow(v ...any) *Instance {
 	return i.set(FieldGlow, v[0])
 }
 
+// AsScope makes the definitions of the component of the instance (its
+// local types, styles, classes and components, with the parameters of the
+// instance) usable as scope name (name:chip); the instance is drawn as
+// usual.
+func (i *Instance) AsScope(name string) *Instance { return i.set(FieldScope, name) }
+
 // Around makes the instance enclose the given elements or points (scaled).
 func (i *Instance) Around(p ...Point) *Instance { return i.set(FieldAround, p) }
 

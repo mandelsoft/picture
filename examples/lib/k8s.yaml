@@ -1,8 +1,8 @@
 # Library component k8s: the Kubernetes helm wheel, with labels and colors
 background: white
 gap: 40
-include: [k8s]
+include: [std/k8s]
 elements:
-  - {name: k, type: k8s, params: {size: 90}}
-  - {type: k8s, params: {size: 50, label: cluster}}
-  - {type: k8s, params: {size: 50, label: dark, color: "#1A3B7A", wheel: "#9CC3FF"}}
+  - {name: k, type: k8s:k8s, params: {size: 90}}
+  - {type: k8s:k8s, params: {size: 50, label: cluster}}
+  - {type: k8s:k8s, params: {size: 50, label: dark, color: "#1A3B7A", wheel: "#9CC3FF"}}

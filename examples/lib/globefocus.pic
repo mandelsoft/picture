@@ -2,15 +2,17 @@
 # Library component globe: a focus chooses the view showing it best: a
 # country (with showCountry: its outline) or geographic coordinates (a
 # point); the anchor focus
-include: ["globe"]
+include: ["std/globe"]
 background: white
 gap: 30
 
-a: globe params: {size: 260, focus: "germany", showCountry} caption: "focus: germany, showCountry"
-b: globe at a.c + (320,0) params: {size: 260, focus: "japan", showCountry} caption: "focus: japan"
-c: globe at a.c + (0,-340) params: {size: 260, focus: {lat: -33.9, lon: 151.2, label: "Sydney"}} \
-    caption: "focus: Sydney"
-d: globe at c.c + (320,0) params: {size: 260, focus: {lat: 64.1, lon: -21.9, label: "Reykjavík"}} \
-    caption: "focus: Reykjavík"
+a: globe:globe params: {size: 260, focus: "germany", showCountry} caption: "focus: germany, \
+    showCountry"
+b: globe:globe at a.c + (320,0) params: {size: 260, focus: "japan", showCountry} \
+    caption: "focus: japan"
+c: globe:globe at a.c + (0,-340) params: {size: 260, focus: {lat: -33.9, lon: 151.2, \
+    label: "Sydney"}} caption: "focus: Sydney"
+d: globe:globe at c.c + (320,0) params: {size: 260, focus: {lat: 64.1, lon: -21.9, \
+    label: "Reykjavík"}} caption: "focus: Reykjavík"
 arrow from a.focus + (-90,90) to a.focus stroke: "1.5 black"
 arrow from c.focus + (90,90) to c.focus stroke: "1.5 black"

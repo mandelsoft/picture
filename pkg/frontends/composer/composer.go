@@ -51,9 +51,15 @@ func (d *Document) Set(key string, v any) *Document {
 // Background sets the background color.
 func (d *Document) Background(c any) *Document { return d.Set(FieldBackground, c) }
 
-// Version sets the format version the description is written for
-// (spec.FormatVersion).
-func (d *Document) Version(v int) *Document { return d.Set(FieldVersion, v) }
+// FormatVersion sets the format version the description is written for
+// (vMAJOR.MINOR, see spec.FormatVersion).
+func (d *Document) FormatVersion(v string) *Document { return d.Set(FieldFormatVersion, v) }
+
+// Library declares the description as the version of a library: its name
+// (like cloud or team/shapes) and version (vMAJOR.MINOR.PATCH).
+func (d *Document) Library(name, version string) *Document {
+	return d.Set(FieldName, name).Set(FieldVersion, version)
+}
 
 // Margin sets the margin.
 func (d *Document) Margin(m any) *Document { return d.Set(FieldMargin, m) }
@@ -229,8 +235,8 @@ func (d *Document) PIC() ([]byte, error) {
 }
 
 // Include adds descriptions whose definitions (components, styles,
-// variables, functions and fonts) are used: library names (like cloud) or
-// files. A description already included is not added again.
+// variables, functions and fonts) are used: library names (like std/cloud,
+// with its default label: cloud:cloud) or files. A description already included is not added again.
 func (d *Document) Include(refs ...string) *Document {
 	var list []any
 	if v, ok := d.settings.get(FieldInclude).([]any); ok {

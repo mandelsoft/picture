@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Prohibition", Prohibition) }
@@ -16,14 +15,14 @@ func init() { descriptions.Register("examples/lib", "Prohibition", Prohibition) 
 // Prohibition composes prohibition.yaml.
 func Prohibition() *composer.Document {
 	d := composer.New()
-	d.Include("prohibition", "actor", "bulb", "k8s")
+	d.Include("std/prohibition", "std/actor", "std/bulb", "std/k8s")
 	d.Gap(30)
 
-	library.Prohibition(d).Label(map[string]any{"type": "text", "text": map[string]any{"value": "P", "size": 40, "bold": true, "color": "#1565c0"}})
-	library.Prohibition(d).Label(map[string]any{"type": "actor", "params": map[string]any{"h": 50}})
-	library.Prohibition(d).Label(map[string]any{"type": "bulb", "params": map[string]any{"size": 40, "flat": true}})
-	library.Prohibition(d).Label(map[string]any{"type": "k8s", "params": map[string]any{"size": 70}})
-	library.Prohibition(d).Label(map[string]any{"type": "text", "text": map[string]any{"value": "BUGS", "size": 22, "bold": true}})
-	library.Prohibition(d).Label(map[string]any{"type": "star", "radius": 20, "fill": "gold", "stroke": "darkgoldenrod"}).Bar(false).Color("#1565c0")
+	d.Typed("prohibition:prohibition").Param("label", map[string]any{"type": "text", "text": map[string]any{"value": "P", "size": 40, "bold": true, "color": "#1565c0"}})
+	d.Typed("prohibition:prohibition").Param("label", map[string]any{"type": "actor:actor", "params": map[string]any{"h": 50}})
+	d.Typed("prohibition:prohibition").Param("label", map[string]any{"type": "bulb:bulb", "params": map[string]any{"size": 40, "flat": true}})
+	d.Typed("prohibition:prohibition").Param("label", map[string]any{"type": "k8s:k8s", "params": map[string]any{"size": 70}})
+	d.Typed("prohibition:prohibition").Param("label", map[string]any{"type": "text", "text": map[string]any{"value": "BUGS", "size": 22, "bold": true}})
+	d.Typed("prohibition:prohibition").Param("label", map[string]any{"type": "star", "radius": 20, "fill": "gold", "stroke": "darkgoldenrod"}).Param("bar", false).Param("color", "#1565c0")
 	return d
 }

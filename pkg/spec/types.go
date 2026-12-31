@@ -4,6 +4,7 @@ package spec
 import (
 	"fmt"
 	"reflect"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -13,9 +14,14 @@ import (
 
 // Document is a complete picture description.
 type Document struct {
-	// Version is the format version the description is written for (see
-	// FormatVersion), default the current one.
-	Version *int `yaml:"version"`
+	// FormatVersion is the format version the description is written for
+	// (vMAJOR.MINOR, see FormatVersion), default the current one.
+	FormatVersion string `yaml:"formatVersion"`
+	// Name is the name of a library (like cloud or team/shapes), Version its
+	// version (vMAJOR.MINOR.PATCH): the description is a version of a
+	// library. Both are optional, a version needs the name.
+	Name    string `yaml:"name"`
+	Version string `yaml:"version"`
 	// Width and Height fix the canvas size. If omitted, the canvas is
 	// computed from the bounding box of all elements plus Margin.
 	Width  *float64 `yaml:"width"`
@@ -62,10 +68,12 @@ type Document struct {
 	FontCheck bool `yaml:"fontCheck"`
 
 	// Include are descriptions whose definitions (variables, functions,
-	// styles, components and fonts) are used by this description: names of
-	// the library, files (relative to the description, else searched in the
-	// search path PICTURE_LIB; without extension .yaml, .pic, ... are tried)
-	// or URLs. They are resolved when parsing.
+	// styles, types, classes, components and fonts) are used by this
+	// description, each in a namespace (label: path, default the last
+	// element of the name): libraries (std/cloud of the standard library,
+	// team/shapes of the search roots PICTURE_LIB, with a range of versions
+	// std/cloud@^v1.2), files relative to the description (./shapes.yaml),
+	// absolute files or URLs. They are resolved when parsing.
 	Include StringList `yaml:"include"`
 
 	// Components are parameterized graphics usable as element types.
@@ -110,6 +118,15 @@ type Element struct {
 	// edges lean to the right (x) and the horizontal edges rise to the
 	// right (y).
 	Skew *Skew `yaml:"skew"`
+	// Flip mirrors the element at an axis through its center: horizontal
+	// (left and right swapped), vertical (top and bottom swapped),
+	// diagonal (at the rising diagonal), antidiagonal (at the falling
+	// diagonal) or the angle of the axis.
+	Flip *Flip `yaml:"flip"`
+	// OmitFlip lists the paints that are not mirrored with the element
+	// (also in its parts): fill, stroke, text, fade and blur (their
+	// gradients), default: all are mirrored.
+	OmitFlip StringList `yaml:"omitFlip"`
 	// Project wraps the element around a sphere, a cylinder or a cone
 	// seen from the front.
 	Project *Project `yaml:"project"`
@@ -156,9 +173,11 @@ type Element struct {
 	Src string `yaml:"src"`
 	// Fit is the placement of an image in its box: contain (default, keep
 	// the aspect ratio), cover (keep the aspect ratio, clipped) or fill
-	// (stretched). For boxes, squares, circles, ellipses and diamonds false
-	// keeps their default size (else they grow with their label, autosize).
-	Fit string `yaml:"fit" values:"contain,cover,fill"`
+	// (stretched). For shapes and instances of components who adapts when
+	// the label does not fit: the shape (shape, the default, also true), the
+	// label (label: scaled) or nothing (none, also false), or per side
+	// ({width: label, height: shape, shape: grow, label: shrink, min: 6}).
+	Fit *Fitting `yaml:"fit" values:"contain,cover,fill"`
 	// Vector draws an SVG image as paths instead of an image: they can be
 	// warped, pulled and skewed like shapes (a flag of flag-icons as cloth of
 	// a waving flag). Texts, embedded images, masks, patterns and filters of
@@ -314,7 +333,7 @@ type Element struct {
 
 	// appearance
 	Corners Corners `yaml:"corners"`
-	// Padding is the distance of the frame of a group or scope (with fill
+	// Padding is the distance of the frame of a group (with fill
 	// or stroke) from its elements, per axis (default 10).
 	Padding *Gap    `yaml:"padding"`
 	Stroke  *Stroke `yaml:"stroke"`
@@ -359,6 +378,19 @@ type Element struct {
 	// settings without type. Settings for a path override those of the
 	// element; their restyle has the names of the content of the element.
 	Restyle map[string]*Element `yaml:"restyle"`
+	// Scope makes the definitions of the component of an instance (its
+	// local types, styles, classes and components, with the parameters of
+	// the instance) usable as scope with this name (s:chip), like a scope
+	// with from; the instance is drawn as usual.
+	Scope string `yaml:"scope"`
+	// Namespace is the scope of an element given in a scope (set when the
+	// scopes are resolved, outer:inner): its name is qualified with it
+	// (ui:b), the names it refers to are looked up in it first.
+	Namespace string `yaml:"namespace" internal:"true"`
+	// ScopeRestyle are the restyles of the scopes of an element given in a
+	// scope (outermost first, set when the scopes are resolved): they
+	// change the element and its content.
+	ScopeRestyle []map[string]*Element `yaml:"scopeRestyle" internal:"true"`
 
 	// Origin is the source of the element (set by the parser).
 	Origin *Origin `yaml:"-"`
@@ -434,23 +466,59 @@ func (l *Layer) UnmarshalYAML(n *yaml.Node) error {
 }
 
 // FormatVersion is the format version of the picture descriptions (YAML,
-// JSON and PIC) this program reads: descriptions may state the version they
-// are written for with version: 1, a newer one is an error.
-const FormatVersion = 1
+// JSON and PIC) this program reads (vMAJOR.MINOR): descriptions may state
+// the version they are written for with formatVersion: v1.0. A newer major
+// version is an error; a newer minor version is read (its new features are
+// errors).
+const (
+	FormatVersion = "v1.0"
+	formatMajor   = 1
+	formatMinor   = 0
+)
+
+var formatVersionExp = regexp.MustCompile(`^v?([0-9]+)(?:\.([0-9]+))?$`)
 
 // checkVersion checks the format version of a description (the mapping of
 // the document).
 func checkVersion(m *yaml.Node) error {
-	v := mapGet(m, "version")
+	if v := mapGet(m, "version"); v != nil && v.Kind == yaml.ScalarNode && !strings.HasPrefix(v.Value, "v") {
+		return errorf(v, "version: the version of a library (vMAJOR.MINOR.PATCH); the format version is formatVersion: %s", FormatVersion)
+	}
+	v := mapGet(m, "formatVersion")
 	if v == nil {
 		return nil
 	}
-	n, err := strconv.Atoi(strings.TrimSpace(v.Value))
-	if v.Kind != yaml.ScalarNode || err != nil || n < 1 {
-		return errorf(v, "version: the format version must be a whole number from 1 (current: %d)", FormatVersion)
+	g := formatVersionExp.FindStringSubmatch(strings.TrimSpace(v.Value))
+	if v.Kind != yaml.ScalarNode || g == nil {
+		return errorf(v, "formatVersion: the format version vMAJOR.MINOR expected (current: %s)", FormatVersion)
 	}
-	if n > FormatVersion {
-		return errorf(v, "version: the description is written for format version %d, this program reads up to version %d (use a newer picture)", n, FormatVersion)
+	major, _ := strconv.Atoi(g[1])
+	if major < 1 {
+		return errorf(v, "formatVersion: the format version vMAJOR.MINOR expected (current: %s)", FormatVersion)
+	}
+	if major > formatMajor {
+		return errorf(v, "formatVersion: the description is written for format version %s, this program reads up to version %s (use a newer picture)", v.Value, FormatVersion)
+	}
+	return nil
+}
+
+// checkLibraryHeader checks the name and version of a description (a
+// library).
+func checkLibraryHeader(m *yaml.Node) error {
+	name, version := mapGet(m, "name"), mapGet(m, "version")
+	if name != nil && (name.Kind != yaml.ScalarNode || !IsLibraryName(name.Value)) {
+		return errorf(name, "name: the name of a library expected (names separated by /, like cloud or team/shapes)")
+	}
+	if version != nil {
+		if version.Kind != yaml.ScalarNode {
+			return errorf(version, "version: the version of a library expected (vMAJOR.MINOR.PATCH)")
+		}
+		if _, err := parseLibraryVersion(version.Value); err != nil {
+			return errorf(version, "%s", err)
+		}
+		if name == nil {
+			return errorf(version, "version: a version needs the name of the library (name)")
+		}
 	}
 	return nil
 }
@@ -487,6 +555,9 @@ func ParseNodeIn(m *yaml.Node, dir string) (*Document, error) {
 		return nil, errorf(m, "the picture description must be a mapping")
 	}
 	if err := checkVersion(m); err != nil {
+		return nil, err
+	}
+	if err := checkLibraryHeader(m); err != nil {
 		return nil, err
 	}
 	// the images relative to the description
@@ -805,6 +876,40 @@ func (p GradientPoint) MarshalYAML() (any, error) {
 		return nil, nil
 	}
 	return []float64{p.Frac.X, p.Frac.Y}, nil
+}
+
+// Flip is the axis of a mirroring: its angle (degrees, counterclockwise
+// from the x axis) and the name it was given by.
+type Flip struct {
+	Axis float64
+	Name string
+}
+
+// flipAxes are the named axes of a mirroring.
+var flipAxes = map[string]float64{"horizontal": 90, "vertical": 0, "diagonal": 45, "antidiagonal": -45}
+
+// UnmarshalYAML reads the name of an axis or its angle.
+func (f *Flip) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.ScalarNode {
+		if a, ok := flipAxes[n.Value]; ok {
+			f.Axis, f.Name = a, n.Value
+			return nil
+		}
+	}
+	a, err := angleValue(n)
+	if err != nil {
+		return fmt.Errorf("line %d: flip: horizontal, vertical, diagonal, antidiagonal or the angle of the axis expected", n.Line)
+	}
+	f.Axis = a
+	return nil
+}
+
+// MarshalYAML writes the name or the angle.
+func (f Flip) MarshalYAML() (any, error) {
+	if f.Name != "" {
+		return f.Name, nil
+	}
+	return f.Axis, nil
 }
 
 // Skew are the angles of a shear: of the vertical (x) and horizontal (y)
@@ -1416,6 +1521,10 @@ type Text struct {
 	Rotate *Angle `yaml:"rotate"`
 	// Upright keeps the text horizontal for rotated elements.
 	Upright *bool `yaml:"upright"`
+	// Resizable selects whether the label is scaled with its element when
+	// enclosing groups or instances are scaled (default true); false keeps
+	// its size relative to the canvas.
+	Resizable *bool `yaml:"resizable"`
 	// Gap is the distance of a caption from the element's bounding box
 	// (default 4), of a line text from the line (default 2) or of a label
 	// from its position, away from its anchor (default 0).

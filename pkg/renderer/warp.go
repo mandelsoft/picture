@@ -8,6 +8,7 @@ import (
 	"github.com/mandelsoft/picture/pkg/font"
 	"github.com/mandelsoft/picture/pkg/geom"
 	"github.com/mandelsoft/picture/pkg/spec"
+	"go.yaml.in/yaml/v3"
 )
 
 // warp lays the local box of an element over a path: the width of the box
@@ -172,7 +173,7 @@ func mapPart(flat []geom.Vec, closed bool, f func(geom.Vec) geom.Vec) *geom.Path
 // default true). Warped shapes are centered at the origin again.
 func (n *node) applyWarp() error {
 	el := n.el
-	if el.Warp == nil && len(el.Pull) == 0 && el.Skew == nil && el.Project == nil {
+	if el.Warp == nil && len(el.Pull) == 0 && el.Skew == nil && el.Flip == nil && el.Project == nil {
 		if el.AnchorBase != "" {
 			return fmt.Errorf("%s: anchorBase is only possible for warped or distorted elements", n)
 		}
@@ -371,10 +372,31 @@ func (n *node) warpShape(f func(geom.Vec) geom.Vec, tm textMap) error {
 		}
 		n.wholeText = wt
 	}
-	if n.wholeText != nil {
-		for _, poly := range n.wholeText.polys {
+	if wt := n.wholeText; wt != nil {
+		var src, dst []geom.Vec
+		for _, poly := range wt.polys {
 			for k, p := range poly {
 				poly[k] = f(p)
+				src, dst = append(src, p), append(dst, poly[k])
+			}
+		}
+		if wt.affine {
+			// an affine map (a mirroring, a skew): the text stays a text
+			// with this map, else it is drawn as its outlines
+			m, ok := geom.FitAffine(src, dst)
+			if ok {
+				tol := 1e-6 * math.Max(1, wt.b.fs.size)
+				for i, p := range src {
+					if m.Apply(p).Dist(dst[i]) > tol {
+						ok = false
+						break
+					}
+				}
+			}
+			if ok {
+				wt.m = m.Compose(wt.m)
+			} else {
+				wt.affine = false
 			}
 		}
 	} else if tm >= textsAlong && hasText(n.el.Text) && n.curvedBlock == nil {
@@ -423,6 +445,18 @@ type wholeText struct {
 	polys [][]geom.Vec
 	// bold is the stroke of a synthesized bold
 	bold bool
+	// affine is set while all maps of the text are affine (mirrorings,
+	// skews): it is drawn as a text (in the font of the viewer) with the map
+	// m of the local coordinates, at org (the label point before the
+	// mapping) with the upper left corner tl. The outlines are used for
+	// other maps and in the outputs without such texts.
+	affine bool
+	m      geom.Affine
+	org    geom.Vec
+	tl     geom.Vec
+	// grad is the gradient of the text drawn with m (in the coordinates of
+	// the text: the map mirrors it)
+	grad *spec.Gradient
 }
 
 // outlineText returns the text of the element as outlines for warping it
@@ -447,7 +481,7 @@ func (n *node) outlineText() (*wholeText, error) {
 		for _, s := range strokes {
 			polys = append(polys, strokePolys(s, b.fs.size/12)...)
 		}
-		res := &wholeText{b: b}
+		res := &wholeText{b: b, affine: true, m: geom.IdentityAffine(), org: n.lc, tl: tl, grad: n.textGradient()}
 		for _, poly := range polys {
 			m := make([]geom.Vec, len(poly))
 			for k, p := range poly {
@@ -466,7 +500,7 @@ func (n *node) outlineText() (*wholeText, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := &wholeText{b: b, bold: bold}
+	res := &wholeText{b: b, bold: bold, affine: true, m: geom.IdentityAffine(), org: n.lc, tl: tl, grad: n.textGradient()}
 	// the center of the line box corresponds to dominant-baseline central
 	shift := (file.Ascent() - file.Descent()) / 2 * fs.size
 	maxSeg := math.Max(0.3, fs.size/12)
@@ -656,11 +690,11 @@ func (n *node) warpLine(x geom.Xform, f func(geom.Vec) geom.Vec) {
 // component instances and the texts (warpTexts) are mapped.
 func (n *node) distort() error {
 	el := n.el
-	if len(el.Pull) == 0 && el.Skew == nil && el.Project == nil {
+	if len(el.Pull) == 0 && el.Skew == nil && el.Flip == nil && el.Project == nil {
 		return nil
 	}
 	if n.kind == pointKind || (n.outline == nil && n.kind != lineKind) {
-		return fmt.Errorf("%s: pull, skew and project are not possible for a point", n)
+		return fmt.Errorf("%s: pull, skew, flip and project are not possible for a point", n)
 	}
 	flat := n.deformFlat()
 	center := n.lc
@@ -674,6 +708,29 @@ func (n *node) distort() error {
 			p = g(p)
 		}
 		return p
+	}
+	if fl := el.Flip; fl != nil {
+		omit := map[string]bool{}
+		for _, o := range el.OmitFlip {
+			for _, w := range strings.Split(o, ",") {
+				w = strings.TrimSpace(w)
+				switch w {
+				case "fill", "stroke", "text", "fade", "blur":
+					omit[w] = true
+				default:
+					return fmt.Errorf("%s: omitFlip: fill, stroke, text, fade or blur expected, found %q", n, w)
+				}
+			}
+		}
+		n.flipPaints(fl.Axis, omit)
+		// the axis through the center (y points down)
+		a := fl.Axis * math.Pi / 180
+		u := geom.Vec{X: math.Cos(a), Y: -math.Sin(a)}
+		c := center
+		maps = append(maps, func(p geom.Vec) geom.Vec {
+			d := p.Sub(c)
+			return c.Add(u.Mul(2 * d.Dot(u)).Sub(d))
+		})
 	}
 	if sk := el.Skew; sk != nil {
 		if math.Abs(sk.X) >= 80 || math.Abs(sk.Y) >= 80 {
@@ -729,8 +786,8 @@ func (n *node) distort() error {
 		maps = append(maps, g)
 	}
 	def := textsAlong
-	if el.Project != nil {
-		// projected texts are mapped as a whole by default
+	if el.Project != nil || el.Flip != nil {
+		// projected and mirrored texts are mapped as a whole by default
 		def = textsOutline
 	}
 	tm := textsOf(el, def)
@@ -870,5 +927,172 @@ func (n *node) warpImage(f func(geom.Vec) geom.Vec) error {
 	}
 	ob := pathBox(n.outline.Flat)
 	n.w, n.h = ob.Width(), ob.Height()
+	return nil
+}
+
+// rotatedBox returns the size of the box around a box of the size w x h
+// rotated by an angle (degrees).
+func rotatedBox(w, h, deg float64) (float64, float64) {
+	a := deg * math.Pi / 180
+	c, s := math.Abs(math.Cos(a)), math.Abs(math.Sin(a))
+	return c*w + s*h, s*w + c*h
+}
+
+// mapNode returns the value of a key of a mapping node.
+func mapNode(m *yaml.Node, key string) *yaml.Node {
+	if m == nil || m.Kind != yaml.MappingNode {
+		return nil
+	}
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		if m.Content[i].Value == key {
+			return m.Content[i+1]
+		}
+	}
+	return nil
+}
+
+// flipPaints mirrors the gradients of a node and its parts at an axis (an
+// angle): those of the fill, the stroke, the text, the fade and the blur
+// (except the omitted ones), their angles and the centers and focuses given
+// by fractions (anchors follow the mirrored outline anyway). The element is
+// copied: it may be shared.
+func (n *node) flipPaints(axis float64, omit map[string]bool) {
+	if n.inner != nil {
+		for _, c := range n.inner.nodes {
+			if c.state == deferred || c.kind != lineKind && c.el.Warpable != nil && !*c.el.Warpable {
+				continue
+			}
+			c.flipPaints(axis, omit)
+		}
+	}
+	el := *n.el
+	changed := false
+	follows := func(what string) bool { return !omit[what] }
+	if el.Fill != nil && el.Fill.Gradient != nil && follows("fill") {
+		f := *el.Fill
+		f.Gradient = flipGradient(f.Gradient, axis)
+		el.Fill, changed = &f, true
+	}
+	if el.Stroke != nil && el.Stroke.Gradient != nil && follows("stroke") {
+		st := *el.Stroke
+		st.Gradient = flipGradient(st.Gradient, axis)
+		el.Stroke, changed = &st, true
+	}
+	if el.Text != nil && el.Text.Gradient != nil && textsOf(n.el, textsOutline) != textsKept {
+		// drawn as a text with the mirroring: its gradient is mirrored by
+		// it, drawn as outlines: the gradient of the box is mirrored here
+		orig := el.Text.Gradient
+		n.textGradSet = true
+		if follows("text") {
+			n.textGrad = orig
+			t := *el.Text
+			t.Gradient = flipGradient(orig, axis)
+			el.Text, changed = &t, true
+		} else {
+			n.textGrad = flipGradient(orig, axis)
+		}
+	}
+	if f := el.Fade; f != nil && follows("fade") {
+		m := *f
+		a := 0.0
+		if f.Angle != nil {
+			a = f.Angle.Degrees()
+		}
+		ang := spec.Angle{Value: 2*axis - a}
+		m.Angle = &ang
+		m.Center, m.Focus = flipPoint(f.Center, axis), flipPoint(f.Focus, axis)
+		if f.Type == "conic" {
+			m.Stops = reverseStops(f.Stops, func(s *spec.FadeStop) **float64 { return &s.Offset })
+		}
+		el.Fade, changed = &m, true
+	}
+	if b := el.Blur; b.IsGradient() && follows("blur") {
+		m := *b
+		a := 0.0
+		if b.Angle != nil {
+			a = b.Angle.Degrees()
+		}
+		ang := spec.Angle{Value: 2*axis - a}
+		m.Angle = &ang
+		m.Center, m.Focus = flipPoint(b.Center, axis), flipPoint(b.Focus, axis)
+		if b.Type == "conic" {
+			m.Stops = reverseStops(b.Stops, func(s *spec.BlurStop) **float64 { return &s.Offset })
+		}
+		el.Blur, changed = &m, true
+	}
+	if changed {
+		n.el = &el
+	}
+}
+
+// flipGradient returns a gradient mirrored at an axis through the center of
+// its box. A conic gradient runs the other way round: its stops are
+// reversed.
+func flipGradient(g *spec.Gradient, axis float64) *spec.Gradient {
+	m := *g
+	mirror := func(deg float64) float64 { return 2*axis - deg }
+	m.Angle = spec.Angle{Value: mirror(g.Angle.Degrees())}
+	m.Center, m.Focus = flipPoint(g.Center, axis), flipPoint(g.Focus, axis)
+	stops := make([]spec.Stop, len(g.Stops))
+	copy(stops, g.Stops)
+	for i := range stops {
+		if stops[i].Angle != nil {
+			v := spec.Angle{Value: mirror(stops[i].Angle.Degrees())}
+			stops[i].Angle = &v
+		}
+	}
+	if typ, _ := gradientType(g); typ == "conic" {
+		for i, j := 0, len(stops)-1; i < j; i, j = i+1, j-1 {
+			stops[i], stops[j] = stops[j], stops[i]
+		}
+		for i := range stops {
+			if o := stops[i].Offset; o != nil {
+				v := 1 - *o
+				stops[i].Offset = &v
+			}
+		}
+	}
+	m.Stops = stops
+	return &m
+}
+
+// flipPoint mirrors a point of a gradient given by fractions at an axis
+// through the center of the box (anchors follow the mirrored outline).
+func flipPoint(p *spec.GradientPoint, axis float64) *spec.GradientPoint {
+	if p == nil || p.Frac == nil {
+		return p
+	}
+	a := axis * math.Pi / 180
+	u := geom.Vec{X: math.Cos(a), Y: math.Sin(a)}
+	d := geom.Vec{X: p.Frac.X - 0.5, Y: p.Frac.Y - 0.5}
+	r := u.Mul(2 * d.Dot(u)).Sub(d)
+	return &spec.GradientPoint{Frac: &spec.Vec2{X: 0.5 + r.X, Y: 0.5 + r.Y}}
+}
+
+// reverseStops reverses the stops of a mirrored conic gradient: it runs
+// the other way round (offsets o become 1-o).
+func reverseStops[S any](stops []S, offset func(*S) **float64) []S {
+	r := make([]S, len(stops))
+	for i, s := range stops {
+		r[len(stops)-1-i] = s
+	}
+	for i := range r {
+		if o := offset(&r[i]); *o != nil {
+			v := 1 - **o
+			*o = &v
+		}
+	}
+	return r
+}
+
+// textGradient returns the gradient of the text of a node in the
+// coordinates of the text (drawn with the map of a mirroring).
+func (n *node) textGradient() *spec.Gradient {
+	if n.textGradSet {
+		return n.textGrad
+	}
+	if n.el.Text != nil {
+		return n.el.Text.Gradient
+	}
 	return nil
 }

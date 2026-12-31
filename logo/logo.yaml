@@ -3,8 +3,8 @@
 # the wordmark.
 background: white
 margin: 16
-include: [pictureicon]
+include: [std/pictureicon]
 elements:
-  - {name: icon, type: pictureicon}
+  - {name: icon, type: pictureicon:pictureicon}
   - {name: word, type: text, anchor: w, at: icon.e + (6;12), text: {value: picture, size: 54, bold: true, color: "#1b2533"}}
   - {type: text, anchor: w, at: icon.e + (11;-33), text: {value: "diagrams as code  ·  YAML → SVG", size: 13, color: "#6b7b8f"}}

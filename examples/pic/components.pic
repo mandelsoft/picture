@@ -24,5 +24,5 @@ r2: rack name: "Cache" with .w at s.e + (120,0) rotate: -90
 # nested anchors and clip mode on nested elements
 line from r1.top.out to s.in ->
 line from r1.bottom.box.* to s.disk.* arrow: {end: "stealth"} stroke: "dashed steelblue"
-line from s.* to r2.top.box.* <->
+line from s.* to r2.top.box.* <-> bend: 35%
 text with .n at r1.bottom.disk.s - (0,10) text: {value: "r1.bottom.disk", font: "monospace", size: 10, color: gray}

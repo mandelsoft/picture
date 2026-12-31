@@ -4,14 +4,14 @@
 # it, roll1: below, and shows the other end of the rolls, side: end), a wax
 # seal with a ribbon on the sheet, with the shapes of the picture icon
 background: white
-include: ["scroll", "seal", "pictureicon"]
+include: ["std/scroll", "std/seal", "std/pictureicon"]
 
-s: scroll params: {label: "The Charter of the Picture Library", w: 180}
-seal params: {r: 28, label: {type: "pictureicon", params: {size: 32, background: none, \
-    frame: false}}} at s.area.s + (15,8)
-h: scroll at s + (270,20) params: {label: "Wide and horizontal", w: 230, h: 100, \
+s: scroll:scroll params: {label: "The Charter of the Picture Library", w: 180}
+seal:seal params: {r: 28, label: {type: "pictureicon:pictureicon", params: {size: 32, \
+    background: none, frame: false}}} at s.area.s + (15,8)
+h: scroll:scroll at s + (270,20) params: {label: "Wide and horizontal", w: 230, h: 100, \
     orient: "horizontal", roll2: "above", look: {text: {italic}}}
-scroll at h + (0,-150) params: {label: Grey, w: 200, h: 80, orient: "horizontal", roll: 18, \
+scroll:scroll at h + (0,-150) params: {label: Grey, w: 200, h: 80, orient: "horizontal", roll: 18, \
     side: "end", roll1: "below", look: {fill: whitesmoke, stroke: "1.5 dimgray", \
     text: {color: black}}, rollLook: {fill: {gradient: {stops: [silver, white, gray]}}, \
     stroke: "1.5 dimgray"}}

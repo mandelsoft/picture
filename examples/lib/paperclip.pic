@@ -4,16 +4,16 @@
 # outside of the element), the bend and the ends of the wire outside; on the
 # right one clip holding several notes
 background: "#EEF2F7"
-include: ["paperclip"]
+include: ["std/paperclip"]
 
 p: rect "Notes" 120x150 fill: white stroke: "1 #BBBBBB"
-paperclip params: {target: "p"} at p.n + (30,0)
-paperclip params: {target: "p", shape: "round", size: 50} at p.w + (0,30) rotate: 90 \
+paperclip:paperclip params: {target: "p"} at p.n + (30,0)
+paperclip:paperclip params: {target: "p", shape: "round", size: 50} at p.w + (0,30) rotate: 90 \
     caption: {value: "shape: round", gap: 24, position: "w"}
 q: rect "Memo" 120x150 fill: lightyellow stroke: "1 #BBBBBB" at p + (200,0)
-paperclip params: {target: "q", flip} at q.n + (-30,0) caption: {value: "flip: true", \
+paperclip:paperclip params: {target: "q", flip} at q.n + (-30,0) caption: {value: "flip: true", \
     position: "n", gap: 6}
-paperclip params: {target: "q", size: 48, color: "#C0392B"} at q.e + (0,30) rotate: -90 \
+paperclip:paperclip params: {target: "q", size: 48, color: "#C0392B"} at q.e + (0,30) rotate: -90 \
     caption: {value: "rotate: -90", position: "e"}
 # several notes, slightly offset and rotated, in one clip: the group of
 # the notes is the target (the wire below, the outer loop above all)
@@ -22,4 +22,4 @@ stack: [
   rect 120x150 fill: lightyellow stroke: "1 #BBBBBB" at (-6,-3) rotate: 4
   top: rect "Stack" 120x150 fill: white stroke: "1 #BBBBBB" at (0,0) rotate: -2
 ] at q + (210,0)
-paperclip params: {target: "stack"} at stack.top.n + (25,0) rotate: -2
+paperclip:paperclip params: {target: "stack"} at stack.top.n + (25,0) rotate: -2

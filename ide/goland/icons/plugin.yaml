@@ -1,6 +1,6 @@
 # The icon of the plugin (META-INF/pluginIcon.svg, 40x40): the icon of
 # picture, the library component pictureicon.
 margin: 4
-include: [pictureicon]
+include: [std/pictureicon]
 elements:
-  - {name: icon, type: pictureicon}
+  - {name: icon, type: pictureicon:pictureicon}

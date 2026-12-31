@@ -20,9 +20,9 @@ make web-test   # checks the build with Node (all examples, conversions, include
 | `gen/web/editor.html` | split screen editor |
 | `gen/web/minimal.html` | descriptions in place (`<script type="text/x-picture">`) |
 | `gen/web/doc.html` | the documentation (README.md) for the documentation view of the editor |
-| `gen/web/lib/*/README.html` | the documentation of the library entries for the documentation view |
+| `gen/web/lib/std/*/README.html` | the documentation of the libraries for the documentation view |
 | `gen/web/picture.js` | the JavaScript API |
-| `gen/web/lib/*/*.yaml` | the library as in the repository (`lib/cloud/cloud.yaml`, `lib/flags/flags.yaml`, the images `lib/flags/svg/*.svg`): `picture.wasm` embeds none, it loads the entries included by name (`include: [cloud]`) from `lib/` relative to the page (option `library` of `render`) |
+| `gen/web/lib/std/*/*.yaml` | the standard library as in the repository (`lib/std/cloud/piclib.yaml`, `lib/std/flags/piclib.yaml`, the images `lib/std/flags/svg/*.svg`): `picture.wasm` embeds none, it loads the libraries included by name (`include: [std/cloud]`) from `lib/` relative to the page (option `library` of `render`; first the index `piclib.versions.yaml`, a missing one is fine) |
 | `gen/web/dist/picture.wasm` | the renderer (WebAssembly) |
 | `gen/web/dist/picture.wasm.js` | the renderer as base64 (loaded by the pages only as `file://`, else `picture.wasm` is fetched) |
 | `gen/web/dist/wasm_exec.js` | the runtime of Go for WebAssembly |
@@ -79,16 +79,16 @@ link to their line.
   stack); its entries select the description of the instance or of the part
   in the component. Parts of components of included descriptions are
   selected in their tab.
-- The included descriptions used by the picture (library entries like
-  `flags`, descriptions included by URL) are shown read only in tabs above
+- The included descriptions used by the picture (libraries like
+  `std/flags`, descriptions included by URL) are shown read only in tabs above
   the editor. The cursor in such a tab highlights the elements of its line
   in the picture (the parts of all instances of its components).
 - The menu "include a library …" lists the entries of the library with
   their descriptions, the included ones checked (✓). An entry chosen is
   added to the `include` of the description (to its list, or as new
-  `include` after the leading comments; `flags` and `countries` with a
-  name, `{name: flags, ref: flags}`, with the entries its example needs,
-  like `scroll` for `seal`), and the elements of its example (of the
+  `include` after the leading comments, with the default label:
+  `std/cloud` for `cloud:cloud`), with the libraries its example needs,
+  like `std/scroll` for `std/seal`), and the elements of its example (of the
   comment of the entry) are added to the `elements` (names in use get a
   number: `g2`). A checked entry chosen again is removed from the
   `include` (its elements remain). A message below the editor tells what
@@ -101,8 +101,8 @@ link to their line.
   the documentation view beside the picture (`doc.html`, the README with its
   explicit anchors; closable, button Documentation), Ctrl+click opens it on
   GitHub. The view also shows the documentation of the library entries the
-  description uses (selected in its bar: `lib/<name>/README.html`, built
-  by `make web` from `lib/<name>/README.md`, beside the description of the
+  description uses (selected in its bar: `lib/std/<name>/README.html`, built
+  by `make web` from `lib/std/<name>/README.md`, beside the description of the
   entry, also for libraries given by URLs).
 - `name.` completes the parts and anchors of the element, `type:` the
   element types and components, Ctrl+Space the names and fields.
@@ -157,7 +157,7 @@ The options of `render`:
 
 Images and fonts of a description must be given as data URIs: `picture
 -resolve -format json drawing.yaml` writes a self-contained description.
-Included descriptions are taken from the library (`include: [cloud]`,
-loaded from `lib/cloud/cloud.yaml` relative to the page, see the option
-`library`) or loaded by URLs (`include: [lib/cloud/cloud.yaml]`, relative
+Included descriptions are taken from the library (`include: [std/cloud]`,
+loaded from `lib/std/cloud/piclib.yaml` relative to the page, see the option
+`library`) or loaded by URLs (`include: [cloud: ./lib/std/cloud/piclib.yaml]`, relative
 to the page; includes of loaded descriptions are relative to them).

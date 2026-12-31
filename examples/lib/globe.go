@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Globe", Globe) }
@@ -18,18 +17,18 @@ func init() { descriptions.Register("examples/lib", "Globe", Globe) }
 // Globe composes globe.yaml.
 func Globe() *composer.Document {
 	d := composer.New()
-	d.Include("globe")
+	d.Include("std/globe")
 	d.Background("white")
 	d.Gap(30)
 	d.Var("views", []any{"europe", "asia", "america", "australia", "north", "south", "none"})
 
 	r1 := d.Repeat(composer.Each(d.Ex("views")).As("v", "i"))
-	r1.Append(library.NewGlobe(d).View(d.Ex("v")).At(d.Pt("(${i * 110};0)")).Caption("view: ${v}"))
-	library.Globe(d).Label("World").At(d.Pt("(0;-120)")).Caption("label")
-	library.Globe(d).Flat(true).At(d.Pt("(110;-120)")).Caption("flat: true")
-	library.Globe(d).Size(100).View("asia").LandLook(map[string]any{"fill": "goldenrod"}).Look(map[string]any{"fill": "midnightblue"}).At(d.Pt("(230;-130)")).Caption("look, landLook")
-	library.Globe(d).View("none").Meridians(5).Parallels(3).GridLook(map[string]any{"stroke": map[string]any{"color": "gold"}}).At(d.Pt("(350;-120)")).Caption("meridians, parallels")
-	library.Globe(d).View("australia").SouthUp(true).At(d.Pt("(460;-120)")).Caption("southUp: true")
-	library.Globe(d).Size(100).Places([]any{map[string]any{"lat": 49.0069, "lon": 8.4037, "label": "Karlsruhe"}, map[string]any{"lat": 35.9, "lon": 14.5, "label": "Malta"}, map[string]any{"lat": -33.9, "lon": 151.2, "label": "Sydney"}}).At(d.Pt("(580;-130)")).Caption("places")
+	r1.Typed("globe:globe").Param("view", d.Ex("v")).At(d.Pt("(${i * 110};0)")).Caption("view: ${v}")
+	d.Typed("globe:globe").Param("label", "World").At(d.Pt("(0;-120)")).Caption("label")
+	d.Typed("globe:globe").Param("flat", true).At(d.Pt("(110;-120)")).Caption("flat: true")
+	d.Typed("globe:globe").Param("size", 100).Param("view", "asia").Param("landLook", map[string]any{"fill": "goldenrod"}).Param("look", map[string]any{"fill": "midnightblue"}).At(d.Pt("(230;-130)")).Caption("look, landLook")
+	d.Typed("globe:globe").Param("view", "none").Param("meridians", 5).Param("parallels", 3).Param("gridLook", map[string]any{"stroke": map[string]any{"color": "gold"}}).At(d.Pt("(350;-120)")).Caption("meridians, parallels")
+	d.Typed("globe:globe").Param("view", "australia").Param("southUp", true).At(d.Pt("(460;-120)")).Caption("southUp: true")
+	d.Typed("globe:globe").Param("size", 100).Param("places", []any{map[string]any{"lat": 49.0069, "lon": 8.4037, "label": "Karlsruhe"}, map[string]any{"lat": 35.9, "lon": 14.5, "label": "Malta"}, map[string]any{"lat": -33.9, "lon": 151.2, "label": "Sydney"}}).At(d.Pt("(580;-130)")).Caption("places")
 	return d
 }

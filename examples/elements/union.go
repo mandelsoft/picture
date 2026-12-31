@@ -5,7 +5,6 @@ package elements
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/elements", "Union", Union) }
@@ -17,14 +16,14 @@ func init() { descriptions.Register("examples/elements", "Union", Union) }
 // Union composes union.yaml.
 func Union() *composer.Document {
 	d := composer.New()
-	d.Include("cloud")
+	d.Include("std/cloud")
 	d.Background("white")
 
 	u1 := d.Union("u").Fill("lightyellow").Stroke("2 darkgoldenrod").Shadow().Text("ellipse + triangle")
 	u1.Ellipse().Size(150, 70)
 	u1.Line().From(d.Pt("(-10;-30)")).Via(d.Pt("(-40;-80)")).To(d.Pt("(20;-30)")).Set(composer.FieldClosed, true)
 	u2 := d.Union("v").At(d.Pt("u + (220;0)")).Fill("lavender").Stroke("1.5 slateblue").Caption("cloud + triangle")
-	u2.Append(library.NewCloud(d).Shape("classic").W(140).H(85))
+	u2.Typed("cloud:cloud").Param("shape", "classic").Param("w", 140).Param("h", 85)
 	u2.Line().From(d.Pt("(-20;-35)")).Via(d.Pt("(-50;-90)")).To(d.Pt("(30;-35)")).Set(composer.FieldClosed, true)
 	u3 := d.Union("w").At(d.Pt("v + (210;0)")).Fill("honeydew").Stroke("2 seagreen").Caption("boxes + circle")
 	u3.Box().Size(80, 40)

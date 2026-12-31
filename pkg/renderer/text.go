@@ -219,6 +219,9 @@ type label struct {
 	// x, drawn instead of the text), bold the stroke of a synthesized bold
 	polys [][]geom.Vec
 	bold  bool
+	// whole is the text mapped as a whole: drawn as a text with its affine
+	// map if possible (SVG)
+	whole *wholeText
 	// band is the background of a text set along a curve (target
 	// coordinates), drawn with the background and border of bandText
 	band     []geom.Vec
@@ -323,6 +326,13 @@ func (n *node) placeBlock(t *spec.Text, b *textBlock, target geom.Xform, draw bo
 	if t.Upright != nil && *t.Upright {
 		x.Rot = 0
 	}
+	if draw && t.Resizable != nil && !*t.Resizable && !n.keepSize {
+		// the scaling of the enclosing groups and instances is cancelled
+		// around the position of the label
+		if k := n.scope.drawXform().S; k != 0 {
+			x.S /= k
+		}
+	}
 	x.Rot += spec.AngleOf(t.Rotate, 0)
 	tl, err := b.topLeft(anchor)
 	if err != nil {
@@ -332,6 +342,21 @@ func (n *node) placeBlock(t *spec.Text, b *textBlock, target geom.Xform, draw bo
 }
 
 func (r *renderer) label(lb *label) error {
+	if wt := lb.whole; wt != nil && wt.affine {
+		// a text with an affine map (mirrored, skewed): a text in the
+		// local coordinates, mapped by the transformation
+		fmt.Fprintf(&r.body, `<g transform="%s %s">`, strings.TrimSpace(lb.x.SVG()), wt.m.SVG())
+		t := *lb.b.t
+		t.Gradient = wt.grad
+		b := *lb.b
+		b.t = &t
+		local := &label{b: &b, x: geom.Xform{T: wt.org, S: 1, Rot: spec.AngleOf(lb.b.t.Rotate, 0)}, tl: wt.tl}
+		if err := r.label(local); err != nil {
+			return err
+		}
+		r.body.WriteString("</g>")
+		return nil
+	}
 	b := lb.b
 	if g := b.t.Gradient; g != nil && b.fs.paint == "" {
 		// the color gradient over the text (its content box)
@@ -547,7 +572,7 @@ func (n *node) hasLabels() bool {
 func (n *node) labels(target geom.Xform, draw bool) ([]*label, error) {
 	var res []*label
 	if hasText(n.el.Text) && n.wholeText != nil {
-		res = append(res, &label{b: n.wholeText.b, x: target.Compose(n.frameFor(draw)), polys: n.wholeText.polys, bold: n.wholeText.bold})
+		res = append(res, &label{b: n.wholeText.b, x: target.Compose(n.frameFor(draw)), polys: n.wholeText.polys, bold: n.wholeText.bold, whole: n.wholeText})
 	} else if hasText(n.el.Text) && n.curvedBlock != nil {
 		res = append(res, glyphLabels(n.curved, n.curvedBlock, target.Compose(n.frameFor(draw)), n.curvedBand)...)
 	} else if hasText(n.el.Text) {

@@ -1,11 +1,11 @@
 # Library component prohibition: signs with different symbols; the signs
 # grow so that the symbol fits into the inner circle
-include: [prohibition, actor, bulb, k8s]
+include: [std/prohibition, std/actor, std/bulb, std/k8s]
 gap: 30
 elements:
-  - {type: prohibition, params: {label: {type: text, text: {value: P, size: 40, bold: true, color: "#1565c0"}}}}
-  - {type: prohibition, params: {label: {type: actor, params: {h: 50}}}}
-  - {type: prohibition, params: {label: {type: bulb, params: {size: 40, flat: true}}}}
-  - {type: prohibition, params: {label: {type: k8s, params: {size: 70}}}}
-  - {type: prohibition, params: {label: {type: text, text: {value: BUGS, size: 22, bold: true}}}}
-  - {type: prohibition, params: {label: {type: star, radius: 20, fill: gold, stroke: darkgoldenrod}, bar: false, color: "#1565c0"}}
+  - {type: prohibition:prohibition, params: {label: {type: text, text: {value: P, size: 40, bold: true, color: "#1565c0"}}}}
+  - {type: prohibition:prohibition, params: {label: {type: actor:actor, params: {h: 50}}}}
+  - {type: prohibition:prohibition, params: {label: {type: bulb:bulb, params: {size: 40, flat: true}}}}
+  - {type: prohibition:prohibition, params: {label: {type: k8s:k8s, params: {size: 70}}}}
+  - {type: prohibition:prohibition, params: {label: {type: text, text: {value: BUGS, size: 22, bold: true}}}}
+  - {type: prohibition:prohibition, params: {label: {type: star, radius: 20, fill: gold, stroke: darkgoldenrod}, bar: false, color: "#1565c0"}}

@@ -6,7 +6,7 @@
 # left lets the flag fly to the left, poleColor colors the pole.
 background: white
 gap: 40
-include: ["flag"]
+include: ["std/flag"]
 
 style shape: stroke: none
 
@@ -27,9 +27,9 @@ component hello {
       bold, color: "#1b2533"}
 }
 
-hello: flag params: {cloth: "hello", w: 150, pole: 200, waves: 2}
-st: flag params: {cloth: {type: "stripes", params: {colors: [gold, seagreen, gold], vertical}}, \
-    side: "left", poleColor: saddlebrown, pole: 140}
-word: flag params: {cloth: {type: "box", size: [130, 36], fill: none, stroke: none, \
+hello: flag:flag params: {cloth: "hello", w: 150, pole: 200, waves: 2}
+st: flag:flag params: {cloth: {type: "flag:stripes", params: {colors: [gold, seagreen, gold], \
+    vertical}}, side: "left", poleColor: saddlebrown, pole: 140}
+word: flag:flag params: {cloth: {type: "box", size: [130, 36], fill: none, stroke: none, \
     text: {value: "WELCOME", size: 22, bold, color: crimson}}, w: 130, waves: 2.5, wave: 9, \
     droop: 4, pole: 110, poleColor: steelblue}

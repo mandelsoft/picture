@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "K8s", K8s) }
@@ -17,10 +16,10 @@ func K8s() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.Include("k8s")
+	d.Include("std/k8s")
 
-	library.K8s(d, "k").Size(90)
-	library.K8s(d).Size(50).Label("cluster")
-	library.K8s(d).Size(50).Label("dark").Color("#1A3B7A").Wheel("#9CC3FF")
+	d.Typed("k8s:k8s", "k").Param("size", 90)
+	d.Typed("k8s:k8s").Param("size", 50).Param("label", "cluster")
+	d.Typed("k8s:k8s").Param("size", 50).Param("label", "dark").Param("color", "#1A3B7A").Param("wheel", "#9CC3FF")
 	return d
 }

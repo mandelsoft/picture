@@ -162,17 +162,17 @@
 <g transform="translate(582.788 325.476)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">note, short label</tspan></text></g>
 </g>
 <g id="t">
-<path d="M -40 -42.69 L 40 -42.69 L 40 42.69 L -40 42.69 L -40 -42.69 Z" transform="translate(702.788 283.476)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<path d="M -40 -41.754 L 40 -41.754 L 40 41.754 L -40 41.754 L -40 -41.754 Z" transform="translate(702.788 283.476)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
 <g transform="translate(702.788 283.476) rotate(-90)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">turned by 90°</tspan></text></g>
 </g>
 <g id="u">
-<path d="M 61.618 0 A 61.618 46.353 0 1 1 -61.618 0 A 61.618 46.353 0 1 1 61.618 0 Z" transform="translate(822.788 283.476)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
+<path d="M 60.472 0 A 60.472 45.691 0 1 1 -60.472 0 A 60.472 45.691 0 1 1 60.472 0 Z" transform="translate(822.788 283.476)" fill="#f0fff0" stroke="#000000" stroke-width="1"/>
 <g transform="translate(822.788 283.476) rotate(-30)"><text font-family="sans-serif" font-size="12" fill="#000000" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">turned by 30°</tspan></text></g>
 </g>
 <g>
-<g transform="translate(702.788 338.166)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotate: 90</tspan></text></g>
+<g transform="translate(702.788 337.23)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotate: 90</tspan></text></g>
 </g>
 <g>
-<g transform="translate(822.788 341.829)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotate: 30</tspan></text></g>
+<g transform="translate(822.788 341.167)"><text font-family="sans-serif" font-size="10" fill="#696969" text-anchor="middle" dominant-baseline="central"><tspan x="0" y="0">rotate: 30</tspan></text></g>
 </g>
 </svg>

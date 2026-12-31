@@ -2,7 +2,7 @@
 # Library component seal: the anchors of the seal (red: the compass anchors
 # on the outline, which is the wax, and c; blue: the ends of the tails of the
 # ribbon, tail1 and tail2)
-include: ["seal"]
+include: ["std/seal"]
 background: white
 
 let compass = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
@@ -12,7 +12,7 @@ type tag: text text: {size: 11, color: crimson}
 type omark: circle radius: 3 fill: royalblue stroke: {width: 1, color: white}
 type otag: text text: {size: 11, color: royalblue, bold}
 
-x: seal params: {r: 60, length: 80}
+x: seal:seal params: {r: 60, length: 80}
 repeat k, i in compass {
   mark at x.${k}
   tag text: k at x.${k} + polar(16, ${90 - i * 45})

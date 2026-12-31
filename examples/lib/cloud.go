@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Cloud", Cloud) }
@@ -17,23 +16,23 @@ func init() { descriptions.Register("examples/lib", "Cloud", Cloud) }
 func Cloud() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.Include("cloud")
+	d.Include("std/cloud")
 	s1 := d.Style("backup")
 	s1.Fill(composer.Fill().Gradient(composer.Gradient("gold", "white").Angle(45))).Stroke(composer.Stroke().Width(1.5).Color("darkgoldenrod")).Text(map[string]any{"color": "saddlebrown", "bold": true})
 
-	library.Cloud(d, "net").Label("Internet").Look(map[string]any{"text": map[string]any{"italic": true}})
+	d.Typed("cloud:cloud", "net").Param("label", "Internet").Param("look", map[string]any{"text": map[string]any{"italic": true}})
 	d.Rect("pc").At(d.Pt("net + (-220;-70)")).Size(80, 40).Text("Client").Fill("lightyellow")
 	d.Rect("srv").At(d.Pt("net + (220;-70)")).Size(80, 40).Text("Server").Fill("honeydew")
-	library.Cloud(d, "sat").Label("Backup").W(110).H(60).Left(1).Top(0.8).Right(0.5).Peak("25%").Look("backup").At(d.Pt("net + (0;140)"))
+	d.Typed("cloud:cloud", "sat").At(d.Pt("net + (0;140)")).Param("label", "Backup").Param("w", 110).Param("h", 60).Param("left", 1).Param("top", 0.8).Param("right", 0.5).Param("peak", composer.Percent(25)).Param("look", "backup")
 	d.ArrowLine().From(d.Pt("pc.*")).To(d.Pt("net.*")).Stroke("1.5 dimgray")
 	d.ArrowLine().From(d.Pt("net.*")).To(d.Pt("srv.*")).Stroke("1.5 dimgray")
 	d.ArrowLine().From(d.Pt("net.*")).To(d.Pt("sat.*")).Arrow("both").Stroke("1.5 darkorange")
 	// the shape variants
-	library.Cloud(d, "v1").Label("round").Shape("round").W(120).H(70).Look(map[string]any{"fill": "#111111", "stroke": "none", "text": map[string]any{"color": "white", "bold": true}}).At(d.Pt("sat + (-220;-20)"))
-	library.Cloud(d).Label("classic").Shape("classic").W(150).H(90).At(d.Pt("net + (-280;-190)"))
-	library.Cloud(d).Label("flat").Shape("flat").W(120).H(70).Left(0.8).Right(0.7).Peak("55%").Look(map[string]any{"fill": "lightsteelblue", "stroke": "none"}).At(d.Pt("sat + (220;-20)"))
+	d.Typed("cloud:cloud", "v1").At(d.Pt("sat + (-220;-20)")).Param("label", "round").Param("shape", "round").Param("w", 120).Param("h", 70).Param("look", map[string]any{"fill": "#111111", "stroke": "none", "text": map[string]any{"color": "white", "bold": true}})
+	d.Typed("cloud:cloud").At(d.Pt("net + (-280;-190)")).Param("label", "classic").Param("shape", "classic").Param("w", 150).Param("h", 90)
+	d.Typed("cloud:cloud").At(d.Pt("sat + (220;-20)")).Param("label", "flat").Param("shape", "flat").Param("w", 120).Param("h", 70).Param("left", 0.8).Param("right", 0.7).Param("peak", composer.Percent(55)).Param("look", map[string]any{"fill": "lightsteelblue", "stroke": "none"})
 	// a white cloud fading out at its outer part, in front of a blue sky
 	d.Box("sky").At(d.Pt("net + (0;-190)")).Size(300, 160).Stroke("none").Fill(composer.Fill().Gradient(composer.Gradient("steelblue", "lightskyblue").Angle(90)))
-	library.Cloud(d).Label("").W(220).H(110).Look(map[string]any{"fill": "white", "stroke": "none"}).At(d.Pt("sky.c")).Crop(composer.Crop().Shape("outline").Fade(18))
+	d.Typed("cloud:cloud").At(d.Pt("sky.c")).Param("label", "").Param("w", 220).Param("h", 110).Param("look", map[string]any{"fill": "white", "stroke": "none"}).Crop(composer.Crop().Shape("outline").Fade(18))
 	return d
 }

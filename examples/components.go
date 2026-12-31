@@ -40,7 +40,7 @@ func Components() *composer.Document {
 	// nested anchors and clip mode on nested elements
 	d.Line().From(d.Pt("r1.top.out")).To(d.Pt("s.in")).Arrow("end")
 	d.Line().From(d.Pt("r1.bottom.box.*")).To(d.Pt("s.disk.*")).Arrow(map[string]any{"end": "stealth"}).Stroke("dashed steelblue")
-	d.Line().From(d.Pt("s.*")).To(d.Pt("r2.top.box.*")).Arrow("both")
+	d.Line().From(d.Pt("s.*")).To(d.Pt("r2.top.box.*")).Arrow("both").Set(composer.FieldBend, composer.Percent(35))
 	d.TextBox().At(d.Pt("r1.bottom.disk.s - (0;10)")).With("n").Text(composer.Text("r1.bottom.disk").Font("monospace").Size(10).Color("gray"))
 	return d
 }

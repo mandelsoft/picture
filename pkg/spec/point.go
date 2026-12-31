@@ -512,8 +512,18 @@ func (p *parser) primary(nested bool) (*PExpr, bool, error) {
 	}
 }
 
+// qident parses a name qualified by scopes (outer:inner:name).
+func (p *parser) qident() string {
+	id := p.ident()
+	for id != "" && p.pos+1 < len(p.s) && p.s[p.pos] == ':' && isIdentStart(p.s[p.pos+1]) {
+		p.pos++
+		id += ":" + p.ident()
+	}
+	return id
+}
+
 func (p *parser) ref() (Term, error) {
-	t := Term{Sign: 1, Kind: TermRef, Ref: p.ident()}
+	t := Term{Sign: 1, Kind: TermRef, Ref: p.qident()}
 	for p.pos < len(p.s) && p.s[p.pos] == '.' {
 		if t.Anchor != "" {
 			return Term{}, fmt.Errorf("anchor %s must be the last component (position %d)", t.Anchor, p.pos+1)
@@ -543,7 +553,7 @@ func (p *parser) ref() (Term, error) {
 				t.Anchor = strconv.FormatFloat(v, 'g', -1, 64)
 			}
 		default:
-			id := p.ident()
+			id := p.qident()
 			if id == "" {
 				return Term{}, fmt.Errorf("name or anchor expected at position %d", p.pos+1)
 			}

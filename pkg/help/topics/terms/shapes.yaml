@@ -4,6 +4,10 @@ entries:
     - text: draw the picture with PowerPoint shapes, editable in PowerPoint
       section: picture
       anchor: pptx-options
+    - text: an own library (see Libraries and search roots), label `shapes`
+      section: Libraries and search roots
+      anchor: libraries-and-search-roots
+      more: 'A **library** is a directory with the description `piclib.yaml` (or `piclib.pic`, `piclib.json`), which declares its `name` and `version`:'
     - text: 'math: with `shapes`: formulas as outlines (`outline`, default, looks like the SVG) or as PowerPoint formulas (`omml`, editable in PowerPoint)'
       section: picture
       anchor: pptx-options

@@ -5,7 +5,6 @@ package logo
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("logo", "Logo", Logo) }
@@ -19,9 +18,9 @@ func Logo() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Margin(16)
-	d.Include("pictureicon")
+	d.Include("std/pictureicon")
 
-	library.Pictureicon(d, "icon")
+	d.Typed("pictureicon:pictureicon", "icon")
 	d.TextBox("word").With("w").At(d.Pt("icon.e + (6;12)")).Text(composer.Text("picture").Size(54).Bold().Color("#1b2533"))
 	d.TextBox().With("w").At(d.Pt("icon.e + (11;-33)")).Text(composer.Text("diagrams as code  ·  YAML → SVG").Size(13).Color("#6b7b8f"))
 	return d

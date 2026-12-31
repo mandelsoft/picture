@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Globefocus", Globefocus) }
@@ -17,14 +16,14 @@ func init() { descriptions.Register("examples/lib", "Globefocus", Globefocus) }
 // Globefocus composes globefocus.yaml.
 func Globefocus() *composer.Document {
 	d := composer.New()
-	d.Include("globe")
+	d.Include("std/globe")
 	d.Background("white")
 	d.Gap(30)
 
-	library.Globe(d, "a").Size(260).Focus("germany").ShowCountry(true).Caption("focus: germany, showCountry")
-	library.Globe(d, "b").Size(260).Focus("japan").ShowCountry(true).At(d.Pt("a.c + (320;0)")).Caption("focus: japan")
-	library.Globe(d, "c").Size(260).Focus(map[string]any{"lat": -33.9, "lon": 151.2, "label": "Sydney"}).At(d.Pt("a.c + (0;-340)")).Caption("focus: Sydney")
-	library.Globe(d, "d").Size(260).Focus(map[string]any{"lat": 64.1, "lon": -21.9, "label": "Reykjavík"}).At(d.Pt("c.c + (320;0)")).Caption("focus: Reykjavík")
+	d.Typed("globe:globe", "a").Param("size", 260).Param("focus", "germany").Param("showCountry", true).Caption("focus: germany, showCountry")
+	d.Typed("globe:globe", "b").At(d.Pt("a.c + (320;0)")).Param("size", 260).Param("focus", "japan").Param("showCountry", true).Caption("focus: japan")
+	d.Typed("globe:globe", "c").At(d.Pt("a.c + (0;-340)")).Param("size", 260).Param("focus", map[string]any{"lat": -33.9, "lon": 151.2, "label": "Sydney"}).Caption("focus: Sydney")
+	d.Typed("globe:globe", "d").At(d.Pt("c.c + (320;0)")).Param("size", 260).Param("focus", map[string]any{"lat": 64.1, "lon": -21.9, "label": "Reykjavík"}).Caption("focus: Reykjavík")
 	d.ArrowLine().From(d.Pt("a.focus + (-90;90)")).To(d.Pt("a.focus")).Stroke("1.5 black")
 	d.ArrowLine().From(d.Pt("c.focus + (90;90)")).To(d.Pt("c.focus")).Stroke("1.5 black")
 	return d

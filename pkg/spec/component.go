@@ -31,7 +31,19 @@ type Component struct {
 	// order of the parameters
 	names []string
 	body  *yaml.Node
+	// outer is the scope of the parameters of the enclosing component for
+	// a local component (components of a component), nil for those of
+	// the document
+	outer *expr.Env
+	// scopeOf marks the component holding the definitions of a scope
+	// with from (see ScopeComponent)
+	scopeOf bool
 }
+
+// Outer returns the scope of a local component: the parameters of the
+// instance of the enclosing component (nil for components of the
+// document).
+func (d *Component) Outer() *expr.Env { return d.outer }
 
 // Fit describes how the instances of a component grow with their label
 // (autosize): the parameters for the width and the height (or one for both,
@@ -228,6 +240,25 @@ type ComponentBody struct {
 	// Refs are the references to elements of the drawing given for element
 	// parameters by name (alias -> element path).
 	Refs map[string]string `yaml:"-"`
+	// Components are the local components: usable as types by the
+	// elements of the component, they see its parameters.
+	Components map[string]*Component `yaml:"-"`
+}
+
+// withoutKey returns a copy of a mapping without key and the value of key.
+func withoutKey(m *yaml.Node, key string) (*yaml.Node, *yaml.Node) {
+	v := mapGet(m, key)
+	if v == nil {
+		return m, nil
+	}
+	res := *m
+	res.Content = nil
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		if m.Content[i].Value != key {
+			res.Content = append(res.Content, m.Content[i], m.Content[i+1])
+		}
+	}
+	return &res, v
 }
 
 // parseParam parses a parameter declaration: a default value or a typed
@@ -289,6 +320,8 @@ func (d *Component) UnmarshalYAML(n *yaml.Node) error {
 			}
 		case "description":
 			d.Description = v.Value
+		case "scopeOf":
+			d.scopeOf = v.Value == "true"
 		case "fit":
 			var f Fit
 			if err := f.decode(v); err != nil {
@@ -304,7 +337,7 @@ func (d *Component) UnmarshalYAML(n *yaml.Node) error {
 				return Errorf(PosOf(v), "ends: the anchors from and to expected")
 			}
 			d.Ends = &e
-		case "flow", "gap", "anchors", "anchorsOf", "private", "anchor", "outline", "elements", "vars", "functions", "styles", "types", "classes", "restyle", "exports":
+		case "flow", "gap", "anchors", "anchorsOf", "private", "anchor", "outline", "elements", "vars", "functions", "styles", "types", "classes", "restyle", "exports", "components":
 			d.body.Content = append(d.body.Content, k, v)
 		default:
 			return Errorf(PosOf(k), "unknown field %q in component", k.Value)
@@ -355,7 +388,10 @@ func (d *Component) Instantiate(params map[string]yaml.Node, env *expr.Env, reso
 		}
 		local.Set(name, val)
 	}
-	body, err := defineScope(d.body, local)
+	// the local components are evaluated with their instances (in the
+	// scope of these parameters)
+	body, comps := withoutKey(d.body, "components")
+	body, err := defineScope(body, local)
 	if err != nil {
 		return nil, err
 	}
@@ -366,6 +402,27 @@ func (d *Component) Instantiate(params map[string]yaml.Node, env *expr.Env, reso
 	var res ComponentBody
 	if err := decodeNode(n, &res); err != nil {
 		return nil, err
+	}
+	if comps != nil {
+		if comps.Kind != yaml.MappingNode {
+			return nil, errorf(comps, "components must be a mapping")
+		}
+		res.Components = map[string]*Component{}
+		for i := 0; i+1 < len(comps.Content); i += 2 {
+			k := comps.Content[i]
+			if !isQualifiedName(k.Value) {
+				return nil, errorf(k, "invalid component name %q", k.Value)
+			}
+			if IsElementType(k.Value) {
+				return nil, errorf(k, "component %q: the name of an element type", k.Value)
+			}
+			var c Component
+			if err := comps.Content[i+1].Decode(&c); err != nil {
+				return nil, AsError(err, PosOf(comps.Content[i+1]))
+			}
+			c.Source, c.outer = d.Source, local
+			res.Components[k.Value] = &c
+		}
 	}
 	annotate(mapGet(n, "elements"), res.Elements)
 	annotateDefs(mapGet(n, "styles"), res.Styles)

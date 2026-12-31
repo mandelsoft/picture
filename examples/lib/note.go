@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Note", Note) }
@@ -17,10 +16,10 @@ func Note() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(30)
-	d.Include("note")
+	d.Include("std/note")
 
-	library.Note(d, "n").Label("remember the milk")
-	library.Note(d).Label("**todo:** tests").W(80).H(50).Fold(10).Look(map[string]any{"fill": "mistyrose", "stroke": "1.2 indianred", "text": map[string]any{"markup": true}})
-	library.Note(d).Label("large fold").Fold(24).Look(map[string]any{"fill": "lavender", "stroke": "1.2 slateblue"})
+	d.Typed("note:note", "n").Param("label", "remember the milk")
+	d.Typed("note:note").Param("label", "**todo:** tests").Param("w", 80).Param("h", 50).Param("fold", 10).Param("look", map[string]any{"fill": "mistyrose", "stroke": "1.2 indianred", "text": map[string]any{"markup": true}})
+	d.Typed("note:note").Param("label", "large fold").Param("fold", 24).Param("look", map[string]any{"fill": "lavender", "stroke": "1.2 slateblue"})
 	return d
 }

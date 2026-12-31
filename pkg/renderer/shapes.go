@@ -423,11 +423,11 @@ func (n *node) buildImage() error {
 	if err != nil {
 		return n.withField("src", func() error { return fmt.Errorf("%s: %w", n, err) })
 	}
-	switch strings.ToLower(el.Fit) {
+	switch el.FitValue() {
 	case "", "contain", "cover", "fill":
 	default:
 		return n.withField("fit", func() error {
-			return fmt.Errorf("%s: invalid fit %q (use contain, cover or fill)", n, el.Fit)
+			return fmt.Errorf("%s: invalid fit %q (use contain, cover or fill)", n, el.FitValue())
 		})
 	}
 	n.image = img
@@ -459,7 +459,7 @@ func (n *node) imageRect() (geom.Rect, string) {
 // imageRectOf returns the rectangle and the aspect mode of an image drawn
 // into a box.
 func (n *node) imageRectOf(r geom.Rect) (geom.Rect, string) {
-	switch strings.ToLower(n.el.Fit) {
+	switch n.el.FitValue() {
 	case "cover":
 		return r, "xMidYMid slice"
 	case "fill":

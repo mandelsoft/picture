@@ -9,9 +9,10 @@ import (
 
 func init() { descriptions.Register("examples", "Groupframes", Groupframes) }
 
-// Frames of groups and scopes: with fill or stroke a group (or scope) has
-// a frame around its elements, padding away from them (default 10), with
-// corners, shadow and label; the frame is its outline: lines end at it.
+// Frames of groups: with fill or stroke a group has a frame around its
+// elements, padding away from them (default 10), with corners, shadow and
+// label; the frame is its outline: lines end at it. A scope is a namespace,
+// not an object: it gets a frame by a named group in it (s:frame).
 //
 // Groupframes composes groupframes.yaml.
 func Groupframes() *composer.Document {
@@ -22,12 +23,13 @@ func Groupframes() *composer.Document {
 	g1 := d.Group("g").Set(composer.FieldFill, "aliceblue").Set(composer.FieldStroke, "1.5 steelblue").Set(composer.FieldCorners, map[string]any{"size": 10, "style": "round"}).Shadow().Text(composer.Text("group").Position("n").Anchor("s").Gap(4).Bold().Color("steelblue"))
 	g1.Box("a").Text("a")
 	g1.Circle("b").Text("b")
-	sc1 := d.Scope("s").Set(composer.FieldFill, "lightyellow").Set(composer.FieldStroke, map[string]any{"width": 1, "dash": []any{4, 3}, "color": "darkgoldenrod"}).Set(composer.FieldPadding, []any{24, 8}).Text(composer.Text("scope s").Position("n").Anchor("s").Gap(4).Bold().Color("darkgoldenrod")).AddStyles(composer.NewStyle("node").Fill("gold"))
-	sc1.Box().Style("node").Text("inside")
+	sc1 := d.Scope("s").AddStyles(composer.NewStyle("node").Fill("gold"))
+	g2 := sc1.Group("frame").Set(composer.FieldFill, "lightyellow").Set(composer.FieldStroke, map[string]any{"width": 1, "dash": []any{4, 3}, "color": "darkgoldenrod"}).Set(composer.FieldPadding, []any{24, 8}).Text(composer.Text("scope s").Position("n").Anchor("s").Gap(4).Bold().Color("darkgoldenrod"))
+	g2.Box().Style("node").Text("inside")
 	d.Circle("x").Radius(16).Text("x").At(d.Pt("g + (0;-110)"))
 	d.ArrowLine().From(d.Pt("x.*")).To(d.Pt("g.*"))
-	d.ArrowLine().From(d.Pt("x.*")).To(d.Pt("s.*"))
-	g2 := d.Group().At(d.Pt("s + (0;-110)"))
-	g2.Box().Text("no frame")
+	d.ArrowLine().From(d.Pt("x.*")).To(d.Pt("s:frame.*"))
+	g3 := d.Group().At(d.Pt("s:frame + (0;-110)"))
+	g3.Box().Text("no frame")
 	return d
 }

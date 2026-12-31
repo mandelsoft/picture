@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Calloutanchors", Calloutanchors) }
@@ -18,7 +17,7 @@ func init() { descriptions.Register("examples/lib", "Calloutanchors", Calloutanc
 // Calloutanchors composes calloutanchors.yaml.
 func Calloutanchors() *composer.Document {
 	d := composer.New()
-	d.Include("callout", "actor")
+	d.Include("std/callout", "std/actor")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 
@@ -33,13 +32,13 @@ func Calloutanchors() *composer.Document {
 	t2 := composer.TypeOf[*composer.TextBox](d, "tag")
 	t2.Spec().Text(map[string]any{"size": 8, "color": "crimson"})
 
-	library.Actor(d, "a").Label("Alice").Caption(composer.Text("actor").Gap(18))
+	d.Typed("actor:actor", "a").Param("label", "Alice").Caption(composer.Text("actor").Gap(18))
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r1).At(d.Pt("a.${k}"))
 	t2.In(r1).Text(d.Ex("k")).At(d.Pt("a.${k} + polar(11, ${90 - i * 45})"))
 	t1.In(d).At(d.Pt("a.c"))
 	t2.In(d).Text("c").At(d.Pt("a.c + (9;0)"))
-	library.Callout(d, "b").Label("Hello Bob!").At(d.Pt("a + (200;0)")).Caption(composer.Text("callout").Gap(18))
+	d.Typed("callout:callout", "b").Param("label", "Hello Bob!").At(d.Pt("a + (200;0)")).Caption(composer.Text("callout").Gap(18))
 	r2 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r2).At(d.Pt("b.${k}"))
 	t2.In(r2).Text(d.Ex("k")).At(d.Pt("b.${k} + polar(11, ${90 - i * 45})"))
@@ -47,7 +46,7 @@ func Calloutanchors() *composer.Document {
 	t2.In(d).Text("c").At(d.Pt("b.c + (0;-9)"))
 	t1.In(d).At(d.Pt("b.tip"))
 	t2.In(d).Text("tip").At(d.Pt("b.tip + (12;0)"))
-	library.Callout(d, "d").Label("dir: 35").Dir(35).At(d.Pt("b + (200;0)")).Caption(composer.Text("callout, dir: 35").Gap(18))
+	d.Typed("callout:callout", "d").Param("label", "dir: 35").Param("dir", 35).At(d.Pt("b + (200;0)")).Caption(composer.Text("callout, dir: 35").Gap(18))
 	r3 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r3).At(d.Pt("d.${k}"))
 	t2.In(r3).Text(d.Ex("k")).At(d.Pt("d.${k} + polar(11, ${90 - i * 45})"))
@@ -66,7 +65,7 @@ func Calloutanchors() *composer.Document {
 	t2.In(d).Text(composer.Text("hook").Size(8).Color("seagreen")).At(d.Pt("o.hook + (0;-10)"))
 	t1.In(d).At(d.Pt("o.foot")).Fill("seagreen")
 	t2.In(d).Text(composer.Text("foot").Size(8).Color("seagreen")).At(d.Pt("o.foot + (16;0)"))
-	library.Callout(d, "e").Label("").Body(map[string]any{"type": "sign"}).Look(map[string]any{"fill": "honeydew", "stroke": "1.5 seagreen"}).Dir(35).At(d.Pt("o + (240;10)")).Caption(composer.Text("callout, body: sign").Gap(18))
+	d.Typed("callout:callout", "e").Param("label", "").Param("body", map[string]any{"type": "sign"}).Param("look", map[string]any{"fill": "honeydew", "stroke": "1.5 seagreen"}).Param("dir", 35).At(d.Pt("o + (240;10)")).Caption(composer.Text("callout, body: sign").Gap(18))
 	r5 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r5).At(d.Pt("e.${k}"))
 	t2.In(r5).Text(d.Ex("k")).At(d.Pt("e.${k} + polar(11, ${90 - i * 45})"))

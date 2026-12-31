@@ -1,13 +1,13 @@
 # Library component bulb: light bulbs, lit or unlit, with rays and a glow,
 # flat (plain colors), with longer rays and with stars as rays
-include: [bulb]
+include: [std/bulb]
 background: white
 gap: 55
 elements:
-  - {type: bulb, params: {label: Idea}, caption: {value: default, gap: 36}}
-  - {type: bulb, params: {label: Idea, rays: true, glow: true}, caption: {value: "rays, glow", gap: 36}}
-  - {type: bulb, params: {label: off, lit: false}, caption: {value: "lit: false", gap: 36}}
-  - {type: bulb, params: {label: flat, flat: true, rays: true, rayLength: 20, rayLook: {stroke: {color: darkgoldenrod}}}, caption: {value: "flat, rayLength: 20", gap: 36}}
-  - {type: bulb, params: {size: 30, rays: true, count: 5, rayLook: {stroke: {color: crimson}}}, caption: {value: "count: 5", gap: 16}}
-  - {type: bulb, params: {label: stars, rays: true, count: 7, rayGap: 10, rayLength: 12,
+  - {type: bulb:bulb, params: {label: Idea}, caption: {value: default, gap: 36}}
+  - {type: bulb:bulb, params: {label: Idea, rays: true, glow: true}, caption: {value: "rays, glow", gap: 36}}
+  - {type: bulb:bulb, params: {label: off, lit: false}, caption: {value: "lit: false", gap: 36}}
+  - {type: bulb:bulb, params: {label: flat, flat: true, rays: true, rayLength: 20, rayLook: {stroke: {color: darkgoldenrod}}}, caption: {value: "flat, rayLength: 20", gap: 36}}
+  - {type: bulb:bulb, params: {size: 30, rays: true, count: 5, rayLook: {stroke: {color: crimson}}}, caption: {value: "count: 5", gap: 16}}
+  - {type: bulb:bulb, params: {label: stars, rays: true, count: 7, rayGap: 10, rayLength: 12,
       ray: {type: star, sides: 5, radius: 7, fill: gold, stroke: "1 darkorange"}}, caption: {value: "ray: a star", gap: 36}}

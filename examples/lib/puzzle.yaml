@@ -1,0 +1,39 @@
+# Library component puzzle: the logo cut into 4 x 4 pieces, half done: the
+# pieces in place on the board, the rest lying beside it (turned). The size
+# of the pieces follows from the size of the content (measured).
+include: [std/puzzle, std/pictureicon]
+background: "#f4efe6"
+types:
+  cap: {type: text, text: {size: 11, color: dimgray}}
+elements:
+  # the definitions of the puzzle of the logo: the component logo:piece
+  - type: scope
+    name: logo
+    from: puzzle:puzzle
+    params:
+      # the logo on a square card
+      content:
+        type: group
+        elements:
+          - {type: box, size: [200, 200], fill: "#2b3a52", stroke: none, at: (0;0)}
+          - {type: pictureicon:pictureicon, params: {size: 200}, at: (0;0)}
+  # the board: the frame of the finished puzzle
+  - {name: board, type: box, size: [200, 200], fill: "#e6dccb", stroke: "1 #b9a98f", corners: 2, at: (0;0)}
+  # the pieces in place (x, y from the upper left corner)
+  - repeat: {var: p, values: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [0, 2], [0, 3], [1, 3], [3, 1]]}
+    elements:
+      - type: "logo:piece"
+        params: {x: "${p[0]}", y: "${p[1]}"}
+        at: "(${(p[0] - 1.5) * 50};${(1.5 - p[1]) * 50})"
+        anchor: core
+        shadow: {blur: 2, dx: 1.5, dy: -1.5, color: "#00000055"}
+  # the rest beside the board
+  - repeat: {var: p, values: [[2, 1, 175, 70, 12], [1, 2, 250, 85, -20], [2, 2, 180, -10, 95], [3, 2, 258, 5, 170], [2, 3, 175, -88, -35], [3, 3, 255, -80, 60]]}
+    elements:
+      - type: "logo:piece"
+        params: {x: "${p[0]}", y: "${p[1]}"}
+        at: "(${p[2]};${p[3]})"
+        anchor: core
+        rotate: "${p[4]}"
+        shadow: {blur: 4, dx: 4, dy: -4, color: "#00000077"}
+  - {type: cap, text: "logo:piece (x, y from the upper left corner)", at: board.s + (0;-16)}

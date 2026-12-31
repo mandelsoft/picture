@@ -80,3 +80,13 @@ var _ = Describe("Font files", func() {
 		Expect(res.File.Style).To(Equal(BoldItalic))
 	})
 })
+
+var _ = Describe("widths of the built-in fonts beyond ASCII", func() {
+	It("takes them from the metric compatible fonts", func() {
+		h := builtinHelvetica[Regular]
+		Expect(h.Width("→")).To(BeNumerically("~", 1.0, 1e-9))
+		Expect(h.Width("α")).To(BeNumerically("~", 0.578, 0.01))
+		Expect(h.Width("é")).To(BeNumerically("~", 0.556, 1e-9))
+		Expect(builtinCourier[Bold].Width("→")).To(BeNumerically("~", 0.6, 1e-9))
+	})
+})

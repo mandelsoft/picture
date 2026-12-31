@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Paperclipanchors", Paperclipanchors) }
@@ -19,7 +18,7 @@ func init() { descriptions.Register("examples/lib", "Paperclipanchors", Papercli
 // Paperclipanchors composes paperclipanchors.yaml.
 func Paperclipanchors() *composer.Document {
 	d := composer.New()
-	d.Include("paperclip")
+	d.Include("std/paperclip")
 	d.Background("white")
 	d.Var("compass", []any{"n", "ne", "e", "se", "s", "sw", "w", "nw"})
 	t1 := composer.TypeOf[*composer.Circle](d, "mark")
@@ -32,7 +31,7 @@ func Paperclipanchors() *composer.Document {
 	t4.Spec().Text(map[string]any{"size": 10, "color": "royalblue", "bold": true})
 
 	d.Rect("p").Size(260, 200).Fill("white").Stroke("1 #BBBBBB")
-	library.Paperclip(d, "x").Target("p").Size(140).At(d.Pt("p.n + (-50;0)"))
+	d.Typed("paperclip:paperclip", "x").Param("target", "p").Param("size", 140).At(d.Pt("p.n + (-50;0)"))
 	r1 := d.Repeat(composer.Each(d.Ex("compass")).As("k", "i"))
 	t1.In(r1).At(d.Pt("x.${k}"))
 	t2.In(r1).Text(d.Ex("k")).At(d.Pt("x.${k} + polar(14, ${90 - i * 45})"))
@@ -41,7 +40,7 @@ func Paperclipanchors() *composer.Document {
 	r2 := d.Repeat(composer.Each([]any{"clamp", "end", "tip", "innerTip"}).As("k"))
 	t3.In(r2).At(d.Pt("x.${k}"))
 	t4.In(r2).Text(d.Ex("k")).At(d.Pt("x.${k} + (-50;0)"))
-	library.Paperclip(d, "y").Target("p").Size(100).Flip(true).At(d.Pt("p.e + (0;-30)")).Rotate(-90)
+	d.Typed("paperclip:paperclip", "y").Param("target", "p").Param("size", 100).Param("flip", true).At(d.Pt("p.e + (0;-30)")).Rotate(-90)
 	// the compass anchors rotate with the clip: y.n is at its end; y.fix.n is
 	// the top
 	t1.In(d).At(d.Pt("y.n"))

@@ -121,7 +121,9 @@ example with the same name.
 | ends | [ends.pic](../../../examples/ends.pic) | [ends.yaml](../../../examples/ends.yaml) | [ends.png](../../../examples/ends.png) | [Components between two points](../../../README.md#components-between) |
 | expressions | [expressions.pic](../../../examples/expressions.pic) | [expressions.yaml](../../../examples/expressions.yaml) | [expressions.png](../../../examples/expressions.png) | [Repeat and conditions](../../../README.md#repeat-and-conditions) |
 | fades | [fades.pic](../../../examples/fades.pic) | [fades.yaml](../../../examples/fades.yaml) | [fades.png](../../../examples/fades.png) | [Gradients along lines and fades](../../../README.md#gradients-along-lines) |
+| fit | [fit.pic](../../../examples/fit.pic) | [fit.yaml](../../../examples/fit.yaml) | [fit.png](../../../examples/fit.png) | [Who adapts](../../../README.md#fit) |
 | flash | [flash.pic](../../../examples/flash.pic) | [flash.yaml](../../../examples/flash.yaml) | [flash.png](../../../examples/flash.png) | [Flash lines](../../../README.md#flash-lines) |
+| flip | [flip.pic](../../../examples/flip.pic) | [flip.yaml](../../../examples/flip.yaml) | [flip.png](../../../examples/flip.png) | [Mirroring](../../../README.md#flip) |
 | follow | [follow.pic](../../../examples/follow.pic) | [follow.yaml](../../../examples/follow.yaml) | [follow.png](../../../examples/follow.png) | [Texts following lines](../../../README.md#texts-following-lines) |
 | followlabels | [followlabels.pic](../../../examples/followlabels.pic) | [followlabels.yaml](../../../examples/followlabels.yaml) | [followlabels.png](../../../examples/followlabels.png) | [Texts following lines](../../../README.md#texts-following-lines) |
 | fonts | [fonts.pic](../../../examples/fonts.pic) | [fonts.yaml](../../../examples/fonts.yaml) | [fonts.png](../../../examples/fonts.png) |  |
@@ -139,6 +141,7 @@ example with the same name.
 | groupframes | [groupframes.pic](../../../examples/groupframes.pic) | [groupframes.yaml](../../../examples/groupframes.yaml) | [groupframes.png](../../../examples/groupframes.png) | [Group](../../../README.md#group) |
 | halfarrows | [halfarrows.pic](../../../examples/halfarrows.pic) | [halfarrows.yaml](../../../examples/halfarrows.yaml) | [halfarrows.png](../../../examples/halfarrows.png) | [Connectors](../../../README.md#connectors) |
 | intro | [intro.pic](../../../examples/intro.pic) | [intro.yaml](../../../examples/intro.yaml) | [intro.png](../../../examples/intro.png) |  |
+| kits | [kits.pic](../../../examples/kits.pic) | [kits.yaml](../../../examples/kits.yaml) | [kits.png](../../../examples/kits.png) | [Scopes from components](../../../README.md#scopes-from-components) |
 | lanes | [lanes.pic](../../../examples/lanes.pic) | [lanes.yaml](../../../examples/lanes.yaml) | [lanes.png](../../../examples/lanes.png) | [Lanes](../../../README.md#lanes) |
 | layout | [layout.pic](../../../examples/layout.pic) | [layout.yaml](../../../examples/layout.yaml) | [layout.png](../../../examples/layout.png) |  |
 | lengths | [lengths.pic](../../../examples/lengths.pic) | [lengths.yaml](../../../examples/lengths.yaml) | [lengths.png](../../../examples/lengths.png) | [Lengths](../../../README.md#lengths) |
@@ -166,7 +169,7 @@ example with the same name.
 | lib/flagicons | [flagicons.pic](../../../examples/lib/flagicons.pic) | [flagicons.yaml](../../../examples/lib/flagicons.yaml) | [flagicons.png](../../../examples/lib/flagicons.png) |  |
 | lib/flags | [flags.pic](../../../examples/lib/flags.pic) | [flags.yaml](../../../examples/lib/flags.yaml) | [flags.png](../../../examples/lib/flags.png) | [Library: `flags`](../../../README.md#library-flags) |
 | lib/flagsanchors | [flagsanchors.pic](../../../examples/lib/flagsanchors.pic) | [flagsanchors.yaml](../../../examples/lib/flagsanchors.yaml) | [flagsanchors.png](../../../examples/lib/flagsanchors.png) | [Library: `flags`](../../../README.md#library-flags) |
-| lib/flat | [flat.pic](../../../examples/lib/flat.pic) | [flat.yaml](../../../examples/lib/flat.yaml) | [flat.png](../../../examples/lib/flat.png) | [Include and library](../../../README.md#include-and-library) |
+| lib/flat | [flat.pic](../../../examples/lib/flat.pic) | [flat.yaml](../../../examples/lib/flat.yaml) | [flat.png](../../../examples/lib/flat.png) | [Libraries and search roots](../../../README.md#libraries-and-search-roots) |
 | lib/globe | [globe.pic](../../../examples/lib/globe.pic) | [globe.yaml](../../../examples/lib/globe.yaml) | [globe.png](../../../examples/lib/globe.png) | [Library: `globe`](../../../README.md#library-globe) |
 | lib/globeanchors | [globeanchors.pic](../../../examples/lib/globeanchors.pic) | [globeanchors.yaml](../../../examples/lib/globeanchors.yaml) | [globeanchors.png](../../../examples/lib/globeanchors.png) | [Library: `globe`](../../../README.md#library-globe) |
 | lib/globefocus | [globefocus.pic](../../../examples/lib/globefocus.pic) | [globefocus.yaml](../../../examples/lib/globefocus.yaml) | [globefocus.png](../../../examples/lib/globefocus.png) | [Library: `globe`](../../../README.md#library-globe) |
@@ -186,6 +189,8 @@ example with the same name.
 | lib/pictureicon | [pictureicon.pic](../../../examples/lib/pictureicon.pic) | [pictureicon.yaml](../../../examples/lib/pictureicon.yaml) | [pictureicon.png](../../../examples/lib/pictureicon.png) | [Library: `pictureicon`](../../../README.md#library-pictureicon) |
 | lib/pictureiconanchors | [pictureiconanchors.pic](../../../examples/lib/pictureiconanchors.pic) | [pictureiconanchors.yaml](../../../examples/lib/pictureiconanchors.yaml) | [pictureiconanchors.png](../../../examples/lib/pictureiconanchors.png) | [Library: `pictureicon`](../../../README.md#library-pictureicon) |
 | lib/prohibition | [prohibition.pic](../../../examples/lib/prohibition.pic) | [prohibition.yaml](../../../examples/lib/prohibition.yaml) | [prohibition.png](../../../examples/lib/prohibition.png) | [Library: `prohibition`](../../../README.md#library-prohibition) |
+| lib/puzzle | [puzzle.pic](../../../examples/lib/puzzle.pic) | [puzzle.yaml](../../../examples/lib/puzzle.yaml) | [puzzle.png](../../../examples/lib/puzzle.png) | [Library: `puzzle`](../../../README.md#library-puzzle) |
+| lib/puzzleanchors | [puzzleanchors.pic](../../../examples/lib/puzzleanchors.pic) | [puzzleanchors.yaml](../../../examples/lib/puzzleanchors.yaml) | [puzzleanchors.png](../../../examples/lib/puzzleanchors.png) | [Library: `puzzle`](../../../README.md#library-puzzle) |
 | lib/scroll | [scroll.pic](../../../examples/lib/scroll.pic) | [scroll.yaml](../../../examples/lib/scroll.yaml) | [scroll.png](../../../examples/lib/scroll.png) | [Library: `scroll`](../../../README.md#library-scroll) |
 | lib/scrollanchors | [scrollanchors.pic](../../../examples/lib/scrollanchors.pic) | [scrollanchors.yaml](../../../examples/lib/scrollanchors.yaml) | [scrollanchors.png](../../../examples/lib/scrollanchors.png) | [Library: `scroll`](../../../README.md#library-scroll) |
 | lib/seal | [seal.pic](../../../examples/lib/seal.pic) | [seal.yaml](../../../examples/lib/seal.yaml) | [seal.png](../../../examples/lib/seal.png) | [Library: `seal`](../../../README.md#library-seal) |
@@ -555,6 +560,12 @@ elements:
 - Literals are expressions with their own value: numbers (`12`, `50%`,
   `5mm`), colors (`gold`) and `true`, `false`, `none`. They are kept in
   YAML, other expressions become `${...}` templates.
+- `${...}` composes names: `circle "n${i}"`, `dot at x.joint${k}`. It is
+  part of one word (the lexer keeps it as a whole), in a point expression
+  a part of a name or an operand inserted as a whole, as in the YAML
+  format (see [variables and expressions](../../../README.md#variables-and-expressions)).
+  The name of a variable gives its value in an expression (`at (k * 50,
+  0)`), a `${...}` next to a name makes its value part of the name.
 - The names of an expression are variables (`let`), functions (`func`),
   parameters of the enclosing components, variables of the enclosing
   repetitions, built-in functions, colors and constants.

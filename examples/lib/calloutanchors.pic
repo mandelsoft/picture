@@ -3,7 +3,7 @@
 # anchors of a callout are those of its bubble (red: compass anchors and c)
 # and tip, the point of the tail. With an own component as bubble (body)
 # the instance also offers its named anchors (green).
-include: ["callout", "actor"]
+include: ["std/callout", "std/actor"]
 background: white
 
 let compass = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
@@ -19,14 +19,14 @@ component sign {
   box 6x8 at plate.s + (0,-4) fill: seagreen stroke: none
 }
 
-a: actor params: {label: "Alice"} caption: {value: "actor", gap: 18}
+a: actor:actor params: {label: "Alice"} caption: {value: "actor", gap: 18}
 repeat k, i in compass {
   mark at a.${k}
   tag text: k at a.${k} + polar(11, ${90 - i * 45})
 }
 mark at a.c
 tag "c" at a.c + (9,0)
-b: callout params: {label: "Hello Bob!"} at a + (200,0) caption: {value: "callout", gap: 18}
+b: callout:callout params: {label: "Hello Bob!"} at a + (200,0) caption: {value: "callout", gap: 18}
 repeat k, i in compass {
   mark at b.${k}
   tag text: k at b.${k} + polar(11, ${90 - i * 45})
@@ -35,8 +35,8 @@ mark at b.c
 tag "c" at b.c + (0,-9)
 mark at b.tip
 tag "tip" at b.tip + (12,0)
-d: callout params: {label: "dir: 35", dir: 35} at b + (200,0) caption: {value: "callout, dir: 35", \
-    gap: 18}
+d: callout:callout params: {label: "dir: 35", dir: 35} at b + (200,0) caption: {value: "callout, \
+    dir: 35", gap: 18}
 repeat k, i in compass {
   mark at d.${k}
   tag text: k at d.${k} + polar(11, ${90 - i * 45})
@@ -57,7 +57,7 @@ mark at o.hook fill: seagreen
 tag text: {value: "hook", size: 8, color: seagreen} at o.hook + (0,-10)
 mark at o.foot fill: seagreen
 tag text: {value: "foot", size: 8, color: seagreen} at o.foot + (16,0)
-e: callout params: {label: "", body: {type: "sign"}, look: {fill: honeydew, \
+e: callout:callout params: {label: "", body: {type: "sign"}, look: {fill: honeydew, \
     stroke: "1.5 seagreen"}, dir: 35} at o + (240,10) caption: {value: "callout, body: sign", \
     gap: 18}
 repeat k, i in compass {

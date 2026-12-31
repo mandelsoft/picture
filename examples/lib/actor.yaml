@@ -1,9 +1,9 @@
 # Library component actor: stick figures for persons and roles
 background: white
 gap: 40
-include: [actor]
+include: [std/actor]
 elements:
-  - {type: actor, params: {label: Operator}}
-  - {type: actor, params: {label: Admin, h: 40, look: {fill: steelblue, stroke: {color: steelblue}, text: {color: steelblue}}}}
-  - {type: actor, params: {label: Developer, h: 80}}
-  - {type: actor, params: {label: {type: rect, size: [44, 16], fill: gold, stroke: none, text: {value: Guest, size: 9}}}}
+  - {type: actor:actor, params: {label: Operator}}
+  - {type: actor:actor, params: {label: Admin, h: 40, look: {fill: steelblue, stroke: {color: steelblue}, text: {color: steelblue}}}}
+  - {type: actor:actor, params: {label: Developer, h: 80}}
+  - {type: actor:actor, params: {label: {type: rect, size: [44, 16], fill: gold, stroke: none, text: {value: Guest, size: 9}}}}

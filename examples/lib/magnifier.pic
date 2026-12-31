@@ -4,7 +4,7 @@
 # a rectangular one showing another point; a lens over two independent
 # elements shows both; an own shape as lens (a star drawn wide), the
 # component sets magnify on it
-include: ["magnifier"]
+include: ["std/magnifier"]
 background: white
 
 let kinds = ["straight", "curved", "turned"]
@@ -17,27 +17,28 @@ type cap: text text: {size: 10, color: dimgray}
 repeat k, i in kinds {
   p${i}: page at (i * 220,0)
   t${i}: print "the small print" at p${i}.c + (0,10)
-  magnifier with lens at t${i}.c + (-10,0) params: {handle: k, w: 64}
+  magnifier:magnifier with lens at t${i}.c + (-10,0) params: {handle: k, w: 64}
   cap "handle: ${k}" at p${i}.s + (0,-14)
 }
 q0: page at p0.c + (0,-170)
 u0: print "no rim, no handle" at q0.c
-magnifier with lens at u0.c params: {rim: false, handle: none, w: 70, factor: 250%}
+magnifier:magnifier with lens at u0.c params: {rim: false, handle: none, w: 70, factor: 250%}
 cap "rim: false, handle: none" at q0.s + (0,-14)
 q1: page at p1.c + (0,-170)
 u1: print "bulging print" at q1.c
-magnifier with lens at u1.c params: {w: 76, distortion: 60%, factor: 300%, angle: -20, length: 60}
+magnifier:magnifier with lens at u1.c params: {w: 76, distortion: 60%, factor: 300%, angle: -20, \
+    length: 60}
 cap "distortion: 60%" at q1.s + (0,-14)
 q2: page at p2.c + (0,-170)
 u2: print "own handle" at q2.c + (0,25)
-magnifier at u2.c + (-20,0) with lens params: {w: 60, angle: -60, handle: {type: "box", size: [56, \
-    12], corners: {size: 6, style: "round"}, fill: {pattern: "wdvert", color: crimson, \
+magnifier:magnifier at u2.c + (-20,0) with lens params: {w: 60, angle: -60, handle: {type: "box", \
+    size: [56, 12], corners: {size: 6, style: "round"}, fill: {pattern: "wdvert", color: crimson, \
     background: white}, stroke: "1 darkred"}}
 cap "handle: an own element" at q2.s + (0,-14)
 q3: page at q1.c + (0,-170)
 u3: print "detail far away" at q3.c + (-50,35)
-magnifier with lens at q3.c + (25,-20) params: {shape: "rect", w: 100, h: 44, handle: none, \
-    factor: 250%, offset: "(-75;55)"}
+magnifier:magnifier with lens at q3.c + (25,-20) params: {shape: "rect", w: 100, h: 44, \
+    handle: none, factor: 250%, offset: "(-75;55)"}
 cap "shape: rect, offset: (-75;55)" at q3.s + (0,-14)
 # over two independent elements: the lens shows both
 q4: page at q3.c + (220,0) fill: white
@@ -46,11 +47,12 @@ e1: box 56x30 text: {value: "alpha", size: 9} fill: aliceblue stroke: "1 steelbl
 e2: circle radius: 16 text: {value: "beta", size: 9} fill: mistyrose stroke: "1 crimson" at q4.c + \
     (30,-10)
 arrow from e1.* to e2.* stroke: "1 dimgray"
-magnifier with lens at q4.c + (-2,-2) params: {w: 60, factor: 160%, angle: -135, length: 40}
+magnifier:magnifier with lens at q4.c + (-2,-2) params: {w: 60, factor: 160%, angle: -135, \
+    length: 40}
 cap "over two elements" at q4.s + (0,-14)
 # an own shape as lens: a star drawn wide, magnify is set by the component
 q5: page at q3.c + (-220,0)
 u5: print "a star as lens" at q5.c + (0,8)
-magnifier with lens at u5.c params: {factor: 220%, handle: none, shape: {type: "star", sides: 5, \
-    inner: 0.55, size: [130, 66], stroke: "3 goldenrod", fill: "#fff3b022"}}
+magnifier:magnifier with lens at u5.c params: {factor: 220%, handle: none, shape: {type: "star", \
+    sides: 5, inner: 0.55, size: [130, 66], stroke: "3 goldenrod", fill: "#fff3b022"}}
 cap "shape: a wide star, handle: none" at q5.s + (0,-14)

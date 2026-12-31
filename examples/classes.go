@@ -5,7 +5,6 @@ package examples
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples", "Classes", Classes) }
@@ -23,7 +22,7 @@ func Classes() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(30)
-	d.Include("seal")
+	d.Include("std/seal")
 	cl1 := d.Class("warn")
 	cl1.Stroke(composer.Stroke().Width(3).Color("crimson"))
 	cl2 := d.Class("done")
@@ -50,7 +49,7 @@ func Classes() *composer.Document {
 	g2.Box("w").Size(100, 34).Text("warn here").Class("warn")
 	g2.Instance("steps").At(d.Pt("w + (130;-46)"))
 	// the parts of library components have classes
-	library.Seal(d).R(24).At(d.Pt("scoped + (260;0)")).Caption(composer.Text("seal").Gap(50))
-	library.Seal(d).R(24).At(d.Pt("scoped + (340;0)")).Restyle("~ribbon", composer.NewStyle("").Fill("navy")).Restyle("~ring", composer.NewStyle("").Stroke(composer.Stroke().Color("gold"))).Caption(composer.Text("~ribbon, ~ring").Gap(50))
+	d.Typed("seal:seal").At(d.Pt("scoped + (260;0)")).Param("r", 24).Caption(composer.Text("seal").Gap(50))
+	d.Typed("seal:seal").At(d.Pt("scoped + (340;0)")).Param("r", 24).Restyle("~ribbon", composer.NewStyle("").Fill("navy")).Restyle("~ring", composer.NewStyle("").Stroke(composer.Stroke().Color("gold"))).Caption(composer.Text("~ribbon, ~ring").Gap(50))
 	return d
 }

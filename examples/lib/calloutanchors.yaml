@@ -2,7 +2,7 @@
 # anchors of a callout are those of its bubble (red: compass anchors and c)
 # and tip, the point of the tail. With an own component as bubble (body)
 # the instance also offers its named anchors (green).
-include: [callout, actor]
+include: [std/callout, std/actor]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -18,14 +18,14 @@ types:
   mark: {type: circle, radius: 3, fill: crimson, stroke: none}
   tag: {type: text, text: {size: 8, color: crimson}}
 elements:
-  - {name: a, type: actor, params: {label: Alice}, caption: {value: actor, gap: 18}}
+  - {name: a, type: actor:actor, params: {label: Alice}, caption: {value: actor, gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "a.${k}"}
       - {type: tag, text: "${k}", at: "a.${k} + polar(11, ${90 - i * 45})"}
   - {type: mark, at: a.c}
   - {type: tag, text: c, at: a.c + (9;0)}
-  - {name: b, type: callout, params: {label: "Hello Bob!"}, at: a + (200;0), caption: {value: callout, gap: 18}}
+  - {name: b, type: callout:callout, params: {label: "Hello Bob!"}, at: a + (200;0), caption: {value: callout, gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "b.${k}"}
@@ -34,7 +34,7 @@ elements:
   - {type: tag, text: c, at: b.c + (0;-9)}
   - {type: mark, at: b.tip}
   - {type: tag, text: tip, at: b.tip + (12;0)}
-  - {name: d, type: callout, params: {label: "dir: 35", dir: 35}, at: b + (200;0), caption: {value: "callout, dir: 35", gap: 18}}
+  - {name: d, type: callout:callout, params: {label: "dir: 35", dir: 35}, at: b + (200;0), caption: {value: "callout, dir: 35", gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "d.${k}"}
@@ -55,7 +55,7 @@ elements:
   - {type: tag, text: {value: hook, size: 8, color: seagreen}, at: o.hook + (0;-10)}
   - {type: mark, at: o.foot, fill: seagreen}
   - {type: tag, text: {value: foot, size: 8, color: seagreen}, at: o.foot + (16;0)}
-  - {name: e, type: callout, params: {label: "", body: {type: sign}, look: {fill: honeydew, stroke: "1.5 seagreen"}, dir: 35}, at: o + (240;10), caption: {value: "callout, body: sign", gap: 18}}
+  - {name: e, type: callout:callout, params: {label: "", body: {type: sign}, look: {fill: honeydew, stroke: "1.5 seagreen"}, dir: 35}, at: o + (240;10), caption: {value: "callout, body: sign", gap: 18}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "e.${k}"}

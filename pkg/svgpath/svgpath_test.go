@@ -41,7 +41,7 @@ var _ = Describe("svgpath", func() {
 	})
 
 	It("converts the flags of flag-icons", func() {
-		files := Must(filepath.Glob("../../lib/flags/svg/*.svg"))
+		files := Must(filepath.Glob("../../lib/std/flags/svg/*.svg"))
 		Expect(files).To(HaveLen(197))
 		total := 0
 		for _, f := range files {
@@ -50,7 +50,7 @@ var _ = Describe("svgpath", func() {
 			Expect(parts).NotTo(BeEmpty(), f)
 			total += len(parts)
 		}
-		// the paths of the former converter (lib/flags/svg2pic.js)
+		// the paths of the former converter (lib/std/flags/svg2pic.js)
 		Expect(total).To(Equal(9042))
 	})
 })

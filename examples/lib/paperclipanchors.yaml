@@ -3,7 +3,7 @@
 # where the clip passes the edge, end the outer end, tip the tip of the outer
 # loop, innerTip the one of the inner loop, hidden behind the sheet; the
 # second clip is flipped: its inner loop is in front)
-include: [paperclip]
+include: [std/paperclip]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -14,7 +14,7 @@ types:
   otag: {type: text, text: {size: 10, color: royalblue, bold: true}}
 elements:
   - {name: p, type: rect, size: [260, 200], fill: white, stroke: "1 #BBBBBB"}
-  - {name: x, type: paperclip, params: {target: p, size: 140}, at: p.n + (-50;0)}
+  - {name: x, type: paperclip:paperclip, params: {target: p, size: 140}, at: p.n + (-50;0)}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}
@@ -25,7 +25,7 @@ elements:
     elements:
       - {type: omark, at: "x.${k}"}
       - {type: otag, text: "${k}", at: "x.${k} + (-50;0)"}
-  - {name: y, type: paperclip, params: {target: p, size: 100, flip: true}, at: p.e + (0;-30), rotate: -90}
+  - {name: y, type: paperclip:paperclip, params: {target: p, size: 100, flip: true}, at: p.e + (0;-30), rotate: -90}
   # the compass anchors rotate with the clip: y.n is at its end; y.fix.n is
   # the top
   - {type: mark, at: y.n}

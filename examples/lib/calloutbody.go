@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Calloutbody", Calloutbody) }
@@ -18,7 +17,7 @@ func init() { descriptions.Register("examples/lib", "Calloutbody", Calloutbody) 
 // Calloutbody composes calloutbody.yaml.
 func Calloutbody() *composer.Document {
 	d := composer.New()
-	d.Include("callout", "actor")
+	d.Include("std/callout", "std/actor")
 	d.Background("white")
 
 	// component badge
@@ -30,8 +29,8 @@ func Calloutbody() *composer.Document {
 	c1.TextBox().Text(composer.Text(d.Ex("text")).Size(15).Bold().Color("white")).At(d.Pt("plate.c + (0;-14)"))
 
 	d.Instance("badge", "b").Caption("the component")
-	library.Actor(d, "a").Label("Alice").At(d.Pt("b + (230;-40)"))
-	library.Callout(d).Body(map[string]any{"type": "badge", "params": map[string]any{"text": "TOP"}}).Look(map[string]any{"fill": "navy", "stroke": "3 gold"}).Set(composer.FieldFrom, "a + (-50;130)").Set(composer.FieldTo, "a.n + (-8;6)").Caption("as bubble")
-	library.Callout(d).Body(map[string]any{"type": "badge", "params": map[string]any{"text": "?"}}).Look(map[string]any{"fill": "navy", "stroke": "3 gold"}).Thought(true).Set(composer.FieldFrom, "a + (140;120)").Set(composer.FieldTo, "a.ne").Caption("thought: true")
+	d.Typed("actor:actor", "a").Param("label", "Alice").At(d.Pt("b + (230;-40)"))
+	d.Typed("callout:callout").From(d.Pt("a + (-50;130)")).To(d.Pt("a.n + (-8;6)")).Param("body", map[string]any{"type": "badge", "params": map[string]any{"text": "TOP"}}).Param("look", map[string]any{"fill": "navy", "stroke": "3 gold"}).Caption("as bubble")
+	d.Typed("callout:callout").From(d.Pt("a + (140;120)")).To(d.Pt("a.ne")).Param("body", map[string]any{"type": "badge", "params": map[string]any{"text": "?"}}).Param("look", map[string]any{"fill": "navy", "stroke": "3 gold"}).Param("thought", true).Caption("thought: true")
 	return d
 }

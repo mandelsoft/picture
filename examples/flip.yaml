@@ -1,0 +1,50 @@
+# Flip: elements mirrored at an axis through their center: horizontal (left
+# and right swapped), vertical (top and bottom swapped), diagonal,
+# antidiagonal or an angle; texts are mirrored, too (warpTexts: keep keeps
+# them readable), named anchors follow the mirroring; content that is not
+# mirrored (warpTexts: keep, an element label with warpable: false) is placed
+# in the mirrored label area and sized for it (autosize, fit)
+include: [std/scroll, std/note]
+background: white
+flow: right
+gap: 26
+types:
+  paint:
+    type: group
+    elements:
+      - {name: b, type: box, size: [90, 64], fill: {gradient: {angle: 0, stops: [crimson, gold]}}, fade: {angle: 0, stops: [100%, 30%]}}
+      - {type: text, text: {value: "F", size: 24, bold: true, color: navy}, at: b.c + (0;10)}
+      - {type: line, from: b.c + (-26;-16), to: b.c + (26;-16), arrow: end, stroke: "2.5 navy"}
+  sign:
+    type: group
+    elements:
+      - {name: b, type: polygon, points: [[-40, -25], [30, -25], [40, 5], [10, 25], [-40, 25]], fill: "#bfe0ff", stroke: "1.5 steelblue", text: {value: "F", size: 30, bold: true, color: navy}}
+      - {type: circle, radius: 6, fill: crimson, stroke: none, at: b.v3}
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {name: o, type: sign}
+  - {name: h, type: sign, flip: horizontal}
+  - {name: v, type: sign, flip: vertical}
+  - {name: d, type: sign, flip: diagonal}
+  - {name: a, type: sign, flip: antidiagonal}
+  - {name: k, type: sign, flip: horizontal, warpTexts: keep}
+  - {name: p, type: sign, flip: horizontal, rotate: 20}
+  - {name: r, type: scroll:scroll, params: {label: "a long label", w: 130, h: 80}, at: o.s + (0;-90), anchor: nw}
+  - {name: q, type: scroll:scroll, params: {label: "a long label", w: 130, h: 80}, flip: diagonal, warpTexts: keep, at: r.e + (60;0), anchor: w}
+  - {name: n, type: note:note, params: {label: {type: star, radius: 16, fill: gold, text: R, warpable: false}}, flip: horizontal, at: q.e + (60;0), anchor: w}
+  - {name: g, type: paint, at: n.e + (60;0), anchor: w}
+  - {name: g2, type: paint, flip: horizontal, at: g.e + (30;0), anchor: w}
+  - {name: g3, type: paint, flip: horizontal, omitFlip: [fill, fade], at: g2.e + (30;0), anchor: w}
+  - {type: cap, text: original, at: o.s + (0;-16)}
+  - {type: cap, text: "flip: horizontal", at: h.s + (0;-16)}
+  - {type: cap, text: "flip: vertical", at: v.s + (0;-16)}
+  - {type: cap, text: "flip: diagonal", at: d.s + (0;-16)}
+  - {type: cap, text: "flip: antidiagonal", at: a.s + (0;-16)}
+  - {type: cap, text: "warpTexts: keep", at: k.s + (0;-16)}
+  - {type: cap, text: "with rotate: 20", at: p.s + (0;-16)}
+  - {type: cap, text: scroll, at: r.s + (0;-16)}
+  - {type: cap, text: "diagonal, keep", at: q.s + (0;-24)}
+  - {type: cap, text: "label warpable: false", at: n.s + (0;-16)}
+  - {type: cap, text: gradients, at: g.s + (0;-16)}
+  - {type: cap, text: "mirrored", at: g2.s + (0;-16)}
+  - {type: cap, text: "omitFlip: [fill, fade]", at: g3.s + (0;-16)}

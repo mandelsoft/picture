@@ -27,7 +27,7 @@ func (n *node) buildInstance(name string, def *spec.Component) error {
 	l.defStack = append(l.defStack, name)
 	defer func() { l.defStack = l.defStack[:len(l.defStack)-1] }()
 
-	n.def, n.defPos = name, def.Pos
+	n.def, n.defPos, n.defComp = name, def.Pos, def
 	byPath := map[string]*node{}
 	params, err := n.fitParams(def)
 	if err != nil {
@@ -54,6 +54,9 @@ func (n *node) buildInstance(name string, def *spec.Component) error {
 		styles = styles.WithOwner(name)
 	}
 	styles = styles.WithPrivate(body.Private)
+	// the local components (after the restyles: those are given by the
+	// static chain)
+	styles = styles.WithComponents(body.Components)
 	if err == nil {
 		styles, err = styles.Restyled(body.Restyle)
 	}
@@ -89,6 +92,15 @@ func (n *node) buildInstance(name string, def *spec.Component) error {
 	return nil
 }
 
+// component returns the component name for the element: the local
+// components of the enclosing components, then those of the document.
+func (n *node) component(name string) *spec.Component {
+	if n.styles != nil {
+		return n.styles.Component(name)
+	}
+	return n.scope.l.component(name)
+}
+
 // buildGroup lays out the elements of a group. A group is an anonymous
 // component without parameters given in place.
 func (n *node) buildGroup() error {
@@ -116,7 +128,7 @@ func (n *node) buildContent(what string, body *spec.ComponentBody, styles *spec.
 		return fmt.Errorf("%s: corners are only possible for a %s with fill or stroke (its frame)", n, strings.Fields(what)[0])
 	}
 	if n.el.Padding != nil && !n.framed {
-		return fmt.Errorf("%s: padding is only possible for groups and scopes with fill or stroke (the distance of the frame)", n)
+		return fmt.Errorf("%s: padding is only possible for groups with fill or stroke (the distance of the frame)", n)
 	}
 	n.kind = instKind
 	effects := n.framed || n.el.Opacity != nil || n.el.Shadow.IsEnabled() || n.el.Glow.IsEnabled() || n.el.Crop != nil || n.el.Sector != nil || n.el.Fade != nil || n.el.Blur != nil
@@ -251,7 +263,7 @@ func (n *node) elementResolver(refs map[string]*node) spec.ElementResolver {
 			refs[ref] = m
 			return nil, nil
 		}
-		if !strings.Contains(ref, ".") && (spec.IsElementType(ref) || n.scope.l.component(ref) != nil) {
+		if !strings.Contains(ref, ".") && (spec.IsElementType(ref) || n.component(ref) != nil) {
 			return &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: []*yaml.Node{
 				{Kind: yaml.ScalarNode, Tag: "!!str", Value: "type"},
 				{Kind: yaml.ScalarNode, Tag: "!!str", Value: ref},
@@ -274,10 +286,10 @@ func (s *scope) lookupPath(ref string, self *node) (*node, error) {
 			return nil, fmt.Errorf("invalid element name %q", ref)
 		}
 	}
-	m := s.byName[comps[0]]
+	m := s.named(comps[0], self)
 	if m == nil {
 		if o := s.outer(comps[0], self); o != nil {
-			m = o.byName[comps[0]]
+			m = o.named(comps[0], self)
 		} else {
 			m = s.refTarget(comps[0])
 		}
@@ -320,9 +332,15 @@ func isElementName(s string) bool {
 	if s == "" {
 		return false
 	}
-	for _, r := range s {
-		if !(r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r)) {
+	// a name qualified by scopes: outer:inner:name
+	for _, part := range strings.Split(s, ":") {
+		if part == "" {
 			return false
+		}
+		for _, r := range part {
+			if !(r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r)) {
+				return false
+			}
 		}
 	}
 	return true
@@ -345,12 +363,21 @@ func (n *node) anchorsElement() (*node, geom.Xform, error) {
 
 // fitParams returns the parameters of an instance with the size parameters
 // of the fit of the component (autosize) set so that the label fits, unless
-// they are given (or fit: false, or the label is no plain text).
+// they are given (or fit: none, or the label is no plain text): by the
+// field fit of the instance per side (shape or none) and in its direction
+// (grow, shrink or both).
 func (n *node) fitParams(def *spec.Component) (map[string]yaml.Node, error) {
 	params := n.el.Params
 	f := def.FitOf()
-	if f == nil || strings.EqualFold(n.el.Fit, "false") {
+	if f == nil {
 		return params, nil
+	}
+	plan := spec.FitPlanOf(n.el.Fit, given(params, f.Width, f.Size), given(params, f.Height, f.Size))
+	if plan.Off() {
+		return params, nil
+	}
+	if plan.Scales() {
+		return nil, fmt.Errorf("%s: fit: the label adapts only in shapes, not in instances of components (use shape or none)", n)
 	}
 	lab, ok := params[f.Label]
 	if !ok || (lab.Kind != yaml.ScalarNode && lab.Kind != yaml.MappingNode) || (lab.Kind == yaml.ScalarNode && (lab.Value == "" || strings.Contains(lab.Value, "${"))) {
@@ -358,6 +385,11 @@ func (n *node) fitParams(def *spec.Component) (map[string]yaml.Node, error) {
 	}
 	free := func(p string) bool {
 		if p == "" || def.Params[p] == nil || def.Params[p].Default == nil {
+			return false
+		}
+		switch {
+		case p == f.Width && plan.Width != "shape", p == f.Height && plan.Height != "shape",
+			p == f.Size && (plan.Width != "shape" || plan.Height != "shape"):
 			return false
 		}
 		_, given := params[p]
@@ -388,6 +420,19 @@ func (n *node) fitParams(def *spec.Component) (map[string]yaml.Node, error) {
 		cw = (b.bw + 2*m) * b.fs.sx
 		ch = (b.bh + 2*m) * b.fs.sy
 	}
+	if fl := n.el.Flip; fl != nil {
+		// a label not mirrored with the flipped instance (a text with
+		// warpTexts: keep, an element with warpable: false): the room for
+		// the label mirrored back (the box rotated by twice the axis)
+		kept := textsOf(n.el, textsOutline) == textsKept
+		if lab.Kind == yaml.MappingNode {
+			w := mapNode(&lab, "warpable")
+			kept = w != nil && w.Value == "false"
+		}
+		if kept {
+			cw, ch = rotatedBox(cw, ch, 2*fl.Axis)
+		}
+	}
 	res := map[string]yaml.Node{}
 	for k, v := range params {
 		res[k] = v
@@ -406,14 +451,14 @@ func (n *node) fitParams(def *spec.Component) (map[string]yaml.Node, error) {
 		res[p] = yaml.Node{Kind: yaml.ScalarNode, Tag: "!!float", Value: strconv.FormatFloat(math.Ceil(v*10)/10, 'f', -1, 64)}
 	}
 	if f.LabelOutline != "" {
-		if err := n.fitRoom(def, f, res, cw, ch, def0, put); err != nil {
+		if err := n.fitRoom(def, f, plan.Shape, res, cw, ch, def0, put); err != nil {
 			return nil, fmt.Errorf("%s: component %q: fit: %w", n, n.el.Type, err)
 		}
 		return res, nil
 	}
 	w, h := cw/f.Area[0], ch/f.Area[1]
 	set := func(p string, need float64) {
-		if d, ok := def0(p); ok && need > d {
+		if d, ok := def0(p); ok && (need > d && plan.Shape != "shrink" || need < d && plan.Shape != "grow") {
 			put(p, need)
 		}
 	}
@@ -423,11 +468,22 @@ func (n *node) fitParams(def *spec.Component) (map[string]yaml.Node, error) {
 	return res, nil
 }
 
+// given reports whether a size parameter of an instance is given (the
+// parameter of the side or of both sides).
+func given(params map[string]yaml.Node, ps ...string) bool {
+	for _, p := range ps {
+		if _, ok := params[p]; ok && p != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // fitRoom sets the size parameters so that the box cw x ch of the label
 // fits into the element f.LabelOutline of the component: the instance is
 // evaluated with trial values and the parameters corrected (secant steps,
 // the room needs not to be proportional to the parameters).
-func (n *node) fitRoom(def *spec.Component, f *spec.Fit, res map[string]yaml.Node, cw, ch float64, def0 func(string) (float64, bool), put func(string, float64)) error {
+func (n *node) fitRoom(def *spec.Component, f *spec.Fit, dir string, res map[string]yaml.Node, cw, ch float64, def0 func(string) (float64, bool), put func(string, float64)) error {
 	room := func() (float64, float64, string, error) {
 		body, err := def.Instantiate(res, n.instanceEnv(def), n.elementResolver(map[string]*node{}))
 		if err != nil {
@@ -517,7 +573,8 @@ func (n *node) fitRoom(def *spec.Component, f *spec.Fit, res map[string]yaml.Nod
 	solve := func(p string, cur, target func(w, h float64) float64) error {
 		x0, _ := def0(p)
 		y0 := cur(ow, oh)
-		if y0 >= target(ow, oh) {
+		// the direction: grow only to a larger, shrink only to a smaller size
+		if y0 >= target(ow, oh) && dir == "grow" || y0 <= target(ow, oh) && dir == "shrink" {
 			return nil
 		}
 		x1 := x0 * target(ow, oh) / math.Max(y0, 1e-9)

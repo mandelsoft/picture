@@ -226,7 +226,8 @@ func fieldDocs(h *helpIndex, dir string) error {
 					continue
 				}
 				name, _, _ := strings.Cut(reflect.StructTag(tag).Get("yaml"), ",")
-				if name == "" || name == "-" {
+				if name == "" || name == "-" || reflect.StructTag(tag).Get("internal") != "" {
+					// internal fields (set when descriptions are resolved)
 					continue
 				}
 				doc := fd.Doc.Text()
@@ -397,7 +398,9 @@ func readmeTerms(h *helpIndex, file string) error {
 		}
 		for _, m := range codeSpan.FindAllStringSubmatch(cells[0], -1) {
 			for _, name := range strings.Split(m[1], ",") {
-				name = strings.TrimSpace(name)
+				// a library of the standard library (std/cloud): the term is its
+				// last element, the name of its component (cloud:cloud)
+				name = strings.TrimPrefix(strings.TrimSpace(name), "std/")
 				if termName.MatchString(name) {
 					h.Terms[name] = append(h.Terms[name], t)
 					names = append(names, name)

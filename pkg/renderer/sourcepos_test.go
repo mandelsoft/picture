@@ -54,14 +54,14 @@ elements:
 
 	It("list the components, also those of named includes, for the completion", func() {
 		svg := string(Must(renderer.Render(Must(spec.Parse([]byte(`
-include: [{name: flags, ref: flags}]
+include: [{name: flags, ref: std/flags}]
 components:
   tile: {description: a tile, elements: [{type: box}]}
 elements:
   - {type: tile}
 `))), renderer.Options{SourcePositions: true})))
 		Expect(svg).To(ContainSubstring(`<metadata id="picture-components">`))
-		Expect(svg).To(ContainSubstring(`{&#34;name&#34;:&#34;flags:germany&#34;,&#34;in&#34;:&#34;flags&#34;,&#34;description&#34;:&#34;the flag of Germany&#34;}`))
+		Expect(svg).To(ContainSubstring(`{&#34;name&#34;:&#34;flags:germany&#34;,&#34;in&#34;:&#34;std/flags&#34;,&#34;description&#34;:&#34;the flag of Germany&#34;}`))
 		Expect(svg).To(ContainSubstring(`{&#34;name&#34;:&#34;tile&#34;,&#34;description&#34;:&#34;a tile&#34;}`))
 		Expect(string(Must(renderer.Render(Must(spec.Parse([]byte("elements: [{type: box}]"))))))).NotTo(ContainSubstring("metadata"))
 	})

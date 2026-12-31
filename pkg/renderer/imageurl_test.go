@@ -25,7 +25,7 @@ var _ = Describe("Images given by URLs", func() {
 	})
 
 	It("are loaded when rendered, not by the definitions of components", func() {
-		Must(renderYAML([]byte("include: [{name: flags, ref: flags}]\nelements: [{type: flags:germany}]\n"), Options{}))
+		Must(renderYAML([]byte("include: [{name: flags, ref: std/flags}]\nelements: [{type: flags:germany}]\n"), Options{}))
 		Expect(loaded).To(BeEmpty())
 		svg := Must(renderYAML([]byte("elements: [{type: image, src: 'https://example.org/a.svg'}, {type: image, src: 'https://example.org/b.svg'}]\n"), Options{}))
 		Expect(loaded).To(ConsistOf("https://example.org/a.svg", "https://example.org/b.svg"))
@@ -33,12 +33,12 @@ var _ = Describe("Images given by URLs", func() {
 	})
 
 	It("are relative to the description naming them (also a library entry)", func() {
-		// the library directory: lib/flags/svg/<iso>.svg
-		svg := Must(renderYAML([]byte("include: [{name: flags, ref: flags}]\nelements: [{type: flags:icon, params: {code: FR, vector: false}}, {type: flags:icon, params: {code: germany, square: true, vector: false}}]\n"), Options{}))
+		// the library directory: lib/std/flags/svg/<iso>.svg
+		svg := Must(renderYAML([]byte("include: [{name: flags, ref: std/flags}]\nelements: [{type: flags:icon, params: {code: FR, vector: false}}, {type: flags:icon, params: {code: germany, square: true, vector: false}}]\n"), Options{}))
 		Expect(loaded).To(BeEmpty())
 		Expect(strings.Count(string(svg), "data:image/svg+xml;base64,")).To(Equal(2))
 		// as paths (default)
-		svg = Must(renderYAML([]byte("include: [{name: flags, ref: flags}]\nelements: [{type: flags:icon, params: {code: FR}}]\n"), Options{}))
+		svg = Must(renderYAML([]byte("include: [{name: flags, ref: std/flags}]\nelements: [{type: flags:icon, params: {code: FR}}]\n"), Options{}))
 		Expect(string(svg)).NotTo(ContainSubstring("<image"))
 		Expect(strings.Count(string(svg), "<path")).To(BeNumerically(">=", 3))
 		// a library given by URL: the images are loaded relative to it
@@ -52,8 +52,10 @@ var _ = Describe("Images given by URLs", func() {
 			}
 			return urlload.Placeholder(u)
 		}
-		Must(renderYAML([]byte("include: [{name: flags, ref: flags}]\nelements: [{type: flags:icon, params: {code: FR}}]\n"), Options{}))
-		Expect(loaded).To(ConsistOf("https://example.org/lib/flags/flags.yaml", "https://example.org/lib/flag/flag.yaml", "https://example.org/lib/flags/svg/fr.svg"))
+		Must(renderYAML([]byte("include: [{name: flags, ref: std/flags}]\nelements: [{type: flags:icon, params: {code: FR}}]\n"), Options{}))
+		// the index of a library first (not there), then its description
+		Expect(loaded).To(ConsistOf("https://example.org/lib/std/flags/piclib.versions.yaml", "https://example.org/lib/std/flags/piclib.yaml",
+			"https://example.org/lib/std/flag/piclib.versions.yaml", "https://example.org/lib/std/flag/piclib.yaml", "https://example.org/lib/std/flags/svg/fr.svg"))
 	})
 
 	It("report errors of the loader", func() {

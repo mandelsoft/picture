@@ -106,12 +106,39 @@ func without(n *yaml.Node, keys ...string) *yaml.Node {
 // process evaluates the expressions in a node. Mappings with an elements
 // entry get element list processing for it.
 func process(n *yaml.Node, env *expr.Env) (*yaml.Node, error) {
+	return processIn(n, env, "", false)
+}
+
+// pointKeys are the keys of point expressions (of elements, crops, the
+// magnifier, pulls and the anchors of components), pointParents the keys
+// of mappings whose keys of the same name are no points.
+var (
+	pointKeys    = map[string]bool{"at": true, "avoid": true, "from": true, "to": true, "via": true, "junction": true, "around": true, "source": true}
+	pointParents = map[string]bool{"repeat": false, "sector": false, "loop": false}
+)
+
+// isPointKey reports whether the value of a key of a mapping (given by its
+// own key) is a point expression.
+func isPointKey(parent, key string) bool {
+	if _, no := pointParents[parent]; no {
+		return false
+	}
+	return pointKeys[key] || key == "points" && parent == "crop" || parent == "anchors"
+}
+
+// processIn processes a node with the key it is the value of; point marks
+// point expressions: their templates are part of the syntax (expandPoint).
+func processIn(n *yaml.Node, env *expr.Env, key string, point bool) (*yaml.Node, error) {
 	switch n.Kind {
 	case yaml.ScalarNode:
 		if !hasExpressions(n.Value) {
 			return n, nil
 		}
-		v, err := expand(env, n.Value)
+		ex := expand
+		if point {
+			ex = expandPoint
+		}
+		v, err := ex(env, n.Value)
 		if err != nil {
 			return nil, errorf(n, "%q: %s", n.Value, err)
 		}
@@ -144,7 +171,7 @@ func process(n *yaml.Node, env *expr.Env) (*yaml.Node, error) {
 			} else if k.Value == "rows" && v.Kind == yaml.SequenceNode {
 				r, err = processRows(v, env)
 			} else {
-				r, err = process(v, env)
+				r, err = processIn(v, env, k.Value, isPointKey(key, k.Value))
 			}
 			if err != nil {
 				if k.Value != "elements" {
@@ -161,7 +188,7 @@ func process(n *yaml.Node, env *expr.Env) (*yaml.Node, error) {
 		c := *n
 		c.Content = nil
 		for _, e := range n.Content {
-			r, err := process(e, env)
+			r, err := processIn(e, env, key, point)
 			if err != nil {
 				return nil, err
 			}

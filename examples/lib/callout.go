@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Callout", Callout) }
@@ -20,25 +19,25 @@ func Callout() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(40)
-	d.Include("callout", "actor")
+	d.Include("std/callout", "std/actor")
 
-	library.Actor(d, "a").Label("Alice")
-	library.Callout(d).Label("Hello Bob!").At(d.Pt("a.ne + (2;2)")).With("tip")
-	library.Actor(d, "b").Label("Bob").At(d.Pt("a + (260;0)"))
-	library.Callout(d).Label("Hi!").W(60).H(36).Tail(0.75).Lean(12).At(d.Pt("b.nw + (-2;2)")).With("tip")
+	d.Typed("actor:actor", "a").Param("label", "Alice")
+	d.Typed("callout:callout").Param("label", "Hello Bob!").At(d.Pt("a.ne + (2;2)")).With("tip")
+	d.Typed("actor:actor", "b").Param("label", "Bob").At(d.Pt("a + (260;0)"))
+	d.Typed("callout:callout").Param("label", "Hi!").Param("w", 60).Param("h", 36).Param("tail", 0.75).Param("lean", 12).At(d.Pt("b.nw + (-2;2)")).With("tip")
 	// the tip at a point, the bubble pulled out in a direction
 	d.Circle("x").Radius(28).Fill("lightyellow").Text("x").At(d.Pt("a + (130;-150)"))
-	library.Callout(d).Label("up right").Dir(35).At(d.Pt("x.ne")).With("tip")
-	library.Callout(d).Label("left").Dir(180).Length(30).W(80).At(d.Pt("x.w")).With("tip")
-	library.Callout(d).Label("below").Dir(-95).W(80).H(36).At(d.Pt("x.s")).With("tip")
-	library.Callout(d).Label("right").Dir(-20).Length(26).W(80).At(d.Pt("x.e")).With("tip")
+	d.Typed("callout:callout").Param("label", "up right").Param("dir", 35).At(d.Pt("x.ne")).With("tip")
+	d.Typed("callout:callout").Param("label", "left").Param("dir", 180).Param("length", 30).Param("w", 80).At(d.Pt("x.w")).With("tip")
+	d.Typed("callout:callout").Param("label", "below").Param("dir", -95).Param("w", 80).Param("h", 36).At(d.Pt("x.s")).With("tip")
+	d.Typed("callout:callout").Param("label", "right").Param("dir", -20).Param("length", 26).Param("w", 80).At(d.Pt("x.e")).With("tip")
 	// other bubbles
-	library.Callout(d, "s1").Label("oval").Shape("oval").At(d.Pt("x + (0;-150)"))
-	library.Callout(d).Label("cloud").Shape("cloud").W(120).H(70).At(d.Pt("s1 + (-150;0)"))
-	library.Callout(d).Label("star").Body(map[string]any{"type": "star", "size": 46, "fill": "white"}).Dir(20).Length(24).At(d.Pt("s1 + (150;0)"))
+	d.Typed("callout:callout", "s1").Param("label", "oval").Param("shape", "oval").At(d.Pt("x + (0;-150)"))
+	d.Typed("callout:callout").Param("label", "cloud").Param("shape", "cloud").Param("w", 120).Param("h", 70).At(d.Pt("s1 + (-150;0)"))
+	d.Typed("callout:callout").Param("label", "star").Param("body", map[string]any{"type": "star", "size": 46, "fill": "white"}).Param("dir", 20).Param("length", 24).At(d.Pt("s1 + (150;0)"))
 	// placed with from (the center of the bubble) and to (the tip)
 	d.Circle("y").Radius(22).Fill("lavender").Text("y").At(d.Pt("s1 + (0;-130)"))
-	library.Callout(d).Label("from, to").W(80).H(36).Set(composer.FieldFrom, "y + (-130;20)").Set(composer.FieldTo, "y.*")
-	library.Callout(d).Label("thinking").Shape("cloud").W(100).H(60).Thought(true).Set(composer.FieldFrom, "y + (140;10)").Set(composer.FieldTo, "y.*")
+	d.Typed("callout:callout").Param("label", "from, to").Param("w", 80).Param("h", 36).From(d.Pt("y + (-130;20)")).To(d.Pt("y.*"))
+	d.Typed("callout:callout").Param("label", "thinking").Param("shape", "cloud").Param("w", 100).Param("h", 60).Param("thought", true).From(d.Pt("y + (140;10)")).To(d.Pt("y.*"))
 	return d
 }

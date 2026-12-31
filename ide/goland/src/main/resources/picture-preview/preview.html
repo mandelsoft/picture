@@ -172,7 +172,7 @@ window.ide = {
 };
 
 // urlOfEntry returns the URL of the included description of an entry of
-// include (flags, lib/cloud.yaml, ../x) among the loaded ones, or ""
+// include (flags, lib/std/cloud.yaml, ../x) among the loaded ones, or ""
 function urlOfEntry(entry) {
   const e = entry.replace(/\.(ya?ml|pic|json)$/i, "").replace(/^(\.\.?\/)+/, "");
   const lastName = e.split("/").pop();

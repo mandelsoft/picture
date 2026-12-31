@@ -4,24 +4,24 @@
 # database and globes)
 background: white
 gap: 50
-include: [actor, database, bulb, globe]
+include: [std/actor, std/database, std/bulb, std/globe]
 styles:
   box: {corners: {size: 10, style: round}, fill: {gradient: {angle: 90, stops: [white, lightsteelblue]}}, stroke: "1.5 steelblue", shadow: true}
 types:
   link: {type: arrow, stroke: "2 slategray"}
 elements:
-  - {name: me, type: actor, params: {h: 110}}
-  - {name: idea, type: bulb, params: {label: Idea, size: 40, rays: true, rayGap: 12, rayLength: 16, glow: true}, at: me.n + (44;34), rotate: -15}
+  - {name: me, type: actor:actor, params: {h: 110}}
+  - {name: idea, type: bulb:bulb, params: {label: Idea, size: 40, rays: true, rayGap: 12, rayLength: 16, glow: true}, at: me.n + (44;34), rotate: -15}
   - {name: yaml, type: box, size: [90, 50], text: YAML, at: me.c + (170;0)}
   - {name: pic, type: box, size: [90, 50], text: picture, at: yaml.c + (140;0)}
-  - {name: out, type: database, params: {label: "SVG\nPNG\nPPTX", w: 80, h: 70}, at: pic.c + (150;0)}
+  - {name: out, type: database:database, params: {label: "SVG\nPNG\nPPTX", w: 80, h: 70}, at: pic.c + (150;0)}
   - {type: link, from: me.*, to: yaml.*}
   - {type: link, from: yaml.*, to: pic.*}
   - {type: link, from: pic.*, to: out.*}
   # one start, three directions: three sides of the world
-  - {name: w1, type: globe, params: {size: 50, view: america, look: {stroke: none}}, at: out.c + (150;70)}
-  - {name: w2, type: globe, params: {size: 50, view: europe, look: {stroke: none}}, at: out.c + (165;0)}
-  - {name: w3, type: globe, params: {size: 50, view: asia, look: {stroke: none}}, at: out.c + (150;-70)}
+  - {name: w1, type: globe:globe, params: {size: 50, view: america, look: {stroke: none}}, at: out.c + (150;70)}
+  - {name: w2, type: globe:globe, params: {size: 50, view: europe, look: {stroke: none}}, at: out.c + (165;0)}
+  - {name: w3, type: globe:globe, params: {size: 50, view: asia, look: {stroke: none}}, at: out.c + (150;-70)}
   - {type: link, from: out.e, to: w1.*, stroke: {width: 2.5, color: slategray, dash: rounddot}}
   - {type: link, from: out.e, to: w2.*, stroke: {width: 2.5, color: slategray, dash: rounddot}}
   - {type: link, from: out.e, to: w3.*, stroke: {width: 2.5, color: slategray, dash: rounddot}}

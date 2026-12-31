@@ -5,7 +5,6 @@ package examples
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples", "Elementlabels", Elementlabels) }
@@ -17,13 +16,13 @@ func Elementlabels() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(60)
-	d.Include("cloud")
+	d.Include("std/cloud")
 	t1 := composer.TypeOf[*composer.TextBox](d, "note")
 	t1.Spec().Fill("lightyellow").Stroke("1 goldenrod").Corners(map[string]any{"size": 4, "style": "round"}).Text(map[string]any{"size": 10, "bold": true})
 
 	d.Rect("a").Size(100, 60).Fill("aliceblue").Text(map[string]any{"element": map[string]any{"type": "note", "text": "note"}, "position": "n", "anchor": "s", "offset": []any{0, 4}}).Labels(map[string]any{"element": map[string]any{"type": "star", "size": 18, "fill": "gold"}, "position": "ne"}, map[string]any{"element": map[string]any{"type": "circle", "radius": 6, "fill": "crimson", "stroke": "none"}, "position": "sw"})
 	d.Rect("b").Size(100, 60).Rotate(30).Fill("honeydew").Labels(map[string]any{"element": map[string]any{"type": "star", "size": 18, "fill": "gold"}, "position": "ne"}, map[string]any{"element": map[string]any{"type": "note", "text": "upright"}, "position": "s", "anchor": "n", "upright": true})
-	library.Cloud(d, "c").Label(map[string]any{"type": "star", "size": 26, "fill": "gold"}).W(110).H(65)
+	d.Typed("cloud:cloud", "c").Param("label", map[string]any{"type": "star", "size": 26, "fill": "gold"}).Param("w", 110).Param("h", 65)
 	d.ArrowLine().From(d.Pt("a.s - (0;40)")).To(d.Pt("c.s - (0;60)")).Labels(map[string]any{"element": map[string]any{"type": "circle", "radius": 8, "fill": "tomato", "text": map[string]any{"value": "1", "size": 9, "color": "white"}}, "position": "30%", "side": "center"}, map[string]any{"element": map[string]any{"type": "note", "text": "along"}, "position": "70%", "along": true})
 	return d
 }

@@ -2,7 +2,7 @@
 # (red: the compass anchors on the outline and c, blue: the middles of the
 # rolls roll1 and roll2, green: the corners of the visible part of the sheet
 # between the rolls, area.n, area.ne, ...)
-include: [scroll]
+include: [std/scroll]
 background: white
 gap: 120
 vars:
@@ -15,7 +15,7 @@ types:
   amark: {type: circle, radius: 2.5, fill: seagreen, stroke: none}
   atag: {type: text, text: {size: 8, color: seagreen}}
 elements:
-  - {name: v, type: scroll, params: {w: 140, h: 170}}
+  - {name: v, type: scroll:scroll, params: {w: 140, h: 170}}
   - repeat: {var: a, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "v.${a}"}
@@ -42,7 +42,7 @@ elements:
   - {type: atag, text: area.w, at: "v.area.w + (18;0)"}
   - {type: amark, at: v.area.nw}
   - {type: atag, text: area.nw, at: "v.area.nw + (20;-8)"}
-  - {name: h, type: scroll, at: v + (300;0), params: {w: 220, h: 100, orient: horizontal}}
+  - {name: h, type: scroll:scroll, at: v + (300;0), params: {w: 220, h: 100, orient: horizontal}}
   - repeat: {var: a, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "h.${a}"}

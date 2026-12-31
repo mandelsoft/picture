@@ -1,11 +1,11 @@
 # Component icon of the library flags: the detailed flags of flag-icons
-# (MIT license, the SVG files lib/flags/svg/<code>.svg), drawn as paths:
+# (MIT license, the SVG files lib/std/flags/svg/<code>.svg), drawn as paths:
 # with coats of arms and emblems, in the ratio 4:3, they can wave (the cloth
 # of flag). Below them the simplified flags of flags in their official
 # ratios.
 background: white
 include:
-  - {name: flags, ref: flags}
+  - {name: flags, ref: std/flags}
 styles:
   label: {caption: {size: 8, gap: 3}}
 elements:

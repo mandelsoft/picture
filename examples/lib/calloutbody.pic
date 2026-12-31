@@ -3,7 +3,7 @@
 # component itself, right as speech bubble: its outline (the plate) is
 # joined with the tail to one shape drawn with the look; the other
 # elements of the component (star, text) are drawn above it.
-include: ["callout", "actor"]
+include: ["std/callout", "std/actor"]
 background: white
 
 # a badge: a shield with a star and a text
@@ -16,8 +16,8 @@ component badge(text: string = "TOP") {
 }
 
 b: badge caption: "the component"
-a: actor params: {label: "Alice"} at b + (230,-40)
-callout from a + (-50,130) to a.n + (-8,6) params: {body: {type: "badge", params: {text: "TOP"}}, \
-    look: {fill: navy, stroke: "3 gold"}} caption: "as bubble"
-callout from a + (140,120) to a.ne params: {body: {type: "badge", params: {text: "?"}}, \
+a: actor:actor params: {label: "Alice"} at b + (230,-40)
+callout:callout from a + (-50,130) to a.n + (-8,6) params: {body: {type: "badge", \
+    params: {text: "TOP"}}, look: {fill: navy, stroke: "3 gold"}} caption: "as bubble"
+callout:callout from a + (140,120) to a.ne params: {body: {type: "badge", params: {text: "?"}}, \
     look: {fill: navy, stroke: "3 gold"}, thought} caption: "thought: true"

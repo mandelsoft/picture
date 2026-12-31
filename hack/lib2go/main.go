@@ -1,5 +1,5 @@
 // Command lib2go generates the Go functions of package library for the
-// components of the library (lib/<name>/<name>.yaml): per component a
+// components of the standard library (lib/std/<name>/piclib.yaml): per component a
 // function adding an instance to a document, a constructor and an instance
 // type with a setter per parameter.
 //
@@ -21,6 +21,7 @@ import (
 	"go/format"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -29,6 +30,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/mandelsoft/picture/lib"
+	"github.com/mandelsoft/picture/pkg/spec"
 )
 
 // options of the generation
@@ -43,7 +45,7 @@ func main() {
 	src := flag.String("src", "", "directory of the descriptions (default: the library lib)")
 	target := flag.String("out", "pkg/library", "directory of the generated package")
 	pkgPath := flag.String("package", "", "import path of the generated package (required with -src)")
-	ref := flag.String("ref", "", "directory prefix of the include references (like lib/); default: the entry names (found with PICTURE_LIB)")
+	ref := flag.String("ref", "", "directory prefix of the include references (like lib/); default: the library names (found in the search roots)")
 	flag.Parse()
 	var files fs.FS = os.DirFS("lib")
 	opts := options{pkgName: "library", src: "lib/"}
@@ -61,9 +63,12 @@ func main() {
 		}
 	}
 	written := 0
-	// the entries: <name>.yaml or <name>/<name>.yaml
-	for _, entry := range lib.Names(files, ".yaml", ".yml") {
-		name, _ := lib.Find(files, entry, ".yaml", ".yml")
+	// the libraries: <name>/piclib.yaml
+	for _, entry := range lib.Names(files) {
+		name, ok := lib.Find(files, entry)
+		if !ok || path.Ext(name) != ".yaml" {
+			continue
+		}
 		data, err := fs.ReadFile(files, name)
 		if err != nil {
 			fail(err)
@@ -75,7 +80,8 @@ func main() {
 		if code == nil {
 			continue // a description without components
 		}
-		out := filepath.Join(*target, entry+".go")
+		// the file of std/cloud is cloud.go
+		out := filepath.Join(*target, strings.ReplaceAll(strings.TrimPrefix(entry, spec.StandardPrefix+"/"), "/", "_")+".go")
 		if old, err := os.ReadFile(out); err == nil && bytes.Equal(old, code) {
 			continue
 		}
@@ -194,7 +200,7 @@ func generate(entry, file string, data []byte, o options) ([]byte, error) {
 		fmt.Fprintf(&b, "// New%s returns an instance of the component %s (including %q of the\n// library into d), for example for groups or components (Append).\n", gn, cname, entry)
 		if o.pkgPath == "" {
 			// the library lib: without prefix
-			fmt.Fprintf(&b, "func New%s(d *composer.Document, name ...string) *%sInstance {\n\td.Include(%q)\n\treturn &%sInstance{composer.NewInstance(%q, name...)}\n}\n\n", gn, gn, entry, gn, cname)
+			fmt.Fprintf(&b, "func New%s(d *composer.Document, name ...string) *%sInstance {\n\td.Include(%q)\n\treturn &%sInstance{composer.NewInstance(%q, name...)}\n}\n\n", gn, gn, entry, gn, path.Base(entry)+":"+cname)
 		} else {
 			// other packages: qualified with the prefix of the package
 			fmt.Fprintf(&b, "func New%s(d *composer.Document, name ...string) *%sInstance {\n\tq := d.IncludePackage(packagePath, %q)\n\treturn &%sInstance{composer.NewInstance(q+%q, name...)}\n}\n\n", gn, gn, o.reference(entry, file), gn, ":"+cname)
@@ -235,8 +241,8 @@ func generate(entry, file string, data []byte, o options) ([]byte, error) {
 }
 
 // reference returns the include reference of a description: with a
-// reference prefix the file (path with extension), else the entry name
-// (found in the directories of PICTURE_LIB).
+// reference prefix the file (path with extension), else the library name
+// (found in the search roots).
 func (o options) reference(entry, file string) string {
 	if o.ref != "" {
 		return o.ref + file

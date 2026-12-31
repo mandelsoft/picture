@@ -1,7 +1,7 @@
 # Library component cloud: the anchors of the cloud shapes (red: the compass
 # anchors on the outline, labeled inside, and c, blue: lobe1, lobe2, ... the outermost points
 # of the lobes, clockwise starting with the top one)
-include: [cloud]
+include: [std/cloud]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -11,7 +11,7 @@ types:
   lmark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   ltag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: a, type: cloud, params: {shape: puffs, w: 190, h: 110}, caption: {value: puffs, gap: 22}}
+  - {name: a, type: cloud:cloud, params: {shape: puffs, w: 190, h: 110}, caption: {value: puffs, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "a.${k}"}
@@ -22,7 +22,7 @@ elements:
     elements:
       - {type: lmark, at: "a.lobe${i}"}
       - {type: ltag, text: "lobe${i}", at: "a.lobe${i} + (a.lobe${i} - a.c) * 0.25"}
-  - {name: b, type: cloud, at: a + (300;0), params: {shape: round, w: 190, h: 110}, caption: {value: round, gap: 22}}
+  - {name: b, type: cloud:cloud, at: a + (300;0), params: {shape: round, w: 190, h: 110}, caption: {value: round, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "b.${k}"}
@@ -33,7 +33,7 @@ elements:
     elements:
       - {type: lmark, at: "b.lobe${i}"}
       - {type: ltag, text: "lobe${i}", at: "b.lobe${i} + (b.lobe${i} - b.c) * 0.25"}
-  - {name: c, type: cloud, at: a + (0;-200), params: {shape: flat, w: 190, h: 110}, caption: {value: flat, gap: 22}}
+  - {name: c, type: cloud:cloud, at: a + (0;-200), params: {shape: flat, w: 190, h: 110}, caption: {value: flat, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "c.${k}"}
@@ -44,7 +44,7 @@ elements:
     elements:
       - {type: lmark, at: "c.lobe${i}"}
       - {type: ltag, text: "lobe${i}", at: "c.lobe${i} + (c.lobe${i} - c.c) * 0.25"}
-  - {name: d, type: cloud, at: b + (0;-200), params: {shape: classic, w: 190, h: 110}, caption: {value: classic, gap: 22}}
+  - {name: d, type: cloud:cloud, at: b + (0;-200), params: {shape: classic, w: 190, h: 110}, caption: {value: classic, gap: 22}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "d.${k}"}

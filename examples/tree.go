@@ -16,14 +16,14 @@ func Tree() *composer.Document {
 	d := composer.New()
 	d.Background("white")
 	d.Gap(50)
-	d.Include("actor", "database")
+	d.Include("std/actor", "std/database")
 	t1 := composer.TypeOf[*composer.Rect](d, "n", "box")
 	t1.Spec().Size(70, 30).Fill("aliceblue").Stroke("1 steelblue").Corners(map[string]any{"size": 5, "style": "round"})
 
 	t2 := d.Tree("org").Set("edges", map[string]any{"route": "manhattan", "stroke": "1.2 steelblue"})
-	t1.In(t2).Text("Root").Set("children", []any{map[string]any{"type": "n", "text": "A", "children": []any{map[string]any{"type": "n", "text": "A1"}, map[string]any{"type": "n", "text": "A2"}, map[string]any{"type": "circle", "radius": 12, "fill": "gold"}}}, map[string]any{"type": "n", "text": "B", "height": 50}, map[string]any{"type": "tree", "flow": "right", "gap": []any{30, 8}, "edges": map[string]any{"route": "manhattan", "stroke": "1.2 seagreen"}, "elements": []any{map[string]any{"type": "n", "text": "crosswise", "fill": "honeydew", "children": []any{map[string]any{"type": "n", "text": "X1"}, map[string]any{"type": "n", "text": "X2"}}}}}, map[string]any{"name": "c", "type": "n", "text": "C", "children": []any{map[string]any{"type": "n", "text": "C1", "children": []any{map[string]any{"type": "n", "text": "C11"}, map[string]any{"type": "actor", "params": map[string]any{"label": "owner", "h": 36}}}}}}})
+	t1.In(t2).Text("Root").Set("children", []any{map[string]any{"type": "n", "text": "A", "children": []any{map[string]any{"type": "n", "text": "A1"}, map[string]any{"type": "n", "text": "A2"}, map[string]any{"type": "circle", "radius": 12, "fill": "gold"}}}, map[string]any{"type": "n", "text": "B", "height": 50}, map[string]any{"type": "tree", "flow": "right", "gap": []any{30, 8}, "edges": map[string]any{"route": "manhattan", "stroke": "1.2 seagreen"}, "elements": []any{map[string]any{"type": "n", "text": "crosswise", "fill": "honeydew", "children": []any{map[string]any{"type": "n", "text": "X1"}, map[string]any{"type": "n", "text": "X2"}}}}}, map[string]any{"name": "c", "type": "n", "text": "C", "children": []any{map[string]any{"type": "n", "text": "C1", "children": []any{map[string]any{"type": "n", "text": "C11"}, map[string]any{"type": "actor:actor", "params": map[string]any{"label": "owner", "h": 36}}}}}}})
 	t3 := d.Tree().Flow("right").Gap([]any{40, 10}).Set("edges", map[string]any{"type": "arrow", "route": "curved", "stroke": "dimgray"})
-	t1.In(t3).Text("main").Set("children", []any{map[string]any{"type": "n", "text": "x"}, map[string]any{"type": "n", "text": "y", "children": []any{map[string]any{"type": "n", "text": "y1"}, map[string]any{"type": "database", "params": map[string]any{"label": "y2", "w": 40, "h": 40}}}}})
+	t1.In(t3).Text("main").Set("children", []any{map[string]any{"type": "n", "text": "x"}, map[string]any{"type": "n", "text": "y", "children": []any{map[string]any{"type": "n", "text": "y1"}, map[string]any{"type": "database:database", "params": map[string]any{"label": "y2", "w": 40, "h": 40}}}}})
 	d.TextBox().Text(composer.Text("org.c").Italic().Color("gray")).At(d.Pt("org.c.ne + (6;6)")).With("sw")
 	return d
 }

@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Cloudlooks", Cloudlooks) }
@@ -18,15 +17,15 @@ func init() { descriptions.Register("examples/lib", "Cloudlooks", Cloudlooks) }
 // Cloudlooks composes cloudlooks.yaml.
 func Cloudlooks() *composer.Document {
 	d := composer.New()
-	d.Include("cloud")
+	d.Include("std/cloud")
 	d.Background("white")
 	d.Gap(30)
 
-	library.Cloud(d, "a").Shape("classic").Label("fill").Look(map[string]any{"fill": "gold", "stroke": "1.5 darkgoldenrod"})
-	library.Cloud(d).Shape("classic").Label("look: shadow").Look(map[string]any{"shadow": true})
-	library.Cloud(d).Shape("classic").Label("look: glow").Look(map[string]any{"glow": map[string]any{"color": "deepskyblue", "radius": 8}})
-	library.Cloud(d, "d").Shape("classic").Label("instance: shadow, glow").Shadow().Glow("gold")
+	d.Typed("cloud:cloud", "a").Param("shape", "classic").Param("label", "fill").Param("look", map[string]any{"fill": "gold", "stroke": "1.5 darkgoldenrod"})
+	d.Typed("cloud:cloud").Param("shape", "classic").Param("label", "look: shadow").Param("look", map[string]any{"shadow": true})
+	d.Typed("cloud:cloud").Param("shape", "classic").Param("label", "look: glow").Param("look", map[string]any{"glow": map[string]any{"color": "deepskyblue", "radius": 8}})
+	d.Typed("cloud:cloud", "d").Param("shape", "classic").Param("label", "instance: shadow, glow").Shadow().Glow("gold")
 	// projected onto a cylinder
-	library.Cloud(d).Shape("classic").Label("cylinder").Look(map[string]any{"glow": map[string]any{"color": "deepskyblue", "radius": 8}}).Project(composer.Project("cylinder").Tilt(25)).At(d.Pt("a + (d - a) * 0.5 + (0;-130)"))
+	d.Typed("cloud:cloud").Param("shape", "classic").Param("label", "cylinder").Param("look", map[string]any{"glow": map[string]any{"color": "deepskyblue", "radius": 8}}).Project(composer.Project("cylinder").Tilt(25)).At(d.Pt("a + (d - a) * 0.5 + (0;-130)"))
 	return d
 }

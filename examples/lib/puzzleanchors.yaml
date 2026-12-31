@@ -1,0 +1,45 @@
+# Library component puzzle: the anchors of a piece: the compass anchors and
+# c on the rectangle of the grid (red), not on the outline with the
+# connectors, so neighbours join with at: a.e, anchor: w (also turned); the
+# connectors: joint (the middle on the side, green) and tip (the outer edge
+# of a tab, the inner edge of a blank, blue), for tabs and waves
+include: [std/puzzle]
+background: white
+vars:
+  compass: [n, ne, e, se, s, sw, w, nw]
+  sides: [N, E, S, W]
+types:
+  mark: {type: circle, radius: 2.5, fill: crimson, stroke: none}
+  tag: {type: text, text: {size: 8, color: crimson}}
+  jmark: {type: circle, radius: 2.5, fill: seagreen, stroke: none}
+  jtag: {type: text, text: {size: 8, color: seagreen}}
+  tmark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
+  ttag: {type: text, text: {size: 8, color: royalblue}}
+  cap: {type: text, text: {size: 10, color: dimgray}}
+elements:
+  - {type: scope, name: pz, from: puzzle:puzzle, params: {w: 240, h: 240, cols: 3, rows: 3}}
+  - {type: scope, name: pv, from: puzzle:puzzle, params: {w: 240, h: 240, cols: 3, rows: 3, form: waves}}
+  - {name: x, type: "pz:piece", params: {x: 1, y: 1}}
+  - repeat: {var: k, index: i, values: "${compass}"}
+    elements:
+      - {type: mark, at: "x.${k}"}
+      - {type: tag, text: "${k}", at: "x.${k} + polar(11, ${90 - i * 45})"}
+  - {type: mark, at: x.c}
+  - {type: tag, text: "c, core", at: x.c + (0;-10)}
+  # the connectors
+  - {name: v, type: "pv:piece", params: {x: 1, y: 1}, at: x.e + (90;0), anchor: w}
+  - repeat: {var: p, values: [x, v]}
+    elements:
+      - repeat: {var: k, values: "${sides}"}
+        elements:
+          - {type: jmark, at: "${p}.joint${k}"}
+          - {type: tmark, at: "${p}.tip${k}"}
+  - {type: jtag, text: "jointN, jointE, jointS, jointW: the middle on the side", at: x.s + (95;-50)}
+  - {type: ttag, text: "tipN, tipE, tipS, tipW: the outer edge of a tab, the inner edge of a blank", at: x.s + (95;-64)}
+  - {type: cap, text: "tabs", at: x.s + (0;-30)}
+  - {type: cap, text: "waves", at: v.s + (0;-30)}
+  # neighbours joined by the anchors of the grid
+  - {name: a, type: "pz:piece", params: {x: 0, y: 0}, at: v.e + (70;40), anchor: nw}
+  - {name: b, type: "pz:piece", params: {x: 1, y: 0}, at: a.e, anchor: w}
+  - {name: d, type: "pz:piece", params: {x: 0, y: 1}, at: a.s, anchor: n}
+  - {type: cap, text: "at: a.e, anchor: w", at: b.n + (0;24)}

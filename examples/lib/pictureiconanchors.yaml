@@ -1,6 +1,6 @@
 # Library component pictureicon: the anchors of the icon, blue: the shapes tr, ci and sq (red: the
 # compass anchors on the outline and c, blue: further anchors)
-include: [pictureicon]
+include: [std/pictureicon]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -10,7 +10,7 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: pictureicon}
+  - {name: x, type: pictureicon:pictureicon}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}

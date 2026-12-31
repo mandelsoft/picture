@@ -9,18 +9,18 @@ import (
 
 func init() { descriptions.Register("examples", "Qualified", Qualified) }
 
-// Named includes: include: [{name: net, ref: cloud}] qualifies the
-// definitions of the description, its component cloud is the type
-// net:cloud (in PIC: net:cloud without spaces). Inside the description the
-// definitions keep using their local names; descriptions it includes with
-// names get nested prefixes (outer:inner:name). Unnamed includes keep the
-// names as they are.
+// Labels of includes: every include has a namespace, by default the last
+// element of the name of the library (include: [std/cloud]: cloud:cloud), or
+// the label given (include: [net: std/cloud]: net:cloud; in PIC net:cloud
+// without spaces). Inside the description the definitions keep using their
+// local names; descriptions it includes get nested prefixes
+// (outer:inner:name).
 //
 // Qualified composes qualified.yaml.
 func Qualified() *composer.Document {
 	d := composer.New()
-	d.IncludeAs("net", "cloud")
-	d.IncludeAs("store", "database")
+	d.IncludeAs("net", "std/cloud")
+	d.IncludeAs("store", "std/database")
 	d.Background("white")
 	d.Gap(30)
 

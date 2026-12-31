@@ -69,6 +69,7 @@ const (
 	FieldFontCheck     = "fontCheck"
 	FieldFontDirs      = "fontDirs"
 	FieldFonts         = "fonts"
+	FieldFormatVersion = "formatVersion"
 	FieldFrom          = "from"
 	FieldFunctions     = "functions"
 	FieldGap           = "gap"
@@ -109,6 +110,7 @@ const (
 	FieldRotate        = "rotate"
 	FieldRows          = "rows"
 	FieldScale         = "scale"
+	FieldScope         = "scope"
 	FieldShadow        = "shadow"
 	FieldSide          = "side"
 	FieldSides         = "sides"
@@ -168,6 +170,8 @@ const (
 	FieldScaleTexts    = "scaleTexts"
 	FieldSector        = "sector"
 	FieldSkew          = "skew"
+	FieldFlip          = "flip"
+	FieldOmitFlip      = "omitFlip"
 	FieldSmooth        = "smooth"
 	FieldSpots         = "spots"
 	FieldSrc           = "src"
@@ -196,7 +200,7 @@ const (
 	FieldVersion       = "version"
 )
 
-var fieldNames = []string{"above", "adjustAnchors", "after", "align", "along", "anchor", "anchorBase", "anchors", "angle", "apex", "around", "arrow", "at", "avoid", "axis", "background", "before", "below", "bend", "bendAt", "bendForm", "bitmap", "block", "blur", "bold", "boldItalic", "border", "bottomWidth", "by", "cap", "caps", "caption", "cell", "cellAnchor", "center", "centered", "chord", "class", "classes", "clip", "closed", "collapsed", "color", "compass", "components", "corners", "count", "crop", "dash", "default", "defaults", "description", "dx", "dy", "e", "element", "elements", "embed", "enabled", "end", "fade", "fill", "fit", "flash", "flow", "flowGap", "focus", "font", "fontCheck", "fontDirs", "fonts", "from", "functions", "gap", "glow", "gradient", "group", "groupDefaults", "groupEdges", "groupLayout", "groupLinks", "height", "hotspot", "if", "index", "inner", "inset", "invert", "italic", "join", "junction", "labels", "laneGap", "lanes", "layer", "lineHeight", "linkCounts", "loop", "magnify", "margin", "members", "minHeight", "minLength", "minSize", "minWidth", "mirror", "n", "name", "nodes", "none", "offset", "opacity", "openEdges", "outline", "padding", "params", "parent", "path", "pattern", "points", "position", "project", "pull", "radius", "regular", "repeat", "resizable", "restyle", "reverse", "rotate", "route", "rows", "s", "scale", "scaleTexts", "sector", "shadow", "shape", "side", "sides", "size", "skew", "smooth", "spots", "src", "start", "startAngle", "step", "stops", "stroke", "style", "styles", "systemFonts", "taper", "text", "thickness", "tile", "tilt", "to", "top", "topWidth", "transparency", "type", "types", "underline", "upright", "use", "value", "values", "var", "vars", "vector", "version", "via", "w", "warp", "warpTexts", "wave", "which", "width", "wrap", "x", "y"}
+var fieldNames = []string{"above", "adjustAnchors", "after", "align", "along", "anchor", "anchorBase", "anchors", "angle", "apex", "around", "arrow", "at", "avoid", "axis", "background", "before", "below", "bend", "bendAt", "bendForm", "bitmap", "block", "blur", "bold", "boldItalic", "border", "bottomWidth", "by", "cap", "caps", "caption", "cell", "cellAnchor", "center", "centered", "chord", "class", "classes", "clip", "closed", "collapsed", "color", "compass", "components", "corners", "count", "crop", "dash", "default", "defaults", "description", "dx", "dy", "e", "element", "elements", "embed", "enabled", "end", "fade", "fill", "fit", "flash", "flip", "flow", "flowGap", "focus", "font", "fontCheck", "fontDirs", "fonts", "formatVersion", "from", "functions", "gap", "glow", "gradient", "group", "groupDefaults", "groupEdges", "groupLayout", "groupLinks", "height", "hotspot", "if", "index", "inner", "inset", "invert", "italic", "join", "junction", "labels", "laneGap", "lanes", "layer", "lineHeight", "linkCounts", "loop", "magnify", "margin", "members", "minHeight", "minLength", "minSize", "minWidth", "mirror", "n", "name", "nodes", "none", "offset", "opacity", "openEdges", "outline", "padding", "params", "parent", "path", "pattern", "points", "position", "project", "pull", "radius", "regular", "repeat", "resizable", "restyle", "reverse", "rotate", "route", "rows", "s", "scale", "scaleTexts", "sector", "shadow", "shape", "side", "sides", "size", "skew", "smooth", "spots", "src", "start", "startAngle", "step", "stops", "stroke", "style", "styles", "systemFonts", "taper", "text", "thickness", "tile", "tilt", "to", "top", "topWidth", "transparency", "type", "types", "underline", "upright", "use", "value", "values", "var", "vars", "vector", "version", "via", "w", "warp", "warpTexts", "wave", "which", "width", "wrap", "x", "y"}
 
 // FieldNames returns the names of all fields with a constant.
 func FieldNames() []string { return append([]string(nil), fieldNames...) }

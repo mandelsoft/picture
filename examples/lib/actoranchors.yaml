@@ -1,7 +1,7 @@
 # Library component actor: the anchors of the figure, left with, right
 # without a label (red: the compass anchors and c, blue: the parts head
 # and body and the hands and feet)
-include: [actor]
+include: [std/actor]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -11,8 +11,8 @@ types:
   omark: {type: circle, radius: 2.5, fill: royalblue, stroke: none}
   otag: {type: text, text: {size: 8, color: royalblue, bold: true}}
 elements:
-  - {name: x, type: actor, params: {label: Alice, h: 140}}
-  - {name: y, type: actor, params: {h: 140}, at: x.n + (260;0), anchor: n}
+  - {name: x, type: actor:actor, params: {label: Alice, h: 140}}
+  - {name: y, type: actor:actor, params: {h: 140}, at: x.n + (260;0), anchor: n}
   - repeat: {var: a, values: [x, y]}
     elements:
       - repeat: {var: k, index: i, values: "${compass}"}

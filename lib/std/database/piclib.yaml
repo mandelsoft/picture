@@ -1,0 +1,51 @@
+# database: a cylinder with a text, the usual symbol of a database.
+#
+#   include: [std/database]
+#   elements:
+#     - {name: db, type: database:database, params: {label: Orders}}
+#     - {type: database:database, params: {label: Cache, w: 60, h: 70, rim: 0.2}}
+#
+# The outline of the instances is the outline of the cylinder.
+name: std/database
+version: v1.0.0
+components:
+  database:
+    description: a database cylinder with a text
+    # autosize: the room of the label in the size
+    fit: {width: w, height: h, area: [100%, 70%]}
+    params:
+      label: {type: any, default: "", description: "the label: a text or an element"}
+      w: {type: length, default: 80, description: width}
+      h: {type: length, default: 90, description: height}
+      rim: {type: number, default: 0.12, description: height of the elliptic rim as fraction of the height}
+      look: {type: style, default: [], description: "a style (or a style specification) for fill, stroke and text, overriding the default look"}
+      flat: {type: bool, default: false, description: "a flat shape: plain colors without gradients"}
+    functions:
+      # the half height of the rim ellipse
+      r(): h * clamp(rim, 0.01, 0.5) / 2
+    styles:
+      databaseLook:
+        fill: {gradient: {angle: 0, stops: [lightsteelblue, aliceblue, lightsteelblue]}}
+        stroke: {width: 1.5, color: steelblue}
+      databaseFlat:
+        fill: lightsteelblue
+        stroke: {width: 1.5, color: steelblue}
+    outline: body
+    elements:
+      - name: body
+        class: body
+        type: path
+        at: (0;0)
+        anchor: c
+        size: ["${w}", "${h}"]
+        path: >-
+          M ${-w / 2} ${h / 2 - r()} V ${-h / 2 + r()}
+          A ${w / 2} ${r()} 0 0 0 ${w / 2} ${-h / 2 + r()}
+          V ${h / 2 - r()} A ${w / 2} ${r()} 0 0 0 ${-w / 2} ${h / 2 - r()} Z
+        style: ["${flat ? 'databaseFlat' : 'databaseLook'}", "${look}"]
+        text:
+          value: "${type(label) == 'mapping' ? '' : label}"
+          element: "${type(label) == 'mapping' ? label : null}"
+          offset: [0, "${-r()}"]
+          wrap: true
+      - {class: top, type: ellipse, size: ["${w}", "${2 * r()}"], at: "(0;${h / 2 - r()})", anchor: c, style: ["${flat ? 'databaseFlat' : 'databaseLook'}", "${look}"], text: ""}

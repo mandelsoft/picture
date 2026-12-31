@@ -2,10 +2,10 @@
 # with the shapes of the picture icon (pictureicon without frame) as label
 background: white
 gap: 40
-include: [seal, pictureicon]
+include: [std/seal, std/pictureicon]
 elements:
-  - {name: a, type: seal, params: {label: P}}
-  - {type: seal, params: {label: "★", color: royalblue, ribbonColor: gold, r: 30, angle: 30}}
-  - {type: seal, params: {label: OK, color: seagreen, ribbonColor: darkgreen, length: 30}}
-  - {type: seal, params: {ribbon: false, r: 18}}
-  - {type: seal, params: {r: 34, color: "#2c3e50", ribbonColor: "#4f9be0", label: {type: pictureicon, params: {size: 39, background: none, frame: false}}}}
+  - {name: a, type: seal:seal, params: {label: P}}
+  - {type: seal:seal, params: {label: "★", color: royalblue, ribbonColor: gold, r: 30, angle: 30}}
+  - {type: seal:seal, params: {label: OK, color: seagreen, ribbonColor: darkgreen, length: 30}}
+  - {type: seal:seal, params: {ribbon: false, r: 18}}
+  - {type: seal:seal, params: {r: 34, color: "#2c3e50", ribbonColor: "#4f9be0", label: {type: pictureicon:pictureicon, params: {size: 39, background: none, frame: false}}}}

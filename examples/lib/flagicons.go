@@ -10,7 +10,7 @@ import (
 func init() { descriptions.Register("examples/lib", "Flagicons", Flagicons) }
 
 // Component icon of the library flags: the detailed flags of flag-icons
-// (MIT license, the SVG files lib/flags/svg/<code>.svg), drawn as paths:
+// (MIT license, the SVG files lib/std/flags/svg/<code>.svg), drawn as paths:
 // with coats of arms and emblems, in the ratio 4:3, they can wave (the cloth
 // of flag). Below them the simplified flags of flags in their official
 // ratios.
@@ -19,7 +19,7 @@ func init() { descriptions.Register("examples/lib", "Flagicons", Flagicons) }
 func Flagicons() *composer.Document {
 	d := composer.New()
 	d.Background("white")
-	d.IncludeAs("flags", "flags")
+	d.IncludeAs("flags", "std/flags")
 	s1 := d.Style("label")
 	s1.Caption(map[string]any{"size": 8, "gap": 3})
 

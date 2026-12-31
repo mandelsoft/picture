@@ -43,7 +43,12 @@ func validExport(v expr.Value) bool {
 // instanceEnv is the expression scope of an instance of a component: the
 // document scope with the functions measuring element specifications.
 func (n *node) instanceEnv(def *spec.Component) *expr.Env {
-	env := expr.NewEnv(n.scope.l.doc.Env())
+	parent := n.scope.l.doc.Env()
+	if def.Outer() != nil {
+		// a local component: the parameters of the enclosing instance
+		parent = def.Outer()
+	}
+	env := expr.NewEnv(parent)
 	if def.Ends != nil {
 		// placed with from and to: the distance and the direction
 		set, length, angle := n.endsAt != nil, 0.0, 0.0

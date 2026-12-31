@@ -5,7 +5,6 @@ package lib
 import (
 	"github.com/mandelsoft/picture/internal/descriptions"
 	"github.com/mandelsoft/picture/pkg/frontends/composer"
-	"github.com/mandelsoft/picture/pkg/library"
 )
 
 func init() { descriptions.Register("examples/lib", "Paperclip", Paperclip) }
@@ -19,20 +18,20 @@ func init() { descriptions.Register("examples/lib", "Paperclip", Paperclip) }
 func Paperclip() *composer.Document {
 	d := composer.New()
 	d.Background("#EEF2F7")
-	d.Include("paperclip")
+	d.Include("std/paperclip")
 
 	d.Rect("p").Size(120, 150).Fill("white").Stroke("1 #BBBBBB").Text("Notes")
-	library.Paperclip(d).Target("p").At(d.Pt("p.n + (30;0)"))
-	library.Paperclip(d).Target("p").Shape("round").Size(50).At(d.Pt("p.w + (0;30)")).Rotate(90).Caption(composer.Text("shape: round").Gap(24).Position("w"))
+	d.Typed("paperclip:paperclip").Param("target", "p").At(d.Pt("p.n + (30;0)"))
+	d.Typed("paperclip:paperclip").Param("target", "p").Param("shape", "round").Param("size", 50).At(d.Pt("p.w + (0;30)")).Rotate(90).Caption(composer.Text("shape: round").Gap(24).Position("w"))
 	d.Rect("q").Size(120, 150).Fill("lightyellow").Stroke("1 #BBBBBB").At(d.Pt("p + (200;0)")).Text("Memo")
-	library.Paperclip(d).Target("q").Flip(true).At(d.Pt("q.n + (-30;0)")).Caption(composer.Text("flip: true").Position("n").Gap(6))
-	library.Paperclip(d).Target("q").Size(48).Color("#C0392B").At(d.Pt("q.e + (0;30)")).Rotate(-90).Caption(composer.Text("rotate: -90").Position("e"))
+	d.Typed("paperclip:paperclip").Param("target", "q").Param("flip", true).At(d.Pt("q.n + (-30;0)")).Caption(composer.Text("flip: true").Position("n").Gap(6))
+	d.Typed("paperclip:paperclip").Param("target", "q").Param("size", 48).Param("color", "#C0392B").At(d.Pt("q.e + (0;30)")).Rotate(-90).Caption(composer.Text("rotate: -90").Position("e"))
 	// several notes, slightly offset and rotated, in one clip: the group of
 	// the notes is the target (the wire below, the outer loop above all)
 	g1 := d.Group("stack").At(d.Pt("q + (210;0)"))
 	g1.Rect().Size(120, 150).Fill("#FFE4E1").Stroke("1 #BBBBBB").At(d.Pt("(8;-6)")).Rotate(-6)
 	g1.Rect().Size(120, 150).Fill("lightyellow").Stroke("1 #BBBBBB").At(d.Pt("(-6;-3)")).Rotate(4)
 	g1.Rect("top").Size(120, 150).Fill("white").Stroke("1 #BBBBBB").Text("Stack").At(d.Pt("(0;0)")).Rotate(-2)
-	library.Paperclip(d).Target("stack").At(d.Pt("stack.top.n + (25;0)")).Rotate(-2)
+	d.Typed("paperclip:paperclip").Param("target", "stack").At(d.Pt("stack.top.n + (25;0)")).Rotate(-2)
 	return d
 }

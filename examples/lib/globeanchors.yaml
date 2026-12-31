@@ -1,7 +1,7 @@
 # Library component globe: the anchors of an instance (red: the compass
 # anchors on the outline and c; blue: the middles of the continents, on the
 # horizon if they are on the far side; orange: some of the countries)
-include: [globe]
+include: [std/globe]
 background: white
 vars:
   compass: [n, ne, e, se, s, sw, w, nw]
@@ -13,7 +13,7 @@ types:
   omark: {type: circle, radius: 3, fill: royalblue, stroke: "1 white"}
   otag: {type: text, text: {size: 10, color: white, bold: true}, fill: "#1b4f8acc", stroke: none, corners: {size: 3, style: round}}
 elements:
-  - {name: x, type: globe, params: {size: 280}}
+  - {name: x, type: globe:globe, params: {size: 280}}
   - repeat: {var: k, index: i, values: "${compass}"}
     elements:
       - {type: mark, at: "x.${k}"}

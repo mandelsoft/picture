@@ -146,6 +146,15 @@ var _ = Describe("mappings and natives", func() {
 		Expect(env.DefineFunc("twice(x)", "x * 3")).To(Succeed())
 		Expect(env.Eval("twice(4)")).To(Equal(12.0))
 	})
+	It("sees the native functions of the calling scope in functions of outer scopes", func() {
+		outer := NewEnv(nil)
+		Expect(outer.DefineFunc("size()", "measure(1) + 1")).To(Succeed())
+		inner := NewEnv(outer)
+		inner.DefineNative("measure", 1, func(a []Value) (Value, error) { return 41.0, nil })
+		Expect(inner.Eval("size()")).To(Equal(42.0))
+		_, err := outer.Eval("size()")
+		Expect(err).To(MatchError(ContainSubstring("unknown function")))
+	})
 	It("reports errors by the function error", func() {
 		_, err := NewEnv(nil).Eval("error('bad value')")
 		Expect(err).To(MatchError(ContainSubstring("bad value")))

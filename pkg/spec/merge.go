@@ -114,6 +114,40 @@ type Styles struct {
 	private map[string]bool
 	// owner is the component whose styles and types the scope holds
 	owner string
+	// local are the local components of a component (with the scope of
+	// the parameters of its instance)
+	local map[string]*Component
+}
+
+// WithComponents returns the scope s with the local components of a
+// component.
+func (s *Styles) WithComponents(m map[string]*Component) *Styles {
+	if len(m) == 0 {
+		return s
+	}
+	c := *s
+	c.parent, c.styles, c.types, c.classes, c.local = s, nil, nil, nil, m
+	return &c
+}
+
+// Component returns the component name in the static chain: the local
+// components of the enclosing components, then those of the document.
+func (s *Styles) Component(name string) *Component {
+	for c := s; c != nil; c = c.parent {
+		if d := c.local[name]; d != nil {
+			return d
+		}
+	}
+	r := s.root().components
+	if d, ok := r[name]; ok {
+		return d
+	}
+	for k, d := range r {
+		if strings.EqualFold(k, name) {
+			return d
+		}
+	}
+	return nil
 }
 
 // WithOwner returns the scope s of the styles and types of the component
@@ -359,7 +393,7 @@ func (r *Restyles) with(mods map[string]*Element, s *Styles) (*Restyles, error) 
 			}
 			m.kind = modScopedDef
 		case isClass && !strings.HasPrefix(sel, "."):
-			if !IsElementType(sel) && s.root().components[sel] == nil {
+			if !IsElementType(sel) && s.Component(sel) == nil {
 				if def, _ := s.findDef(sel); def == nil {
 					return nil, fmt.Errorf("restyle %q: unknown type %q (type~class: a built-in type, a component or a type)", key, sel)
 				}
@@ -388,7 +422,7 @@ func (r *Restyles) with(mods map[string]*Element, s *Styles) (*Restyles, error) 
 			}
 			res.paths = append(res.paths, m)
 			continue
-		case !IsElementType(key) && s.root().components[key] == nil:
+		case !IsElementType(key) && s.Component(key) == nil:
 			if def, _ := s.findDef(key); def != nil {
 				m.kind, m.ident = modDef, def
 			} else if st, _ := s.find(key, nil); st != nil {
@@ -683,7 +717,7 @@ func (d *Document) Expand(e *Element, s *Styles) (*Element, *Styles, error) {
 	if content.mods, err = content.mods.with(e.Restyle, s); err != nil {
 		return nil, nil, err
 	}
-	instance := !IsElementType(base) && s.root().components[base] != nil
+	instance := !IsElementType(base) && s.Component(base) != nil
 	for _, p := range paths {
 		switch {
 		case len(p.set.Restyle) == 0:
@@ -915,7 +949,7 @@ func (s *Styles) definedTypes(typ string) ([]typeDef, string, error) {
 	var chain []typeDef
 	seen := map[*Element]bool{}
 	from := s
-	for !IsElementType(typ) && from != nil && s.root().components[typ] == nil {
+	for !IsElementType(typ) && from != nil && s.Component(typ) == nil {
 		def, sc := from.findDef(typ)
 		if def == nil {
 			break
@@ -931,7 +965,7 @@ func (s *Styles) definedTypes(typ string) ([]typeDef, string, error) {
 		from = sc
 		if strings.EqualFold(def.Type, typ) {
 			from = sc.parent
-			if d, _ := from.findDef(typ); d == nil && !IsElementType(typ) && sc.root().components[typ] == nil {
+			if d, _ := from.findDef(typ); d == nil && !IsElementType(typ) && sc.Component(typ) == nil {
 				return nil, "", fmt.Errorf("type %q is based on a type of its own name, but no enclosing scope defines %q", typ, typ)
 			}
 		}
